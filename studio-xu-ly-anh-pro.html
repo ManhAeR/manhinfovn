@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-page="studio">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio Xử Lý Ảnh Toàn Diện — Pro</title>
+  <meta name="description" content="Nén ảnh nộp hồ sơ, đổi cỡ hàng loạt, scan tài liệu, tách chữ ký & con dấu, che thông tin, ghép PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không tải lên máy chủ nào." />
+  <link rel="canonical" href="https://manh.info.vn/studio-xu-ly-anh-pro" />
+  <!-- ảnh & mô tả khi dán link lên Facebook, Zalo, Messenger... (đường dẫn tuyệt đối theo tên miền chính) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/studio-xu-ly-anh-pro" />
+  <meta property="og:title" content="Studio Xử Lý Ảnh Pro — miễn phí, chạy ngay trên trình duyệt" />
+  <meta property="og:description" content="Nén ảnh nộp hồ sơ, đổi cỡ hàng loạt, scan tài liệu, tách chữ ký & con dấu, che thông tin, ghép PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không tải lên máy chủ nào." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-studio.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Studio Xử Lý Ảnh Pro — xử lý ảnh 100% trên trình duyệt" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- phông chung cả site (Be Vietnam Pro); mất mạng thì dùng phông hệ thống -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js"></script>
+</head>
+<body>
+  <div class="ambient-mesh" aria-hidden="true">
+    <div class="mesh-orb o1"></div>
+    <div class="mesh-orb o2"></div>
+    <div class="mesh-orb o3"></div>
+  </div>
+
+  <!-- FLOATING GLASS TOP BAR -->
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a href="index.html" class="brand" title="Về trang chủ MạnhNT">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+        </div>
+        <span class="brand-name">Studio Ảnh Pro</span>
+        <span class="brand-pill">100% Cục bộ</span>
+      </a>
+
+      <nav class="seg-nav" role="tablist" aria-label="Chức năng chính">
+        <button class="nav-tab active" data-tab="tab1">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+          Đổi cỡ &amp; Nén
+        </button>
+        <button class="nav-tab" data-tab="tab2">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
+          Hiệu ứng &amp; Scan
+        </button>
+        <button class="nav-tab" data-tab="tab3">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
+          Xóa nền &amp; Chữ ký
+        </button>
+        <button class="nav-tab" data-tab="tab4">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          Văn phòng
+        </button>
+      </nav>
+
+      <div class="flex items-center gap-1">
+        <button id="themeToggle" class="btn btn-icon btn-ghost" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg id="icoSun" class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icoMoon" class="svg-ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <a id="btn-open-guide" href="huong-dan-su-dung.html" target="_blank" rel="noopener" class="btn btn-pill btn-sm">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+          Hướng dẫn
+        </a>
+        <button id="openSelfTestBtn" class="btn btn-primary btn-pill btn-sm">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          Tự kiểm tra
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <main class="shell">
+    <!-- ===================================================================
+         TAB 1: ĐỔI CỠ & NÉN ẢNH HÀNG LOẠT
+         =================================================================== -->
+    <section id="tab1" class="tab-panel">
+      <div class="workspace">
+        <!-- Left Controls Column -->
+        <div class="flex flex-col gap-3">
+          <!-- 01. Presets -->
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">01</span> Preset nhanh &amp; Cá nhân</h3></div>
+            <div class="flex flex-wrap gap-1 mb-2">
+              <button class="btn btn-sm r-preset-btn" data-p="max:1200">Web 1200px</button>
+              <button class="btn btn-sm r-preset-btn" data-p="max:1600">Zalo 1600px</button>
+              <button class="btn btn-sm r-preset-btn" data-p="max:1920">Full HD</button>
+              <button class="btn btn-sm r-preset-btn" data-p="max:800">Nhỏ 800px</button>
+              <button class="btn btn-sm r-preset-btn" data-p="fixed:1000:1000">Vuông 1000</button>
+              <button class="btn btn-sm r-preset-btn" data-p="max:2048">Haravan 2048</button>
+              <button class="btn btn-sm r-preset-btn" data-p="fixed:1200:630">Bìa 1200×630</button>
+              <button class="btn btn-sm r-preset-btn" data-p="fixed:500:500">Avatar 500</button>
+              <button class="btn btn-sm r-preset-btn" data-p="percent:50">50%</button>
+            </div>
+            <span class="lbl">Mẫu nộp hồ sơ (đặt sẵn cỡ, định dạng, dung lượng)</span>
+            <div class="flex flex-wrap gap-1 mb-1">
+              <button class="btn btn-sm r-hoso-btn" data-h="thpt">Ảnh dự thi THPT 4×6</button>
+              <button class="btn btn-sm r-hoso-btn" data-h="hochieu">Ảnh hộ chiếu online 4×6</button>
+              <button class="btn btn-sm r-hoso-btn" data-h="giayto">Giấy tờ nộp dịch vụ công</button>
+            </div>
+            <p class="text-xs text-muted mb-2">Mức an toàn theo hướng dẫn phổ biến. Quy định có thể thay đổi: hãy đối chiếu thông báo mới nhất của nơi nộp.</p>
+            <div class="flex gap-1">
+              <input id="rPresetName" class="inp" type="text" placeholder="Đặt tên preset cá nhân..." />
+              <button id="rSavePresetBtn" class="btn btn-sm btn-primary">Lưu</button>
+            </div>
+            <div id="rUserPresets" class="flex flex-wrap gap-1 mt-2"></div>
+          </div>
+
+          <!-- 02. Resize & Compress -->
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">02</span> Kích thước &amp; Nén ảnh</h3></div>
+            <label class="lbl" for="rMode">Chế độ đổi cỡ</label>
+            <select id="rMode" class="inp mb-2">
+              <option value="max">Cạnh dài tối đa (px)</option>
+              <option value="percent">Theo phần trăm (%)</option>
+              <option value="fixed">Khung cố định Rộng × Cao</option>
+              <option value="keep">Giữ nguyên kích thước gốc</option>
+            </select>
+
+            <div id="rModeMax" class="mb-2">
+              <label class="lbl" for="rMaxPx">Cạnh dài tối đa (px)</label>
+              <input id="rMaxPx" class="inp tabular" type="number" value="1200" min="16" max="8192" />
+            </div>
+            <div id="rModePercent" class="mb-2 hidden">
+              <label class="lbl" for="rPercent">Tỷ lệ (%)</label>
+              <input id="rPercent" class="inp tabular" type="number" value="50" min="5" max="200" />
+            </div>
+            <div id="rModeFixed" class="mb-2 hidden">
+              <div class="grid-2 mb-2">
+                <div><label class="lbl" for="rFixedW">Rộng (px)</label><input id="rFixedW" class="inp tabular" type="number" value="1200" /></div>
+                <div><label class="lbl" for="rFixedH">Cao (px)</label><input id="rFixedH" class="inp tabular" type="number" value="630" /></div>
+              </div>
+              <label class="lbl" for="rFitMode">Kiểu khớp khung</label>
+              <select id="rFitMode" class="inp">
+                <option value="pad">Giữ trọn ảnh (Thêm nền màu)</option>
+                <option value="blur">Nền mờ thông minh (Blur Fill)</option>
+                <option value="cover">Cắt đầy khung (Cover)</option>
+              </select>
+            </div>
+
+            <label class="switch-row mb-3">
+              <span>Không phóng to ảnh nhỏ hơn</span>
+              <input id="rNoUpscale" type="checkbox" checked />
+            </label>
+
+            <div class="grid-2 mb-3">
+              <div>
+                <label class="lbl" for="rFormat">Định dạng xuất</label>
+                <select id="rFormat" class="inp">
+                  <option value="image/jpeg">JPG</option>
+                  <option value="image/webp">WEBP</option>
+                  <option value="image/png">PNG</option>
+                  <option value="keep">Giữ như gốc</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="rBgColor">Màu nền (JPG/Pad)</label>
+                <input id="rBgColor" class="inp-color w-full" type="color" value="#ffffff" />
+              </div>
+            </div>
+
+            <div class="seg-pills mb-2 w-full" style="justify-content:space-between;">
+              <button type="button" class="seg-pill-btn active r-cmode-btn" data-cm="quality" style="flex:1;">Theo chất lượng</button>
+              <button type="button" class="seg-pill-btn r-cmode-btn" data-cm="maxkb" style="flex:1;">Dung lượng tối đa (KB)</button>
+            </div>
+
+            <div id="rQualityWrap" class="slider-row mb-3">
+              <div class="slider-head"><span class="text-muted">Chất lượng nén</span><span id="rQualityVal" class="val-pill">85%</span></div>
+              <input id="rQuality" type="range" min="10" max="100" value="85" />
+            </div>
+
+            <div id="rMaxKBWrap" class="hidden mb-3">
+              <div class="flex flex-wrap gap-1 mb-2">
+                <button type="button" class="btn btn-sm r-kb-pill" data-kb="200">200 KB</button>
+                <button type="button" class="btn btn-sm r-kb-pill" data-kb="500">500 KB</button>
+                <button type="button" class="btn btn-sm r-kb-pill" data-kb="1024">1 MB</button>
+                <button type="button" class="btn btn-sm r-kb-pill" data-kb="2048">2 MB</button>
+              </div>
+              <label class="lbl" for="rMaxKB">Tùy chỉnh tối đa (KB)</label>
+              <input id="rMaxKB" class="inp tabular" type="number" value="300" min="10" max="20000" />
+            </div>
+
+            <label class="switch-row mb-2">
+              <span>Giữ ảnh gốc nếu ảnh mới nặng hơn</span>
+              <input id="rKeepSmaller" type="checkbox" />
+            </label>
+            <label class="switch-row">
+              <span>Ghi 300 DPI vào file JPG (in ấn, hộ chiếu)</span>
+              <input id="rDpi300" type="checkbox" />
+            </label>
+          </div>
+
+          <!-- 03. Watermark & Batch Rename -->
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">03</span> Đóng dấu &amp; Đổi tên</h3></div>
+            <label class="lbl" for="rWmType">Đóng dấu (Watermark)</label>
+            <select id="rWmType" class="inp mb-2">
+              <option value="none">Không đóng dấu</option>
+              <option value="text">Chữ (Text)</option>
+              <option value="logo">Ảnh Logo (PNG)</option>
+            </select>
+
+            <div id="rWmBody" class="hidden sub-panel mb-3">
+              <div id="rWmTextWrap" class="mb-2">
+                <label class="lbl" for="rWmText">Nội dung chữ</label>
+                <input id="rWmText" class="inp" type="text" value="© Studio Ảnh Pro" />
+              </div>
+
+              <!-- DROPZONE #2: WATERMARK LOGO -->
+              <div id="rWmLogoWrap" class="hidden drop-block">
+                <div id="wmLogoDropZone" class="dropzone compact" role="button" tabindex="0">
+                  <div class="drop-ico-badge">
+                    <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  </div>
+                  <span class="drop-title">Kéo thả ảnh Logo vào đây hoặc bấm chọn</span>
+                  <span id="wmLogoName" class="drop-sub">Chưa chọn file logo</span>
+                  <button id="wmLogoRemoveBtn" type="button" class="btn btn-sm btn-ghost hidden" title="Bỏ logo đang chọn">Xóa logo</button>
+                  <input id="wmLogoInput" type="file" accept="image/*,.heic,.heif" class="hidden" />
+                </div>
+                <div class="drop-hint-pill">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                  <span>Khuyến nghị tối đa: 5 MB · PNG nền trong suốt</span>
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <div>
+                  <label class="lbl">Vị trí 9 điểm</label>
+                  <div id="wmPosGrid" class="pos-grid">
+                    <button type="button" class="pos-cell" data-pos="tl" title="Trên trái"></button>
+                    <button type="button" class="pos-cell" data-pos="tc" title="Trên giữa"></button>
+                    <button type="button" class="pos-cell" data-pos="tr" title="Trên phải"></button>
+                    <button type="button" class="pos-cell" data-pos="ml" title="Giữa trái"></button>
+                    <button type="button" class="pos-cell" data-pos="mc" title="Chính giữa"></button>
+                    <button type="button" class="pos-cell" data-pos="mr" title="Giữa phải"></button>
+                    <button type="button" class="pos-cell" data-pos="bl" title="Dưới trái"></button>
+                    <button type="button" class="pos-cell" data-pos="bc" title="Dưới giữa"></button>
+                    <button type="button" class="pos-cell active" data-pos="br" title="Dưới phải"></button>
+                  </div>
+                </div>
+                <div class="flex flex-col gap-2" style="flex:1;">
+                  <label class="switch-row"><span>Lặp chéo phủ ảnh</span><input id="rWmTile" type="checkbox" /></label>
+                  <div class="flex items-center justify-between gap-2"><span class="text-xs text-muted">Màu chữ</span><input id="rWmColor" class="inp-color" type="color" value="#ffffff" /></div>
+                </div>
+              </div>
+              <div class="grid-3">
+                <div><label class="lbl">Cỡ %</label><input id="rWmSize" class="inp tabular" type="number" value="5" min="1" max="30" /></div>
+                <div><label class="lbl">Mờ %</label><input id="rWmOpacity" class="inp tabular" type="number" value="55" min="5" max="100" /></div>
+                <div><label class="lbl">Lề %</label><input id="rWmMargin" class="inp tabular" type="number" value="3" min="0" max="20" /></div>
+              </div>
+            </div>
+
+            <label class="lbl" for="rRenameTpl">Mẫu tên ({ten}, {ds}, {stt}, {rong}, {cao}, {ngay})</label>
+            <input id="rRenameTpl" class="inp mono mb-2" type="text" value="{ten}-{rong}x{cao}" />
+            <div class="grid-2">
+              <div><label class="lbl" for="rRenameStart">STT bắt đầu</label><input id="rRenameStart" class="inp tabular" type="number" value="1" min="0" /></div>
+              <div>
+                <label class="lbl" for="rRenamePad">Số chữ số STT</label>
+                <select id="rRenamePad" class="inp">
+                  <option value="1">1 chữ số (1, 2...)</option>
+                  <option value="2" selected>2 chữ số (01, 02...)</option>
+                  <option value="3">3 chữ số (001, 002...)</option>
+                </select>
+              </div>
+            </div>
+            <label class="lbl mt-2" for="rNameList">Đặt tên theo danh sách <span class="text-muted">({ds})</span></label>
+            <textarea id="rNameList" class="inp" rows="3" placeholder="Dán cột tên từ Excel, mỗi dòng một tên theo thứ tự ảnh&#10;Nguyễn Văn An&#10;Trần Thị Bình"></textarea>
+            <div id="rNameListInfo" class="text-xs text-muted mt-1"></div>
+          </div>
+        </div>
+
+        <!-- Right Workspace Column -->
+        <div class="bento-card">
+          <!-- DROPZONE #1: TAB 1 MAIN -->
+          <div class="drop-block">
+            <div id="rDropZone" class="dropzone" role="button" tabindex="0">
+              <div class="drop-ico-badge">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="drop-title">Kéo thả nhiều ảnh vào đây, bấm để chọn hoặc dán Ctrl+V</span>
+              <span class="drop-sub">Tự phát hiện cảnh báo EXIF/GPS và tự động xóa siêu dữ liệu khi xuất</span>
+              <input id="rFileInput" type="file" multiple accept="image/*,.heic,.heif" class="hidden" />
+            </div>
+            <div class="drop-hint-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+              <span>Khuyến nghị tối đa: 30 MB/ảnh · 20–40 ảnh/lô · JPG, PNG, WEBP, HEIC · Dán Ctrl+V</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap gap-2">
+              <button id="rProcessBtn" class="btn btn-primary" disabled>
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                Xử lý ảnh
+              </button>
+              <button id="rDownloadZipBtn" class="btn btn-success" disabled>Tải tất cả (.zip)</button>
+              <button id="rCompareAllBtn" class="btn" disabled>So sánh trước / sau</button>
+            </div>
+            <button id="rClearBtn" class="btn btn-sm btn-ghost" disabled>Xóa danh sách</button>
+          </div>
+
+          <div id="rProgressWrap" class="hidden mb-3">
+            <div class="flex justify-between text-xs mb-2"><span class="text-muted">Đang xử lý...</span><strong id="rProgressPct" class="tabular">0%</strong></div>
+            <div class="progress-track"><div id="rProgressBar" class="progress-fill"></div></div>
+          </div>
+
+          <div id="rList" class="flex flex-col gap-2">
+            <div class="text-sm text-muted" style="text-align:center; padding:42px 12px;">Chưa có ảnh nào. Hãy kéo thả ảnh vào khung trên hoặc bấm <strong>Tự kiểm tra</strong> để nạp ảnh mẫu.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 2: HIỆU ỨNG & SCAN TÀI LIỆU
+         =================================================================== -->
+    <section id="tab2" class="tab-panel hidden">
+      <div class="workspace">
+        <div class="bento-card">
+          <div class="sec-header">
+            <h3 class="sec-title"><span class="sec-num">01</span> 16 Hiệu ứng &amp; Scan tài liệu</h3>
+            <span id="eStackBadge" class="badge badge-accent tabular">0 lớp</span>
+          </div>
+
+          <!-- DROPZONE #3: TAB 2 -->
+          <div class="drop-block">
+            <div id="eDropZone" class="dropzone compact" role="button" tabindex="0">
+              <div class="drop-ico-badge">
+                <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              </div>
+              <span class="drop-title">Kéo thả 1 ảnh vào đây, bấm chọn hoặc Ctrl+V</span>
+              <input id="eFileInput" type="file" accept="image/*,.heic,.heif" class="hidden" />
+            </div>
+            <div class="drop-hint-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+              <span>Khuyến nghị tối đa: 20 MB · Dưới 4000×4000 px (~16 MP) để chỉnh mượt</span>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 mb-3">
+            <button id="eFromTab1Btn" class="btn btn-sm">Lấy ảnh đầu tiên ở Tab 1</button>
+            <button id="eResetBtn" class="btn btn-sm btn-ghost" disabled>Về mặc định</button>
+            <button id="eRemoveBtn" class="btn btn-sm btn-ghost" disabled title="Bỏ ảnh đang chọn để chọn ảnh khác">Xóa ảnh</button>
+          </div>
+
+          <div id="eGrid" class="fx-grid mb-3"></div>
+
+          <div class="sub-panel mb-3">
+            <div class="slider-row mb-2">
+              <div class="slider-head"><span class="text-muted">Cường độ hiệu ứng</span><span id="eIntensityVal" class="val-pill">100%</span></div>
+              <input id="eIntensity" type="range" min="0" max="100" value="100" />
+            </div>
+            <button id="eKeepStackBtn" class="btn btn-sm w-full" disabled>Giữ và thêm hiệu ứng khác</button>
+          </div>
+
+          <div class="flex flex-wrap gap-2 items-center">
+            <select id="eFormat" class="inp" style="width:auto; flex:1;">
+              <option value="image/jpeg">JPG</option>
+              <option value="image/png">PNG</option>
+              <option value="image/webp">WEBP</option>
+            </select>
+            <button id="eDownloadBtn" class="btn btn-success btn-sm" disabled>Tải ảnh</button>
+            <button id="eSendTab1Btn" class="btn btn-sm" disabled>Đưa sang Tab 1</button>
+          </div>
+        </div>
+
+        <div class="bento-card sticky-stage-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="seg-pills">
+              <button class="seg-pill-btn active e-view-btn" data-v="after">Sau</button>
+              <button class="seg-pill-btn e-view-btn" data-v="split">So sánh</button>
+              <button class="seg-pill-btn e-view-btn" data-v="before">Ảnh gốc</button>
+            </div>
+            <div id="eSplitWrap" class="hidden flex items-center gap-2" style="width:180px;">
+              <span class="text-xs text-muted">Chia:</span>
+              <input id="eSplitRange" type="range" min="0" max="100" value="50" />
+            </div>
+          </div>
+          <div class="stage">
+            <canvas id="eCanvas"></canvas>
+            <div id="eEmpty" class="text-sm text-muted">Kéo thả ảnh vào khung bên trái hoặc dán Ctrl+V để xem trước hiệu ứng.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 3: XÓA NỀN ĐỒNG NHẤT, CHỮ KÝ & CON DẤU
+         =================================================================== -->
+    <section id="tab3" class="tab-panel hidden">
+      <div class="workspace">
+        <div class="flex flex-col gap-3">
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">01</span> Nguồn ảnh &amp; Chế độ tách nền</h3></div>
+
+            <!-- DROPZONE #4: TAB 3 -->
+            <div class="drop-block">
+              <div id="bDropZone" class="dropzone compact" role="button" tabindex="0">
+                <div class="drop-ico-badge">
+                  <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="drop-title">Kéo thả chữ ký, con dấu, logo hoặc sản phẩm</span>
+                <input id="bFileInput" type="file" accept="image/*,.heic,.heif" class="hidden" />
+              </div>
+              <div class="drop-hint-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                <span>Khuyến nghị tối đa: 15 MB · Dưới 4000×4000 px để quét đốm bụi nhanh</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 mb-3">
+              <button id="bFromTab1Btn" class="btn btn-sm">Lấy ảnh Tab 1</button>
+              <button id="bAutoBgBtn" class="btn btn-sm" disabled>Tự dò màu nền</button>
+              <button id="bResetBtn" class="btn btn-sm btn-ghost" disabled>Đặt lại</button>
+              <button id="bRemoveBtn" class="btn btn-sm btn-ghost" disabled title="Bỏ ảnh đang chọn để chọn ảnh khác">Xóa ảnh</button>
+            </div>
+
+            <label class="lbl" for="bMode">Chế độ xử lý</label>
+            <select id="bMode" class="inp mb-2">
+              <option value="signature">Chữ ký, con dấu (Tách mực khỏi giấy)</option>
+              <option value="logo">Logo, chữ nền trơn</option>
+              <option value="product">Sản phẩm nền trắng (Flood Fill 4 mép)</option>
+              <option value="chroma">Phông xanh lá / dương (Chroma Key)</option>
+            </select>
+
+            <label class="lbl">Công cụ tương tác trên ảnh</label>
+            <div class="seg-pills mb-3 w-full" style="justify-content:space-between;">
+              <button type="button" class="seg-pill-btn active b-tool-btn" data-tool="none">Xem</button>
+              <button type="button" class="seg-pill-btn b-tool-btn" data-tool="pick-bg">Chọn màu nền</button>
+              <button type="button" class="seg-pill-btn b-tool-btn" data-tool="pick-ink">Chọn màu mực</button>
+              <button type="button" class="seg-pill-btn b-tool-btn" data-tool="erase">Cọ tẩy</button>
+              <button type="button" class="seg-pill-btn b-tool-btn" data-tool="restore">Khôi phục</button>
+            </div>
+
+            <div class="grid-2 mb-2">
+              <div class="flex items-center justify-between sub-panel" style="padding:7px 10px;">
+                <span class="text-xs text-muted">Màu nền</span>
+                <input id="bBgColor" class="inp-color" type="color" value="#ffffff" />
+              </div>
+              <div class="flex items-center justify-between sub-panel" style="padding:7px 10px;">
+                <span class="text-xs text-muted">Màu mực</span>
+                <input id="bInkColor" class="inp-color" type="color" value="#dc2626" />
+              </div>
+            </div>
+
+            <label class="switch-row mb-3">
+              <span>Chỉ giữ một màu mực (tách dấu đỏ)</span>
+              <input id="bKeepInk" type="checkbox" />
+            </label>
+
+            <div class="flex flex-col gap-2">
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Độ rộng màu nền</span><span id="bTolVal" class="val-pill">42</span></div><input id="bTol" type="range" min="1" max="150" value="42" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Viền mềm</span><span id="bFeatherVal" class="val-pill">14</span></div><input id="bFeather" type="range" min="0" max="60" value="14" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Làm đậm nét</span><span id="bDarkenVal" class="val-pill">20</span></div><input id="bDarken" type="range" min="0" max="100" value="20" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Khử viền màu nền</span><span id="bDefringeVal" class="val-pill">30</span></div><input id="bDefringe" type="range" min="0" max="100" value="30" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xóa đốm bụi (BFS px)</span><span id="bDustVal" class="val-pill">0</span></div><input id="bDust" type="range" min="0" max="150" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xoay góc nghiêng</span><span id="bRotateVal" class="val-pill">0°</span></div><input id="bRotate" type="range" min="-15" max="15" step="0.5" value="0" /></div>
+            </div>
+
+            <div class="grid-2 mt-3 mb-2">
+              <div>
+                <label class="lbl" for="bRecolor">Đổi màu nét</label>
+                <select id="bRecolor" class="inp">
+                  <option value="keep">Giữ màu gốc</option>
+                  <option value="#111827">Đen đậm</option>
+                  <option value="#1d4ed8">Xanh mực ký</option>
+                  <option value="#dc2626">Đỏ con dấu</option>
+                  <option value="custom">Tùy chọn...</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="bRecolorCustom">Màu tùy chọn</label>
+                <input id="bRecolorCustom" class="inp-color w-full" type="color" value="#1d4ed8" />
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between gap-2 mt-2">
+              <label class="switch-row" style="gap:8px;"><span>Cắt sát nội dung</span><input id="bTrim" type="checkbox" checked /></label>
+              <div class="flex items-center gap-1 text-xs"><span class="text-muted">Lề:</span><input id="bTrimPad" class="inp tabular" type="number" value="8" min="0" max="80" style="width:62px;" /></div>
+            </div>
+          </div>
+
+          <!-- 02. Brush & Word Export -->
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">02</span> Cọ thủ công &amp; Xuất Word</h3></div>
+            <div class="slider-row mb-2">
+              <div class="slider-head"><span class="text-muted">Cỡ cọ tẩy / khôi phục</span><span id="bBrushSizeVal" class="val-pill">18px</span></div>
+              <input id="bBrushSize" type="range" min="4" max="80" value="18" />
+            </div>
+            <div class="grid-2 mb-3">
+              <button id="bUndoBtn" class="btn btn-sm" disabled>Hoàn tác (Ctrl+Z)</button>
+              <button id="bRedoBtn" class="btn btn-sm" disabled>Làm lại (Ctrl+Y)</button>
+            </div>
+            <div class="sub-panel">
+              <div class="flex items-center justify-between gap-2 mb-2">
+                <label class="text-xs text-muted" for="bWordCm">Rộng khi chèn Word (cm):</label>
+                <input id="bWordCm" class="inp tabular" type="number" value="4.5" step="0.1" min="1" max="20" style="width:78px;" />
+              </div>
+              <div class="grid-2 gap-1">
+                <button id="bCopyWordBtn" class="btn btn-primary btn-sm" disabled>Sao chép dán Word</button>
+                <button id="bDownloadPngBtn" class="btn btn-success btn-sm" disabled>Tải PNG nền trong</button>
+                <button id="bDownloadJpgBtn" class="btn btn-sm" disabled>Tải JPG nền trắng</button>
+                <button id="bSendTab1Btn" class="btn btn-sm" disabled>Đưa sang Tab 1</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="bento-card sticky-stage-col">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="seg-pills">
+              <button class="seg-pill-btn active b-backdrop-btn" data-bg="bg-checker">Ô caro</button>
+              <button class="seg-pill-btn b-backdrop-btn" data-bg="bg-white">Trắng</button>
+              <button class="seg-pill-btn b-backdrop-btn" data-bg="bg-dark">Tối</button>
+              <button class="seg-pill-btn b-backdrop-btn" data-bg="bg-paper">Giấy vàng</button>
+            </div>
+            <div class="flex items-center gap-2">
+              <div class="seg-pills">
+                <button class="seg-pill-btn active b-view-btn" data-v="after">Sau</button>
+                <button class="seg-pill-btn b-view-btn" data-v="split">So sánh</button>
+                <button class="seg-pill-btn b-view-btn" data-v="before">Ảnh gốc</button>
+              </div>
+              <input id="bSplitRange" class="hidden" type="range" min="0" max="100" value="50" style="width:100px;" />
+            </div>
+          </div>
+          <div id="bStage" class="stage bg-checker">
+            <canvas id="bCanvas"></canvas>
+            <div id="bEmpty" class="text-sm text-muted">Kéo thả ảnh chữ ký, con dấu, logo hoặc sản phẩm vào khung bên trái.</div>
+          </div>
+          <div id="bInfo" class="text-xs text-muted mt-2 tabular"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         TAB 4: TIỆN ÍCH VĂN PHÒNG (4A CHE MỜ, 4B COLLAGE/PDF, 4C ẢNH THẺ)
+         =================================================================== -->
+    <section id="tab4" class="tab-panel hidden">
+      <div class="mb-3 flex justify-between items-center flex-wrap gap-2">
+        <div class="seg-nav">
+          <button class="nav-tab active t4-sub-btn" data-sub="t4a">4A. Che mờ thông tin</button>
+          <button class="nav-tab t4-sub-btn" data-sub="t4b">4B. Ghép lưới &amp; PDF A4</button>
+          <button class="nav-tab t4-sub-btn" data-sub="t4c">4C. Tạo ảnh thẻ 300 DPI</button>
+        </div>
+      </div>
+
+      <!-- 4A: REDACT -->
+      <div id="t4a" class="t4-panel">
+        <div class="workspace">
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">4A</span> Che mờ khuôn mặt, biển số, CCCD</h3></div>
+            <!-- DROPZONE #5: TAB 4A -->
+            <div class="drop-block">
+              <div id="oRedactDropZone" class="dropzone compact" role="button" tabindex="0">
+                <div class="drop-ico-badge">
+                  <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="drop-title">Kéo thả 1 ảnh vào đây hoặc dán Ctrl+V</span>
+                <input id="mFileInput" type="file" accept="image/*,.heic,.heif" class="hidden" />
+              </div>
+              <div class="drop-hint-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                <span>Khuyến nghị tối đa: 20 MB · JPG, PNG, WEBP, HEIC</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 mb-3">
+              <button id="mFromTab1Btn" class="btn btn-sm">Lấy ảnh Tab 1</button>
+              <button id="mRemoveBtn" class="btn btn-sm btn-ghost" disabled title="Bỏ ảnh đang chọn để chọn ảnh khác">Xóa ảnh</button>
+            </div>
+            <label class="lbl" for="mMode">Kiểu che mờ</label>
+            <select id="mMode" class="inp mb-2">
+              <option value="pixel">Ô vuông (Pixelate)</option>
+              <option value="blur">Làm mờ (Blur)</option>
+              <option value="black">Khối đen đặc</option>
+            </select>
+            <div class="slider-row mb-3">
+              <div class="slider-head"><span class="text-muted">Mức độ che</span><span id="mStrengthVal" class="val-pill">18</span></div>
+              <input id="mStrength" type="range" min="6" max="48" value="18" />
+            </div>
+            <div class="grid-2 mb-2">
+              <button id="mUndoBtn" class="btn btn-sm" disabled>Hoàn tác vùng</button>
+              <button id="mClearBtn" class="btn btn-sm btn-ghost" disabled>Xóa tất cả vùng</button>
+            </div>
+            <div class="grid-2">
+              <button id="mDownloadPngBtn" class="btn btn-success btn-sm" disabled>Tải PNG</button>
+              <button id="mDownloadJpgBtn" class="btn btn-sm" disabled>Tải JPG</button>
+            </div>
+          </div>
+
+          <div class="bento-card sticky-stage-col">
+            <div class="stage">
+              <canvas id="mCanvas" style="cursor:crosshair;"></canvas>
+              <div id="mEmpty" class="text-sm text-muted">Kéo chuột trực tiếp trên ảnh để khoanh vùng cần che mờ.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4B: COLLAGE & PDF A4 -->
+      <div id="t4b" class="t4-panel hidden">
+        <div class="workspace">
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">4B</span> Ghép lưới &amp; Xuất PDF A4</h3></div>
+            <!-- DROPZONE #6: TAB 4B -->
+            <div class="drop-block">
+              <div id="oCollageDropZone" class="dropzone compact" role="button" tabindex="0">
+                <div class="drop-ico-badge">
+                  <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="drop-title">Kéo thả nhiều ảnh để ghép lưới hoặc tạo PDF</span>
+                <input id="cFileInput" type="file" multiple accept="image/*,.heic,.heif" class="hidden" />
+              </div>
+              <div class="drop-hint-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                <span>Khuyến nghị tối đa: 20 MB/ảnh · Tối đa 30–50 ảnh/lần xuất PDF</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 mb-2">
+              <button id="cFromTab1Btn" class="btn btn-sm">Lấy từ Tab 1</button>
+              <button id="cClearBtn" class="btn btn-sm btn-ghost">Xóa danh sách</button>
+            </div>
+            <div id="cThumbList" class="flex flex-wrap gap-1 mb-3"></div>
+
+            <div class="sub-panel mb-3">
+              <div class="grid-2 mb-2">
+                <div>
+                  <label class="lbl" for="cLayout">Bố cục lưới</label>
+                  <select id="cLayout" class="inp">
+                    <option value="2x1">2 ảnh ngang</option>
+                    <option value="1x2">2 ảnh dọc</option>
+                    <option value="2x2" selected>Lưới 2×2</option>
+                    <option value="3x1">3 ảnh ngang</option>
+                    <option value="auto">Lưới tự động</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="lbl" for="cBgColor">Màu nền viền</label>
+                  <input id="cBgColor" class="inp-color w-full" type="color" value="#ffffff" />
+                </div>
+              </div>
+              <div class="grid-2 mb-2">
+                <div class="slider-row"><div class="slider-head"><span class="text-muted">Khoảng cách</span><span id="cGapVal" class="val-pill">16px</span></div><input id="cGap" type="range" min="0" max="60" value="16" /></div>
+                <div class="slider-row"><div class="slider-head"><span class="text-muted">Bo góc</span><span id="cRadVal" class="val-pill">12px</span></div><input id="cRad" type="range" min="0" max="48" value="12" /></div>
+              </div>
+              <div class="grid-2">
+                <button id="cDownloadPngBtn" class="btn btn-success btn-sm" disabled>Tải lưới PNG</button>
+                <button id="cDownloadJpgBtn" class="btn btn-sm" disabled>Tải lưới JPG</button>
+              </div>
+            </div>
+
+            <div class="sub-panel">
+              <label class="lbl" for="cPdfPerPage">Xuất PDF khổ A4 (100% Offline)</label>
+              <select id="cPdfPerPage" class="inp mb-2">
+                <option value="1">1 ảnh / trang A4</option>
+                <option value="2">2 ảnh / trang A4</option>
+                <option value="4" selected>4 ảnh / trang A4</option>
+              </select>
+              <button id="cExportPdfBtn" class="btn btn-primary w-full" disabled>Xuất file PDF A4</button>
+            </div>
+          </div>
+
+          <div class="bento-card sticky-stage-col">
+            <div class="stage">
+              <canvas id="cCanvas"></canvas>
+              <div id="cEmpty" class="text-sm text-muted">Kéo thả ảnh vào khung bên trái để xem trước lưới Collage &amp; xuất PDF A4.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4C: ID PHOTO -->
+      <div id="t4c" class="t4-panel hidden">
+        <div class="workspace">
+          <div class="bento-card">
+            <div class="sec-header"><h3 class="sec-title"><span class="sec-num">4C</span> Tạo ảnh thẻ chuẩn in 300 DPI</h3></div>
+            <!-- DROPZONE #7: TAB 4C -->
+            <div class="drop-block">
+              <div id="oIdDropZone" class="dropzone compact" role="button" tabindex="0">
+                <div class="drop-ico-badge">
+                  <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                </div>
+                <span class="drop-title">Kéo thả ảnh chân dung vào đây hoặc chọn file</span>
+                <input id="idFileInput" type="file" accept="image/*,.heic,.heif" class="hidden" />
+              </div>
+              <div class="drop-hint-pill">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4m0-4h.01"/></svg>
+                <span>Khuyến nghị tối đa: 15 MB · Ảnh chân dung rõ mặt</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 mb-3">
+              <button id="idFromTab1Btn" class="btn btn-sm">Lấy ảnh Tab 1</button>
+              <button id="idRemoveBtn" class="btn btn-sm btn-ghost" disabled title="Bỏ ảnh đang chọn để chọn ảnh khác">Xóa ảnh</button>
+            </div>
+            <div class="grid-2 mb-2">
+              <div>
+                <label class="lbl" for="idSize">Cỡ ảnh thẻ</label>
+                <select id="idSize" class="inp">
+                  <option value="3x4">3×4 cm (354×472 px)</option>
+                  <option value="4x6">4×6 cm (472×709 px)</option>
+                  <option value="2x3">2×3 cm (236×354 px)</option>
+                </select>
+              </div>
+              <div>
+                <label class="lbl" for="idBgColor">Nền studio</label>
+                <select id="idBgColor" class="inp">
+                  <option value="keep">Giữ gốc</option>
+                  <option value="#1d63dc">Xanh dương thẻ</option>
+                  <option value="#ffffff">Trắng</option>
+                </select>
+              </div>
+            </div>
+            <label class="switch-row mb-3"><span>Tự tách nền trắng để đổ nền mới</span><input id="idRemoveWhite" type="checkbox" /></label>
+            <div class="flex flex-col gap-2 mb-3">
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Phóng to</span><span id="idZoomVal" class="val-pill">1.0x</span></div><input id="idZoom" type="range" min="0.5" max="2.5" step="0.05" value="1" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch ngang (X)</span><span id="idPanXVal" class="val-pill">0</span></div><input id="idPanX" type="range" min="-200" max="200" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch dọc (Y)</span><span id="idPanYVal" class="val-pill">0</span></div><input id="idPanY" type="range" min="-200" max="200" value="0" /></div>
+            </div>
+            <div class="grid-2">
+              <button id="idDownloadSingleBtn" class="btn btn-success btn-sm" disabled>Tải 1 ảnh thẻ</button>
+              <button id="idDownloadSheetBtn" class="btn btn-primary btn-sm" disabled>Trang in 10×15cm</button>
+            </div>
+          </div>
+
+          <div class="bento-card sticky-stage-col">
+            <div class="grid-2">
+              <div>
+                <div class="text-xs text-muted mb-2">Xem trước 1 ảnh thẻ</div>
+                <div class="stage" style="min-height:280px;"><canvas id="idCanvas"></canvas><div id="idEmpty" class="text-xs text-muted">Chưa có ảnh</div></div>
+              </div>
+              <div>
+                <div class="text-xs text-muted mb-2">Trang in 10×15 cm (1181×1772 px)</div>
+                <div class="stage" style="min-height:280px;"><canvas id="idSheetCanvas"></canvas><div id="idSheetEmpty" class="text-xs text-muted">Tự xếp lưới + dấu cắt</div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL: EDIT IMAGE (TAB 1) -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex items-center justify-between mb-3">
+        <h3 style="margin:0; font-size:15px;">Chỉnh sửa ảnh (Xoay, Lật, Cắt &amp; Điểm giữ)</h3>
+        <button id="editCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
+      </div>
+      <div class="flex flex-wrap gap-1 mb-3">
+        <button id="editRotL" class="btn btn-sm">Xoay trái 90°</button>
+        <button id="editRotR" class="btn btn-sm">Xoay phải 90°</button>
+        <button id="editFlipH" class="btn btn-sm">Lật ngang</button>
+        <button id="editFlipV" class="btn btn-sm">Lật dọc</button>
+        <select id="editRatio" class="inp" style="width:auto;">
+          <option value="free">Cắt tự do</option><option value="1:1">1:1</option>
+          <option value="4:3">4:3</option><option value="3:4">3:4</option><option value="16:9">16:9</option>
+        </select>
+        <button id="editFocalBtn" class="btn btn-sm">Điểm giữ</button>
+        <button id="editResetCrop" class="btn btn-sm btn-ghost">Bỏ khung cắt</button>
+      </div>
+      <div class="stage mb-3" style="min-height:280px;"><canvas id="editCanvas" style="cursor:crosshair;"></canvas></div>
+      <div class="flex justify-between items-center flex-wrap gap-2">
+        <span id="editHint" class="text-xs text-muted">Kéo chuột trên ảnh để vẽ khung cắt (Crop).</span>
+        <button id="editApplyBtn" class="btn btn-primary">Áp dụng thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPARE BEFORE / AFTER -->
+  <div id="compareModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex items-center justify-between mb-2">
+        <h3 style="margin:0; font-size:15px;">So sánh Trước / Sau</h3>
+        <button id="cmpCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
+      </div>
+      <div id="cmpStats" class="text-xs text-muted mb-2 tabular"></div>
+      <div class="stage mb-2" style="min-height:300px;"><canvas id="cmpCanvas"></canvas></div>
+      <div class="flex items-center gap-3 mb-3">
+        <button id="cmpPrevBtn" class="btn btn-sm">Trước</button>
+        <input id="cmpRange" type="range" min="0" max="100" value="50" />
+        <button id="cmpNextBtn" class="btn btn-sm">Sau</button>
+      </div>
+      <div id="cmpThumbs" class="flex gap-1" style="overflow-x:auto; padding-bottom:4px;"></div>
+    </div>
+  </div>
+
+  <!-- MODAL: SELF-TEST (15 AUTOMATED TESTS) -->
+  <div id="selfTestModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="flex items-center justify-between mb-3">
+        <h3 style="margin:0; font-size:15px;">Tự kiểm tra hệ thống (15 bài test tự động)</h3>
+        <button id="selfTestCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
+      </div>
+      <div class="flex flex-wrap gap-2 mb-3">
+        <button id="runSelfTestBtn" class="btn btn-primary btn-sm">Chạy lại 15 bài test</button>
+        <button id="loadDemoAllBtn" class="btn btn-success btn-sm">Nạp ảnh mẫu vào cả 4 Tab</button>
+      </div>
+      <div id="selfTestSummary" class="sub-panel mb-3 text-sm tabular"></div>
+      <div id="selfTestResults" class="flex flex-col gap-2"></div>
+    </div>
+  </div>
+
+  <footer>
+    Studio Xử Lý Ảnh Toàn Diện — Pro • 100% Cục bộ trên trình duyệt •
+    <a href="huong-dan-su-dung.html" target="_blank" rel="noopener">Xem Hướng dẫn sử dụng chi tiết</a> •
+    <a href="index.html">Trang chủ MạnhNT</a>
+  </footer>
+
+  <div id="toastWrap"></div>
+
+</body>
+</html>

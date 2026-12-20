@@ -1,0 +1,1107 @@
+/* CSS dùng chung cho cả 3 trang.
+   Mỗi trang đặt <html data-page="home|studio|guide">; quy tắc của trang nào chỉ áp dụng cho trang đó.
+   Phần phân vùng nằm trong :where() nên không làm thay đổi độ ưu tiên (specificity) của selector gốc. */
+
+/* ======================================================================
+   TRANG CHỦ — index.html (data-page="home")
+   ====================================================================== */
+
+/* Thiết lập biến CSS cho Spotlight, Liquid Glass & Depth Shadows */
+:root:where([data-page="home"]) {
+  --bg-mesh-1: rgba(99, 102, 241, 0.16);
+  --bg-mesh-2: rgba(14, 165, 233, 0.14);
+  --bg-mesh-3: rgba(245, 158, 11, 0.10);
+  --card-bg: rgba(255, 255, 255, 0.78);
+  --card-border: rgba(255, 255, 255, 0.95);
+  --card-border-outer: rgba(15, 23, 42, 0.08);
+  --spotlight-color: rgba(99, 102, 241, 0.14);
+  --glow-accent: rgba(99, 102, 241, 0.25);
+}
+
+html.dark:where([data-page="home"]) {
+  --bg-mesh-1: rgba(99, 102, 241, 0.26);
+  --bg-mesh-2: rgba(56, 189, 248, 0.18);
+  --bg-mesh-3: rgba(245, 158, 11, 0.12);
+  --card-bg: rgba(15, 23, 42, 0.66);
+  --card-border: rgba(255, 255, 255, 0.12);
+  --card-border-outer: rgba(255, 255, 255, 0.06);
+  --spotlight-color: rgba(129, 140, 248, 0.20);
+  --glow-accent: rgba(129, 140, 248, 0.30);
+}
+
+:where(html[data-page="home"]) body {
+  font-family: 'Be Vietnam Pro', sans-serif;
+  overflow-x: hidden;
+}
+
+/* Thanh tiến trình cuộn trang */
+:where(html[data-page="home"]) #scroll-progress-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 3px;
+  width: 0%;
+  background: linear-gradient(90deg, #4f46e5, #0ea5e9, #f59e0b);
+  z-index: 60;
+  transition: width 0.1s ease-out;
+  box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
+}
+
+/* Nền lưới chấm bi + vầng hào quang trung tâm */
+:where(html[data-page="home"]) .bg-dot-pattern {
+  background-image: radial-gradient(rgba(100, 116, 139, 0.2) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse 85% 80% at 50% 35%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 80% at 50% 35%, #000 55%, transparent 100%);
+}
+html.dark:where([data-page="home"]) .bg-dot-pattern {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+}
+
+/* Thẻ Bento Next-Gen Glassmorphism + Gradient Border Glow + Spotlight */
+:where(html[data-page="home"]) .bento-card {
+  position: relative;
+  background: var(--card-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--card-border-outer);
+  box-shadow:
+    inset 0 1px 1px 0 var(--card-border),
+    0 12px 32px -10px rgba(15, 23, 42, 0.08),
+    0 2px 6px -1px rgba(15, 23, 42, 0.03);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.4s ease;
+  overflow: hidden;
+}
+
+html.dark:where([data-page="home"]) .bento-card {
+  box-shadow:
+    inset 0 1px 1px 0 var(--card-border),
+    0 20px 44px -14px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.02);
+}
+
+/* Ánh sáng Spotlight di chuyển theo chuột */
+:where(html[data-page="home"]) .bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(
+    560px circle at var(--mouse-x, -500px) var(--mouse-y, -500px),
+    var(--spotlight-color),
+    transparent 45%
+  );
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  z-index: 1;
+}
+
+/* Dải phản chiếu ánh sáng chéo tinh tế trên góc thẻ */
+:where(html[data-page="home"]) .bento-card::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.14) 50%,
+    transparent 100%
+  );
+  transform: skewX(-20deg);
+  pointer-events: none;
+  transition: left 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
+}
+
+html.dark:where([data-page="home"]) .bento-card::after {
+  background: linear-gradient(
+    115deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.05) 50%,
+    transparent 100%
+  );
+}
+
+:where(html[data-page="home"]) .bento-card:hover::before {
+  opacity: 1;
+}
+
+:where(html[data-page="home"]) .bento-card:hover::after {
+  left: 160%;
+}
+
+:where(html[data-page="home"]) .bento-card:hover {
+  border-color: rgba(99, 102, 241, 0.42);
+  transform: translateY(-3px);
+  box-shadow:
+    inset 0 1px 1px 0 var(--card-border),
+    0 20px 40px -12px rgba(79, 70, 229, 0.14),
+    0 4px 12px -2px rgba(15, 23, 42, 0.05);
+}
+
+html.dark:where([data-page="home"]) .bento-card:hover {
+  border-color: rgba(129, 140, 248, 0.45);
+  box-shadow:
+    inset 0 1px 1px 0 var(--card-border),
+    0 24px 50px -12px rgba(0, 0, 0, 0.65),
+    0 0 24px -4px rgba(99, 102, 241, 0.22);
+}
+
+/* Viền phát sáng đa sắc cho thẻ nổi bật */
+:where(html[data-page="home"]) .premium-glow-ring {
+  position: relative;
+}
+:where(html[data-page="home"]) .premium-glow-ring::before {
+  opacity: 0.45;
+}
+
+/* Hiệu ứng nghiêng 3D mượt mà cho Profile Card */
+:where(html[data-page="home"]) .tilt-card {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+/* Hiệu ứng chữ Gradient chuyển sắc mượt */
+:where(html[data-page="home"]) .text-gradient-animated {
+  background: linear-gradient(120deg, #4f46e5, #0ea5e9, #6366f1, #0284c7);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: gradientFlow 6s ease infinite;
+}
+html.dark:where([data-page="home"]) .text-gradient-animated {
+  background: linear-gradient(120deg, #818cf8, #38bdf8, #a5b4fc, #7dd3fc);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+@keyframes gradientFlow {
+  0% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+
+/* Hiệu ứng xuất hiện khi cuộn trang */
+:where(html[data-page="home"]) .reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(24px) scale(0.99);
+  transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:where(html[data-page="home"]) .reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* Thanh cuộn tinh gọn */
+:where(html[data-page="home"])::-webkit-scrollbar, :where(html[data-page="home"]) ::-webkit-scrollbar {
+  width: 8px;
+}
+:where(html[data-page="home"])::-webkit-scrollbar-track, :where(html[data-page="home"]) ::-webkit-scrollbar-track {
+  background: transparent;
+}
+:where(html[data-page="home"])::-webkit-scrollbar-thumb, :where(html[data-page="home"]) ::-webkit-scrollbar-thumb {
+  background: rgba(100, 116, 139, 0.35);
+  border-radius: 9999px;
+}
+:where(html[data-page="home"])::-webkit-scrollbar-thumb:hover, :where(html[data-page="home"]) ::-webkit-scrollbar-thumb:hover {
+  background: rgba(99, 102, 241, 0.65);
+}
+
+/* Apple Liquid Glass Top Bar */
+:where(html[data-page="home"]) .liquid-glass-nav {
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82), rgba(255, 255, 255, 0.62));
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 0 rgba(15, 23, 42, 0.04),
+    0 14px 36px -12px rgba(15, 23, 42, 0.14),
+    0 2px 8px -2px rgba(15, 23, 42, 0.05);
+}
+html.dark:where([data-page="home"]) .liquid-glass-nav {
+  background: linear-gradient(135deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.52));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.35),
+    0 18px 42px -12px rgba(0, 0, 0, 0.65);
+}
+:where(html[data-page="home"]) .nav-pill-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 500;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+:where(html[data-page="home"]) .nav-pill-item:hover {
+  transform: translateY(-1px);
+}
+
+/* ======================================================================
+   STUDIO XỬ LÝ ẢNH — studio-xu-ly-anh-pro.html (data-page="studio")
+   ====================================================================== */
+
+/* =====================================================================
+   1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
+   ===================================================================== */
+:root:where([data-page="studio"]) {
+  --bg-canvas: #070a10;
+  --bg-grad-a: #0b1120;
+  --bg-grad-b: #090d16;
+  --glass-bg: rgba(17, 23, 36, 0.72);
+  --glass-strong: rgba(20, 27, 42, 0.88);
+  --glass-subtle: rgba(30, 41, 59, 0.50);
+  --glass-hover: rgba(30, 41, 59, 0.72);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-glass: 0 20px 44px -16px rgba(0, 0, 0, 0.65), var(--specular);
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.55), var(--specular);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-2: #06b6d4;
+  --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-glow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.16);
+  --orb-alpha: 0.16;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --radius-sm: 9px;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"]:where([data-page="studio"]) {
+  --bg-canvas: #f1f5fb;
+  --bg-grad-a: #e8effc;
+  --bg-grad-b: #f4f7fc;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --glass-subtle: rgba(241, 245, 249, 0.86);
+  --glass-hover: rgba(226, 232, 240, 0.72);
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-glass: 0 14px 36px -14px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06), var(--specular);
+  --shadow-float: 0 12px 30px -10px rgba(15, 23, 42, 0.14), var(--specular);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent: #4f46e5;
+  --accent-2: #0891b2;
+  --accent-grad: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --accent-glow: 0 0 0 3px rgba(79, 70, 229, 0.20);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.13);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.12);
+  --orb-alpha: 0.22;
+}
+
+:where(html[data-page="studio"]), :where(html[data-page="studio"]) *, :where(html[data-page="studio"])::before, :where(html[data-page="studio"]) *::before, :where(html[data-page="studio"])::after, :where(html[data-page="studio"]) *::after { box-sizing: border-box; }
+html:where([data-page="studio"]) { scroll-behavior: smooth; }
+:where(html[data-page="studio"]) body {
+  margin: 0; padding: 0; min-height: 100vh;
+  font-family: var(--font-sans); color: var(--text-primary); background: var(--bg-canvas);
+  line-height: 1.5; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* Ambient Mesh Gradient Orbs (subtle, never washes out photo color judgment) */
+:where(html[data-page="studio"]) .ambient-mesh {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(circle at 12% 8%, var(--bg-grad-a), transparent 55%),
+              radial-gradient(circle at 88% 90%, var(--bg-grad-b), transparent 55%),
+              var(--bg-canvas);
+}
+:where(html[data-page="studio"]) .mesh-orb {
+  position: absolute; border-radius: 9999px; filter: blur(110px); opacity: var(--orb-alpha);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+:where(html[data-page="studio"]) .mesh-orb.o1 { width: 480px; height: 480px; background: #6366f1; top: -180px; left: -140px; }
+:where(html[data-page="studio"]) .mesh-orb.o2 { width: 440px; height: 440px; background: #06b6d4; bottom: -160px; right: -120px; animation-delay: -9s; }
+:where(html[data-page="studio"]) .mesh-orb.o3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 52%; animation-delay: -16s; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(24px, -20px) scale(1.06); } }
+
+/* Utilities */
+:where(html[data-page="studio"]) .shell { max-width: 1400px; width: 100%; margin: 0 auto; padding: 0 18px; }
+:where(html[data-page="studio"]) .hidden { display: none !important; }
+:where(html[data-page="studio"]) .tabular { font-variant-numeric: tabular-nums; }
+:where(html[data-page="studio"]) .mono { font-family: var(--font-mono); }
+:where(html[data-page="studio"]) .flex { display: flex; }
+:where(html[data-page="studio"]) .flex-col { flex-direction: column; }
+:where(html[data-page="studio"]) .flex-wrap { flex-wrap: wrap; }
+:where(html[data-page="studio"]) .items-center { align-items: center; }
+:where(html[data-page="studio"]) .justify-between { justify-content: space-between; }
+:where(html[data-page="studio"]) .gap-1 { gap: 6px; }
+:where(html[data-page="studio"]) .gap-2 { gap: 10px; }
+:where(html[data-page="studio"]) .gap-3 { gap: 14px; }
+:where(html[data-page="studio"]) .mt-2 { margin-top: 8px; }
+:where(html[data-page="studio"]) .mt-3 { margin-top: 12px; }
+:where(html[data-page="studio"]) .mb-2 { margin-bottom: 8px; }
+:where(html[data-page="studio"]) .mb-1 { margin-bottom: 4px; }
+:where(html[data-page="studio"]) .mt-1 { margin-top: 4px; }
+:where(html[data-page="studio"]) textarea.inp { resize: vertical; min-height: 64px; line-height: 1.5; }
+:where(html[data-page="studio"]) .mb-3 { margin-bottom: 12px; }
+:where(html[data-page="studio"]) .w-full { width: 100%; }
+:where(html[data-page="studio"]) .text-xs { font-size: 12px; }
+:where(html[data-page="studio"]) .text-sm { font-size: 13px; }
+:where(html[data-page="studio"]) .text-muted { color: var(--text-muted); }
+:where(html[data-page="studio"]) .svg-ico { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.75; }
+
+/* =====================================================================
+   2. FLOATING GLASS TOP BAR
+   ===================================================================== */
+:where(html[data-page="studio"]) .topbar-wrap {
+  position: sticky; top: 12px; z-index: 40;
+  padding: 12px 18px 0; max-width: 1436px; width: 100%; margin: 0 auto;
+}
+:where(html[data-page="studio"]) .topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 12px 8px 14px; border-radius: 999px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-hairline); box-shadow: var(--shadow-float);
+}
+@media (max-width: 1020px) { :where(html[data-page="studio"]) .topbar { border-radius: 20px; } }
+
+:where(html[data-page="studio"]) .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+:where(html[data-page="studio"]) .brand-mark {
+  width: 34px; height: 34px; border-radius: 11px;
+  background: var(--accent-grad); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.6);
+}
+:where(html[data-page="studio"]) .brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+:where(html[data-page="studio"]) .brand-pill {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+/* Segmented Pill Navigation */
+:where(html[data-page="studio"]) .seg-nav {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px;
+  background: var(--glass-subtle); border: 1px solid var(--border-hairline); border-radius: 999px;
+}
+:where(html[data-page="studio"]) .nav-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: none; background: transparent; color: var(--text-muted);
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 7px 14px; border-radius: 999px; cursor: pointer; transition: all 0.18s ease;
+}
+:where(html[data-page="studio"]) .nav-tab:hover { color: var(--text-primary); background: var(--glass-hover); }
+:where(html[data-page="studio"]) .nav-tab.active {
+  background: var(--accent-grad); color: #fff;
+  box-shadow: 0 6px 18px -6px rgba(99, 102, 241, 0.65);
+}
+
+/* =====================================================================
+   3. BENTO GLASS CARDS, WORKSPACE & STICKY PREVIEW
+   ===================================================================== */
+:where(html[data-page="studio"]) main.shell { padding-top: 18px; padding-bottom: 36px; flex: 1; }
+:where(html[data-page="studio"]) .workspace { display: grid; grid-template-columns: 390px minmax(0, 1fr); gap: 18px; align-items: start; }
+:where(html[data-page="studio"]) .sticky-stage-col { position: sticky; top: 86px; }
+@media (max-width: 1040px) {
+  :where(html[data-page="studio"]) .workspace { grid-template-columns: 1fr; }
+  :where(html[data-page="studio"]) .sticky-stage-col { position: static; }
+}
+:where(html[data-page="studio"]) .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+:where(html[data-page="studio"]) .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 560px) { :where(html[data-page="studio"]) .grid-2, :where(html[data-page="studio"]) .grid-3 { grid-template-columns: 1fr; } }
+
+:where(html[data-page="studio"]) .bento-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-hairline); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glass); padding: 16px;
+}
+:where(html[data-page="studio"]) .sub-panel {
+  background: var(--glass-subtle); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md); padding: 12px;
+}
+:where(html[data-page="studio"]) .sec-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 12px;
+}
+:where(html[data-page="studio"]) .sec-title {
+  margin: 0; font-size: 13.5px; font-weight: 700; letter-spacing: -0.01em;
+  display: flex; align-items: center; gap: 8px;
+}
+:where(html[data-page="studio"]) .sec-num {
+  font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums;
+  padding: 2px 7px; border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+}
+
+/* =====================================================================
+   4. PRECISION CONTROLS: BUTTONS, SLIDERS, SWITCHES, PILLS
+   ===================================================================== */
+:where(html[data-page="studio"]) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 8px 13px; border-radius: 11px;
+  border: 1px solid var(--border-strong); background: var(--glass-strong); color: var(--text-primary);
+  cursor: pointer; text-decoration: none; transition: all 0.16s ease; white-space: nowrap;
+}
+:where(html[data-page="studio"]) .btn:hover:not(:disabled) { border-color: var(--accent); transform: translateY(-1px); }
+:where(html[data-page="studio"]) .btn:disabled { opacity: 0.42; cursor: not-allowed; }
+:where(html[data-page="studio"]) .btn-pill { border-radius: 999px; }
+:where(html[data-page="studio"]) .btn-sm { padding: 6px 11px; font-size: 11.5px; border-radius: 9px; }
+:where(html[data-page="studio"]) .btn-icon { width: 34px; height: 34px; padding: 0; border-radius: 999px; }
+:where(html[data-page="studio"]) .btn-primary {
+  background: var(--accent-grad); color: #fff; border-color: transparent;
+  box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.7);
+}
+:where(html[data-page="studio"]) .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+:where(html[data-page="studio"]) .btn-success { background: var(--success); color: #fff; border-color: transparent; }
+:where(html[data-page="studio"]) .btn-ghost { background: transparent; border-color: var(--border-hairline); }
+:where(html[data-page="studio"]) .btn.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+:where(html[data-page="studio"]) .lbl { display: block; font-size: 11.5px; font-weight: 600; color: var(--text-muted); margin-bottom: 5px; }
+:where(html[data-page="studio"]) .inp, :where(html[data-page="studio"]) select.inp {
+  width: 100%; font-family: inherit; font-size: 12.5px; color: var(--text-primary);
+  background: var(--glass-strong); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 8px 10px; outline: none; transition: border-color 0.15s, box-shadow 0.15s;
+}
+:where(html[data-page="studio"]) .inp:focus { border-color: var(--accent); box-shadow: var(--accent-glow); }
+:where(html[data-page="studio"]) input[type="color"].inp-color {
+  width: 38px; height: 34px; padding: 3px; border-radius: 9px;
+  border: 1px solid var(--border-strong); background: var(--glass-strong); cursor: pointer;
+}
+
+/* Precision Range Slider with Value Pill */
+:where(html[data-page="studio"]) .slider-row { display: flex; flex-direction: column; gap: 5px; }
+:where(html[data-page="studio"]) .slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
+:where(html[data-page="studio"]) .val-pill {
+  font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
+  padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+}
+:where(html[data-page="studio"]) input[type="range"] {
+  -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+  border-radius: 999px; background: var(--border-strong); outline: none; cursor: pointer;
+}
+:where(html[data-page="studio"]) input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none; appearance: none; width: 16px; height: 16px;
+  border-radius: 999px; background: #fff; border: 2.5px solid var(--accent);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55); transition: transform 0.12s ease;
+}
+:where(html[data-page="studio"]) input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+
+/* Sleek Toggle Switch */
+:where(html[data-page="studio"]) .switch-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  font-size: 12.5px; color: var(--text-secondary); cursor: pointer; user-select: none;
+}
+:where(html[data-page="studio"]) .switch-row input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none; width: 36px; height: 20px; flex-shrink: 0;
+  border-radius: 999px; background: var(--border-strong); position: relative; cursor: pointer;
+  transition: background 0.18s ease;
+}
+:where(html[data-page="studio"]) .switch-row input[type="checkbox"]::after {
+  content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px;
+  border-radius: 999px; background: #fff; transition: transform 0.18s ease;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.28);
+}
+:where(html[data-page="studio"]) .switch-row input[type="checkbox"]:checked { background: var(--accent); }
+:where(html[data-page="studio"]) .switch-row input[type="checkbox"]:checked::after { transform: translateX(16px); }
+
+/* Segmented Radio Pills */
+:where(html[data-page="studio"]) .seg-pills {
+  display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 3px;
+  background: var(--glass-subtle); border: 1px solid var(--border-hairline); border-radius: 11px;
+}
+:where(html[data-page="studio"]) .seg-pill-btn {
+  border: none; background: transparent; color: var(--text-muted);
+  font-family: inherit; font-size: 11.5px; font-weight: 600;
+  padding: 5px 10px; border-radius: 8px; cursor: pointer; transition: all 0.15s ease;
+}
+:where(html[data-page="studio"]) .seg-pill-btn.active { background: var(--accent); color: #fff; }
+
+/* 9-Position Interactive Watermark Mini Grid */
+:where(html[data-page="studio"]) .pos-grid { display: grid; grid-template-columns: repeat(3, 28px); gap: 4px; }
+:where(html[data-page="studio"]) .pos-cell {
+  width: 28px; height: 24px; border-radius: 6px; border: 1px solid var(--border-strong);
+  background: var(--glass-strong); cursor: pointer; display: flex; align-items: center; justify-content: center;
+  transition: all 0.14s ease;
+}
+:where(html[data-page="studio"]) .pos-cell::after { content: ""; width: 5px; height: 5px; border-radius: 999px; background: var(--text-muted); }
+:where(html[data-page="studio"]) .pos-cell.active { background: var(--accent); border-color: var(--accent); }
+:where(html[data-page="studio"]) .pos-cell.active::after { background: #fff; }
+
+:where(html[data-page="studio"]) .badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
+  border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+:where(html[data-page="studio"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
+:where(html[data-page="studio"]) .badge-ok { background: var(--success-soft); color: var(--success); }
+:where(html[data-page="studio"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
+:where(html[data-page="studio"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
+
+/* =====================================================================
+   5. REDESIGNED DRAG & DROP ZONES + MAX-SIZE HINT PILL (ALL 7)
+   ===================================================================== */
+:where(html[data-page="studio"]) .drop-block { margin-bottom: 12px; }
+:where(html[data-page="studio"]) .dropzone {
+  position: relative; border: 1.5px dashed var(--border-strong); border-radius: 16px;
+  padding: 18px 14px; text-align: center; cursor: pointer;
+  background: var(--glass-subtle); transition: all 0.18s ease; user-select: none;
+}
+:where(html[data-page="studio"]) .dropzone.compact { padding: 13px 12px; border-radius: 14px; }
+:where(html[data-page="studio"]) .dropzone:hover { border-color: var(--accent); background: var(--accent-soft); }
+:where(html[data-page="studio"]) .dropzone.dragover {
+  border-color: var(--accent-2); background: var(--accent-soft);
+  box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.24), 0 0 28px rgba(6, 182, 212, 0.26);
+  transform: scale(1.008);
+}
+:where(html[data-page="studio"]) .drop-ico-badge {
+  width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px;
+  background: var(--accent-soft); color: var(--accent);
+  display: flex; align-items: center; justify-content: center;
+}
+:where(html[data-page="studio"]) .dropzone.compact .drop-ico-badge { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; }
+:where(html[data-page="studio"]) .drop-title { display: block; font-size: 13px; font-weight: 700; color: var(--text-primary); }
+:where(html[data-page="studio"]) .drop-sub { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+:where(html[data-page="studio"]) .drop-hint-pill {
+  display: flex; align-items: flex-start; gap: 7px;
+  margin-top: 7px; padding: 6px 10px; border-radius: 10px;
+  background: var(--glass-strong); border: 1px solid var(--border-hairline);
+  font-size: 11.5px; color: var(--text-muted); line-height: 1.45;
+}
+:where(html[data-page="studio"]) .drop-hint-pill svg { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+/* Progress Bar */
+:where(html[data-page="studio"]) .progress-track { height: 7px; border-radius: 999px; background: var(--glass-subtle); overflow: hidden; border: 1px solid var(--border-hairline); }
+:where(html[data-page="studio"]) .progress-fill { height: 100%; width: 0%; background: var(--accent-grad); transition: width 0.14s ease; }
+
+/* Tab 1 Item Cards */
+:where(html[data-page="studio"]) .item-card {
+  display: grid; grid-template-columns: 60px minmax(0, 1fr) auto; gap: 12px; align-items: center;
+  padding: 10px; border-radius: 14px; background: var(--glass-strong); border: 1px solid var(--border-hairline);
+}
+:where(html[data-page="studio"]) .item-thumb { width: 60px; height: 60px; border-radius: 10px; object-fit: cover; background: var(--glass-subtle); }
+
+/* Canvas Stage & Backdrops */
+:where(html[data-page="studio"]) .stage {
+  position: relative; min-height: 380px; max-height: 68vh; border-radius: 16px;
+  border: 1px solid var(--border-hairline); overflow: auto; padding: 14px;
+  display: flex; align-items: center; justify-content: center; background: var(--glass-subtle);
+}
+:where(html[data-page="studio"]) .stage canvas { max-width: 100%; max-height: 62vh; height: auto; border-radius: 8px; display: block; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22); }
+/* drawing surfaces: a finger drag must draw, not scroll the page (#bCanvas switches this per tool in JS) */
+:where(html[data-page="studio"]) #editCanvas, :where(html[data-page="studio"]) #mCanvas { touch-action: none; }
+:where(html[data-page="studio"]) .bg-checker {
+  background-image: linear-gradient(45deg, #cbd5e1 25%, transparent 25%),
+    linear-gradient(-45deg, #cbd5e1 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, #cbd5e1 75%),
+    linear-gradient(-45deg, transparent 75%, #cbd5e1 75%);
+  background-size: 16px 16px; background-position: 0 0, 0 8px, 8px -8px, -8px 0; background-color: #f8fafc;
+}
+:where(html[data-page="studio"]) .bg-white { background: #ffffff !important; }
+:where(html[data-page="studio"]) .bg-dark { background: #0f172a !important; }
+:where(html[data-page="studio"]) .bg-paper { background: #fef3c7 !important; }
+
+/* Effect Grid */
+:where(html[data-page="studio"]) .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
+:where(html[data-page="studio"]) .fx-card {
+  border: 1px solid var(--border-hairline); border-radius: 11px; padding: 6px; text-align: center;
+  background: var(--glass-strong); cursor: pointer; transition: all 0.14s ease;
+}
+:where(html[data-page="studio"]) .fx-card:hover { border-color: var(--accent); }
+:where(html[data-page="studio"]) .fx-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--accent-glow); }
+:where(html[data-page="studio"]) .fx-card img { width: 100%; height: 48px; object-fit: cover; border-radius: 7px; display: block; margin-bottom: 4px; background: var(--glass-subtle); }
+:where(html[data-page="studio"]) .fx-card span { display: block; font-size: 11px; font-weight: 600; line-height: 1.25; }
+
+/* Modals (z-index 1050+) */
+:where(html[data-page="studio"]) .modal-backdrop {
+  position: fixed; inset: 0; z-index: 1050;
+  background: rgba(7, 10, 16, 0.72); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  display: flex; align-items: center; justify-content: center; padding: 16px;
+}
+:where(html[data-page="studio"]) .modal-box {
+  width: 100%; max-width: 900px; max-height: 90vh; overflow-y: auto;
+  background: var(--glass-strong); border: 1px solid var(--border-strong);
+  border-radius: 22px; padding: 20px; box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
+}
+
+/* Floating Glass Pill Toasts */
+:where(html[data-page="studio"]) #toastWrap {
+  position: fixed; bottom: 18px; right: 18px; z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none; max-width: 380px;
+}
+:where(html[data-page="studio"]) .toast-pill {
+  padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: rgba(15, 23, 42, 0.92); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(16px); box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+:where(html[data-page="studio"]) .toast-pill.warn { background: rgba(180, 83, 9, 0.94); border-color: rgba(251, 191, 36, 0.4); }
+
+:where(html[data-page="studio"]) footer {
+  border-top: 1px solid var(--border-hairline); padding: 16px; text-align: center;
+  font-size: 12.5px; color: var(--text-muted); margin-top: auto;
+}
+:where(html[data-page="studio"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+:where(html[data-page="studio"]) footer a:hover { text-decoration: underline; }
+
+/* ======================================================================
+   HƯỚNG DẪN SỬ DỤNG — huong-dan-su-dung.html (data-page="guide")
+   ====================================================================== */
+
+/* =====================================================================
+   1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
+   Đồng bộ hoàn toàn với studio-xu-ly-anh-pro.html (key: studio_img_theme)
+   ===================================================================== */
+:root:where([data-page="guide"]) {
+  --bg-canvas: #070a10;
+  --bg-grad-a: #0b1120;
+  --bg-grad-b: #090d16;
+  --glass-bg: rgba(17, 23, 36, 0.72);
+  --glass-strong: rgba(20, 27, 42, 0.90);
+  --glass-subtle: rgba(30, 41, 59, 0.52);
+  --glass-hover: rgba(30, 41, 59, 0.74);
+  --border-hairline: rgba(255, 255, 255, 0.09);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+  --shadow-glass: 0 20px 44px -16px rgba(0, 0, 0, 0.65), var(--specular);
+  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.55), var(--specular);
+  --text-primary: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --accent: #6366f1;
+  --accent-2: #06b6d4;
+  --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
+  --accent-soft: rgba(99, 102, 241, 0.18);
+  --accent-glow: 0 0 0 3px rgba(99, 102, 241, 0.28);
+  --success: #10b981;
+  --success-soft: rgba(16, 185, 129, 0.16);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.16);
+  --danger: #f43f5e;
+  --danger-soft: rgba(244, 63, 94, 0.16);
+  --orb-alpha: 0.16;
+  --radius-xl: 22px;
+  --radius-lg: 16px;
+  --radius-md: 12px;
+  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+[data-theme="light"]:where([data-page="guide"]) {
+  --bg-canvas: #f1f5fb;
+  --bg-grad-a: #e8effc;
+  --bg-grad-b: #f4f7fc;
+  --glass-bg: rgba(255, 255, 255, 0.82);
+  --glass-strong: rgba(255, 255, 255, 0.94);
+  --glass-subtle: rgba(241, 245, 249, 0.86);
+  --glass-hover: rgba(226, 232, 240, 0.72);
+  --border-hairline: rgba(15, 23, 42, 0.08);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-glass: 0 14px 36px -14px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06), var(--specular);
+  --shadow-float: 0 12px 30px -10px rgba(15, 23, 42, 0.14), var(--specular);
+  --text-primary: #0f172a;
+  --text-secondary: #334155;
+  --text-muted: #475569;
+  --accent: #4f46e5;
+  --accent-2: #0891b2;
+  --accent-grad: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
+  --accent-soft: rgba(79, 70, 229, 0.11);
+  --accent-glow: 0 0 0 3px rgba(79, 70, 229, 0.20);
+  --success: #059669;
+  --success-soft: rgba(5, 150, 105, 0.13);
+  --warn: #d97706;
+  --warn-soft: rgba(217, 119, 6, 0.14);
+  --danger: #e11d48;
+  --danger-soft: rgba(225, 29, 72, 0.12);
+  --orb-alpha: 0.22;
+}
+
+:where(html[data-page="guide"]), :where(html[data-page="guide"]) *, :where(html[data-page="guide"])::before, :where(html[data-page="guide"]) *::before, :where(html[data-page="guide"])::after, :where(html[data-page="guide"]) *::after { box-sizing: border-box; }
+html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 92px; }
+:where(html[data-page="guide"]) body {
+  margin: 0; padding: 0; min-height: 100vh;
+  font-family: var(--font-sans); color: var(--text-primary); background: var(--bg-canvas);
+  line-height: 1.58; -webkit-font-smoothing: antialiased; overflow-x: hidden;
+  display: flex; flex-direction: column;
+}
+
+/* Ambient Mesh Gradient Orbs */
+:where(html[data-page="guide"]) .ambient-mesh {
+  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(circle at 12% 8%, var(--bg-grad-a), transparent 55%),
+              radial-gradient(circle at 88% 90%, var(--bg-grad-b), transparent 55%),
+              var(--bg-canvas);
+}
+:where(html[data-page="guide"]) .mesh-orb {
+  position: absolute; border-radius: 9999px; filter: blur(110px); opacity: var(--orb-alpha);
+  animation: drift 26s ease-in-out infinite alternate;
+}
+:where(html[data-page="guide"]) .mesh-orb.o1 { width: 480px; height: 480px; background: #6366f1; top: -180px; left: -140px; }
+:where(html[data-page="guide"]) .mesh-orb.o2 { width: 440px; height: 440px; background: #06b6d4; bottom: -160px; right: -120px; animation-delay: -9s; }
+:where(html[data-page="guide"]) .mesh-orb.o3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 52%; animation-delay: -16s; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(24px, -20px) scale(1.06); } }
+
+/* Utilities */
+:where(html[data-page="guide"]) .shell { max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 18px; }
+:where(html[data-page="guide"]) .hidden { display: none !important; }
+:where(html[data-page="guide"]) .tabular { font-variant-numeric: tabular-nums; }
+:where(html[data-page="guide"]) .mono { font-family: var(--font-mono); }
+:where(html[data-page="guide"]) .flex { display: flex; }
+:where(html[data-page="guide"]) .flex-col { flex-direction: column; }
+:where(html[data-page="guide"]) .flex-wrap { flex-wrap: wrap; }
+:where(html[data-page="guide"]) .items-center { align-items: center; }
+:where(html[data-page="guide"]) .justify-between { justify-content: space-between; }
+:where(html[data-page="guide"]) .gap-1 { gap: 6px; }
+:where(html[data-page="guide"]) .gap-2 { gap: 10px; }
+:where(html[data-page="guide"]) .gap-3 { gap: 14px; }
+:where(html[data-page="guide"]) .mt-2 { margin-top: 8px; }
+:where(html[data-page="guide"]) .mt-3 { margin-top: 14px; }
+:where(html[data-page="guide"]) .mb-2 { margin-bottom: 8px; }
+:where(html[data-page="guide"]) .mb-3 { margin-bottom: 14px; }
+:where(html[data-page="guide"]) .text-xs { font-size: 12px; }
+:where(html[data-page="guide"]) .text-sm { font-size: 13.5px; }
+:where(html[data-page="guide"]) .text-muted { color: var(--text-muted); }
+:where(html[data-page="guide"]) .svg-ico { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.8; }
+
+/* =====================================================================
+   2. FLOATING GLASS HEADER
+   ===================================================================== */
+:where(html[data-page="guide"]) .topbar-wrap {
+  position: sticky; top: 12px; z-index: 50;
+  padding: 12px 18px 0; max-width: 1356px; width: 100%; margin: 0 auto;
+}
+:where(html[data-page="guide"]) .topbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  padding: 8px 12px 8px 14px; border-radius: 999px;
+  background: var(--glass-strong);
+  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid var(--border-hairline); box-shadow: var(--shadow-float);
+}
+@media (max-width: 980px) { :where(html[data-page="guide"]) .topbar { border-radius: 20px; } }
+
+:where(html[data-page="guide"]) .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+:where(html[data-page="guide"]) .brand-mark {
+  width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
+  background: var(--accent-grad); color: #fff;
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.6);
+}
+:where(html[data-page="guide"]) .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+:where(html[data-page="guide"]) .brand-sub {
+  font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* Live Search */
+:where(html[data-page="guide"]) .search-wrap { position: relative; flex: 1; max-width: 380px; min-width: 210px; display: flex; align-items: center; }
+:where(html[data-page="guide"]) .search-ico { position: absolute; left: 12px; color: var(--text-muted); pointer-events: none; display: flex; }
+:where(html[data-page="guide"]) .search-input {
+  width: 100%; font-family: inherit; font-size: 13px; color: var(--text-primary);
+  background: var(--glass-subtle); border: 1px solid var(--border-strong);
+  border-radius: 999px; padding: 8px 76px 8px 36px; outline: none; transition: all 0.16s ease;
+}
+:where(html[data-page="guide"]) .search-input:focus { background: var(--glass-strong); border-color: var(--accent); box-shadow: var(--accent-glow); }
+:where(html[data-page="guide"]) .search-meta { position: absolute; right: 10px; display: flex; align-items: center; gap: 6px; }
+:where(html[data-page="guide"]) .search-count { font-size: 11px; font-weight: 700; color: var(--accent); }
+:where(html[data-page="guide"]) .search-clear {
+  border: none; background: var(--border-strong); color: var(--text-primary);
+  width: 20px; height: 20px; border-radius: 999px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; font-size: 13px;
+}
+:where(html[data-page="guide"]) .search-clear:hover { background: var(--danger); color: #fff; }
+
+/* Buttons & Badges */
+:where(html[data-page="guide"]) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-family: inherit; font-size: 12.5px; font-weight: 600;
+  padding: 7px 13px; border-radius: 999px;
+  border: 1px solid var(--border-strong); background: var(--glass-strong); color: var(--text-primary);
+  cursor: pointer; text-decoration: none; transition: all 0.16s ease; white-space: nowrap;
+}
+:where(html[data-page="guide"]) .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+:where(html[data-page="guide"]) .btn-icon { width: 34px; height: 34px; padding: 0; }
+:where(html[data-page="guide"]) .btn-sm { padding: 5px 11px; font-size: 11.5px; }
+:where(html[data-page="guide"]) .btn-primary {
+  background: var(--accent-grad); color: #fff; border-color: transparent;
+  box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.7);
+}
+:where(html[data-page="guide"]) .btn-primary:hover { filter: brightness(1.08); color: #fff; }
+
+:where(html[data-page="guide"]) .badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
+}
+:where(html[data-page="guide"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
+:where(html[data-page="guide"]) .badge-ok { background: var(--success-soft); color: var(--success); }
+:where(html[data-page="guide"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
+:where(html[data-page="guide"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
+
+:where(html[data-page="guide"]) kbd {
+  display: inline-block; padding: 2px 7px; font-size: 11.5px; font-family: var(--font-mono);
+  font-weight: 600; color: var(--text-primary); background: var(--glass-strong);
+  border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: 6px;
+}
+:where(html[data-page="guide"]) code {
+  font-family: var(--font-mono); font-size: 12.5px;
+  padding: 1px 6px; border-radius: 6px; background: var(--glass-subtle);
+  border: 1px solid var(--border-hairline); color: var(--accent);
+}
+
+/* =====================================================================
+   3. HERO, SCENARIO CARDS & 2-COLUMN LAYOUT
+   ===================================================================== */
+:where(html[data-page="guide"]) .hero { padding: 24px 0 18px; }
+:where(html[data-page="guide"]) .hero-head { text-align: center; max-width: 780px; margin: 0 auto 18px; }
+:where(html[data-page="guide"]) .hero-head h1 { margin: 0 0 6px; font-size: clamp(22px, 3vw, 29px); letter-spacing: -0.02em; }
+:where(html[data-page="guide"]) .hero-head p { margin: 0; color: var(--text-muted); font-size: 14px; }
+
+:where(html[data-page="guide"]) .scenario-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+@media (max-width: 900px) { :where(html[data-page="guide"]) .scenario-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { :where(html[data-page="guide"]) .scenario-grid { grid-template-columns: 1fr; } }
+
+:where(html[data-page="guide"]) .scenario-card {
+  text-align: left; font-family: inherit; color: var(--text-primary);
+  background: var(--glass-bg); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+  border: 1px solid var(--border-hairline); border-radius: 16px; padding: 14px 15px;
+  cursor: pointer; transition: all 0.18s ease; display: flex; gap: 12px; align-items: flex-start;
+  box-shadow: var(--shadow-glass);
+}
+:where(html[data-page="guide"]) .scenario-card:hover { border-color: var(--accent); transform: translateY(-2px); background: var(--glass-strong); }
+:where(html[data-page="guide"]) .sc-ico {
+  width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+:where(html[data-page="guide"]) .scenario-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+:where(html[data-page="guide"]) .scenario-card span { display: block; font-size: 12px; color: var(--text-muted); }
+
+/* Mobile Horizontal TOC */
+:where(html[data-page="guide"]) .mobile-toc { display: none; gap: 6px; overflow-x: auto; padding: 6px 0 14px; scrollbar-width: none; }
+:where(html[data-page="guide"]) .mobile-toc::-webkit-scrollbar { display: none; }
+:where(html[data-page="guide"]) .toc-pill {
+  padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+  background: var(--glass-bg); border: 1px solid var(--border-hairline); color: var(--text-muted);
+  text-decoration: none; white-space: nowrap; transition: all 0.15s ease;
+}
+:where(html[data-page="guide"]) .toc-pill.active, :where(html[data-page="guide"]) .toc-pill:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+/* 2-Column Main */
+:where(html[data-page="guide"]) .doc-layout { display: grid; grid-template-columns: 264px minmax(0, 1fr); gap: 20px; align-items: start; padding-bottom: 44px; }
+:where(html[data-page="guide"]) .sidebar { position: sticky; top: 88px; }
+:where(html[data-page="guide"]) .toc-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+:where(html[data-page="guide"]) .toc-link {
+  display: flex; align-items: center; gap: 9px; padding: 9px 11px;
+  border-radius: 11px; font-size: 12.8px; font-weight: 600; color: var(--text-muted);
+  text-decoration: none; transition: all 0.15s ease; border: 1px solid transparent;
+}
+:where(html[data-page="guide"]) .toc-link:hover { background: var(--glass-subtle); color: var(--text-primary); }
+:where(html[data-page="guide"]) .toc-link.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(99, 102, 241, 0.25); }
+:where(html[data-page="guide"]) .toc-num {
+  width: 21px; height: 21px; border-radius: 7px; font-size: 11px; font-variant-numeric: tabular-nums;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--glass-strong); border: 1px solid var(--border-hairline); flex-shrink: 0;
+}
+:where(html[data-page="guide"]) .toc-link.active .toc-num { background: var(--accent); color: #fff; border-color: var(--accent); }
+
+@media (max-width: 960px) {
+  :where(html[data-page="guide"]) .doc-layout { grid-template-columns: minmax(0, 1fr); } /* minmax: wide tables/code scroll inside instead of widening the page */
+  :where(html[data-page="guide"]) .sidebar { display: none; }
+  :where(html[data-page="guide"]) .mobile-toc { display: flex; }
+}
+
+/* Bento Cards & Sections */
+:where(html[data-page="guide"]) .bento-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(20px) saturate(150%); -webkit-backdrop-filter: blur(20px) saturate(150%);
+  border: 1px solid var(--border-hairline); border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-glass); padding: 20px;
+}
+:where(html[data-page="guide"]) .sub-card {
+  background: var(--glass-strong); border: 1px solid var(--border-hairline);
+  border-radius: var(--radius-md); padding: 14px 15px;
+}
+:where(html[data-page="guide"]) .sub-card h4 { margin: 0 0 6px; font-size: 13.8px; font-weight: 700; }
+:where(html[data-page="guide"]) .sub-card p { margin: 0; font-size: 12.8px; color: var(--text-muted); }
+
+:where(html[data-page="guide"]) .doc-content { display: flex; flex-direction: column; gap: 18px; }
+:where(html[data-page="guide"]) .doc-section { transition: box-shadow 0.3s ease, border-color 0.3s ease; }
+:where(html[data-page="guide"]) .doc-section.highlight-pulse { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-glass); }
+:where(html[data-page="guide"]) .sec-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 10px; flex-wrap: wrap; margin-bottom: 14px;
+  padding-bottom: 12px; border-bottom: 1px solid var(--border-hairline);
+}
+:where(html[data-page="guide"]) .sec-title { margin: 0; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 10px; letter-spacing: -0.01em; }
+:where(html[data-page="guide"]) .sec-ico {
+  width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+:where(html[data-page="guide"]) .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+:where(html[data-page="guide"]) .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+:where(html[data-page="guide"]) .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+@media (max-width: 780px) { :where(html[data-page="guide"]) .grid-2, :where(html[data-page="guide"]) .grid-3, :where(html[data-page="guide"]) .grid-4 { grid-template-columns: minmax(0, 1fr); } }
+
+:where(html[data-page="guide"]) .clean-list { margin: 8px 0 0; padding-left: 18px; display: flex; flex-direction: column; gap: 7px; font-size: 13.3px; color: var(--text-secondary); }
+:where(html[data-page="guide"]) .clean-list strong { color: var(--text-primary); }
+
+/* Tables */
+:where(html[data-page="guide"]) .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border-hairline); }
+:where(html[data-page="guide"]) table { width: 100%; border-collapse: collapse; font-size: 12.8px; background: var(--glass-strong); }
+:where(html[data-page="guide"]) th, :where(html[data-page="guide"]) td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-hairline); }
+:where(html[data-page="guide"]) th { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.03em; color: var(--text-muted); background: var(--glass-subtle); }
+:where(html[data-page="guide"]) tr:last-child td { border-bottom: none; }
+
+/* Interactive Rename Widget */
+:where(html[data-page="guide"]) .widget-box {
+  margin-top: 16px; padding: 16px; border-radius: 14px;
+  background: var(--glass-subtle); border: 1px dashed var(--accent);
+}
+:where(html[data-page="guide"]) .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
+:where(html[data-page="guide"]) .var-chip {
+  border: 1px solid var(--border-strong); background: var(--glass-strong); color: var(--accent);
+  font-family: var(--font-mono); font-size: 12px; font-weight: 700;
+  padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.14s ease;
+}
+:where(html[data-page="guide"]) .var-chip:hover { background: var(--accent); color: #fff; border-color: var(--accent); }
+:where(html[data-page="guide"]) .w-inp {
+  width: 100%; font-family: inherit; font-size: 12.8px; color: var(--text-primary);
+  background: var(--glass-strong); border: 1px solid var(--border-strong);
+  border-radius: 10px; padding: 8px 10px; outline: none;
+}
+:where(html[data-page="guide"]) .w-inp:focus { border-color: var(--accent); box-shadow: var(--accent-glow); }
+:where(html[data-page="guide"]) .preview-out {
+  margin-top: 10px; padding: 10px 14px; border-radius: 10px;
+  background: var(--glass-strong); border: 1px solid var(--border-hairline);
+  display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+}
+
+/* Interactive Sub-tabs (Tab 3 Modes) */
+:where(html[data-page="guide"]) .pill-tabs {
+  display: flex; flex-wrap: wrap; gap: 5px; padding: 4px;
+  background: var(--glass-subtle); border: 1px solid var(--border-hairline);
+  border-radius: 13px; margin-bottom: 12px;
+}
+:where(html[data-page="guide"]) .ptab-btn {
+  border: none; background: transparent; color: var(--text-muted);
+  font-family: inherit; font-size: 12.3px; font-weight: 600;
+  padding: 7px 12px; border-radius: 9px; cursor: pointer; transition: all 0.15s ease;
+}
+:where(html[data-page="guide"]) .ptab-btn:hover { color: var(--text-primary); }
+:where(html[data-page="guide"]) .ptab-btn.active { background: var(--accent); color: #fff; }
+:where(html[data-page="guide"]) .ptab-panel { display: none; }
+:where(html[data-page="guide"]) .ptab-panel.active { display: block; }
+
+/* Highlight Callout */
+:where(html[data-page="guide"]) .callout-box {
+  margin-top: 14px; padding: 15px 16px; border-radius: 14px;
+  background: linear-gradient(135deg, rgba(99, 102, 241, 0.12), rgba(6, 182, 212, 0.10));
+  border: 1px solid rgba(99, 102, 241, 0.32);
+}
+
+/* Code Box + Copy Button */
+:where(html[data-page="guide"]) .code-box {
+  margin-top: 8px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; border-radius: 10px; background: var(--glass-subtle);
+  border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12.5px;
+}
+:where(html[data-page="guide"]) .code-box code { background: transparent; border: none; padding: 0; color: var(--text-primary); }
+
+/* Folder Tree */
+:where(html[data-page="guide"]) .tree-box {
+  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
+  padding: 12px 14px; border-radius: 12px; background: var(--glass-strong);
+  border: 1px solid var(--border-hairline); color: var(--text-secondary);
+  white-space: pre; overflow-x: auto;
+}
+
+/* FAQ Accordion */
+:where(html[data-page="guide"]) .faq-list { display: flex; flex-direction: column; gap: 10px; }
+:where(html[data-page="guide"]) .faq-item { border: 1px solid var(--border-hairline); border-radius: 14px; background: var(--glass-strong); overflow: hidden; }
+:where(html[data-page="guide"]) .faq-q {
+  width: 100%; text-align: left; font-family: inherit; font-size: 13.5px; font-weight: 700;
+  color: var(--text-primary); background: transparent; border: none; padding: 13px 16px;
+  cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+}
+:where(html[data-page="guide"]) .faq-q:hover { color: var(--accent); }
+:where(html[data-page="guide"]) .faq-chevron { transition: transform 0.2s ease; flex-shrink: 0; }
+:where(html[data-page="guide"]) .faq-item.open .faq-chevron { transform: rotate(180deg); }
+:where(html[data-page="guide"]) .faq-a {
+  display: none; padding: 12px 16px 14px; font-size: 13px; color: var(--text-secondary);
+  border-top: 1px solid var(--border-hairline);
+}
+:where(html[data-page="guide"]) .faq-item.open .faq-a { display: block; }
+
+:where(html[data-page="guide"]) #noSearchResult {
+  text-align: center; padding: 36px 20px; border-radius: var(--radius-xl);
+  border: 1px dashed var(--border-strong); background: var(--glass-bg);
+}
+
+/* Floating Glass Pill Toast */
+:where(html[data-page="guide"]) #toastWrap {
+  position: fixed; bottom: 18px; right: 18px; z-index: 2000;
+  display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+}
+:where(html[data-page="guide"]) .toast-pill {
+  padding: 10px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+  background: rgba(15, 23, 42, 0.94); color: #f8fafc; border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
+}
+
+:where(html[data-page="guide"]) footer {
+  border-top: 1px solid var(--border-hairline); padding: 16px; text-align: center;
+  font-size: 12.5px; color: var(--text-muted); margin-top: auto;
+}
+:where(html[data-page="guide"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+:where(html[data-page="guide"]) footer a:hover { text-decoration: underline; }
+
+/* =====================================================================
+   4. @MEDIA PRINT — CLEAN WHITE PDF EXPORT
+   ===================================================================== */
+@media print {
+  :root:where([data-page="guide"]), [data-theme="light"]:where([data-page="guide"]), [data-theme="dark"]:where([data-page="guide"]) {
+    --bg-canvas: #ffffff !important;
+    --glass-bg: #ffffff !important;
+    --glass-strong: #ffffff !important;
+    --glass-subtle: #f8fafc !important;
+    --border-hairline: #cbd5e1 !important;
+    --border-strong: #94a3b8 !important;
+    --text-primary: #0f172a !important;
+    --text-secondary: #1e293b !important;
+    --text-muted: #475569 !important;
+    --accent: #3730a3 !important;
+  }
+  :where(html[data-page="guide"]) body { background: #fff !important; color: #0f172a !important; }
+  :where(html[data-page="guide"]) .ambient-mesh, :where(html[data-page="guide"]) .topbar-wrap, :where(html[data-page="guide"]) .sidebar, :where(html[data-page="guide"]) .mobile-toc, :where(html[data-page="guide"]) .scenario-grid, :where(html[data-page="guide"]) .btn, :where(html[data-page="guide"]) #toastWrap { display: none !important; }
+  :where(html[data-page="guide"]) .doc-layout { display: block !important; }
+  :where(html[data-page="guide"]) .bento-card, :where(html[data-page="guide"]) .sub-card, :where(html[data-page="guide"]) .faq-item {
+    box-shadow: none !important; backdrop-filter: none !important;
+    break-inside: avoid; page-break-inside: avoid; margin-bottom: 14px;
+  }
+  :where(html[data-page="guide"]) .faq-a, :where(html[data-page="guide"]) .ptab-panel, :where(html[data-page="guide"]) .doc-section { display: block !important; }
+}

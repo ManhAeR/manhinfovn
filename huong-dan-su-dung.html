@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark" data-page="guide">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hướng dẫn sử dụng — Studio Xử Lý Ảnh Pro</title>
+  <meta name="description" content="Hướng dẫn từng tab của Studio Xử Lý Ảnh Pro: nén ảnh nộp hồ sơ, scan tài liệu, tách chữ ký, che thông tin, ghép PDF A4, ảnh thẻ và xử lý sự cố." />
+  <link rel="canonical" href="https://manh.info.vn/huong-dan-su-dung" />
+  <!-- ảnh & mô tả khi dán link lên Facebook, Zalo, Messenger... (đường dẫn tuyệt đối theo tên miền chính) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/huong-dan-su-dung" />
+  <meta property="og:title" content="Hướng dẫn sử dụng Studio Xử Lý Ảnh Pro" />
+  <meta property="og:description" content="Hướng dẫn từng tab của Studio Xử Lý Ảnh Pro: nén ảnh nộp hồ sơ, scan tài liệu, tách chữ ký, che thông tin, ghép PDF A4, ảnh thẻ và xử lý sự cố." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-studio.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Studio Xử Lý Ảnh Pro — xử lý ảnh 100% trên trình duyệt" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- phông chung cả site (Be Vietnam Pro); mất mạng thì dùng phông hệ thống -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/style.css" />
+  <script src="js/main.js"></script>
+</head>
+<body>
+  <div class="ambient-mesh" aria-hidden="true">
+    <div class="mesh-orb o1"></div>
+    <div class="mesh-orb o2"></div>
+    <div class="mesh-orb o3"></div>
+  </div>
+
+  <!-- FLOATING GLASS HEADER -->
+  <div class="topbar-wrap">
+    <header class="topbar">
+      <a href="index.html" class="brand" title="Về trang chủ MạnhNT">
+        <div class="brand-mark" aria-hidden="true">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">Hướng dẫn sử dụng — Studio Xử Lý Ảnh Pro</div>
+          <span class="brand-sub">Đồng bộ bản Pro · 100% Offline</span>
+        </div>
+      </a>
+
+      <!-- Live Vietnamese Accent-Insensitive Search -->
+      <div class="search-wrap">
+        <span class="search-ico" aria-hidden="true">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        </span>
+        <input id="searchInput" class="search-input" type="text" placeholder="Tìm tính năng, lỗi, phím tắt... (nhấn /)" autocomplete="off" />
+        <div class="search-meta">
+          <span id="searchCount" class="search-count tabular hidden"></span>
+          <button id="searchClear" class="search-clear hidden" title="Xóa tìm kiếm">&times;</button>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="flex flex-wrap items-center gap-1">
+        <button id="themeToggle" class="btn btn-icon" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+          <svg id="icoSun" class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+          <svg id="icoMoon" class="svg-ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+        </button>
+        <button id="printBtn" class="btn btn-sm" title="In hoặc lưu thành PDF">
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v6H6z"/></svg>
+          In / Lưu PDF
+        </button>
+        <a href="studio-xu-ly-anh-pro.html" class="btn btn-primary btn-sm">
+          Mở Công cụ
+          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </header>
+  </div>
+
+  <main id="top" class="shell">
+    <!-- HERO & QUICK SCENARIOS -->
+    <section class="hero">
+      <div class="hero-head">
+        <h1>Tài liệu hướng dẫn Studio Xử Lý Ảnh Toàn Diện — Pro</h1>
+        <p>Chọn nhanh tình huống bên dưới để nhảy tới hướng dẫn chi tiết. Toàn bộ công cụ xử lý <strong>100% cục bộ trên trình duyệt</strong>, đồng bộ hoàn toàn giao diện Sáng/Tối với <code>studio-xu-ly-anh-pro.html</code>.</p>
+      </div>
+
+      <div id="scenarioGrid" class="scenario-grid">
+        <button class="scenario-card" data-target="sec-tab1" data-keywords="nen anh duoi 500kb 1mb dung luong toi da binary search">
+          <div class="sc-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></div>
+          <div><strong>Nén ảnh dưới 500 KB / 1 MB nộp hồ sơ</strong><span>Tab 1 tự dò chất lượng &amp; kích thước bằng Binary Search.</span></div>
+        </button>
+
+        <button class="scenario-card" data-target="sec-tab3" data-keywords="tach chu ky con dau do dan vao word xoa nen phys">
+          <div class="sc-ico" style="background:var(--danger-soft); color:var(--danger);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/></svg></div>
+          <div><strong>Tách chữ ký, con dấu đỏ dán vào Word</strong><span>Tab 3 lọc riêng mực đỏ, khử đốm bụi BFS và ghi chuẩn cm.</span></div>
+        </button>
+
+        <button class="scenario-card" data-target="sec-tab4" data-keywords="che mo khuon mat bien so cccd pixelate blur">
+          <div class="sc-ico" style="background:var(--warn-soft); color:var(--warn);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19M1 1l22 22"/></svg></div>
+          <div><strong>Che mờ khuôn mặt, biển số, CCCD</strong><span>Tab 4A khoanh vùng làm mờ Blur, Pixelate hoặc khối đen.</span></div>
+        </button>
+
+        <button class="scenario-card" data-target="sec-tab2" data-keywords="scan tai lieu giay to xam khu bong do">
+          <div class="sc-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg></div>
+          <div><strong>Scan tài liệu chụp bằng điện thoại</strong><span>Tab 2 khử bóng đổ nền giấy xám, chữ đen sắc nét.</span></div>
+        </button>
+
+        <button class="scenario-card" data-target="sec-tab4" data-keywords="ghep luoi collage xuat pdf a4 offline">
+          <div class="sc-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></div>
+          <div><strong>Ghép lưới ảnh &amp; Xuất PDF khổ A4</strong><span>Tab 4B ghép 2×2, 3×1 hoặc xuất PDF A4 thuần JS 100% offline.</span></div>
+        </button>
+
+        <button class="scenario-card" data-target="sec-tab4" data-keywords="anh the 3x4 4x6 2x3 trang in 10x15 cm 300 dpi">
+          <div class="sc-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg></div>
+          <div><strong>Tạo ảnh thẻ 3×4 / 4×6 &amp; Trang in 10×15</strong><span>Tab 4C căn mặt, đổ nền xanh/trắng và xếp trang in 300 DPI.</span></div>
+        </button>
+      </div>
+    </section>
+
+    <!-- MOBILE HORIZONTAL TOC -->
+    <nav class="mobile-toc" aria-label="Mục lục nhanh">
+      <a class="toc-pill active" href="#sec-overview">1. Tổng quan &amp; Giới hạn</a>
+      <a class="toc-pill" href="#sec-tab1">2. Tab 1: Đổi cỡ &amp; Nén</a>
+      <a class="toc-pill" href="#sec-tab2">3. Tab 2: Hiệu ứng &amp; Scan</a>
+      <a class="toc-pill" href="#sec-tab3">4. Tab 3: Xóa nền &amp; Chữ ký</a>
+      <a class="toc-pill" href="#sec-tab4">5. Tab 4: Văn phòng</a>
+      <a class="toc-pill" href="#sec-selftest">6. Tự kiểm tra (15 bài)</a>
+      <a class="toc-pill" href="#sec-faq">7. Phím tắt, Localhost &amp; FAQ</a>
+    </nav>
+
+    <!-- 2-COLUMN LAYOUT -->
+    <div class="doc-layout">
+      <aside class="sidebar">
+        <div class="bento-card" style="padding: 14px;">
+          <div class="text-xs text-muted" style="font-weight:700; text-transform:uppercase; letter-spacing:0.04em; margin:0 0 8px 6px;">Mục lục hướng dẫn</div>
+          <ul class="toc-list">
+            <li><a class="toc-link active" href="#sec-overview"><span class="toc-num">1</span>Tổng quan &amp; Giới hạn</a></li>
+            <li><a class="toc-link" href="#sec-tab1"><span class="toc-num">2</span>Tab 1: Đổi cỡ &amp; Nén</a></li>
+            <li><a class="toc-link" href="#sec-tab2"><span class="toc-num">3</span>Tab 2: Hiệu ứng &amp; Scan</a></li>
+            <li><a class="toc-link" href="#sec-tab3"><span class="toc-num">4</span>Tab 3: Xóa nền &amp; Chữ ký</a></li>
+            <li><a class="toc-link" href="#sec-tab4"><span class="toc-num">5</span>Tab 4: Tiện ích Văn phòng</a></li>
+            <li><a class="toc-link" href="#sec-selftest"><span class="toc-num">6</span>Tự kiểm tra (15 bài)</a></li>
+            <li><a class="toc-link" href="#sec-faq"><span class="toc-num">7</span>Phím tắt, Localhost &amp; FAQ</a></li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="doc-content">
+        <div id="noSearchResult" class="hidden">
+          <strong>Không tìm thấy mục nào khớp với từ khóa của bạn.</strong>
+          <p class="text-sm text-muted" style="margin:6px 0 0;">Thử tìm các từ ngắn hơn: <em>nén, word, scan, pdf, heic, xóa nền, localhost, phím tắt</em>.</p>
+        </div>
+
+        <!-- ===============================================================
+             MỤC 1: TỔNG QUAN, CẤU TRÚC THƯ MỤC & GIỚI HẠN DUNG LƯỢNG
+             =============================================================== -->
+        <section id="sec-overview" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+              1. Tổng quan, Thiết lập nhanh &amp; Giới hạn dung lượng
+            </h2>
+            <span class="badge badge-ok">100% Client-side Canvas</span>
+          </div>
+
+          <div class="grid-2 mb-3">
+            <div class="sub-card">
+              <h4>Xử lý cục bộ &amp; Bảo mật tuyệt đối</h4>
+              <p>Mọi thao tác chạy trực tiếp trên HTML5 Canvas của trình duyệt, không tải ảnh lên máy chủ nào. Tự động phát hiện và <strong>xóa sạch siêu dữ liệu EXIF/GPS</strong> khi xuất ảnh.</p>
+            </div>
+            <div class="sub-card">
+              <h4>7 vùng kéo thả &amp; Dán Ctrl+V</h4>
+              <p>Hỗ trợ kéo thả trực tiếp ở cả <strong>7 vùng</strong> (Tab 1 chính, Logo đóng dấu, Tab 2, Tab 3, Tab 4A, 4B, 4C), dán <kbd>Ctrl+V</kbd> từ clipboard và tự chặn mở ảnh ngoài trình duyệt khi thả lệch. Muốn đổi ảnh khác, bấm <strong>Xóa ảnh</strong> (Tab 2, 3, 4A, 4C), <strong>Xóa logo</strong> hoặc nút <strong>✕</strong> ở danh sách (Tab 1, 4B).</p>
+            </div>
+          </div>
+
+          <div class="sub-card mb-3">
+            <h4>Cấu trúc thư mục chuẩn (Liên kết 2 chiều)</h4>
+            <p class="mb-2">Giữ các file trong cùng một thư mục như sơ đồ dưới để nút <strong>Hướng dẫn</strong> và nút <strong>Mở Công cụ</strong> liên kết trực tiếp, đồng thời đồng bộ chế độ Sáng/Tối giữa các trang qua khóa <code>site-theme</code>. Giữ nguyên 2 thư mục <code>css/</code> và <code>js/</code> vì cả 3 trang dùng chung:</p>
+            <div class="tree-box">studio-xu-ly-anh-pro/
+├── index.html                     (Trang chủ)
+├── studio-xu-ly-anh-pro.html      (Công cụ Studio Xử Lý Ảnh Toàn Diện — Pro)
+├── huong-dan-su-dung.html         (Trang tài liệu hướng dẫn này)
+├── favicon.svg
+├── css/style.css                  (giao diện chung)
+├── js/main.js                     (mã chung)
+├── og/                            (ảnh xem trước 1200×630 khi chia sẻ link)
+│   ├── og-home.jpg
+│   └── og-studio.jpg
+├── functions/api/contact.js       (nhận form liên hệ, chỉ chạy trên Cloudflare Pages)
+└── tests/contact.test.mjs         (kiểm tra form liên hệ: node --test tests/)</div>
+            <p class="mt-2">Studio chỉ cần 3 file HTML cùng <code>css/</code> và <code>js/</code>, nên mở trực tiếp trên máy vẫn dùng được đầy đủ. <code>og/</code> và <code>functions/</code> chỉ cần khi đưa web lên mạng; <code>tests/</code> không bắt buộc.</p>
+          </div>
+
+          <h4 style="margin:0 0 8px; font-size:14px;">Bảng Giới hạn dung lượng khuyến nghị &amp; Cơ chế tự bảo vệ</h4>
+          <div class="table-wrap mb-3">
+            <table>
+              <thead><tr><th>Khu vực / Vùng kéo thả</th><th>Dung lượng khuyến nghị</th><th>Lưu ý tối ưu</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Tab 1 (Đổi cỡ hàng loạt)</strong></td><td class="tabular">≤ 50 MB/ảnh · 20–40 ảnh/lô</td><td>JPG, PNG, WEBP, HEIC · Dán Ctrl+V</td></tr>
+                <tr><td><strong>Logo đóng dấu (Tab 1)</strong></td><td class="tabular">≤ 5 MB</td><td>Khuyên dùng PNG nền trong suốt</td></tr>
+                <tr><td><strong>Tab 2 (Hiệu ứng) &amp; Tab 3 (Xóa nền)</strong></td><td class="tabular">≤ 15–20 MB/ảnh</td><td>Dưới 4000×4000 px (~16 MP) để chỉnh mượt</td></tr>
+                <tr><td><strong>Tab 4A (Che mờ thông tin)</strong></td><td class="tabular">≤ 20 MB/ảnh</td><td>Khoanh nhiều vùng Blur / Pixelate / Đen</td></tr>
+                <tr><td><strong>Tab 4B (Ghép lưới &amp; PDF A4)</strong></td><td class="tabular">≤ 20 MB/ảnh · ≤ 30–50 ảnh/lần</td><td>Xuất PDF A4 thuần JS 100% offline</td></tr>
+                <tr><td><strong>Tab 4C (Tạo ảnh thẻ)</strong></td><td class="tabular">≤ 15 MB/ảnh</td><td>Ảnh chân dung rõ mặt, xuất 300 DPI</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <ul class="clean-list">
+            <li><strong>Cơ chế tự bảo vệ chống trắng ảnh &amp; treo tab:</strong> Tự động thu nhỏ ảnh quá khổ về ngưỡng Canvas an toàn (<code>4096 px</code> trên di động / <code>8192 px</code> trên máy tính), nhường luồng UI bất đồng bộ khi chạy hàng loạt, giới hạn bộ đệm Undo ở Tab 3 tối đa <strong>8 bước</strong> và tự thu hồi <code>ObjectURL</code>/Canvas tạm.</li>
+            <li><strong>Ảnh <code>.heic</code> / <code>.heif</code> từ iPhone:</strong> Tự động tải lười (lazy-load) thư viện <code>heic2any</code> khi có internet và tự chuẩn hóa ảnh Live Photo (khi kết quả trả về là mảng nhiều Blob).</li>
+          </ul>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 2: TAB 1 — ĐỔI CỠ & NÉN ẢNH HÀNG LOẠT
+             =============================================================== -->
+        <section id="sec-tab1" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg></span>
+              2. Tab 1 — Đổi cỡ &amp; Nén ảnh hàng loạt
+            </h2>
+            <span class="badge badge-accent">Xử lý lô &amp; ZIP</span>
+          </div>
+
+          <ul class="clean-list">
+            <li><strong>Preset nhanh &amp; Lưu Preset cá nhân:</strong> Tích hợp sẵn 9 preset phổ biến (Đăng web 1200px, Email/Zalo 1600px, Full HD 1920px, Nhỏ 800px, Sản phẩm vuông 1000, Haravan 2048, Ảnh bìa 1200×630, Avatar 500×500, 50%). Hỗ trợ lưu bộ cấu hình cá nhân vào trình duyệt để tái sử dụng 1 click.</li>
+            <li><strong>4 chế độ đổi kích thước:</strong> <em>Cạnh dài tối đa</em>, <em>Theo %</em>, <em>Giữ kích thước gốc</em>, và <em>Khung cố định Rộng×Cao</em> với 3 kiểu xử lý tỷ lệ: <strong>Giữ trọn thêm nền màu</strong>, <strong>Cắt đầy khung (Cover) theo điểm giữ</strong>, và <strong>Nền mờ thông minh (Blur Fill)</strong>. Có tùy chọn <em>Không phóng to ảnh nhỏ</em>.</li>
+            <li><strong>Định dạng &amp; Nén dung lượng:</strong> Xuất JPG, WEBP, PNG hoặc Giữ gốc. Chọn nén theo <em>Chất lượng</em> (khuyến nghị 80–90%) hoặc <strong>Dung lượng tối đa (KB/MB)</strong> — thuật toán dò tìm nhị phân (Binary Search) tự hạ chất lượng &amp; kích thước cho đến khi đạt ngưỡng. Có tùy chọn giữ ảnh gốc nếu ảnh mới nặng hơn.</li>
+            <li><strong>Đóng dấu (Watermark) &amp; Phát hiện EXIF/GPS:</strong> Chèn chữ hoặc kéo thả Logo PNG vào vùng riêng, chọn vị trí trực quan trên <strong>lưới 9 điểm</strong> hoặc bật <strong>Lặp chéo khắp ảnh</strong>, tùy chỉnh cỡ %, độ mờ %, màu chữ, cách mép %. Tự hiện huy hiệu cảnh báo khi ảnh gốc chứa tọa độ GPS.</li>
+            <li><strong>Modal Sửa từng ảnh &amp; So sánh Trước/Sau:</strong> Bấm <em>Sửa</em> để xoay trái/phải 90°, lật ngang/dọc, cắt ảnh theo tỷ lệ (Tự do, 1:1, 4:3, 3:4, 16:9) và chấm <em>Điểm giữ</em>. Sau khi xử lý, mở <em>So sánh trước / sau</em> để kéo thanh split-view, dùng phím <kbd>←</kbd> <kbd>→</kbd> duyệt ảnh kèm tỷ lệ % dung lượng giảm, tải lẻ hoặc đóng gói <code>.zip</code>.</li>
+            <li><strong>Mẫu nộp hồ sơ:</strong> Bấm một nút để đặt sẵn cỡ, định dạng và dung lượng: <em>Ảnh dự thi THPT 4×6</em> (400×600 px, JPG, ≤ 500 KB), <em>Ảnh hộ chiếu online 4×6</em> (472×709 px, JPG, 300 DPI, ≤ 2 MB) và <em>Giấy tờ nộp dịch vụ công</em> (cạnh dài 2000 px, JPG, ≤ 1 MB mỗi ảnh). Đây là mức an toàn theo các hướng dẫn phổ biến; quy định có thể thay đổi nên hãy đối chiếu thông báo mới nhất của nơi nộp. Ảnh thẻ cần đổi nền trắng hoặc xanh thì làm ở Tab 4C. Tùy chọn <strong>Ghi 300 DPI vào file JPG</strong> dùng được cho mọi ảnh cần in.</li>
+            <li><strong>Kiểm tra ảnh trước khi nộp:</strong> Khi thả ảnh vào, Studio tự gắn nhãn vàng nếu ảnh <em>có thể bị mờ</em>, <em>thiếu sáng</em>, <em>tương phản thấp</em> hoặc <em>độ phân giải thấp</em> (cạnh dài dưới 640 px). Nhãn chỉ là gợi ý, không chặn xử lý. Studio không cảnh báo "quá sáng" vì không phân biệt được với bản scan nền trắng, và chưa phát hiện ảnh chụp nghiêng.</li>
+            <li><strong>Đặt tên theo danh sách:</strong> Dán một cột họ tên hoặc mã hồ sơ từ Excel vào ô <em>Đặt tên theo danh sách</em> (mỗi dòng một tên, đúng thứ tự ảnh; nhiều cột trên cùng một dòng được nối lại). Mẫu tên tự chuyển thành <code>{ds}</code>. Ảnh không có tên tương ứng giữ tên gốc; tên trùng được thêm <code>-2</code>, <code>-3</code> để không ghi đè nhau trong file ZIP.</li>
+          </ul>
+
+          <!-- INTERACTIVE WIDGET: BATCH RENAME -->
+          <div class="widget-box">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <strong class="text-sm">Thử ghép Mẫu tên file hàng loạt (Tương tác trực tiếp)</strong>
+              <span class="badge badge-accent">Tự bỏ dấu tiếng Việt</span>
+            </div>
+            <div class="chip-row">
+              <button type="button" class="var-chip" data-var="{ten}">{ten}</button>
+              <button type="button" class="var-chip" data-var="{stt}">{stt}</button>
+              <button type="button" class="var-chip" data-var="{rong}">{rong}</button>
+              <button type="button" class="var-chip" data-var="{cao}">{cao}</button>
+              <button type="button" class="var-chip" data-var="{ngay}">{ngay}</button>
+            </div>
+            <div class="grid-4">
+              <div>
+                <label class="text-xs text-muted" for="wOrigName">Tên gốc mẫu</label>
+                <input id="wOrigName" class="w-inp" type="text" value="Hồ Sơ Báo Cáo.jpg" />
+              </div>
+              <div>
+                <label class="text-xs text-muted" for="wPattern">Mẫu tên (bấm biến để chèn)</label>
+                <input id="wPattern" class="w-inp mono" type="text" value="{ten}-{rong}x{cao}-{stt}" />
+              </div>
+              <div>
+                <label class="text-xs text-muted" for="wStart">STT bắt đầu</label>
+                <input id="wStart" class="w-inp tabular" type="number" value="1" min="0" />
+              </div>
+              <div>
+                <label class="text-xs text-muted" for="wPad">Số chữ số STT</label>
+                <select id="wPad" class="w-inp">
+                  <option value="1">1 chữ số (1)</option>
+                  <option value="2" selected>2 chữ số (01)</option>
+                  <option value="3">3 chữ số (001)</option>
+                </select>
+              </div>
+            </div>
+            <div class="preview-out">
+              <span class="text-xs text-muted">Tên file đầu ra (1200×800 px):</span>
+              <strong id="wResult" class="mono text-sm" style="color:var(--accent); word-break:break-all;">ho-so-bao-cao-1200x800-01.webp</strong>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 3: TAB 2 — HIỆU ỨNG ẢNH & SCAN TÀI LIỆU
+             =============================================================== -->
+        <section id="sec-tab2" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg></span>
+              3. Tab 2 — Hiệu ứng ảnh (16 hiệu ứng &amp; Scan tài liệu)
+            </h2>
+            <span class="badge badge-ok">Xếp chồng nhiều lớp</span>
+          </div>
+          <ul class="clean-list">
+            <li><strong>Nạp ảnh linh hoạt:</strong> Kéo thả trực tiếp vào vùng thả Tab 2, dán <kbd>Ctrl+V</kbd>, hoặc bấm <em>Lấy ảnh đầu tiên ở Tab 1</em>.</li>
+            <li><strong>Bộ lọc nổi bật — Scan tài liệu:</strong> Tự ước lượng độ sáng nền cục bộ để khử bóng đổ giấy xám/ngả vàng, đưa nền giấy về trắng tinh và tăng sắc nét chữ đen như máy scan văn phòng.</li>
+            <li><strong>15 hiệu ứng sáng tạo:</strong> Đen trắng, Tương phản cao, Sepia, Âm bản, Bút chì, Dập nổi, Làm nét, Mờ Gaussian, Duotone, Cổ điển, Hạt phim, Tông ấm, Tông lạnh, Hoạt hình...</li>
+            <li><strong>Xếp chồng &amp; Đối chiếu:</strong> Kéo thanh <em>Cường độ</em>, xem trước bám dính (Sau / So sánh / Ảnh gốc), bấm <strong>Giữ và thêm hiệu ứng khác</strong> để chốt lớp hiện tại rồi áp thêm hiệu ứng mới (VD: <em>Scan tài liệu</em> + <em>Làm nét</em>). Xuất JPG/PNG/WEBP hoặc chuyển thẳng sang Tab 1 nén nhẹ.</li>
+          </ul>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 4: TAB 3 — XÓA NỀN ĐỒNG NHẤT, CHỮ KÝ & CON DẤU
+             =============================================================== -->
+        <section id="sec-tab3" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico" style="background:var(--danger-soft); color:var(--danger);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/></svg></span>
+              4. Tab 3 — Xóa nền đồng nhất, Chữ ký &amp; Con dấu
+            </h2>
+            <span class="badge badge-warn">4 Chế độ · Chuẩn Word</span>
+          </div>
+
+          <!-- Interactive 4-Mode Sub-tabs -->
+          <div class="pill-tabs" role="tablist">
+            <button type="button" class="ptab-btn active" data-ptab="m-sig">1. Chữ ký, con dấu</button>
+            <button type="button" class="ptab-btn" data-ptab="m-logo">2. Logo, chữ nền trơn</button>
+            <button type="button" class="ptab-btn" data-ptab="m-prod">3. Sản phẩm nền trắng</button>
+            <button type="button" class="ptab-btn" data-ptab="m-chroma">4. Phông xanh (Chroma)</button>
+          </div>
+          <div class="sub-card mb-3">
+            <div id="m-sig" class="ptab-panel active">
+              <h4>1. Chữ ký, con dấu (Tách mực khỏi giấy)</h4>
+              <p>Giữ nét chữ mềm mượt trên nền trong suốt. Bật <strong>Chỉ giữ một màu mực</strong> rồi bấm trực tiếp vào nét mực đỏ để tách riêng con dấu đỏ khỏi chữ đánh máy đen. Thông số gợi ý: Độ rộng màu nền <code>35–55</code>, Viền mềm <code>10–18</code>, Xóa đốm bụi <code>10–30 px</code>.</p>
+            </div>
+            <div id="m-logo" class="ptab-panel">
+              <h4>2. Logo, chữ trên nền trơn</h4>
+              <p>Xóa toàn bộ điểm ảnh cùng màu nền trên khắp ảnh, kể cả khoảng nền bên trong các chữ kín (O, A, B, P...). Tăng nhẹ <strong>Khử viền màu nền</strong> (25–45) để viền logo sạch khi đặt lên nền tối.</p>
+            </div>
+            <div id="m-prod" class="ptab-panel">
+              <h4>3. Sản phẩm nền trắng (Flood Fill 4 mép)</h4>
+              <p>Dùng thuật toán <em>Flood Fill</em> chỉ lan từ 4 mép ngoài vào trong, giúp <strong>giữ nguyên 100% chi tiết màu trắng bên trong vật thể</strong> (nhãn mác, cổ áo, vùng phản sáng).</p>
+            </div>
+            <div id="m-chroma" class="ptab-panel">
+              <h4>4. Phông xanh lá / xanh dương (Chroma Key)</h4>
+              <p>Tách chủ thể khỏi phông màu studio. Dùng công cụ <em>Chọn màu nền</em> chấm trực tiếp lên phông xanh và điều chỉnh thanh <em>Độ rộng màu nền</em> + <em>Khử viền màu nền</em>.</p>
+            </div>
+          </div>
+
+          <ul class="clean-list">
+            <li><strong>Tinh chỉnh Pro trên ảnh:</strong> Chấm trực tiếp lên ảnh chọn <em>Màu nền</em> / <em>Màu mực</em>; dùng <strong>Cọ tẩy</strong> &amp; <strong>Cọ khôi phục</strong> thủ công (hỗ trợ <kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd> tối đa 8 bước); <strong>Xoay chỉnh góc nghiêng nhỏ</strong> (<code>-15°</code> đến <code>+15°</code>) để căn thẳng chữ ký bị chụp xiên; <strong>Xóa đốm bụi (BFS)</strong> có debounce mượt mà; <strong>Đổi màu nét</strong> (Đen, Xanh mực ký, Đỏ con dấu, Tự chọn) và <strong>Cắt sát nội dung (Auto-trim)</strong> chừa lề px.</li>
+          </ul>
+
+          <div class="callout-box">
+            <h4 style="margin:0 0 8px; font-size:14px; color:var(--accent);">Quy trình chèn chữ ký &amp; con dấu chuẩn kích thước (cm) vào Microsoft Word</h4>
+            <ol class="clean-list" style="margin:0;">
+              <li>Nhập chiều rộng thực tế mong muốn ở ô <strong>Rộng khi chèn Word (cm)</strong> (VD: <code>3.6 cm</code> cho dấu tròn, <code>4.5–5.5 cm</code> cho chữ ký) — công cụ tự nhúng thông số mật độ điểm ảnh vào chunk nhị phân <code>pHYs</code> của file PNG.</li>
+              <li>Bấm <strong>Sao chép dán Word</strong> (cần mở công cụ qua <code>http://localhost</code> để trình duyệt cấp quyền Clipboard) hoặc bấm <em>Tải PNG nền trong</em> rồi chèn bằng Insert → Pictures.</li>
+              <li>Trong Microsoft Word, bấm vào ảnh vừa chèn → chọn <strong>Bố trí văn bản (Wrap Text)</strong> → chọn <strong>Phía trước văn bản (In Front of Text)</strong> để đặt đè tự nhiên lên dòng tên người ký.</li>
+            </ol>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 5: TAB 4 — TIỆN ÍCH VĂN PHÒNG (3 CÔNG CỤ TÍCH HỢP)
+             =============================================================== -->
+        <section id="sec-tab4" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico" style="background:var(--warn-soft); color:var(--warn);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg></span>
+              5. Tab 4 — Tiện ích Văn phòng (3 công cụ tích hợp)
+            </h2>
+            <span class="badge badge-accent">4A · 4B · 4C</span>
+          </div>
+          <div class="grid-3">
+            <div class="sub-card">
+              <h4>4A. Che mờ thông tin nhạy cảm</h4>
+              <p>Kéo chuột khoanh vùng trực tiếp trên ảnh để ẩn khuôn mặt, biển số xe, CCCD, SĐT với 3 kiểu: <strong>Làm mờ (Blur)</strong>, <strong>Ô vuông (Pixelate)</strong> và <strong>Khối đen đặc</strong>. Hỗ trợ Undo từng vùng (<kbd>Ctrl+Z</kbd>) và tải nhanh PNG/JPG.</p>
+            </div>
+            <div class="sub-card">
+              <h4>4B. Ghép lưới &amp; Xuất PDF A4</h4>
+              <p>Kéo thả nhiều ảnh, chọn bố cục lưới (2 ảnh ngang, 2 ảnh dọc, 2×2, 3×1, tự động) kèm viền/bo góc để xuất 1 ảnh gộp; hoặc chọn <strong>Xuất file PDF A4</strong> (1, 2 hoặc 4 ảnh/trang) chạy thuần JS 100% offline không cần thư viện ngoài.</p>
+            </div>
+            <div class="sub-card">
+              <h4>4C. Tạo nhanh ảnh thẻ 300 DPI</h4>
+              <p>Cắt đúng tỷ lệ chuẩn <strong>3×4, 4×6, 2×3 cm</strong>, kéo phóng to/dịch chuyển căn mặt, tùy chọn tách nền trắng đổ nền xanh dương/trắng và tự động dàn nhiều ảnh lên <strong>trang in 10×15 cm</strong> (1181×1772 px).</p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 6: HỆ THỐNG TỰ KIỂM TRA (SELF-TEST — 15 BÀI TEST)
+             =============================================================== -->
+        <section id="sec-selftest" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
+              6. Hệ thống Tự kiểm tra (Self-Test — 15 bài test tự động)
+            </h2>
+            <span class="badge badge-ok">PASS / FAIL + ms</span>
+          </div>
+          <p class="text-sm text-muted" style="margin:0 0 10px;">
+            Bấm nút <strong>Tự kiểm tra</strong> trên thanh điều hướng nổi của <code>studio-xu-ly-anh-pro.html</code> để hệ thống tự sinh ảnh mẫu bằng Canvas và kiểm chứng toàn bộ <strong>15 bài test cốt lõi</strong>:
+          </p>
+          <ul class="clean-list">
+            <li><strong>Bài 1–5 (Tab 1):</strong> Đổi tên bỏ dấu tiếng Việt, Resize + Blur Fill, Nén Binary Search theo Max KB, Đóng dấu lặp chéo, Bộ đọc EXIF &amp; phát hiện tag GPS thuần JS.</li>
+            <li><strong>Bài 6–10 (Tab 2 &amp; Tab 3):</strong> Scan tài liệu + xếp chồng hiệu ứng, Tách chữ ký &amp; đổi màu mực, Flood Fill 4 mép giữ trắng bên trong sản phẩm, Khử đốm bụi BFS + xoay góc nhỏ + Auto-trim, Nhúng chunk nhị phân <code>pHYs</code> chuẩn cm cho Word.</li>
+            <li><strong>Bài 11–15 (Tab 4 &amp; Hệ thống):</strong> Che mờ Blur/Pixelate, Ghép lưới Collage 2×2, Xuất PDF A4 thuần JS (<code>%PDF-1.4</code>), Ảnh thẻ 3×4 + trang in 10×15 cm + HEIC Guard + xác minh liên kết <code>huong_dan_su_dung.html</code> (Bài 14), và kiểm chứng đủ <strong>7 vùng kéo thả kèm ghi chú dung lượng</strong> (Bài 15).</li>
+            <li><strong>Thử tay nhanh:</strong> Trong cửa sổ Tự kiểm tra, bấm <strong>Nạp ảnh mẫu vào cả 4 Tab</strong> để trải nghiệm ngay mọi tính năng mà không cần chuẩn bị ảnh sẵn.</li>
+          </ul>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 7: PHÍM TẮT, LOCALHOST TRÊN WINDOWS & FAQ
+             =============================================================== -->
+        <section id="sec-faq" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
+              7. Phím tắt, Chạy Localhost &amp; Xử lý sự cố (FAQ)
+            </h2>
+          </div>
+
+          <div class="grid-2 mb-3">
+            <!-- Shortcuts Table -->
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Phím tắt</th><th>Chức năng</th></tr></thead>
+                <tbody>
+                  <tr><td><kbd>Ctrl+V</kbd></td><td>Dán ảnh chụp màn hình vào đúng Tab đang mở</td></tr>
+                  <tr><td><kbd>Ctrl+Z</kbd> / <kbd>Ctrl+Y</kbd></td><td>Hoàn tác / Làm lại (Cọ tẩy Tab 3 &amp; Che mờ Tab 4A)</td></tr>
+                  <tr><td><kbd>←</kbd> / <kbd>→</kbd></td><td>Chuyển ảnh trước / sau trong cửa sổ So sánh</td></tr>
+                  <tr><td><kbd>/</kbd> &amp; <kbd>Esc</kbd></td><td>Nhảy vào ô Tìm kiếm / Xóa ô tìm kiếm &amp; đóng modal</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Localhost Commands -->
+            <div class="sub-card">
+              <h4>Chạy Localhost trên Windows (bật đầy đủ Clipboard)</h4>
+              <p class="mb-2">Mở PowerShell tại thư mục chứa 2 file và chạy một trong hai lệnh sau:</p>
+              <div class="code-box">
+                <code>python -m http.server 8080</code>
+                <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="python -m http.server 8080">Sao chép</button>
+              </div>
+              <div class="code-box">
+                <code>npx serve . -l 8080</code>
+                <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="npx serve . -l 8080">Sao chép</button>
+              </div>
+              <div class="code-box">
+                <code>http://localhost:8080/studio-xu-ly-anh-pro.html</code>
+                <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="http://localhost:8080/studio-xu-ly-anh-pro.html">Sao chép</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FAQ Accordion -->
+          <div class="faq-list">
+            <div class="faq-item open" data-keywords="sao chep dan vao word clipboard file:/// localhost">
+              <button type="button" class="faq-q">
+                <span>1. Vì sao nút "Sao chép để dán vào Word" bị chặn khi mở trực tiếp từ ổ cứng (file:///)?</span>
+                <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Trình duyệt chỉ cấp quyền ghi ảnh vào Clipboard (<code>navigator.clipboard.write</code>) trong ngữ cảnh bảo mật <code>https://</code> hoặc <code>http://localhost</code>. Khi mở trực tiếp bằng đường dẫn <code>file:///</code>, hãy dùng nút <strong>Tải PNG nền trong</strong> rồi chèn vào Word, hoặc chạy lệnh <code>python -m http.server 8080</code> ở hộp bên trên để mở qua localhost.
+              </div>
+            </div>
+
+            <div class="faq-item" data-keywords="anh 48mp cham iphone safari ram trang anh">
+              <button type="button" class="faq-q">
+                <span>2. Ảnh 48MP tải lên bị chậm hoặc xử lý ảnh trên iPhone cần lưu ý gì?</span>
+                <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Safari trên iPhone/iPad có giới hạn tổng diện tích Canvas khoảng <strong>16.7 MP</strong> (4096×4096 px). Công cụ đã tích hợp sẵn cơ chế tự thu nhỏ về ngưỡng an toàn (<code>4096 px</code> trên di động / <code>8192 px</code> trên PC) để chống trắng ảnh. Với ảnh 48MP cần chỉnh kỹ ở Tab 2 hoặc Tab 3, bạn nên đưa qua Tab 1 thu gọn cạnh dài xuống <code>2000–2500 px</code> trước để kéo thanh trượt mượt mà nhất.
+              </div>
+            </div>
+
+            <div class="faq-item" data-keywords="heic zip offline ngoai tuyen mat mang">
+              <button type="button" class="faq-q">
+                <span>3. Ảnh .heic hoặc xuất file .zip khi máy hoàn toàn ngoại tuyến (Offline) thì sao?</span>
+                <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Toàn bộ giao diện, đổi cỡ, nén ảnh, 16 hiệu ứng, Scan tài liệu, xóa nền, che mờ, ghép lưới, xuất PDF A4 và tạo ảnh thẻ đều chạy <strong>100% offline</strong>. Riêng 2 tiện ích phụ là giải mã <code>.heic</code> (trên Chrome/Edge Windows) và đóng gói <code>.zip</code> cần tải thư viện từ CDN ở lần gọi đầu tiên — khi không có mạng, bạn chỉ cần tải lẻ từng ảnh và dùng định dạng JPG/PNG/WEBP.
+              </div>
+            </div>
+
+            <div class="faq-item" data-keywords="xoa nen anh chup ngoai troi nhieu chi tiet phuc tap ai">
+              <button type="button" class="faq-q">
+                <span>4. Làm sao xóa nền ảnh chụp ngoài trời nhiều chi tiết phức tạp?</span>
+                <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Tab 3 được thiết kế chuyên biệt cho <strong>nền đồng nhất</strong> (giấy trắng, chữ ký, con dấu, logo, sản phẩm nền trắng, phông xanh) để đạt tốc độ tức thì mà không cần tải mô hình AI nặng hàng trăm MB. Với ảnh chụp ngoài trời có hậu cảnh rối nhiều màu, bạn có thể dùng chế độ <em>Sản phẩm nền trắng</em> kết hợp <strong>Cọ tẩy / Cọ khôi phục thủ công</strong> cho vùng nhỏ, hoặc tách nền bằng công cụ AI chuyên dụng trước khi đưa vào Studio để nén và tạo ảnh thẻ.
+              </div>
+            </div>
+
+            <div class="faq-item" data-keywords="xoa anh bo anh doi anh khac chon lai xoa logo watermark go anh">
+              <button type="button" class="faq-q">
+                <span>5. Chọn nhầm ảnh, làm sao xóa để chọn ảnh khác?</span>
+                <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
+              </button>
+              <div class="faq-a">
+                Ở <strong>Tab 2, Tab 3, Tab 4A và Tab 4C</strong>, bấm nút <strong>Xóa ảnh</strong> cạnh nút <em>Lấy ảnh Tab 1</em>: khung xem trước trở về trống, các nút tải về tạm khóa và bạn có thể kéo thả ảnh mới (kể cả chọn lại đúng file vừa xóa). Ở <strong>Tab 1</strong> và <strong>Tab 4B</strong>, bấm <strong>✕</strong> ở từng ảnh hoặc <strong>Xóa danh sách</strong> để bỏ tất cả. Logo đóng dấu bỏ bằng nút <strong>Xóa logo</strong> ngay trong ô thả logo. Lưu ý: ở Tab 3, <em>Đặt lại</em> chỉ đưa thông số và nét cọ về ban đầu, còn ở Tab 4A, <em>Xóa tất cả vùng</em> chỉ bỏ các vùng che — cả hai đều giữ nguyên ảnh. Thao tác xóa chỉ gỡ ảnh khỏi trang, không ảnh hưởng file trên máy.
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Hướng dẫn sử dụng <strong>Studio Xử Lý Ảnh Toàn Diện — Pro</strong> • 100% Offline •
+    <a href="studio-xu-ly-anh-pro.html">Mở Công cụ xử lý ảnh</a> •
+    <a href="index.html">Trang chủ MạnhNT</a>
+  </footer>
+
+  <div id="toastWrap"></div>
+
+</body>
+</html>
