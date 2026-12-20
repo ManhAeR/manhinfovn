@@ -1,32 +1,23 @@
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-
-    // 1. Xử lý API gửi form liên hệ
-    if (url.pathname === '/api/contact' && request.method === 'POST') {
-      return handleContactForm(request, env);
-    }
-
-    // 2. Phục vụ các file giao diện tĩnh trong thư mục public/
-    return env.ASSETS.fetch(request);
-  }
-};
-
 async function handleContactForm(request, env) {
   try {
     const body = await request.json();
-    const { name, email, message } = body;
+    // Hỗ trợ linh hoạt cả tên biến contact hoặc email, topic hoặc subject
+    const name = body.name;
+    const contact = body.contact || body.email;
+    const topic = body.topic || body.subject || 'Không chọn chủ đề';
+    const message = body.message;
 
-    if (!name || !email || !message) {
+    if (!name || !contact || !message) {
       return new Response(JSON.stringify({ error: 'Vui lòng điền đầy đủ thông tin.' }), {
         status: 400,
         headers: { 'Content-Type': 'application/json' }
       });
     }
 
-    const text = `<b>📩 LIÊN HỆ MỚI TỪ WEBSITE</b>\n\n` +
+    const text = `<b>📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN</b>\n\n` +
                  `<b>👤 Họ tên:</b> ${escapeHtml(name)}\n` +
-                 `<b>📧 Email:</b> ${escapeHtml(email)}\n` +
+                 `<b>📞 Liên hệ (Email/SĐT):</b> ${escapeHtml(contact)}\n` +
+                 `<b>📌 Chủ đề:</b> ${escapeHtml(topic)}\n` +
                  `<b>💬 Nội dung:</b>\n${escapeHtml(message)}`;
 
     const telegramUrl = `https://telegram.org{env.TELEGRAM_BOT_TOKEN}/sendMessage`;
@@ -49,18 +40,10 @@ async function handleContactForm(request, env) {
       status: 200,
       headers: { 'Content-Type': 'application/json' }
     });
-
   } catch (err) {
     return new Response(JSON.stringify({ error: err.message }), {
       status: 500,
       headers: { 'Content-Type': 'application/json' }
     });
   }
-}
-
-function escapeHtml(str) {
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;');
 }
