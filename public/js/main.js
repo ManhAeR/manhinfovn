@@ -67,7 +67,48 @@
   window.addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) applySiteTheme(e.newValue); });
 
   /* ======================================================================
-     PDF PRO — tools/pdf-pro/index.html (khung giống index.html, data-tool="pdf-pro")
+     TRANG CHỦ DẠNG KHUNG — chạy ở mọi trang
+     home.html giữ thanh trên + chân trang; iframe #home-frame phủ kín màn hình và nạp trang theo #mục trên địa chỉ:
+     /home#du-an → src/du-an.html, /home#pdf-pro → tools/pdf-pro/. Link tới các trang này (kể cả link về home#…
+     trong công cụ) chỉ đổi #mục của khung ngoài, không chuyển cả trang.
+     ====================================================================== */
+  const HOME_PAGES = {
+    'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
+    'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
+    'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/',
+  };
+  let homeHost = null; // window của home.html khi trang này đang nằm trong iframe của nó
+  try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) homeHost = window.parent; } catch (_) { /* file://: the documents can't reach each other */ }
+  if (homeHost) document.documentElement.classList.add('in-home-frame'); // css: hide the tool's own header/footer, the frame has them
+  const homeKey = (hash) => { try { const k = decodeURIComponent(hash.slice(1)); return Object.prototype.hasOwnProperty.call(HOME_PAGES, k) ? k : null; } catch (_) { return null; } };
+  const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /home.html = /home, /tools/pdf-pro/index.html = /tools/pdf-pro/
+  function homeKeyOfLink(a, hw) {
+    const raw = a.getAttribute('href');
+    if (raw.charAt(0) === '#') return homeKey(raw);
+    const u = new URL(a.href);
+    if (bareUrl(u) === bareUrl(hw.location)) return u.hash ? homeKey(u.hash) : 'gioi-thieu';
+    return Object.keys(HOME_PAGES).find(k => bareUrl(new URL(HOME_PAGES[k], hw.location.href)) === bareUrl(u)) || null;
+  }
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest && e.target.closest('a[href]');
+    const hw = homeHost || (document.getElementById('home-frame') ? window : null);
+    if (!a || !hw || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
+    const key = a.getAttribute('href') === '#top' ? 'top' : homeKeyOfLink(a, hw);
+    if (!key) return;
+    e.preventDefault();
+    if (key === 'top' || key === (homeKey(hw.location.hash) || 'gioi-thieu')) hw.document.getElementById('home-frame').contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+    else hw.location.hash = key;
+  });
+  // cửa sổ nổi của trang nhúng phải phủ cả thanh trên / chân trang của khung ngoài: nâng iframe lên khi có cửa sổ đang mở
+  if (homeHost) document.addEventListener('DOMContentLoaded', () => {
+    const dialogs = document.querySelectorAll('.modal-backdrop, [role="dialog"]');
+    if (!dialogs.length) return;
+    const sync = () => { window.frameElement.style.zIndex = Array.prototype.some.call(dialogs, d => d.getClientRects().length > 0) ? '60' : ''; };
+    new MutationObserver(sync).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class', 'style', 'hidden', 'open'] });
+  });
+
+  /* ======================================================================
+     PDF PRO — tools/pdf-pro/index.html (khung giống home.html, data-tool="pdf-pro")
      Chạy sau initHome(): dùng chung thanh trên, chân trang, Mời cà phê, theme và toast của trang chủ.
      ====================================================================== */
   // #region pdf-helpers (pure functions, checked by tests/pdf-pro.test.mjs)
@@ -1698,7 +1739,7 @@
   });
 
   /* ======================================================================
-     TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống index.html, data-tool="ho-tro-tai")
+     TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống home.html, data-tool="ho-tro-tai")
      ====================================================================== */
   // #region video-helpers (pure functions, checked by tests/video-tool.test.mjs)
   // same link patterns as the Windows app (YTB-TT-Download/app.py: YT_RE, TT_RE, FB_RE)
@@ -1894,24 +1935,15 @@
   }
 
   /* ======================================================================
-     TRANG CHỦ — index.html
+     TRANG CHỦ — home.html (địa chỉ /home; "/" là trang tạm index.html)
      ====================================================================== */
   function initHome() {
     // Khởi tạo bộ icon Lucide
     lucide.createIcons();
 
-    // Trang chủ gồm 2 tài liệu: index.html (thanh trên, chân trang, cửa sổ nổi) và trang-chu.html (nội dung, nằm trong iframe).
-    // Ở trong iframe, toast và các cửa sổ nổi được mở bên khung ngoài để phủ đúng màn hình.
+    // Trong iframe của home.html, toast hiện ở khung ngoài; mỗi trang mục giữ cửa sổ nổi của riêng nó (du-an.html, goc-chia-se.html)
     const frame = document.getElementById('home-frame');
-    let host = null;
-    try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) host = window.parent; } catch (_) { /* file://: the two documents can't reach each other */ }
-    if (host && window.frameElement) {
-      // the iframe grows with its content, so the whole page scrolls as one
-      document.documentElement.style.overflow = 'hidden'; // no inner scrollbar; opened via file:// (no host) the frame still scrolls on its own
-      const fit = () => { window.frameElement.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; };
-      new ResizeObserver(fit).observe(document.body);
-      fit();
-    }
+    const host = homeHost;
 
     /* ---------------------------------------------------------------------
        1. CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI (DARK / LIGHT MODE) & MENU MOBILE
@@ -2011,19 +2043,12 @@
     }
 
     /* ---------------------------------------------------------------------
-       4. HIỆU ỨNG REVEAL KHI CUỘN TRANG & THANH TIẾN TRÌNH + NAVBAR ĐỘNG
+       4. HIỆU ỨNG REVEAL KHI CUỘN TRANG + NAVBAR ĐỘNG
     --------------------------------------------------------------------- */
-    const scrollProgressBar = document.getElementById('scroll-progress-bar');
-    const mainNavbar = document.getElementById('main-navbar');
+    const mainNavbar = (host ? host.document : document).getElementById('main-navbar'); // in the frame: the outer navbar follows this page's scroll
 
     window.addEventListener('scroll', () => {
-      // Cập nhật thanh tiến trình cuộn
       const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      if (scrollProgressBar && docHeight > 0) {
-        const progress = Math.min(100, Math.max(0, (scrollTop / docHeight) * 100));
-        scrollProgressBar.style.width = `${progress}%`;
-      }
 
       // Hiệu ứng thu gọn & tăng độ nổi khối Navbar khi cuộn xuống
       if (mainNavbar) {
@@ -2130,14 +2155,15 @@
       portfolio: {
         badge: 'Website cá nhân • manh.info.vn',
         title: 'Website Cá nhân MạnhNT (manh.info.vn)',
-        desc: 'Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, các dự án, bài ghi chú và cách liên hệ. Bố cục dạng lưới ô (bento) với hiệu ứng kính mờ.',
+        desc: 'Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.',
         features: [
-          'Chế độ sáng/tối, nhớ lựa chọn chung cho trang chủ, Studio và trang hướng dẫn.',
-          'Lọc dự án theo nhóm, mở chi tiết dự án và bài viết trong cửa sổ nổi.',
-          'Nút Mời cà phê tạo mã VietQR theo số ly bạn chọn.',
-          'Chạy trên Cloudflare Workers; form liên hệ gửi lời nhắn về Telegram mà không lộ khóa bí mật ra trình duyệt.'
+          'Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.',
+          'Studio ảnh, PDF Pro và trang tải video mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/home#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.',
+          'Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Chế độ sáng/tối chọn một lần là dùng cho mọi trang.',
+          'Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.',
+          'Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt.'
         ],
-        tags: ['Tailwind CSS', 'Glassmorphism', 'VietQR', 'Cloudflare Workers']
+        tags: ['Tailwind CSS', 'Cloudflare Workers', 'VietQR', 'Telegram']
       },
       datacleaner: {
         badge: 'Web Utility • Xử lý trên máy',
@@ -2154,7 +2180,6 @@
     };
 
     function openProjectModal(projectKey) {
-      if (host) return host.openProjectModal(projectKey);
       const project = PROJECTS_DATA[projectKey];
       if (!project) return;
 
@@ -2175,10 +2200,7 @@
         <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium">${tag}</span>
       `).join('');
 
-      const modal = document.getElementById('project-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+      placeModal(document.getElementById('project-modal'), true);
     }
 
     /* ---------------------------------------------------------------------
@@ -2217,19 +2239,18 @@
         qrImg.src = `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${totalAmount}&addInfo=${encodedNote}&accountName=${encodedName}`;
       }
 
-      const modal = document.getElementById('coffee-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+      placeModal(document.getElementById('coffee-modal'), true);
     }
 
     function closeModal(modalId) {
-      if (host) return host.closeModal(modalId);
       const modal = document.getElementById(modalId);
-      if (!modal) return;
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-      document.body.style.overflow = '';
+      if (modal && !modal.classList.contains('hidden')) placeModal(modal, false);
+    }
+
+    function placeModal(modal, open) {
+      modal.classList.toggle('hidden', !open);
+      modal.classList.toggle('flex', open);
+      document.body.style.overflow = open ? 'hidden' : '';
     }
 
     // Đóng modal khi click ra ngoài vùng nội dung hoặc nhấn phím Escape
@@ -2286,7 +2307,6 @@
     };
 
     function openArticleModal(articleKey) {
-      if (host) return host.openArticleModal(articleKey);
       const article = ARTICLES_DATA[articleKey];
       if (!article) return;
 
@@ -2297,10 +2317,7 @@
       const bodyEl = document.getElementById('modal-article-body');
       bodyEl.innerHTML = article.paragraphs.map(p => `<p>${p}</p>`).join('');
 
-      const modal = document.getElementById('article-modal');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-      document.body.style.overflow = 'hidden';
+      placeModal(document.getElementById('article-modal'), true);
     }
 
     /* ---------------------------------------------------------------------
@@ -2328,6 +2345,15 @@
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
       s.async = true;
       document.head.appendChild(s);
+    }
+
+    // "Nhận tài nguyên" ở trang Dịch vụ chuyển sang trang Liên hệ kèm lời nhắn điền sẵn
+    let prefill = null;
+    try { prefill = JSON.parse(sessionStorage.getItem('contact-prefill')); sessionStorage.removeItem('contact-prefill'); } catch (_) {}
+    if (prefill && contactForm) {
+      document.getElementById('contact-topic').value = prefill.topic;
+      document.getElementById('contact-message').value = prefill.message;
+      document.getElementById('contact-name')?.focus({ preventScroll: true });
     }
 
     async function handleContactSubmit(event) {
@@ -2395,58 +2421,98 @@
        10. YÊU CẦU NHẬN TÀI NGUYÊN / BIỂU MẪU MIỄN PHÍ
     --------------------------------------------------------------------- */
     function requestResource(resourceName) {
-      const contactSection = document.getElementById('lien-he');
-      const topicSelect = document.getElementById('contact-topic');
-      const messageInput = document.getElementById('contact-message');
-
-      if (topicSelect) {
-        topicSelect.value = 'Tự động hóa Excel & Báo cáo';
-      }
-      if (messageInput) {
-        messageInput.value = `Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên "${resourceName}". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!`;
-      }
-
+      try {
+        sessionStorage.setItem('contact-prefill', JSON.stringify({
+          topic: 'Tự động hóa Excel & Báo cáo',
+          message: `Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên "${resourceName}". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!`,
+        }));
+      } catch (_) { /* private mode: the contact page just opens empty */ }
       showToast(`Đã điền sẵn yêu cầu nhận "${resourceName}" ở form liên hệ!`);
-      if (contactSection) {
-        if (!goToSection('#lien-he', true)) contactSection.scrollIntoView({ behavior: 'smooth' });
-        setTimeout(() => {
-          document.getElementById('contact-name')?.focus();
-        }, 600);
-      }
+      (host || window).location.hash = '#lien-he';
     }
 
-    // Link trong trang (#du-an…): các mục nằm trong iframe, nên cuộn tới chúng từ cả hai tài liệu
-    function goToSection(hash, smooth) {
-      const doc = host ? document : frame?.contentDocument;
-      let el = null;
-      try { el = hash.length > 1 && doc ? doc.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (_) {}
-      if (!el) return false;
-      // scroll the outer page ourselves: scrollIntoView through an iframe ignores part of the scroll-margin under the fixed header
-      const w = host || window;
-      const frameTop = (host ? window.frameElement : frame).getBoundingClientRect().top;
-      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
-      let docTop = 0; // layout position: sections still sliding in (reveal-on-scroll transform) would shift getBoundingClientRect
-      for (let n = el; n; n = n.offsetParent) docTop += n.offsetTop;
-      w.scrollTo({ top: w.scrollY + frameTop + docTop - margin, behavior: smooth ? 'smooth' : 'auto' });
-      w.history.replaceState(null, '', hash);
-      return true;
-    }
-    document.addEventListener('click', (e) => {
-      const a = e.target.closest('a[href^="#"]');
-      const hash = a?.getAttribute('href');
-      if (!hash || hash === '#') return;
-      if (hash === '#top' && host) { e.preventDefault(); host.scrollTo({ top: 0, behavior: 'smooth' }); return; }
-      if (goToSection(hash, true)) e.preventDefault();
-    });
-    // địa chỉ có sẵn #muc (vd. manh.info.vn/#du-an): cuộn tới khi nội dung trong iframe đã tải xong
+    // khung ngoài: nạp vào iframe trang của #mục hiện tại; trang cũ mờ đi rồi trang mới trồi lên (css: is-leaving / is-entering)
     if (frame) {
-      const jump = () => { if (location.hash) goToSection(location.hash, false); };
-      frame.addEventListener('load', jump);
-      if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.getElementById('gioi-thieu')) jump();
+      const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let shown = frame.getAttribute('src');
+      let leaveTimer = 0;
+      const load = (url) => { try { frame.contentWindow.location.replace(url); } catch (_) { frame.src = url; } }; // replace: the hash change is the only history entry
+      const show = (animate) => {
+        const page = HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'];
+        if (page === shown) return;
+        shown = page;
+        const url = new URL(page, location.href).href;
+        clearTimeout(leaveTimer);
+        if (!animate || calm) return load(url);
+        frame.classList.remove('is-entering');
+        frame.classList.add('is-leaving');
+        leaveTimer = setTimeout(() => load(url), 220);
+      };
+      frame.addEventListener('load', () => {
+        frame.classList.remove('is-leaving', 'is-entering');
+        void frame.offsetWidth; // restart the enter animation
+        if (!calm) frame.classList.add('is-entering');
+        // the particles follow the mouse over the page inside the frame too
+        try { frame.contentWindow.addEventListener('mousemove', (e) => window.dispatchEvent(new MouseEvent('mousemove', { clientX: e.clientX, clientY: e.clientY }))); } catch (_) {}
+      });
+      frame.addEventListener('animationend', () => frame.classList.remove('is-entering'));
+      show(false);
+      window.addEventListener('hashchange', () => show(true));
+      initHomeCanvas(document.getElementById('home-canvas'));
     }
 
-    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong index.html và trang-chu.html
+    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong home.html và các trang mục
     Object.assign(window, { closeModal, copyToClipboard, selectedCoffeeCups, filterProjects, handleContactSubmit, openArticleModal, openCoffeeModal, openProjectModal, requestResource, selectCoffeeCups, showToast, toggleFaq });
+  }
+
+  // Nền hạt sáng nối chòm sao, nghiêng nhẹ theo chuột: giống index.html
+  function initHomeCanvas(canvas) {
+    if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const ctx = canvas.getContext('2d');
+    let width = 0, height = 0, particles = [], mouseX = 0, mouseY = 0, targetX = 0, targetY = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const sameWidth = width === window.innerWidth && particles.length;
+      width = window.innerWidth; height = window.innerHeight;
+      canvas.width = width * dpr; canvas.height = height * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      if (sameWidth) return; // mobile address bar showing/hiding: keep the particles where they are
+      const count = Math.min(Math.floor((width * height) / 22000), 68);
+      particles = Array.from({ length: count }, () => ({
+        x: Math.random() * width, y: Math.random() * height, r: Math.random() * 1.6 + 0.6,
+        vx: (Math.random() - 0.5) * 0.24, vy: (Math.random() - 0.5) * 0.24,
+        depth: Math.random() * 0.8 + 0.2, alpha: Math.random() * 0.5 + 0.25,
+      }));
+    }
+    window.addEventListener('resize', resize);
+    window.addEventListener('mousemove', (e) => { targetX = (e.clientX / width - 0.5) * 28; targetY = (e.clientY / height - 0.5) * 28; });
+    resize();
+    (function frame() {
+      ctx.clearRect(0, 0, width, height);
+      mouseX += (targetX - mouseX) * 0.05; mouseY += (targetY - mouseY) * 0.05;
+      const isDark = document.documentElement.classList.contains('dark');
+      const dotRgb = isDark ? '147, 197, 253' : '37, 99, 235';
+      const lineRgb = isDark ? '125, 211, 252' : '59, 130, 246';
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        p.x += p.vx; p.y += p.vy;
+        if (p.x < -10) p.x = width + 10; if (p.x > width + 10) p.x = -10;
+        if (p.y < -10) p.y = height + 10; if (p.y > height + 10) p.y = -10;
+        const x = p.x + mouseX * p.depth, y = p.y + mouseY * p.depth;
+        ctx.beginPath(); ctx.arc(x, y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(${dotRgb}, ${isDark ? p.alpha : p.alpha * 0.55})`; ctx.fill();
+        for (let k = i + 1; k < particles.length; k++) {
+          const q = particles[k];
+          const x2 = q.x + mouseX * q.depth, y2 = q.y + mouseY * q.depth;
+          const d = (x - x2) * (x - x2) + (y - y2) * (y - y2);
+          if (d < 13500) {
+            ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x2, y2);
+            ctx.strokeStyle = `rgba(${lineRgb}, ${(1 - d / 13500) * (isDark ? 0.14 : 0.09)})`; ctx.lineWidth = 0.8; ctx.stroke();
+          }
+        }
+      }
+      requestAnimationFrame(frame);
+    })();
   }
 
   /* ======================================================================
@@ -4073,7 +4139,7 @@
             assert(dpiBytes[13] === 1 && ((dpiBytes[14] << 8) | dpiBytes[15]) === 300, 'File ảnh thẻ thiếu 300 DPI');
             assert(isHeicFile({ name: 'IMG_1.HEIC', type: '' }) && normalizeHeicResult(['A', 'B']) === 'A', 'HEIC guard sai');
             const link = document.getElementById('btn-open-guide');
-            assert(link && link.getAttribute('href') === '../../huong-dan-su-dung.html', 'Thiếu link huong-dan-su-dung.html');
+            assert(link && link.getAttribute('href') === '../../src/huong-dan-su-dung.html', 'Thiếu link huong-dan-su-dung.html');
             return 'Ảnh thẻ 354×472 + Trang in 1181×1772 + HEIC Guard + Link Hướng dẫn OK';
           }},
           { name: '15. All 7 Drag & Drop zones & max-size guidance notes', fn: async () => {
@@ -4127,11 +4193,11 @@
   }
 
   /* ======================================================================
-     HƯỚNG DẪN SỬ DỤNG — huong-dan-su-dung.html
+     HƯỚNG DẪN SỬ DỤNG — src/huong-dan-su-dung.html
      ====================================================================== */
   /* ======================================================================
      MỜI CÀ PHÊ — popup VietQR dùng chung cho Studio và Hướng dẫn
-     (cùng tài khoản và giá với trang chủ; link index.html trên nút chỉ là dự phòng khi không có JS)
+     (cùng tài khoản và giá với trang chủ; link home trên nút chỉ là dự phòng khi không có JS)
      ====================================================================== */
   function initCoffee(toast) {
     if (!document.getElementById('coffeeModal')) return;

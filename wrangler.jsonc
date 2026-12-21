@@ -9,6 +9,6 @@
     "not_found_handling": "404-page",
     // Only these paths reach src/index.js: with a list here, any other path is answered by the static files
     // (or 404.html) and never reaches the Worker. Add new Worker routes to this list.
-    "run_worker_first": ["/api/*", "/studio-xu-ly-anh-pro", "/studio-xu-ly-anh-pro.html", "/trang-chu.html", "/huong-dan-su-dung.html"]
+    "run_worker_first": ["/api/*", "/studio-xu-ly-anh-pro", "/studio-xu-ly-anh-pro.html", "/huong-dan-su-dung", "/huong-dan-su-dung.html", "/src/*"]
   }
 }

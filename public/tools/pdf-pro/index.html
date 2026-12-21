@@ -34,8 +34,6 @@
 </head>
 <body id="top" class="bg-slate-50 text-slate-800 dark:bg-[#060913] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- Thanh tiến trình cuộn trang -->
-  <div id="scroll-progress-bar"></div>
 
   <!-- Hiệu ứng ánh sáng nền Ambient Mesh & Grid -->
   <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
@@ -51,7 +49,7 @@
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
     <nav id="main-navbar" aria-label="Điều hướng chính" class="liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
       <!-- Logo Thương hiệu -->
-      <a href="../../" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+      <a href="../../home" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
         <div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
           M
           <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
@@ -68,27 +66,27 @@
 
       <!-- Liên kết điều hướng đồng bộ icon SVG tối giản (Desktop & Tablet) -->
       <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
-        <a href="../../#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
           <span>Giới thiệu</span>
         </a>
-        <a href="../../#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
           <span>Năng lực</span>
         </a>
-        <a href="../../#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
           <span>Hành trình</span>
         </a>
-        <a href="../../#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Dự án</span>
         </a>
-        <a href="../../#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span>Dịch vụ</span>
         </a>
-        <a href="../../#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Góc chia sẻ</span>
         </a>
@@ -104,7 +102,7 @@
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
           <span>PDF Pro</span>
         </a>
-        <a href="../../#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+        <a href="../../home#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
           <span>Liên hệ</span>
         </a>
@@ -139,27 +137,27 @@
     <!-- Dropdown Menu trên Mobile -->
     <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav max-w-4xl mx-auto mt-2 rounded-3xl p-3">
       <div class="flex flex-col gap-1">
-        <a href="../../#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
           <span>Giới thiệu & Triết lý</span>
         </a>
-        <a href="../../#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
           <span>Năng lực & Kỹ năng</span>
         </a>
-        <a href="../../#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
           <span>Hành trình & Công cụ</span>
         </a>
-        <a href="../../#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
           <span>Dự án nổi bật</span>
         </a>
-        <a href="../../#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
           <span>Lĩnh vực hỗ trợ & Tài nguyên</span>
         </a>
-        <a href="../../#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Góc chia sẻ & Ghi chú</span>
         </a>
@@ -179,7 +177,7 @@
           <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg>
           <span>Mời MạnhNT cà phê</span>
         </a>
-        <a href="../../#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+        <a href="../../home#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
           <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
           <span>FAQ & Liên hệ nhanh</span>
         </a>
@@ -191,7 +189,7 @@
        NỘI DUNG CHÍNH
   ===================================================================== -->
   <!-- =====================================================================
-       NỘI DUNG CHÍNH: nằm ở trang-chu.html, hiển thị trong iframe.
+       NỘI DUNG CHÍNH
        Khung này giữ thanh trên, chân trang và các cửa sổ nổi (dự án, bài viết, mời cà phê).
   ===================================================================== -->
   <main id="pdf-app" class="max-w-[1500px] mx-auto px-3 sm:px-5 pt-24 sm:pt-28">
@@ -214,7 +212,7 @@
         <button type="button" id="btn-open-camera" class="btn" title="Chụp tài liệu bằng camera"><i data-lucide="camera" class="w-4 h-4 text-sky-500"></i><span class="hidden md:inline">Chụp bằng camera</span></button>
         <button type="button" id="btn-open-ocr" class="btn" title="Tìm từ khóa và đọc chữ trên trang scan (OCR)"><i data-lucide="scan-text" class="w-4 h-4 text-indigo-500"></i><span class="hidden md:inline">OCR &amp; Tìm</span></button>
         <button type="button" id="btn-open-compare" class="btn" title="Đối chiếu 2 trang, tô đỏ chỗ khác nhau"><i data-lucide="columns-2" class="w-4 h-4 text-amber-500"></i><span class="hidden lg:inline">Đối chiếu</span></button>
-        <a href="../../huong-dan-su-dung.html#sec-pdf-overview" class="btn" title="Hướng dẫn sử dụng PDF Pro (mở tab mới)" target="_blank" rel="noopener"><i data-lucide="book-open" class="w-4 h-4 text-emerald-500"></i><span class="hidden lg:inline">Hướng dẫn</span></a>
+        <a href="../../src/huong-dan-su-dung.html#sec-pdf-overview" class="btn" title="Hướng dẫn sử dụng PDF Pro (mở tab mới)" target="_blank" rel="noopener"><i data-lucide="book-open" class="w-4 h-4 text-emerald-500"></i><span class="hidden lg:inline">Hướng dẫn</span></a>
         <button type="button" id="btn-open-guide" class="btn" title="Mẹo nhanh và phím tắt" aria-label="Mẹo nhanh và phím tắt"><i data-lucide="keyboard" class="w-4 h-4"></i></button>
       </div>
     </section>
@@ -856,12 +854,12 @@
           <li><b>Phím tắt:</b> <kbd>Ctrl+Z</kbd> hoàn tác, <kbd>Ctrl+Y</kbd> làm lại, <kbd>Delete</kbd> xóa trang chọn, <kbd>Ctrl+A</kbd> chọn tất cả, <kbd>Esc</kbd> đóng cửa sổ.</li>
           <li><b>Riêng tư:</b> file chỉ nằm trong bộ nhớ trình duyệt; đóng tab là xóa hết.</li>
         </ul>
-        <a href="../../huong-dan-su-dung.html#sec-pdf-overview" target="_blank" rel="noopener" class="btn btn-primary w-full"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Xem hướng dẫn đầy đủ</a>
+        <a href="../../src/huong-dan-su-dung.html#sec-pdf-overview" target="_blank" rel="noopener" class="btn btn-primary w-full"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Xem hướng dẫn đầy đủ</a>
       </div>
     </div>
   </main>
 
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+  <div id="site-footer" class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
       <!-- ===================================================================
            6. CHÂN TRANG (FOOTER)
       =================================================================== -->
@@ -893,7 +891,7 @@
               </a>
 
               <a
-                href="https://manh.info.vn"
+                href="https://manh.info.vn/home"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Website manh.info.vn"
@@ -945,66 +943,6 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 1: XEM CHI TIẾT DỰ ÁN
-  ===================================================================== -->
-  <div
-    id="project-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-project-title"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity"
-  >
-    <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-      <!-- Nút đóng -->
-      <button
-        type="button"
-        onclick="closeModal('project-modal')"
-        aria-label="Đóng cửa sổ"
-        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
-      >
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-
-      <div id="modal-project-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold mb-3">
-        Chi tiết dự án
-      </div>
-
-      <h3 id="modal-project-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white pr-8">
-        Tên dự án
-      </h3>
-
-      <p id="modal-project-desc" class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        Mô tả chi tiết dự án...
-      </p>
-
-      <!-- Danh sách tính năng nổi bật -->
-      <div class="mt-5">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-          Tính năng & Giá trị nổi bật
-        </h4>
-        <ul id="modal-project-features" class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
-          <!-- Render bằng JS -->
-        </ul>
-      </div>
-
-      <!-- Công nghệ sử dụng -->
-      <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div id="modal-project-tags" class="flex flex-wrap gap-1.5">
-          <!-- Render bằng JS -->
-        </div>
-
-        <button
-          type="button"
-          onclick="closeModal('project-modal')"
-          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
-        >
-          Đóng lại
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- =====================================================================
        MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
   ===================================================================== -->
   <div
@@ -1038,7 +976,7 @@
 
       <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
       <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
-        <strong class="font-extrabold">Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày.
+        <strong class="font-extrabold">Studio ảnh, PDF Pro và phần mềm tải video đều dùng miễn phí. Ảnh và file PDF được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm quản lý văn bản đến VanBanDen cùng bộ tiện ích Excel cho việc văn phòng.
         <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
       </p>
 
@@ -1120,64 +1058,6 @@
       >
         Hoàn tất & Đóng
       </button>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL 3: ĐỌC TOÀN VĂN BÀI VIẾT & GHI CHÚ KỸ THUẬT
-  ===================================================================== -->
-  <div
-    id="article-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-article-title"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
-  >
-    <div class="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
-      <!-- Header Modal -->
-      <div class="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-200/80 dark:border-white/10 flex items-start justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-2">
-            <span id="modal-article-category" class="px-3 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
-              Chuyên mục
-            </span>
-            <span id="modal-article-meta" class="text-xs text-slate-500 dark:text-slate-400">
-              Ngày đăng • Thời gian đọc
-            </span>
-          </div>
-          <h3 id="modal-article-title" class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
-            Tiêu đề bài viết
-          </h3>
-        </div>
-
-        <button
-          type="button"
-          onclick="closeModal('article-modal')"
-          aria-label="Đóng bài viết"
-          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
-        >
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Nội dung bài viết có thể cuộn mượt -->
-      <div id="modal-article-body" class="px-6 sm:px-8 py-5 overflow-y-auto space-y-4 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
-        <!-- Render bằng JS -->
-      </div>
-
-      <!-- Footer Modal -->
-      <div class="px-6 sm:px-8 py-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 flex items-center justify-between gap-3">
-        <span class="text-xs text-slate-500 dark:text-slate-400">
-          Tác giả: <strong class="text-slate-800 dark:text-slate-200">Nguyễn Tiến Mạnh (MạnhNT)</strong>
-        </span>
-        <button
-          type="button"
-          onclick="closeModal('article-modal')"
-          class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity"
-        >
-          Đóng bài viết
-        </button>
-      </div>
     </div>
   </div>
 

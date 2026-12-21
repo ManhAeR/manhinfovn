@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="vi" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dịch vụ — MạnhNT</title>
+  <!-- trang mục "Dịch vụ", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
+  <meta name="robots" content="noindex, indexifembedded" />
+  <link rel="canonical" href="https://manh.info.vn/home" />
+  <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
+  <script>if (window.top === window) location.replace('../home.html#dich-vu');</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+
+  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <script src="../js/main.js"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="bg-transparent text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28">
+    <!-- ===================================================================
+         3.2. LĨNH VỰC HỖ TRỢ & THƯ VIỆN TÀI NGUYÊN MIỄN PHÍ
+    =================================================================== -->
+    <section id="dich-vu" class="scroll-mt-28 reveal-on-scroll space-y-8">
+      <!-- Phần 1: Lĩnh vực hỗ trợ & Hợp tác -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+              Hợp tác
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Mình có thể giúp gì
+            </h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+            Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Dịch vụ 1 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+                <i data-lucide="table-properties" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Tự động hóa Excel & Sheets
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Bảng tính gộp số liệu từ nhiều file; Power Query và Apps Script để báo cáo định kỳ tự cập nhật.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">Bớt việc chép tay</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 2 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Web app nội bộ
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Phần mềm nhỏ để theo dõi văn bản, đầu việc, tra cứu hồ sơ và nhắc hạn. Mở bằng trình duyệt là dùng.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-indigo-600 dark:text-indigo-400">Làm theo quy trình của bạn</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 3 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-4">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Trang giới thiệu cá nhân
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Trang giống trang này: hồ sơ, dự án, form liên hệ, mã QR nhận chuyển khoản và chế độ tối.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-violet-600 dark:text-violet-400">Làm riêng cho bạn</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 4 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-4">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Cloudflare & tên miền
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Hướng dẫn đưa website lên Cloudflare, trỏ tên miền .vn / .info.vn và bật HTTPS miễn phí.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-orange-600 dark:text-orange-400">Không tốn phí hosting</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần 2: Thư viện Tài nguyên Miễn phí (7 cột) & Phản hồi từ Đồng nghiệp (5 cột) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Thư viện Tài nguyên & Mẫu biểu -->
+        <div class="bento-card lg:col-span-12 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                Chia sẻ cộng đồng
+              </span>
+              <span class="text-xs text-slate-400">Cập nhật Q4/2026</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Mẫu biểu miễn phí
+            </h3>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Mẫu do mình tự soạn cho việc văn phòng. Bấm Nhận mẫu, form liên hệ bên dưới sẽ điền sẵn yêu cầu và mình gửi lại cho bạn.
+            </p>
+
+            <div class="mt-5 space-y-3">
+              <!-- Tài nguyên 1 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Mẫu Excel theo dõi văn bản đến, tự tô màu khi sắp đến hạn (.xlsx)
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Dòng nào còn dưới 24 giờ đến hạn sẽ tự đổi màu; có sẵn bảng thống kê theo tháng.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Mẫu Excel theo dõi văn bản đến (.xlsx)')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+
+              <!-- Tài nguyên 2 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Mẫu đánh giá KPI cá nhân và phòng ban
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Nhập kết quả từng việc, bảng tự tính tỷ lệ hoàn thành và xếp loại thi đua, có biểu đồ đi kèm.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Mẫu đánh giá KPI')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+
+              <!-- Tài nguyên 3 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="book-marked" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Checklist đưa website tĩnh lên Cloudflare từ A đến Z
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Từng bước trỏ tên miền, bật HTTPS và kiểm tra tốc độ tải trang.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Checklist đưa website lên Cloudflare')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

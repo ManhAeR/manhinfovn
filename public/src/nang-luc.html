@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="vi" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Năng lực — MạnhNT</title>
+  <!-- trang mục "Năng lực", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
+  <meta name="robots" content="noindex, indexifembedded" />
+  <link rel="canonical" href="https://manh.info.vn/home" />
+  <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
+  <script>if (window.top === window) location.replace('../home.html#nang-luc');</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+
+  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <script src="../js/main.js"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="bg-transparent text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28">
+    <!-- ===================================================================
+         2.2. NĂNG LỰC CHUYÊN MÔN & CHỈ SỐ HIỆU QUẢ THỰC TẾ (MỚI)
+    =================================================================== -->
+    <section id="nang-luc" class="scroll-mt-28 reveal-on-scroll">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-2">
+            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+            Kỹ năng
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Mình làm được những gì
+          </h2>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+          Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc.
+        </p>
+      </div>
+
+      <!-- 4 Thẻ chỉ số ấn tượng (Key Impact Metrics) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">4 tab</div>
+            <div class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">Studio xử lý ảnh</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Nén ảnh, scan, tách chữ ký, ảnh thẻ</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">v2.4</div>
+            <div class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">VanBanDen đang dùng</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Vào sổ, giao việc, nhắc hạn văn bản đến</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-3">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+            <div class="text-xs sm:text-sm font-semibold text-sky-600 dark:text-sky-400 mt-1">Ảnh xử lý trên máy bạn</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Studio không tải ảnh lên máy chủ</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">3</div>
+            <div class="text-xs sm:text-sm font-semibold text-amber-600 dark:text-amber-400 mt-1">Mẫu biểu tặng miễn phí</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Theo dõi văn bản đến, KPI, checklist Cloudflare</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thẻ Bento Ma trận Kỹ năng trực quan -->
+      <div class="bento-card rounded-3xl p-6 sm:p-8">
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              Làm web
+            </h3>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">HTML5 / Tailwind CSS / Responsive UI</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">JavaScript & web app</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 88%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Cloudflare Workers, DNS & HTTPS</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 90%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Hành chính & bảng tính
+            </h3>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Excel Nâng cao, Power Query & Apps Script</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 96%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Văn bản, hồ sơ & tham mưu tổng hợp</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Dùng AI (Claude, Gemini) khi viết code và soạn thảo</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 92%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

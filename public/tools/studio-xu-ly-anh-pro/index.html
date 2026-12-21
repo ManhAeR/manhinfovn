@@ -37,7 +37,7 @@
   <!-- FLOATING GLASS TOP BAR -->
   <div class="topbar-wrap">
     <header class="topbar">
-      <a href="../../" class="brand" title="Về trang chủ MạnhNT">
+      <a href="../../home" class="brand" title="Về trang chủ MạnhNT">
         <div class="brand-mark" aria-hidden="true">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
         </div>
@@ -69,7 +69,7 @@
           <svg id="icoSun" class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="icoMoon" class="svg-ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
-        <a id="btn-open-guide" href="../../huong-dan-su-dung.html" target="_blank" rel="noopener" class="btn btn-pill btn-sm">
+        <a id="btn-open-guide" href="../../src/huong-dan-su-dung.html" target="_blank" rel="noopener" class="btn btn-pill btn-sm">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Hướng dẫn
         </a>
@@ -285,7 +285,7 @@
                 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               </div>
               <span class="drop-title">Kéo thả nhiều ảnh vào đây, bấm để chọn hoặc dán Ctrl+V</span>
-              <span class="drop-sub">Tự phát hiện cảnh báo EXIF/GPS và tự động xóa siêu dữ liệu khi xuất</span>
+              <span class="drop-sub">Ảnh có thông tin vị trí (EXIF/GPS) sẽ được báo, và thông tin đó bị bỏ khi xuất</span>
               <input id="rFileInput" type="file" multiple accept="image/*,.heic,.heif" class="hidden" />
             </div>
             <div class="drop-hint-pill">
@@ -658,7 +658,7 @@
             </div>
 
             <div class="sub-panel">
-              <label class="lbl" for="cPdfPerPage">Xuất PDF khổ A4 (100% Offline)</label>
+              <label class="lbl" for="cPdfPerPage">Xuất PDF khổ A4 (không cần mạng)</label>
               <select id="cPdfPerPage" class="inp mb-2">
                 <option value="1">1 ảnh / trang A4</option>
                 <option value="2">2 ảnh / trang A4</option>
@@ -800,7 +800,7 @@
         <h3 id="coffeeTitle" style="margin:0; font-size:15px;">☕ Mời MạnhNT một ly cà phê</h3>
         <button id="coffeeCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
       </div>
-      <p class="coffee-intro mb-3"><strong>Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày. <strong class="coffee-thanks">Cảm ơn bạn rất nhiều! ☕</strong></p>
+      <p class="coffee-intro mb-3"><strong>Studio ảnh, PDF Pro và phần mềm tải video đều dùng miễn phí. Ảnh và file PDF được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm quản lý văn bản đến VanBanDen cùng bộ tiện ích Excel cho việc văn phòng. <strong class="coffee-thanks">Cảm ơn bạn rất nhiều! ☕</strong></p>
       <div class="flex flex-wrap items-center gap-2 mb-3">
         <button class="btn btn-sm coffee-cup" data-cups="1">1 ly</button>
         <button class="btn btn-sm coffee-cup" data-cups="2">2 ly</button>
@@ -837,13 +837,13 @@
   </div>
 
   <footer>
-    Studio Xử Lý Ảnh Toàn Diện — Pro • 100% Cục bộ trên trình duyệt •
-    <a href="../../huong-dan-su-dung.html" target="_blank" rel="noopener">Xem Hướng dẫn sử dụng chi tiết</a> •
-    <a href="../../">Trang chủ MạnhNT</a>
+    Studio Xử Lý Ảnh Toàn Diện — Pro • Ảnh xử lý ngay trên máy bạn •
+    <a href="../../src/huong-dan-su-dung.html" target="_blank" rel="noopener">Xem Hướng dẫn sử dụng chi tiết</a> •
+    <a href="../../home">Trang chủ MạnhNT</a>
   </footer>
 
   <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì mở phần mời cà phê ở trang chủ) -->
-  <a id="btn-coffee" href="../../" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+  <a id="btn-coffee" href="../../home" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
     <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
     <span class="coffee-fab-text">Mời cà phê</span>
   </a>

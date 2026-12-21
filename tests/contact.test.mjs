@@ -79,13 +79,21 @@ test('old Studio address redirects to /tools/studio-xu-ly-anh-pro/', async () =>
   }
 });
 
-test('trang-chu.html and huong-dan-su-dung.html are served as is, no redirect', async () => {
+test('pages in /src/ are served as is by their .html name, no redirect', async () => {
   const seen = [];
   const env = { ...ENV, ASSETS: { fetch: async (req) => { seen.push(new URL(req.url).pathname + new URL(req.url).search); return new Response('page'); } } };
-  for (const p of ['/trang-chu.html', '/huong-dan-su-dung.html?a=1']) {
+  for (const p of ['/src/trang-chu.html', '/src/du-an.html', '/src/huong-dan-su-dung.html?a=1']) {
     const res = await worker.fetch(new Request('https://manh.info.vn' + p), env);
     assert.equal(res.status, 200);
     assert.equal(await res.text(), 'page');
   }
-  assert.deepEqual(seen, ['/trang-chu', '/huong-dan-su-dung?a=1']);
+  assert.deepEqual(seen, ['/src/trang-chu', '/src/du-an', '/src/huong-dan-su-dung?a=1']);
+});
+
+test('old guide address redirects to /src/huong-dan-su-dung', async () => {
+  for (const p of ['/huong-dan-su-dung', '/huong-dan-su-dung.html']) {
+    const res = await worker.fetch(new Request('https://manh.info.vn' + p + '?x=1'), ENV);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('Location'), 'https://manh.info.vn/src/huong-dan-su-dung?x=1');
+  }
 });

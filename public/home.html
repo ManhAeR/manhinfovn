@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth" data-page="home">
+<html lang="vi" class="scroll-smooth home-shell" data-page="home">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web</title>
   <meta name="description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng." />
-  <link rel="canonical" href="https://manh.info.vn/" />
+  <link rel="canonical" href="https://manh.info.vn/home" />
   <!-- ảnh & mô tả khi dán link lên Facebook, Zalo, Messenger... (đường dẫn tuyệt đối theo tên miền chính) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MạnhNT" />
   <meta property="og:locale" content="vi_VN" />
-  <meta property="og:url" content="https://manh.info.vn/" />
+  <meta property="og:url" content="https://manh.info.vn/home" />
   <meta property="og:title" content="MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web" />
   <meta property="og:description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng." />
   <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
@@ -38,30 +38,23 @@
 
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body id="top" class="bg-slate-50 text-slate-800 dark:bg-[#060913] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500 selection:text-white">
+<body id="top" class="text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- Thanh tiến trình cuộn trang -->
-  <div id="scroll-progress-bar"></div>
 
-  <!-- Hiệu ứng ánh sáng nền Ambient Mesh & Grid -->
-  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
-    <div class="absolute inset-0 bg-dot-pattern"></div>
-    <div class="absolute -top-36 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-1);"></div>
-    <div class="absolute top-1/3 -right-28 w-[460px] h-[460px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-2); animation-delay: 4s;"></div>
-    <div class="absolute -bottom-36 left-1/4 w-[520px] h-[520px] rounded-full blur-[130px] animate-blob" style="background: var(--bg-mesh-3); animation-delay: 8s;"></div>
-  </div>
+  <!-- Nền không gian giống index.html: hạt sáng (canvas) + aurora + lưới chấm + hạt nhiễu -->
+  <canvas id="home-canvas" aria-hidden="true"></canvas>
+  <div class="hs-aurora" aria-hidden="true"><div class="hs-orb hs-orb-1"></div><div class="hs-orb hs-orb-2"></div><div class="hs-orb hs-orb-3"></div></div>
+  <div class="hs-dots" aria-hidden="true"></div>
+  <div class="hs-grain" aria-hidden="true"></div>
 
   <!-- =====================================================================
        1. THANH ĐIỀU HƯỚNG NỔI (APPLE LIQUID GLASS TOP BAR)
   ===================================================================== -->
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
-    <nav id="main-navbar" aria-label="Điều hướng chính" class="liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" style="--delay: 0.05s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
       <!-- Logo Thương hiệu -->
       <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
-        <div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
-          M
-          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
-        </div>
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">M</span></span>
         <div class="flex flex-col">
           <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
             Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
@@ -197,153 +190,36 @@
        NỘI DUNG CHÍNH
   ===================================================================== -->
   <!-- =====================================================================
-       NỘI DUNG CHÍNH: nằm ở trang-chu.html, hiển thị trong iframe.
-       Khung này giữ thanh trên, chân trang và các cửa sổ nổi (dự án, bài viết, mời cà phê).
+       NỘI DUNG CHÍNH: iframe phủ kín màn hình, nội dung cuộn bên trong; thanh trên và chân trang nổi phía trên.
+       Trang được nạp theo #mục trên địa chỉ (js/main.js, HOME_PAGES): các mục trong src/ (src/trang-chu.html…)
+       và 3 công cụ trong tools/. Khung này giữ thanh trên, chân trang, toast và cửa sổ mời cà phê.
   ===================================================================== -->
-  <iframe id="home-frame" src="trang-chu.html" title="Nội dung trang chủ MạnhNT" class="block w-full border-0" style="height: 100vh;"></iframe>
-
-  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
-      <!-- ===================================================================
-           6. CHÂN TRANG (FOOTER)
-      =================================================================== -->
-      <footer class="pt-2">
-        <div class="bento-card rounded-3xl p-6 sm:p-8">
-          <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-200/70 dark:border-white/10">
-            <div>
-              <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-display font-extrabold text-sm flex items-center justify-center">
-                  M
-                </div>
-                <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
-                  MạnhNT <span class="text-slate-400 font-normal text-sm">• Nguyễn Tiến Mạnh</span>
-                </span>
-              </div>
-              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
-                Muốn trao đổi về việc văn phòng, bảng tính hay làm web, bạn liên hệ qua email hoặc các kênh bên dưới.
-              </p>
-            </div>
-
-            <!-- Các liên kết mạng xã hội & Liên hệ -->
-            <div class="flex flex-wrap items-center gap-2.5">
-              <a
-                href="mailto:contact@manh.info.vn"
-                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/5 dark:hover:bg-indigo-600 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all"
-              >
-                <i data-lucide="mail" class="w-4 h-4"></i>
-                <span>contact@manh.info.vn</span>
-              </a>
-
-              <a
-                href="https://manh.info.vn"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="Website manh.info.vn"
-                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
-                title="Website chính thức"
-              >
-                <i data-lucide="globe" class="w-4 h-4"></i>
-              </a>
-
-              <a
-                href="#top"
-                aria-label="GitHub MạnhNT"
-                onclick="event.preventDefault(); showToast('Đang cập nhật liên kết GitHub cá nhân của MạnhNT', 'info');"
-                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
-                title="GitHub"
-              >
-                <i data-lucide="code-xml" class="w-4 h-4"></i>
-              </a>
-
-              <a
-                href="#top"
-                aria-label="Facebook MạnhNT"
-                onclick="event.preventDefault(); showToast('Liên hệ nhanh qua email: contact@manh.info.vn', 'info');"
-                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
-                title="Kết nối mạng xã hội"
-              >
-                <i data-lucide="share-2" class="w-4 h-4"></i>
-              </a>
-            </div>
-          </div>
-
-          <!-- Bản quyền & Nút cuộn lên đầu trang -->
-          <div class="relative z-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-            <p>
-              © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong> (manh.info.vn). Làm tại Hải Phòng.
-            </p>
-
-            <button
-              type="button"
-              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
-              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all"
-            >
-              <span>Lên đầu trang</span>
-              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
-        </div>
-      </footer>
-  </div>
+  <iframe id="home-frame" src="src/trang-chu.html" title="Nội dung trang chủ MạnhNT" class="fixed inset-0 w-full h-full border-0"></iframe>
 
   <!-- =====================================================================
-       MODAL 1: XEM CHI TIẾT DỰ ÁN
+       CHÂN TRANG: viên bo tròn cố định ở cuối màn hình, cùng kiểu với thanh trên
   ===================================================================== -->
-  <div
-    id="project-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-project-title"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity"
-  >
-    <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
-      <!-- Nút đóng -->
-      <button
-        type="button"
-        onclick="closeModal('project-modal')"
-        aria-label="Đóng cửa sổ"
-        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
-      >
-        <i data-lucide="x" class="w-4 h-4"></i>
+  <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
+    <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <button type="button" onclick="openCoffeeModal()" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
+        <i data-lucide="coffee" class="w-4 h-4"></i><span>Mời cà phê</span>
       </button>
-
-      <div id="modal-project-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold mb-3">
-        Chi tiết dự án
-      </div>
-
-      <h3 id="modal-project-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white pr-8">
-        Tên dự án
-      </h3>
-
-      <p id="modal-project-desc" class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-        Mô tả chi tiết dự án...
+      <p class="truncate flex-1 min-w-0">
+        © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong><span class="hidden sm:inline"> (manh.info.vn). Làm tại Hải Phòng.</span>
       </p>
-
-      <!-- Danh sách tính năng nổi bật -->
-      <div class="mt-5">
-        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-          Tính năng & Giá trị nổi bật
-        </h4>
-        <ul id="modal-project-features" class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
-          <!-- Render bằng JS -->
-        </ul>
-      </div>
-
-      <!-- Công nghệ sử dụng -->
-      <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div id="modal-project-tags" class="flex flex-wrap gap-1.5">
-          <!-- Render bằng JS -->
-        </div>
-
-        <button
-          type="button"
-          onclick="closeModal('project-modal')"
-          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
-        >
-          Đóng lại
-        </button>
+      <div class="flex items-center gap-0.5 shrink-0">
+        <a href="mailto:contact@manh.info.vn" aria-label="Email contact@manh.info.vn" title="contact@manh.info.vn" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
+        </a>
+        <a href="https://manh.info.vn/home" target="_blank" rel="noopener noreferrer" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" onclick="event.preventDefault(); showToast('Đang cập nhật liên kết GitHub cá nhân của MạnhNT', 'info');" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="Facebook MạnhNT" title="Kết nối mạng xã hội" onclick="event.preventDefault(); showToast('Liên hệ nhanh qua email: contact@manh.info.vn', 'info');" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Lên đầu trang</span>
+        </a>
       </div>
     </div>
-  </div>
+  </footer>
 
   <!-- =====================================================================
        MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
@@ -353,9 +229,9 @@
     role="dialog"
     aria-modal="true"
     aria-labelledby="modal-coffee-title"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-md"
   >
-    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 text-center">
+    <div class="no-scrollbar relative w-full max-w-[69rem] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 lg:p-10 text-center">
       <button
         type="button"
         onclick="closeModal('coffee-modal')"
@@ -365,6 +241,8 @@
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
 
+      <div class="grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-10 lg:gap-x-14 md:text-left">
+      <div class="md:pr-10">
       <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
         <span>☕</span>
         <span>Quét mã VietQR ủng hộ</span>
@@ -376,15 +254,16 @@
       <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
         (Tương đương 1 ly cà phê gửi MạnhNT)
       </p>
+      </div>
 
       <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
       <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
-        <strong class="font-extrabold">Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày.
+        <strong class="font-extrabold">Studio ảnh, PDF Pro và phần mềm tải video đều dùng miễn phí. Ảnh và file PDF được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm quản lý văn bản đến VanBanDen cùng bộ tiện ích Excel cho việc văn phòng.
         <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
       </p>
 
       <!-- Chọn nhanh số ly ngay trong cửa sổ -->
-      <div class="mt-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+      <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-2" role="group" aria-label="Chọn số ly cà phê">
         <button type="button" data-cups="1" aria-pressed="true" onclick="selectCoffeeCups(1); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
         <button type="button" data-cups="2" aria-pressed="false" onclick="selectCoffeeCups(2); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
         <button type="button" data-cups="3" aria-pressed="false" onclick="selectCoffeeCups(3); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
@@ -400,7 +279,7 @@
       </div>
 
       <!-- Khung mã VietQR phóng to rõ nét liên kết trực tiếp MB Bank - 0973032890 -->
-      <div class="my-5 mx-auto w-72 h-72 sm:w-80 sm:h-80 rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+      <div class="my-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
         <img
           id="vietqr-image"
           src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
@@ -461,72 +340,9 @@
       >
         Hoàn tất & Đóng
       </button>
-    </div>
-  </div>
-
-  <!-- =====================================================================
-       MODAL 3: ĐỌC TOÀN VĂN BÀI VIẾT & GHI CHÚ KỸ THUẬT
-  ===================================================================== -->
-  <div
-    id="article-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="modal-article-title"
-    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
-  >
-    <div class="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
-      <!-- Header Modal -->
-      <div class="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-200/80 dark:border-white/10 flex items-start justify-between gap-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2 mb-2">
-            <span id="modal-article-category" class="px-3 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
-              Chuyên mục
-            </span>
-            <span id="modal-article-meta" class="text-xs text-slate-500 dark:text-slate-400">
-              Ngày đăng • Thời gian đọc
-            </span>
-          </div>
-          <h3 id="modal-article-title" class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
-            Tiêu đề bài viết
-          </h3>
-        </div>
-
-        <button
-          type="button"
-          onclick="closeModal('article-modal')"
-          aria-label="Đóng bài viết"
-          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
-        >
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <!-- Nội dung bài viết có thể cuộn mượt -->
-      <div id="modal-article-body" class="px-6 sm:px-8 py-5 overflow-y-auto space-y-4 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
-        <!-- Render bằng JS -->
-      </div>
-
-      <!-- Footer Modal -->
-      <div class="px-6 sm:px-8 py-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 flex items-center justify-between gap-3">
-        <span class="text-xs text-slate-500 dark:text-slate-400">
-          Tác giả: <strong class="text-slate-800 dark:text-slate-200">Nguyễn Tiến Mạnh (MạnhNT)</strong>
-        </span>
-        <button
-          type="button"
-          onclick="closeModal('article-modal')"
-          class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity"
-        >
-          Đóng bài viết
-        </button>
       </div>
     </div>
   </div>
-
-  <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì cuộn tới phần Mời cà phê) -->
-  <a id="coffee-fab" href="#" onclick="event.preventDefault(); openCoffeeModal();" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
-    <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
-    <span class="coffee-fab-text">Mời cà phê</span>
-  </a>
 
   <!-- =====================================================================
        THÔNG BÁO TOAST NỔI (TOAST NOTIFICATION)
@@ -534,7 +350,7 @@
   <div
     id="toast-container"
     aria-live="polite"
-    class="fixed bottom-16 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
+    class="fixed bottom-24 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
   ></div>
 
 </body>

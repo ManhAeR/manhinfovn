@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="vi" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hành trình — MạnhNT</title>
+  <!-- trang mục "Hành trình", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
+  <meta name="robots" content="noindex, indexifembedded" />
+  <link rel="canonical" href="https://manh.info.vn/home" />
+  <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
+  <script>if (window.top === window) location.replace('../home.html#hanh-trinh');</script>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+
+  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <script src="../js/main.js"></script>
+
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body class="bg-transparent text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28">
+    <!-- ===================================================================
+         2.5. HÀNH TRÌNH CHUYỂN ĐỔI SỐ (TIMELINE) & HỆ SINH THÁI CÔNG CỤ
+    =================================================================== -->
+    <section id="hanh-trinh" class="scroll-mt-28 reveal-on-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Cột trái (6 cột): Dòng thời gian phát triển -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="milestone" class="w-3.5 h-3.5"></i>
+              Các mốc
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6">
+              Mình đã làm gì (2024 – 2026)
+            </h2>
+
+            <!-- Dòng thời gian trực quan -->
+            <div class="relative pl-6 border-l-2 border-indigo-500/30 dark:border-indigo-400/25 space-y-6">
+
+              <!-- Mốc 2026 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-indigo-600 ring-4 ring-indigo-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    2026 • Hiện tại
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                    Website & công cụ
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Đưa manh.info.vn lên mạng, làm Studio xử lý ảnh, nâng cấp VanBanDen v2
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Website <span class="font-semibold text-slate-800 dark:text-slate-200">manh.info.vn</span> chạy trên Cloudflare Workers, form liên hệ gửi lời nhắn thẳng về Telegram. Mình cũng dùng AI để hỗ trợ phân tích và tóm tắt dữ liệu hành chính.
+                </p>
+              </div>
+
+              <!-- Mốc 2025 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-sky-500 ring-4 ring-sky-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    2025
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                    Phần mềm
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Viết phần mềm Quản lý văn bản đến (VanBanDen)
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Đưa vào dùng để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời.
+                </p>
+              </div>
+
+              <!-- Mốc 2024 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    2024
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                    Chuyển đổi số & Đề án 06
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Tham gia Đề án 06, chuẩn hóa dữ liệu hành chính – tổng hợp
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Số hóa hồ sơ, chuẩn hóa dữ liệu phục vụ chuyển đổi số hành chính và dựng các mẫu bảng tính dùng chung.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải (6 cột): Công cụ & Hệ sinh thái sử dụng (Tech Stack & Workflow) -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-semibold mb-2">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              Tech Stack & Workflow
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Công cụ mình dùng hằng ngày
+            </h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Từ xử lý số liệu đến đưa web lên mạng.
+            </p>
+
+            <!-- Lưới 6 công cụ cốt lõi -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+              <!-- Công cụ 1 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-indigo-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="terminal-square" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">VS Code & Claude Code</h3>
+                    <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">AI-Assisted Coding</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Viết code trong VS Code, nhờ Claude Code đọc lỗi, gợi ý cách sửa và viết thử từng phần.
+                </p>
+              </div>
+
+              <!-- Công cụ 2 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-sky-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="code-2" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">HTML / CSS / Tailwind / JS</h3>
+                    <span class="text-[11px] font-medium text-sky-600 dark:text-sky-400">Frontend Core</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Giao diện chạy tốt trên điện thoại lẫn máy tính, viết thuần, không dùng framework nặng.
+                </p>
+              </div>
+
+              <!-- Công cụ 3 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Excel & Google Sheets</h3>
+                    <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Data & Reporting</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Hàm mảng động, Power Query và Apps Script để gộp số liệu và làm báo cáo định kỳ.
+                </p>
+              </div>
+
+              <!-- Công cụ 4 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-orange-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="cloud" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Cloudflare Workers & DNS</h3>
+                    <span class="text-[11px] font-medium text-orange-600 dark:text-orange-400">Edge Deployment</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Đưa manh.info.vn lên mạng bằng Wrangler, quản lý DNS, HTTPS và khóa bí mật cho form liên hệ.
+                </p>
+              </div>
+
+              <!-- Công cụ 5 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-violet-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="palette" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Iconify & Glassmorphism UI</h3>
+                    <span class="text-[11px] font-medium text-violet-600 dark:text-violet-400">Visual System</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Biểu tượng vector và giao diện kính mờ, dùng thống nhất cho trang chủ, Studio và trang hướng dẫn.
+                </p>
+              </div>
+
+              <!-- Công cụ 6 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-rose-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="server" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Linux / Debian Terminal</h3>
+                    <span class="text-[11px] font-medium text-rose-600 dark:text-rose-400">System & CLI</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Làm việc với dòng lệnh: chạy script, sao lưu dữ liệu và quản lý vài dịch vụ mạng nhỏ.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

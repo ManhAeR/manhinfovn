@@ -34,19 +34,6 @@ html.dark:where([data-page="home"]) {
   overflow-x: hidden;
 }
 
-/* Thanh tiến trình cuộn trang */
-:where(html[data-page="home"]) #scroll-progress-bar {
-  position: fixed;
-  top: 0;
-  left: 0;
-  height: 3px;
-  width: 0%;
-  background: linear-gradient(90deg, #4f46e5, #0ea5e9, #f59e0b);
-  z-index: 60;
-  transition: width 0.1s ease-out;
-  box-shadow: 0 0 12px rgba(99, 102, 241, 0.6);
-}
-
 /* Nền lưới chấm bi + vầng hào quang trung tâm */
 :where(html[data-page="home"]) .bg-dot-pattern {
   background-image: radial-gradient(rgba(100, 116, 139, 0.2) 1px, transparent 1px);
@@ -151,14 +138,6 @@ html.dark:where([data-page="home"]) .bento-card:hover {
     inset 0 1px 1px 0 var(--card-border),
     0 24px 50px -12px rgba(0, 0, 0, 0.65),
     0 0 24px -4px rgba(99, 102, 241, 0.22);
-}
-
-/* Viền phát sáng đa sắc cho thẻ nổi bật */
-:where(html[data-page="home"]) .premium-glow-ring {
-  position: relative;
-}
-:where(html[data-page="home"]) .premium-glow-ring::before {
-  opacity: 0.45;
 }
 
 /* Hiệu ứng nghiêng 3D mượt mà cho Profile Card */
@@ -501,6 +480,13 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 }
 /* home: under the Tailwind modals (z-50) and toasts */
 :where(html[data-page="home"]) .coffee-fab { z-index: 40; }
+
+/* Trang nằm trong iframe của home.html (main.js gắn class in-home-frame): khung ngoài đã có thanh trên, chân trang, nút mời cà phê */
+html.in-home-frame #main-header, html.in-home-frame #site-footer,
+html.in-home-frame .coffee-fab, html.in-home-frame[data-page="studio"] body > footer { display: none !important; }
+html.in-home-frame body { padding-bottom: 88px; } /* room for the outer footer pill */
+html.in-home-frame[data-page="studio"] body { padding-top: 80px; } /* Studio keeps its own tab bar: below the outer header */
+html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 /* intro in the coffee popup, highlighted as a warm callout */
 :where(html[data-page="studio"], html[data-page="guide"]) .coffee-intro {
   padding: 12px 14px; border-radius: 14px; border-left: 4px solid var(--warn);
@@ -1092,14 +1078,6 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   font-family: var(--font-mono); font-size: 12px; line-height: 1.55; color: var(--text-primary);
 }
 
-/* Folder Tree */
-:where(html[data-page="guide"]) .tree-box {
-  font-family: var(--font-mono); font-size: 12.5px; line-height: 1.6;
-  padding: 12px 14px; border-radius: 12px; background: var(--glass-strong);
-  border: 1px solid var(--border-hairline); color: var(--text-secondary);
-  white-space: pre; overflow-x: auto;
-}
-
 /* FAQ Accordion */
 :where(html[data-page="guide"]) .faq-list { display: flex; flex-direction: column; gap: 10px; }
 :where(html[data-page="guide"]) .faq-item { border: 1px solid var(--border-hairline); border-radius: 14px; background: var(--glass-strong); overflow: hidden; }
@@ -1295,3 +1273,77 @@ html.dark :where(#pdf-app) .btn-danger { color: #f87171; }
   :where(#pdf-app) .btn, :where(#pdf-app) .page-card { transition: none; }
   :where(#pdf-app) .btn:hover:not(:disabled), :where(#pdf-app) .page-card:hover { transform: none; }
 }
+
+/* Trang dự án trong iframe: cùng độ rộng nội dung với các trang mục (max-w-6xl, lề px-4 / sm:px-6) */
+html.in-home-frame #pdf-app, html.in-home-frame[data-page="studio"] .shell { max-width: 72rem; padding-left: 1rem; padding-right: 1rem; }
+html.in-home-frame[data-page="studio"] .topbar-wrap { max-width: 72rem; padding-left: 1rem; padding-right: 1rem; }
+@media (min-width: 640px) {
+  html.in-home-frame #pdf-app, html.in-home-frame[data-page="studio"] .shell,
+  html.in-home-frame[data-page="studio"] .topbar-wrap { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+
+/* ==========================================================================
+   KHUNG TRANG CHỦ (home.html, class home-shell): giao diện & hiệu ứng theo index.html
+   Bỏ class home-shell trên <html> của home.html là về giao diện cũ.
+   ========================================================================== */
+html.home-shell {
+  --hs-bg: #f0f4fa; --hs-glass: rgba(255, 255, 255, 0.84); --hs-border: rgba(15, 23, 42, 0.08);
+  --hs-shadow: 0 24px 50px -16px rgba(15, 23, 42, 0.09), 0 6px 16px -4px rgba(15, 23, 42, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 1px 0 0 rgba(255, 255, 255, 0.6);
+  --hs-aurora-1: rgba(59, 130, 246, 0.22); --hs-aurora-2: rgba(139, 92, 246, 0.18); --hs-aurora-3: rgba(14, 165, 233, 0.2);
+  --hs-dot: rgba(15, 23, 42, 0.11); --hs-grain: 0.024;
+  --hs-cyan: #0284c7; --hs-blue: #0071e3; --hs-violet: #6366f1; --hs-glow: rgba(0, 113, 227, 0.26);
+}
+html.home-shell.dark {
+  --hs-bg: #04060d; --hs-glass: rgba(16, 22, 38, 0.72); --hs-border: rgba(255, 255, 255, 0.09);
+  --hs-shadow: 0 28px 60px -15px rgba(0, 0, 0, 0.75), 0 8px 20px -6px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 1px 0 0 rgba(255, 255, 255, 0.08);
+  --hs-aurora-1: rgba(37, 99, 235, 0.32); --hs-aurora-2: rgba(124, 58, 237, 0.28); --hs-aurora-3: rgba(6, 182, 212, 0.24);
+  --hs-dot: rgba(255, 255, 255, 0.1); --hs-grain: 0.04;
+  --hs-cyan: #22d3ee; --hs-blue: #3b82f6; --hs-violet: #8b5cf6; --hs-glow: rgba(59, 130, 246, 0.38);
+}
+html.home-shell body { background-color: var(--hs-bg); transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease; }
+
+/* nền: canvas hạt sáng, aurora trôi chậm, lưới chấm mờ dần ra mép, hạt nhiễu */
+#home-canvas { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -4; pointer-events: none; display: block; }
+.hs-aurora { position: fixed; inset: 0; z-index: -3; overflow: hidden; pointer-events: none; }
+.hs-orb { position: absolute; border-radius: 50%; filter: blur(110px); will-change: transform; }
+.hs-orb-1 { width: 56vw; height: 56vw; max-width: 720px; max-height: 720px; top: -20%; left: -12%; background: radial-gradient(circle, var(--hs-aurora-1) 0%, transparent 70%); animation: hsDrift1 24s ease-in-out infinite alternate; }
+.hs-orb-2 { width: 50vw; height: 50vw; max-width: 640px; max-height: 640px; bottom: -18%; right: -10%; background: radial-gradient(circle, var(--hs-aurora-2) 0%, transparent 70%); animation: hsDrift2 28s ease-in-out infinite alternate; }
+.hs-orb-3 { width: 44vw; height: 44vw; max-width: 540px; max-height: 540px; top: 40%; left: 55%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--hs-aurora-3) 0%, transparent 70%); animation: hsDrift3 32s ease-in-out infinite alternate; }
+@keyframes hsDrift1 { to { transform: translate(70px, 50px) scale(1.12); } }
+@keyframes hsDrift2 { to { transform: translate(-60px, -45px) scale(1.1); } }
+@keyframes hsDrift3 { from { transform: translate(-50%, -50%) scale(1); } to { transform: translate(-42%, -58%) scale(1.15); } }
+.hs-dots { position: fixed; inset: 0; z-index: -2; pointer-events: none; background-image: radial-gradient(var(--hs-dot) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); }
+.hs-grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--hs-grain); background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
+
+/* thanh trên & chân trang: kính lỏng nhiều lớp như index.html */
+html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid var(--hs-border); box-shadow: var(--hs-shadow); }
+.hs-reveal { opacity: 0; transform: translateY(18px) scale(0.985); animation: hsRevealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--delay, 0s); }
+@keyframes hsRevealUp { to { opacity: 1; transform: none; } }
+
+/* logo chữ M trong khung viền gradient xoay */
+.logo-spin-wrap { position: relative; display: inline-block; width: 36px; height: 36px; border-radius: 12px; padding: 1.5px; overflow: hidden; flex-shrink: 0; box-shadow: 0 4px 16px var(--hs-glow); }
+.logo-spin-wrap::before { content: ""; position: absolute; inset: -50%; background: conic-gradient(from 0deg, var(--hs-cyan), var(--hs-blue), var(--hs-violet), var(--hs-cyan)); animation: hsSpin 6s linear infinite; }
+.logo-inner { position: relative; z-index: 1; width: 100%; height: 100%; border-radius: 10.5px; display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.96rem; background: var(--hs-bg) linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.2)); }
+@keyframes hsSpin { to { transform: rotate(360deg); } }
+
+/* nút Mời cà phê ở đầu chân trang */
+.hs-coffee { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 6px 18px -6px rgba(234, 88, 12, 0.55); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.hs-coffee:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 10px 22px -6px rgba(234, 88, 12, 0.65); }
+.hs-coffee:active { transform: scale(0.96); }
+
+/* chuyển trang trong iframe: trang cũ mờ và nhấc lên, trang mới trồi lên như phần tử .reveal của index.html */
+#home-frame { transition: opacity 0.22s ease, transform 0.22s ease, filter 0.22s ease; }
+#home-frame.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(6px); }
+#home-frame.is-entering { animation: hsPageIn 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
+@keyframes hsPageIn { from { opacity: 0; transform: translateY(18px) scale(0.985); filter: blur(4px); } to { opacity: 1; transform: none; filter: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #home-canvas { display: none; }
+  .hs-orb, .logo-spin-wrap::before { animation: none; }
+  .hs-reveal { animation: none; opacity: 1; transform: none; }
+  #home-frame, #home-frame.is-entering { transition: none; animation: none; }
+}
+
+/* vùng cuộn được nhưng không hiện thanh cuộn (cửa sổ Mời cà phê) */
+.no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
