@@ -365,8 +365,9 @@
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      width: calc(100% - 32px);
-      max-width: 1080px;
+      /* rộng bằng .main-shell: trừ đúng padding ngang của body (20px mỗi bên), tối đa 1100px */
+      width: calc(100% - 40px);
+      max-width: 1100px;
       z-index: 50;
       display: flex;
       justify-content: center;
@@ -376,7 +377,6 @@
     .pill-navbar {
       pointer-events: auto;
       width: 100%;
-      max-width: 820px;
       border-radius: 9999px;
       padding: 8px 10px 8px 12px;
       background: var(--glass-bg-strong);
@@ -994,6 +994,9 @@
       body {
         padding: 86px 14px 28px;
       }
+      .navbar-fixed {
+        width: calc(100% - 28px);
+      }
       .brand-domain, .clock-loc {
         display: none;
       }
@@ -1086,7 +1089,7 @@
         <div class="clock-pill font-mono" title="Giờ Việt Nam thời gian thực (GMT+7)">
           <span class="live-dot" aria-hidden="true"></span>
           <span id="vnClock">--:--:--</span>
-          <span class="clock-loc">• Hải Phòng, VN</span>
+          <span class="clock-loc">• Local: Chí Linh, Hải Phòng, VN</span>
         </div>
 
         <button id="themeToggle" class="theme-btn" type="button" aria-label="Chuyển đổi giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
@@ -1121,7 +1124,7 @@
         </h1>
 
         <p class="hero-desc">
-          Không gian trực tuyến của <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">manh.info.vn</strong> đang được thiết kế và tối ưu toàn diện để mang lại trải nghiệm tốt nhất. Vui lòng quay lại sau hoặc gửi tin nhắn cho MạnhNT qua mục <B>Gửi tin nhắn</b> bên dưới.
+          Không gian trực tuyến của <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">manh.info.vn</strong> đang được thiết kế và tối ưu toàn diện để mang lại trải nghiệm tốt nhất. Vui lòng quay lại sau hoặc gửi tin nhắn cho MạnhNT qua mục <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">Gửi tin nhắn</strong> bên dưới.
         </p>
 
         <!-- Thanh tiến độ phát sáng 88% -->
@@ -1176,15 +1179,15 @@
         <form id="msgForm" class="msg-form" novalidate>
           <div class="msg-field">
             <label for="msgName">Họ tên:</label>
-            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên" />
+            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn." />
           </div>
           <div class="msg-field">
             <label for="msgContact">Email hoặc số điện thoại:</label>
-            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập email hoặc SĐT" />
+            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập Email hoặc Số điện thoại của bạn." />
           </div>
           <div class="msg-field">
             <label for="msgText">Nội dung tin nhắn:</label>
-            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung"></textarea>
+            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung bạn muốn nhắn."></textarea>
           </div>
           <!-- ô bẫy chống spam: người thật không thấy, máy tự điền thì Worker bỏ qua -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
