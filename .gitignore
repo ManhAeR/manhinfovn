@@ -1,0 +1,5 @@
+# secrets for wrangler dev (TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID)
+.dev.vars*
+# wrangler's local cache and build output
+.wrangler/
+node_modules/

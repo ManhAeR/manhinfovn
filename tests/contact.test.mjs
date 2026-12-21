@@ -1,0 +1,72 @@
+// Tests for the contact form in src/index.js (Worker). Run: node --test tests/
+import { test, beforeEach } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+
+const URL_ = 'https://manh.info.vn/api/contact';
+const ENV = { TELEGRAM_BOT_TOKEN: '123456789:AAtest-token_x', TELEGRAM_CHAT_ID: '42', ASSETS: { fetch: async () => new Response('asset') } };
+const good = { name: 'Nguyễn Văn An', contact: 'an@example.com', topic: 'Hợp tác', message: '<b>hi</b> & bye', website: '' };
+let calls, reply, logged;
+beforeEach(() => {
+  calls = []; logged = [];
+  reply = () => new Response('{"ok":true}', { status: 200 });
+  globalThis.fetch = async (url, init) => { calls.push({ url: String(url), init }); return reply(); };
+  console.error = (...a) => logged.push(a.join(' '));
+});
+const post = (body, env = ENV, headers = { Origin: 'https://manh.info.vn' }) =>
+  worker.fetch(new Request(URL_, { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }), env);
+
+test('sends to the right Telegram URL with escaped HTML', async () => {
+  const res = await post(good);
+  assert.equal(res.status, 200);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://api.telegram.org/bot123456789:AAtest-token_x/sendMessage');
+  const sent = JSON.parse(calls[0].init.body);
+  assert.equal(sent.chat_id, '42');
+  assert.match(sent.text, /&lt;b&gt;hi&lt;\/b&gt; &amp; bye/);
+});
+
+test('token pasted with spaces or a leading "bot" still works', async () => {
+  await post(good, { ...ENV, TELEGRAM_BOT_TOKEN: ' bot123456789:AAtest-token_x\n' });
+  assert.equal(calls[0].url, 'https://api.telegram.org/bot123456789:AAtest-token_x/sendMessage');
+});
+
+test('missing or malformed token: clear 500, logged, Telegram never called', async () => {
+  for (const env of [{ ...ENV, TELEGRAM_BOT_TOKEN: undefined }, { ...ENV, TELEGRAM_BOT_TOKEN: 'abc' }, { ...ENV, TELEGRAM_CHAT_ID: '' }]) {
+    const res = await post(good, env);
+    assert.equal(res.status, 500);
+    assert.match((await res.json()).error, /chưa được cấu hình/);
+  }
+  assert.equal(calls.length, 0);
+  assert.equal(logged.length, 3);
+});
+
+test('Telegram error: 502 with the code only, details go to the log', async () => {
+  reply = () => new Response('{"ok":false,"error_code":400,"description":"Bad Request: chat not found"}', { status: 400 });
+  const res = await post(good);
+  assert.equal(res.status, 502);
+  const { error } = await res.json();
+  assert.match(error, /lỗi 400/);
+  assert.ok(!error.includes('chat not found'));
+  assert.match(logged[0], /chat not found/);
+});
+
+test('rejects bad input and other origins; honeypot drops silently', async () => {
+  assert.equal((await post({ ...good, message: '  ' })).status, 400);
+  assert.equal((await post('{bad')).status, 400);
+  assert.equal((await post('null')).status, 400);
+  assert.equal((await post(good, ENV, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await post({ ...good, website: 'spam' })).status, 200);
+  assert.equal(calls.length, 0);
+});
+
+test('long message is cut to fit Telegram', async () => {
+  await post({ ...good, message: 'x'.repeat(10000) });
+  assert.ok(JSON.parse(calls[0].init.body).text.length < 4096);
+});
+
+test('other paths and GET go to static files', async () => {
+  const res = await worker.fetch(new Request('https://manh.info.vn/index.html'), ENV);
+  assert.equal(await res.text(), 'asset');
+  assert.equal(calls.length, 0);
+});

@@ -1,49 +1,73 @@
-async function handleContactForm(request, env) {
-  try {
-    const body = await request.json();
-    // Hỗ trợ linh hoạt cả tên biến contact hoặc email, topic hoặc subject
-    const name = body.name;
-    const contact = body.contact || body.email;
-    const topic = body.topic || body.subject || 'Không chọn chủ đề';
-    const message = body.message;
+﻿// Worker manh.info.vn: phục vụ file tĩnh trong public/ và nhận form liên hệ ở POST /api/contact, gửi về Telegram.
+// Cần 2 biến bí mật:
+//   - Trên Cloudflare: npx wrangler secret put TELEGRAM_BOT_TOKEN  và  npx wrangler secret put TELEGRAM_CHAT_ID
+//     (dùng "secret" chứ không dùng biến dạng Text trong dashboard: wrangler deploy sẽ xóa biến Text không có trong wrangler.jsonc)
+//   - Chạy thử trên máy (wrangler dev): tạo file .dev.vars cạnh wrangler.jsonc, mỗi dòng TEN=giatri (file này không được đưa lên git)
+// Token dán nguyên dạng 123456789:AA... (không thêm chữ "bot" ở đầu). Thiếu token hoặc sai dạng thì Telegram trả "Not Found".
 
-    if (!name || !contact || !message) {
-      return new Response(JSON.stringify({ error: 'Vui lòng điền đầy đủ thông tin.' }), {
-        status: 400,
-        headers: { 'Content-Type': 'application/json' }
-      });
+export default {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === '/api/contact' && request.method === 'POST') {
+      return handleContactForm(request, env);
     }
+    return env.ASSETS.fetch(request);
+  },
+};
 
-    const text = `<b>📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN</b>\n\n` +
-                 `<b>👤 Họ tên:</b> ${escapeHtml(name)}\n` +
-                 `<b>📞 Liên hệ (Email/SĐT):</b> ${escapeHtml(contact)}\n` +
-                 `<b>📌 Chủ đề:</b> ${escapeHtml(topic)}\n` +
-                 `<b>💬 Nội dung:</b>\n${escapeHtml(message)}`;
+const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
 
-    const telegramUrl = `https://telegram.org{env.TELEGRAM_BOT_TOKEN}/sendMessage`;
-    const tgResponse = await fetch(telegramUrl, {
+async function handleContactForm(request, env) {
+  // only this site's own pages may post here
+  const origin = request.headers.get('Origin');
+  if (origin && origin !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
+
+  let body;
+  try { body = await request.json(); } catch { return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' }); }
+  if (!body || typeof body !== 'object') return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' });
+  if (body.website) return json(200, { success: true }); // hidden honeypot field was filled: a bot, drop it quietly
+
+  const str = (v) => (typeof v === 'string' ? v.trim() : '');
+  const name = str(body.name).slice(0, 100);
+  const contact = str(body.contact || body.email).slice(0, 150);
+  const topic = str(body.topic || body.subject).slice(0, 120) || 'Không chọn chủ đề';
+  const message = str(body.message).slice(0, 3500); // Telegram caps one message at 4096 chars
+  if (!name || !contact || !message) return json(400, { error: 'Vui lòng điền đầy đủ thông tin.' });
+
+  // tolerate the usual paste mistakes: spaces/newlines around the value, or a leading "bot"
+  const token = String(env.TELEGRAM_BOT_TOKEN || '').trim().replace(/^bot/i, '');
+  const chatId = String(env.TELEGRAM_CHAT_ID || '').trim();
+  if (!/^\d+:[\w-]+$/.test(token) || !chatId) {
+    console.error(`contact: ${token ? 'TELEGRAM_BOT_TOKEN sai dạng (cần 123456789:AA...)' : 'thiếu TELEGRAM_BOT_TOKEN'}${chatId ? '' : ', thiếu TELEGRAM_CHAT_ID'}`);
+    return json(500, { error: 'Form liên hệ chưa được cấu hình xong. Bạn vui lòng gửi email tới contact@manh.info.vn.' });
+  }
+
+  const text = `<b>📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN</b>\n\n` +
+               `<b>👤 Họ tên:</b> ${escapeHtml(name)}\n` +
+               `<b>📞 Liên hệ:</b> ${escapeHtml(contact)}\n` +
+               `<b>📌 Chủ đề:</b> ${escapeHtml(topic)}\n` +
+               `<b>💬 Nội dung:</b>\n${escapeHtml(message)}`;
+
+  let result;
+  try {
+    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        chat_id: env.TELEGRAM_CHAT_ID,
-        text: text,
-        parse_mode: 'HTML'
-      })
+      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
     });
-
-    const tgResult = await tgResponse.json();
-    if (!tgResult.ok) {
-      throw new Error(tgResult.description || 'Lỗi từ máy chủ Telegram');
-    }
-
-    return new Response(JSON.stringify({ success: true }), {
-      status: 200,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    result = await res.json();
   } catch (err) {
-    return new Response(JSON.stringify({ error: err.message }), {
-      status: 500,
-      headers: { 'Content-Type': 'application/json' }
-    });
+    result = { ok: false, error_code: 0, description: String(err) };
   }
+  if (!result.ok) {
+    // 401: wrong token · 400 "chat not found": wrong TELEGRAM_CHAT_ID, or nobody pressed Start in the bot yet
+    console.error('contact: Telegram error', result.error_code, result.description);
+    return json(502, { error: `Chưa gửi được lời nhắn (Telegram báo lỗi ${result.error_code}). Vui lòng thử lại sau ít phút.` });
+  }
+  return json(200, { success: true });
+}
+
+// Telegram HTML mode: escape <, >, & typed by the visitor
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
