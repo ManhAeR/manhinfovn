@@ -170,7 +170,7 @@
         if (!ok) msg = (await res.json().catch(() => ({}))).error || '';
       } catch (_) { /* offline or no Worker (local test server) */ }
       if (ok) { reported.add(link.url); btn.textContent = 'Đã báo lỗi, cảm ơn bạn!'; showToast('Đã gửi link lỗi cho MạnhNT, cảm ơn bạn!'); }
-      else { btn.disabled = false; showToast(msg || 'Chưa gửi được. Bạn gửi link qua email contact@manh.info.vn giúp mình nhé.'); }
+      else { btn.disabled = false; showToast(msg || 'Chưa gửi được. Bạn gửi link qua email contact@manh.info.vn giúp mình nhé.', 'error'); }
     }
 
     /* 3. Xem trước video bằng oEmbed chính thức (YouTube, TikTok cho phép gọi thẳng từ trình duyệt) */
@@ -237,11 +237,11 @@
     document.getElementById('vd-paste').addEventListener('click', async () => {
       try {
         const text = await navigator.clipboard.readText();
-        if (!text.trim()) { showToast('Bộ nhớ tạm đang trống. Bạn sao chép link video trước nhé.'); return; }
+        if (!text.trim()) { showToast('Bộ nhớ tạm đang trống. Bạn sao chép link video trước nhé.', 'info'); return; }
         input.value = text.trim(); check();
       } catch (_) {
         input.focus();
-        showToast('Trình duyệt chưa cho đọc bộ nhớ tạm. Bạn bấm vào ô rồi nhấn Ctrl + V (điện thoại: giữ ngón tay → Dán).');
+        showToast('Trình duyệt chưa cho đọc bộ nhớ tạm. Bạn bấm vào ô rồi nhấn Ctrl + V (điện thoại: giữ ngón tay → Dán).', 'info');
       }
     });
 
@@ -362,14 +362,22 @@
     /* ---------------------------------------------------------------------
        3. SAO CHÉP CLIPBOARD & THÔNG BÁO TOAST NỔI
     --------------------------------------------------------------------- */
-    function showToast(message) {
-      if (host) return host.showToast(message);
+    // kind: 'error' | 'info' | (none) = success
+    function showToast(message, kind) {
+      if (host) return host.showToast(message, kind);
       const container = document.getElementById('toast-container');
       if (!container) return;
 
       const toast = document.createElement('div');
       toast.className = 'pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-2xl bg-slate-900/95 dark:bg-white/95 text-white dark:text-slate-900 text-xs sm:text-sm font-medium shadow-xl border border-white/10 dark:border-slate-200 transition-all duration-300 translate-y-2 opacity-0';
-      toast.innerHTML = `<span class="text-emerald-400 dark:text-emerald-600 font-bold">✓</span><span>${message}</span>`;
+      const mark = { error: ['!', 'text-rose-400 dark:text-rose-600'], info: ['i', 'text-sky-400 dark:text-sky-600'] }[kind] || ['✓', 'text-emerald-400 dark:text-emerald-600'];
+      const icon = document.createElement('span');
+      icon.className = mark[1] + ' font-bold';
+      icon.textContent = mark[0];
+      const text = document.createElement('span');
+      text.textContent = message; // messages can carry server text: never parse them as HTML
+      toast.append(icon, text);
+      if (kind === 'error') toast.setAttribute('role', 'alert');
 
       container.appendChild(toast);
       requestAnimationFrame(() => {
@@ -395,7 +403,7 @@
         try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
         textarea.remove();
       }
-      showToast(ok ? (successMsg || 'Đã sao chép vào bộ nhớ tạm!') : `Không thể sao chép tự động, vui lòng sao chép thủ công: ${text}`);
+      showToast(ok ? (successMsg || 'Đã sao chép vào bộ nhớ tạm!') : `Không thể sao chép tự động, vui lòng sao chép thủ công: ${text}`, ok ? undefined : 'error');
     }
 
     /* ---------------------------------------------------------------------
@@ -751,7 +759,7 @@
         const data = await res.json().catch(() => ({}));
         window.turnstile?.reset();
         successBox.classList.add('hidden');
-        showToast(data.error || 'Chưa gửi được lời nhắn. Vui lòng thử lại.');
+        showToast(data.error || 'Chưa gửi được lời nhắn. Vui lòng thử lại.', 'error');
         return;
       }
 

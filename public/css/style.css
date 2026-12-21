@@ -244,6 +244,7 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
   border-radius: 9999px;
   font-size: 0.75rem;
   font-weight: 500;
+  white-space: nowrap; /* one line per item: the bar shows from 1280px (xl), smaller screens use the menu button */
   transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
 }
 :where(html[data-page="home"]) .nav-pill-item:hover {

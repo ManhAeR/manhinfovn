@@ -4,6 +4,8 @@
   "compatibility_date": "2026-12-20",
   "assets": {
     "directory": "./public",
-    "binding": "ASSETS"
+    "binding": "ASSETS",
+    // địa chỉ không có file: trả public/404.html với mã 404
+    "not_found_handling": "404-page"
   }
 }
