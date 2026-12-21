@@ -534,11 +534,11 @@
 
     .hero-card {
       border-radius: 34px;
-      padding: 44px 42px;
+      padding: 30px 38px;
       display: grid;
       grid-template-columns: 1.25fr 0.85fr;
       align-items: center;
-      gap: 36px;
+      gap: 28px;
       transform-style: preserve-3d;
     }
 
@@ -546,7 +546,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      gap: 20px;
+      gap: 14px;
     }
 
     /* Badge trạng thái sonar xanh ngọc */
@@ -607,7 +607,7 @@
 
     .hero-desc {
       font-size: 0.99rem;
-      line-height: 1.72;
+      line-height: 1.6;
       color: var(--text-secondary);
       max-width: 560px;
     }
@@ -615,13 +615,13 @@
     /* Thanh tiến độ phát sáng 88% & 3 cột mốc */
     .progress-panel {
       width: 100%;
-      padding: 18px 20px;
-      border-radius: 22px;
+      padding: 14px 18px;
+      border-radius: 20px;
       background: var(--row-bg);
       border: 1px solid var(--glass-border);
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 10px;
     }
 
     .progress-header {
@@ -706,15 +706,6 @@
       background: var(--accent-soft);
     }
 
-    /* Hai nút hành động cao cấp */
-    .hero-actions {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 12px;
-      margin-top: 2px;
-    }
-
     .btn {
       display: inline-flex;
       align-items: center;
@@ -770,25 +761,13 @@
       left: 140%;
     }
 
-    .btn-glass {
-      background: var(--btn-glass-bg);
-      border-color: var(--btn-glass-border);
-      color: var(--text-primary);
-    }
-
-    .btn-glass:hover {
-      background: var(--btn-glass-hover);
-      border-color: var(--glass-border-hover);
-      transform: translateY(-2px);
-    }
-
     /* CỘT PHẢI HERO: ORBITAL GLASS CORE */
     .hero-visual {
       display: flex;
       align-items: center;
       justify-content: center;
       position: relative;
-      min-height: 310px;
+      min-height: 0;
     }
 
     .orbital-stage {
@@ -916,20 +895,16 @@
 
     .bento-card {
       border-radius: 28px;
-      padding: 26px;
+      padding: 22px 26px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      gap: 20px;
+      gap: 14px;
     }
 
     .bento-card:hover {
       border-color: var(--glass-border-hover);
     }
-
-    .col-4 { grid-column: span 4; }
-    .col-5 { grid-column: span 5; }
-    .col-3 { grid-column: span 3; }
 
     .card-kicker {
       display: inline-flex;
@@ -947,274 +922,6 @@
       height: 14px;
       color: var(--accent-text);
     }
-
-    /* THẺ 1: QUẢN TRỊ VIÊN */
-    .admin-head {
-      display: flex;
-      align-items: center;
-      gap: 15px;
-    }
-
-    .avatar-halo {
-      position: relative;
-      width: 64px;
-      height: 64px;
-      border-radius: 20px;
-      padding: 2px;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 10px 26px -4px var(--accent-glow);
-    }
-
-    .avatar-halo::before {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: conic-gradient(from 0deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet), #ec4899, var(--accent-cyan));
-      animation: spinSlow 8s linear infinite;
-    }
-
-    .avatar-core {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      border-radius: 18px;
-      background: var(--bg-page);
-      background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.22));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.6rem;
-      font-weight: 800;
-      color: var(--text-primary);
-    }
-
-    .admin-info {
-      display: flex;
-      flex-direction: column;
-      gap: 3px;
-    }
-
-    .admin-name {
-      font-size: 1.12rem;
-      font-weight: 700;
-      letter-spacing: -0.02em;
-    }
-
-    .admin-handle {
-      font-size: 0.8rem;
-      color: var(--accent-text);
-    }
-
-    .admin-role {
-      font-size: 0.82rem;
-      color: var(--text-secondary);
-    }
-
-    .admin-footer {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding-top: 14px;
-      border-top: 1px solid var(--glass-border);
-      font-size: 0.8rem;
-    }
-
-    .loc-item {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      color: var(--text-secondary);
-    }
-
-    .loc-item svg {
-      width: 15px;
-      height: 15px;
-      color: var(--accent-text);
-    }
-
-    .ready-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 10px;
-      border-radius: 9999px;
-      background: var(--status-bg);
-      border: 1px solid var(--status-border);
-      color: var(--status-text);
-      font-size: 0.72rem;
-      font-weight: 600;
-    }
-
-    /* THẺ 2: LIÊN HỆ TRỰC TIẾP */
-    .contact-stack {
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .contact-row {
-      padding: 13px 15px;
-      border-radius: 18px;
-      background: var(--row-bg);
-      border: 1px solid var(--glass-border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-    }
-
-    .contact-row:hover {
-      background: var(--row-hover);
-      border-color: var(--glass-border-hover);
-      transform: translateX(2px);
-    }
-
-    .contact-left {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-    }
-
-    .c-icon {
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      background: var(--accent-soft);
-      color: var(--accent-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    .c-icon svg {
-      width: 18px;
-      height: 18px;
-    }
-
-    .c-meta {
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .c-label {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-    }
-
-    .c-val {
-      font-size: 0.89rem;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .c-actions {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      flex-shrink: 0;
-    }
-
-    .mini-btn {
-      width: 34px;
-      height: 34px;
-      border-radius: 10px;
-      border: 1px solid var(--btn-glass-border);
-      background: var(--btn-glass-bg);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      text-decoration: none;
-      cursor: pointer;
-      transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
-    }
-
-    .mini-btn:hover {
-      background: var(--btn-glass-hover);
-      color: var(--accent-text);
-      transform: scale(1.06);
-    }
-
-    .mini-btn svg {
-      width: 15px;
-      height: 15px;
-    }
-
-    /* THẺ 3: KẾT NỐI NHANH */
-    .social-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .social-tile {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border-radius: 16px;
-      background: var(--row-bg);
-      border: 1px solid var(--glass-border);
-      color: var(--text-primary);
-      text-decoration: none;
-      font-size: 0.88rem;
-      font-weight: 600;
-      transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-    }
-
-    .social-tile .s-left {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .social-tile svg {
-      width: 17px;
-      height: 17px;
-      transition: transform 0.25s ease, color 0.25s ease;
-    }
-
-    .social-tile .s-arrow {
-      width: 14px;
-      height: 14px;
-      color: var(--text-muted);
-    }
-
-    /* Hiệu ứng ánh sáng màu thương hiệu khi hover */
-    .social-tile.fb:hover {
-      border-color: rgba(24, 119, 242, 0.5);
-      background: rgba(24, 119, 242, 0.12);
-      box-shadow: 0 8px 22px -6px rgba(24, 119, 242, 0.35);
-      transform: translateY(-2px);
-    }
-    .social-tile.fb:hover .s-icon { color: #3b82f6; }
-
-    .social-tile.zalo:hover {
-      border-color: rgba(0, 104, 255, 0.5);
-      background: rgba(0, 104, 255, 0.12);
-      box-shadow: 0 8px 22px -6px rgba(0, 104, 255, 0.35);
-      transform: translateY(-2px);
-    }
-    .social-tile.zalo:hover .s-icon { color: #38bdf8; }
-
-    .social-tile.gh:hover {
-      border-color: rgba(168, 85, 247, 0.45);
-      background: rgba(168, 85, 247, 0.12);
-      box-shadow: 0 8px 22px -6px rgba(168, 85, 247, 0.3);
-      transform: translateY(-2px);
-    }
-    .social-tile.gh:hover .s-icon { color: #c084fc; }
 
     /* ==========================================================================
        8. FOOTER & FLOATING GLASS TOAST
@@ -1284,13 +991,6 @@
       .orbital-stage {
         transform: scale(0.86);
       }
-      .col-4 { grid-column: span 6; }
-      .col-5 { grid-column: span 6; }
-      .col-3 { grid-column: span 12; }
-      .social-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-      }
     }
 
     @media (max-width: 680px) {
@@ -1301,28 +1001,16 @@
         display: none;
       }
       .hero-card {
-        padding: 28px 20px;
-        border-radius: 26px;
-        gap: 20px;
+        padding: 22px 18px;
+        border-radius: 24px;
+        gap: 14px;
       }
       .hero-visual {
         display: none;
       }
-      .col-4, .col-5, .col-3 {
-        grid-column: span 12;
-      }
-      .social-grid {
-        grid-template-columns: 1fr;
-      }
-      .hero-actions {
-        width: 100%;
-      }
-      .hero-actions .btn {
-        width: 100%;
-      }
       .bento-card {
-        padding: 22px;
-        border-radius: 24px;
+        padding: 18px;
+        border-radius: 22px;
       }
       .toast {
         left: 16px;
@@ -1333,19 +1021,15 @@
 
     [hidden] { display: none !important; }
 
-    @media (max-width: 420px) {
-      .c-val { white-space: normal; overflow-wrap: anywhere; }
-    }
-
     /* Form gửi lời nhắn (POST /api/contact, Worker chuyển về Telegram) */
     .col-12 { grid-column: span 12; }
-    .msg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
-    .msg-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+    .msg-form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .msg-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .msg-field.full { grid-column: 1 / -1; }
     .msg-field label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
     .msg-input {
       width: 100%;
-      padding: 12px 14px;
+      padding: 10px 14px;
       border-radius: 14px;
       border: 1px solid var(--glass-border);
       background: var(--row-bg);
@@ -1356,7 +1040,7 @@
     }
     .msg-input::placeholder { color: var(--text-muted); }
     .msg-input:focus { outline: none; border-color: var(--accent-blue); background: var(--row-hover); box-shadow: 0 0 0 3px var(--accent-soft); }
-    textarea.msg-input { min-height: 120px; resize: vertical; }
+    textarea.msg-input { min-height: 84px; resize: vertical; }
     .msg-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
     .msg-note { font-size: 0.8rem; color: var(--text-muted); }
     .msg-note.ok { color: var(--status-text); font-weight: 600; }
@@ -1503,7 +1187,7 @@
           </div>
           <div class="msg-field full">
             <label for="msgText">Nội dung</label>
-            <textarea id="msgText" name="message" class="msg-input" maxlength="3500" required placeholder="Bạn cần hỗ trợ gì?"></textarea>
+            <textarea id="msgText" name="message" class="msg-input" rows="3" maxlength="3500" required placeholder="Bạn cần hỗ trợ gì?"></textarea>
           </div>
           <!-- ô bẫy chống spam: người thật không thấy, máy tự điền thì Worker bỏ qua -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
