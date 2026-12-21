@@ -637,7 +637,7 @@
             onclick="filterProjects('all', this)"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all"
           >
-            Tất cả (5)
+            Tất cả (6)
           </button>
           <button
             type="button"
@@ -645,7 +645,7 @@
             onclick="filterProjects('webapp', this)"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
           >
-            Web App (5)
+            Web App (6)
           </button>
           <button
             type="button"
@@ -653,7 +653,7 @@
             onclick="filterProjects('automation', this)"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
           >
-            Tự động hóa (2)
+            Tự động hóa (3)
           </button>
           <button
             type="button"
@@ -666,7 +666,7 @@
         </div>
       </div>
 
-      <!-- Lưới Bento: 1 dự án nổi bật chiếm 2 cột + 4 dự án 2x2 cân đối trên Desktop -->
+      <!-- Lưới Bento: 2 dự án nổi bật chiếm 2 cột + 4 dự án 2x2 cân đối trên Desktop -->
       <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
 
         <!-- DỰ ÁN NỔI BẬT: Studio Xử Lý Ảnh Pro — thẻ ngang chiếm trọn 2 cột, lưới 2x2 bên dưới giữ nguyên -->
@@ -748,6 +748,92 @@
           </div>
         </article>
 
+        <!-- DỰ ÁN NỔI BẬT: PDF Pro (tools/pdf-pro/) — thẻ ngang 2 cột, ảnh minh họa bên phải -->
+        <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300 md:col-span-2">
+          <div class="relative z-10 md:grid md:grid-cols-2 md:gap-8 md:items-center">
+            <div class="relative h-48 md:h-56 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 p-4 mb-5 md:mb-0 md:order-2 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none" role="img" aria-label="Minh họa PDF Pro: lưới trang PDF, trang đang chọn có chữ ký và dấu giáp lai">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <!-- thanh công cụ -->
+                <rect x="26" y="22" width="40" height="10" rx="5" fill="#6366F1" />
+                <rect x="72" y="22" width="34" height="10" rx="5" fill="#334155" />
+                <rect x="112" y="22" width="34" height="10" rx="5" fill="#334155" />
+                <rect x="212" y="22" width="42" height="10" rx="5" fill="#10B981" fill-opacity="0.45" />
+                <!-- lưới trang -->
+                <rect x="26" y="42" width="44" height="60" rx="4" fill="#F8FAFC" />
+                <rect x="32" y="50" width="30" height="3" rx="1.5" fill="#94A3B8" /><rect x="32" y="57" width="24" height="3" rx="1.5" fill="#CBD5E1" /><rect x="32" y="64" width="28" height="3" rx="1.5" fill="#CBD5E1" />
+                <rect x="78" y="42" width="44" height="60" rx="4" fill="#F8FAFC" stroke="#818CF8" stroke-width="2.5" />
+                <rect x="84" y="50" width="30" height="3" rx="1.5" fill="#94A3B8" /><rect x="84" y="57" width="26" height="3" rx="1.5" fill="#CBD5E1" />
+                <path d="M86 88 q6 -8 10 0 t10 -2" stroke="#4F46E5" stroke-width="1.8" stroke-linecap="round" />
+                <circle cx="118" cy="72" r="7" fill="none" stroke="#DC2626" stroke-width="1.6" stroke-opacity="0.85" />
+                <rect x="130" y="42" width="44" height="60" rx="4" fill="#F8FAFC" />
+                <rect x="136" y="50" width="30" height="3" rx="1.5" fill="#94A3B8" /><rect x="136" y="57" width="22" height="3" rx="1.5" fill="#CBD5E1" />
+                <rect x="140" y="70" width="24" height="10" rx="2" fill="#0F172A" />
+                <rect x="182" y="42" width="72" height="60" rx="6" fill="#1E293B" />
+                <rect x="190" y="51" width="44" height="4" rx="2" fill="#94A3B8" />
+                <rect x="190" y="62" width="56" height="4" rx="2" fill="#334155" /><rect x="190" y="62" width="34" height="4" rx="2" fill="#818CF8" />
+                <rect x="190" y="73" width="56" height="4" rx="2" fill="#334155" /><rect x="190" y="73" width="20" height="4" rx="2" fill="#818CF8" />
+                <rect x="190" y="86" width="56" height="9" rx="4.5" fill="#6366F1" fill-opacity="0.55" />
+                <!-- số trang -->
+                <text x="40" y="118" fill="#94A3B8" font-size="8" font-family="sans-serif">1</text>
+                <text x="96" y="118" fill="#C7D2FE" font-size="8" font-weight="bold" font-family="sans-serif">2</text>
+                <text x="148" y="118" fill="#94A3B8" font-size="8" font-family="sans-serif">3</text>
+                <rect x="182" y="110" width="72" height="16" rx="8" fill="#10B981" fill-opacity="0.35" />
+                <text x="196" y="121" fill="#D1FAE5" font-size="8" font-weight="bold" font-family="sans-serif">Xuất PDF</text>
+              </svg>
+            </div>
+
+            <div class="md:order-1">
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  PDF Tool
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  100% Cục bộ
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                  Mới
+                </span>
+              </div>
+
+              <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                PDF Pro — ghép, tách, ký và soạn hồ sơ PDF
+              </h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Gom nhiều file PDF và ảnh chụp thành một bộ hồ sơ: sắp lại trang, xoay, cắt đôi trang A3, ký tên, che thông tin, đánh số trang, đóng dấu giáp lai rồi xuất PDF hoặc tách nhỏ. File không rời khỏi máy của bạn.
+              </p>
+              <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <li class="flex items-center gap-1.5"><i data-lucide="layers" class="w-3.5 h-3.5 text-violet-500 shrink-0"></i>Ghép, tách, sắp trang</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="pen-line" class="w-3.5 h-3.5 text-violet-500 shrink-0"></i>Ký tên &amp; che thông tin</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="stamp" class="w-3.5 h-3.5 text-violet-500 shrink-0"></i>Số trang, giáp lai, mục lục</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="scan-text" class="w-3.5 h-3.5 text-violet-500 shrink-0"></i>Đọc chữ bản scan (OCR)</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí • Không cần cài đặt</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openProjectModal('pdfpro')"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+              </button>
+              <a
+                href="tools/pdf-pro/"
+                target="_top"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-violet-600 dark:hover:bg-violet-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Mở PDF Pro</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
         <!-- DỰ ÁN 1: VanBanDen -->
         <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
@@ -810,7 +896,7 @@
           </div>
         </article>
 
-        <!-- DỰ ÁN 2: Phần mềm tải video YouTube, Facebook, TikTok (trang: tools/ho-tro-tai/) -->
+        <!-- DỰ ÁN 2: Hỗ trợ tải video YouTube, Facebook, TikTok (trang: tools/ho-tro-tai/) -->
         <article data-category="webapp" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
             <div class="relative h-48 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-orange-500 p-4 mb-5 overflow-hidden flex items-center justify-center">
@@ -840,14 +926,14 @@
                 Video Tool
               </span>
               <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-300 border border-orange-500/20">
-                Windows
+                Web + Windows
               </span>
             </div>
             <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-              Phần mềm tải video YouTube, Facebook, TikTok
+              Hỗ trợ tải video YouTube, Facebook, TikTok
             </h3>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Dán link video là tải về máy: YouTube đến 4K, TikTok bản không logo, Facebook SD/HD. Chạy trên máy Windows của bạn.
+              Trang web kiểm tra link, xem trước video và lưu lịch sử; cài được như ứng dụng trên điện thoại. Phần mềm Windows tải về máy: YouTube đến 4K, TikTok bản không logo, Facebook SD/HD.
             </p>
           </div>
 

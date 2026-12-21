@@ -1166,3 +1166,132 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   }
   :where(html[data-page="guide"]) .faq-a, :where(html[data-page="guide"]) .ptab-panel, :where(html[data-page="guide"]) .doc-section { display: block !important; }
 }
+
+/* =====================================================================
+   PDF PRO (tools/pdf-pro): ứng dụng nằm trong khung trang chủ.
+   Mọi quy tắc chỉ có hiệu lực trong #pdf-app; :where() giữ độ ưu tiên thấp để lớp Tailwind (py-1, px-2...) vẫn ghi đè được.
+   ===================================================================== */
+#pdf-app {
+  --pdf-card: rgba(255, 255, 255, 0.72);
+  --pdf-card-strong: rgba(255, 255, 255, 0.96);
+  --pdf-border: rgba(148, 163, 184, 0.35);
+  --pdf-input: rgba(255, 255, 255, 0.9);
+  --pdf-text: #0f172a;
+  --pdf-sub: #475569;
+  --pdf-muted: #64748b;
+  --pdf-accent: #4f46e5;
+  --pdf-accent-soft: rgba(79, 70, 229, 0.14);
+  --pdf-thumb: #e2e8f0;
+  color: var(--pdf-text);
+}
+html.dark #pdf-app {
+  --pdf-card: rgba(15, 23, 42, 0.62);
+  --pdf-card-strong: rgba(15, 23, 42, 0.96);
+  --pdf-border: rgba(148, 163, 184, 0.22);
+  --pdf-input: rgba(30, 41, 59, 0.85);
+  --pdf-text: #f1f5f9;
+  --pdf-sub: #cbd5e1;
+  --pdf-muted: #94a3b8;
+  --pdf-accent: #818cf8;
+  --pdf-accent-soft: rgba(129, 140, 248, 0.22);
+  --pdf-thumb: #1e293b;
+}
+:where(#pdf-app) .glass {
+  background: var(--pdf-card);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+  border: 1px solid var(--pdf-border);
+  box-shadow: 0 8px 30px rgba(15, 23, 42, 0.06);
+}
+:where(#pdf-app) .glass-strong {
+  background: var(--pdf-card-strong);
+  border: 1px solid var(--pdf-border);
+  box-shadow: 0 20px 50px rgba(2, 6, 23, 0.35);
+  color: var(--pdf-text);
+}
+:where(#pdf-app) .inp {
+  background: var(--pdf-input);
+  border: 1px solid var(--pdf-border);
+  color: var(--pdf-text);
+  border-radius: 0.6rem;
+  padding: 0.42rem 0.65rem;
+  font-size: 0.82rem;
+  outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+:where(#pdf-app) .inp:focus { border-color: var(--pdf-accent); box-shadow: 0 0 0 3px var(--pdf-accent-soft); }
+:where(#pdf-app) .btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.38rem;
+  padding: 0.45rem 0.78rem;
+  border-radius: 0.7rem;
+  font-size: 0.8rem; font-weight: 600;
+  cursor: pointer;
+  border: 1px solid var(--pdf-border);
+  background: var(--pdf-input);
+  color: var(--pdf-text);
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+  user-select: none;
+  white-space: nowrap;
+}
+:where(#pdf-app) .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--pdf-accent); }
+:where(#pdf-app) .btn:focus-visible, :where(#pdf-app) .tab-btn:focus-visible, :where(#pdf-app) .page-card:focus-visible { outline: 2px solid var(--pdf-accent); outline-offset: 2px; }
+:where(#pdf-app) .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+:where(#pdf-app) .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3); }
+:where(#pdf-app) .btn-primary:hover:not(:disabled) { filter: brightness(1.08); border-color: transparent; }
+:where(#pdf-app) .btn-danger { background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: rgba(239, 68, 68, 0.3); }
+html.dark :where(#pdf-app) .btn-danger { color: #f87171; }
+:where(#pdf-app) .btn-danger:hover:not(:disabled) { background: #ef4444; color: #fff; border-color: #ef4444; }
+:where(#pdf-app) .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; }
+:where(#pdf-app) .tab-btn {
+  flex: 1; padding: 0.5rem 0.25rem; border-radius: 0.6rem;
+  font-size: 0.74rem; font-weight: 600; text-align: center; cursor: pointer;
+  color: var(--pdf-muted); transition: background-color 0.15s, color 0.15s;
+}
+:where(#pdf-app) .tab-btn.active { background: var(--pdf-accent); color: #fff; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28); }
+:where(#pdf-app) .grid-size-btn { color: var(--pdf-muted); }
+:where(#pdf-app) .grid-size-btn.active { background: var(--pdf-accent); color: #fff; }
+:where(#pdf-app) .bento-sec { background: var(--pdf-input); border: 1px solid var(--pdf-border); border-radius: 0.9rem; padding: 0.78rem; }
+:where(#pdf-app) .bento-title {
+  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  margin-bottom: 0.55rem;
+  font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--pdf-muted);
+}
+:where(#pdf-app) .page-card {
+  position: relative; padding: 0.55rem; border-radius: 0.9rem;
+  background: var(--pdf-card-strong);
+  border: 2px solid transparent;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+  transition: transform 0.15s, border-color 0.15s, box-shadow 0.15s;
+  cursor: pointer; user-select: none;
+}
+:where(#pdf-app) .page-card:hover { transform: translateY(-2px); box-shadow: 0 8px 22px rgba(15, 23, 42, 0.12); }
+:where(#pdf-app) .page-card.selected { border-color: var(--pdf-accent); box-shadow: 0 0 0 3px var(--pdf-accent-soft); }
+:where(#pdf-app) .page-card.drag-over { border-color: #10b981; transform: scale(1.02); }
+:where(#pdf-app) .card-actions { opacity: 0; transition: opacity 0.15s; }
+:where(#pdf-app) .page-card:hover .card-actions, :where(#pdf-app) .page-card:focus-within .card-actions { opacity: 1; }
+@media (hover: none) { :where(#pdf-app) .card-actions { opacity: 1; } } /* touch screens have no hover: keep the zoom button visible */
+:where(#pdf-app) .thumb-wrap {
+  position: relative; width: 100%; aspect-ratio: 210 / 297;
+  background: var(--pdf-thumb); border-radius: 0.55rem; overflow: hidden;
+  display: flex; align-items: center; justify-content: center;
+}
+:where(#pdf-app) .thumb-wrap canvas { max-width: 100%; max-height: 100%; display: block; }
+:where(#pdf-app) .grid-sm { grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); }
+:where(#pdf-app) .grid-md { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
+:where(#pdf-app) .grid-lg { grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); }
+:where(#pdf-app) .modal-backdrop {
+  position: fixed; inset: 0; z-index: 60;
+  display: none; align-items: center; justify-content: center; padding: 1rem;
+  background: rgba(2, 6, 23, 0.65);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+:where(#pdf-app) .modal-backdrop.open { display: flex; }
+:where(#pdf-app) .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+:where(#pdf-app) .custom-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.4); border-radius: 999px; }
+:where(#pdf-app) kbd { padding: 0 0.3rem; border-radius: 0.3rem; border: 1px solid var(--pdf-border); background: var(--pdf-input); font-size: 0.7rem; }
+:where(#pdf-app) input[type="range"] { accent-color: var(--pdf-accent); }
+@media (prefers-reduced-motion: reduce) {
+  :where(#pdf-app) .btn, :where(#pdf-app) .page-card { transition: none; }
+  :where(#pdf-app) .btn:hover:not(:disabled), :where(#pdf-app) .page-card:hover { transform: none; }
+}

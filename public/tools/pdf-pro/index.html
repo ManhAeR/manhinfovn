@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth" data-page="home" data-tool="pdf-pro">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PDF Pro — Ghép, tách, ký và đóng dấu PDF ngay trên trình duyệt — MạnhNT</title>
+  <meta name="description" content="Ghép, tách, xoay, cắt đôi trang A3, đánh số trang, ký tên, đóng dấu giáp lai, che thông tin, nén và OCR tiếng Việt. File xử lý ngay trên máy bạn, không tải lên máy chủ." />
+  <link rel="canonical" href="https://manh.info.vn/tools/pdf-pro/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/tools/pdf-pro/" />
+  <meta property="og:title" content="PDF Pro — Ghép, tách, ký và đóng dấu PDF ngay trên trình duyệt" />
+  <meta property="og:description" content="Ghép, tách, đánh số trang, ký tên, giáp lai, che thông tin, nén và OCR tiếng Việt. File không rời khỏi máy bạn." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-pdf.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="PDF Pro của MạnhNT — xử lý PDF ngay trên trình duyệt" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <!-- pdf.js đọc và vẽ trang, pdf-lib ghi file PDF; JSZip, heic2any, Tesseract (OCR) chỉ nạp khi cần -->
+  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- dùng chung cấu hình Tailwind, theme và giao diện với trang chủ -->
+  <script src="../../js/main.js"></script>
+  <link rel="stylesheet" href="../../css/style.css" />
+</head>
+<body id="top" class="bg-slate-50 text-slate-800 dark:bg-[#060913] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <!-- Thanh tiến trình cuộn trang -->
+  <div id="scroll-progress-bar"></div>
+
+  <!-- Hiệu ứng ánh sáng nền Ambient Mesh & Grid -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute inset-0 bg-dot-pattern"></div>
+    <div class="absolute -top-36 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-1);"></div>
+    <div class="absolute top-1/3 -right-28 w-[460px] h-[460px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-2); animation-delay: 4s;"></div>
+    <div class="absolute -bottom-36 left-1/4 w-[520px] h-[520px] rounded-full blur-[130px] animate-blob" style="background: var(--bg-mesh-3); animation-delay: 8s;"></div>
+  </div>
+
+  <!-- =====================================================================
+       1. THANH ĐIỀU HƯỚNG NỔI (APPLE LIQUID GLASS TOP BAR)
+  ===================================================================== -->
+  <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" class="liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+      <!-- Logo Thương hiệu -->
+      <a href="../../" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
+          M
+          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+            Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
+          </span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">
+            manh.info.vn
+          </span>
+        </div>
+      </a>
+
+      <!-- Liên kết điều hướng đồng bộ icon SVG tối giản (Desktop & Tablet) -->
+      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="../../#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="../../#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="../../#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="../../#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="../../#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="../../#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <a href="../studio-xu-ly-anh-pro/" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Studio ảnh</span>
+        </a>
+        <a href="../ho-tro-tai/" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          <span>Tải video</span>
+        </a>
+        <a href="./" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>PDF Pro</span>
+        </a>
+        <a href="../../#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+
+      <!-- Hành động bên phải: Nút Đổi Giao diện + Menu Mobile -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
+        <!-- Nút chuyển đổi Sáng / Tối -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Chuyển đổi giao diện Sáng / Tối"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <!-- Nút Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Mở menu điều hướng"
+          class="xl:hidden w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-900/[0.06] dark:border-white/10 transition-all"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Dropdown Menu trên Mobile -->
+    <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav max-w-4xl mx-auto mt-2 rounded-3xl p-3">
+      <div class="flex flex-col gap-1">
+        <a href="../../#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu & Triết lý</span>
+        </a>
+        <a href="../../#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực & Kỹ năng</span>
+        </a>
+        <a href="../../#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình & Công cụ</span>
+        </a>
+        <a href="../../#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án nổi bật</span>
+        </a>
+        <a href="../../#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Lĩnh vực hỗ trợ & Tài nguyên</span>
+        </a>
+        <a href="../../#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ & Ghi chú</span>
+        </a>
+        <a href="../studio-xu-ly-anh-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Studio xử lý ảnh Pro</span>
+        </a>
+        <a href="../ho-tro-tai/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          <span>Hỗ trợ tải video</span>
+        </a>
+        <a href="./" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>PDF Pro: ghép, tách, ký PDF</span>
+        </a>
+        <a href="#" onclick="event.preventDefault(); openCoffeeModal();" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-amber-700 dark:text-amber-300 hover:bg-amber-500/10">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg>
+          <span>Mời MạnhNT cà phê</span>
+        </a>
+        <a href="../../#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>FAQ & Liên hệ nhanh</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       NỘI DUNG CHÍNH
+  ===================================================================== -->
+  <!-- =====================================================================
+       NỘI DUNG CHÍNH: nằm ở trang-chu.html, hiển thị trong iframe.
+       Khung này giữ thanh trên, chân trang và các cửa sổ nổi (dự án, bài viết, mời cà phê).
+  ===================================================================== -->
+  <main id="pdf-app" class="max-w-[1500px] mx-auto px-3 sm:px-5 pt-24 sm:pt-28">
+    <!-- TIÊU ĐỀ & NÚT CHÍNH -->
+    <section class="glass rounded-3xl px-4 py-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500 via-red-500 to-orange-400 flex items-center justify-center text-white shadow-md shadow-rose-500/30 shrink-0">
+          <i data-lucide="file-stack" class="w-5 h-5"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="font-display text-lg sm:text-xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-none">PDF Pro</h1>
+            <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300">Xử lý trên máy bạn</span>
+          </div>
+          <p class="text-xs text-[var(--pdf-muted)] mt-1">Ghép, tách, xoay, cắt đôi trang A3, ký tên, đóng dấu giáp lai, che thông tin, nén, OCR tiếng Việt và đối chiếu 2 trang.</p>
+        </div>
+      </div>
+      <div class="flex flex-wrap items-center gap-1.5">
+        <button type="button" id="btn-add-files-top" class="btn btn-primary" title="Thêm PDF hoặc ảnh (JPG, PNG, HEIC)"><i data-lucide="file-plus" class="w-4 h-4"></i><span>Thêm PDF / Ảnh</span></button>
+        <button type="button" id="btn-open-camera" class="btn" title="Chụp tài liệu bằng camera"><i data-lucide="camera" class="w-4 h-4 text-sky-500"></i><span class="hidden md:inline">Chụp bằng camera</span></button>
+        <button type="button" id="btn-open-ocr" class="btn" title="Tìm từ khóa và đọc chữ trên trang scan (OCR)"><i data-lucide="scan-text" class="w-4 h-4 text-indigo-500"></i><span class="hidden md:inline">OCR &amp; Tìm</span></button>
+        <button type="button" id="btn-open-compare" class="btn" title="Đối chiếu 2 trang, tô đỏ chỗ khác nhau"><i data-lucide="columns-2" class="w-4 h-4 text-amber-500"></i><span class="hidden lg:inline">Đối chiếu</span></button>
+        <a href="../../huong-dan-su-dung.html#sec-pdf-overview" class="btn" title="Hướng dẫn sử dụng PDF Pro (mở tab mới)" target="_blank" rel="noopener"><i data-lucide="book-open" class="w-4 h-4 text-emerald-500"></i><span class="hidden lg:inline">Hướng dẫn</span></a>
+        <button type="button" id="btn-open-guide" class="btn" title="Mẹo nhanh và phím tắt" aria-label="Mẹo nhanh và phím tắt"><i data-lucide="keyboard" class="w-4 h-4"></i></button>
+      </div>
+    </section>
+
+    <input type="file" id="file-input-main" multiple accept=".pdf,application/pdf,image/*,.heic,.heif" class="hidden" aria-label="Chọn file PDF hoặc ảnh" />
+    <input type="file" id="file-input-camera-fallback" accept="image/*" capture="environment" class="hidden" aria-label="Chụp ảnh tài liệu" />
+
+    <div class="mt-3 grid grid-cols-1 lg:grid-cols-12 gap-3">
+      <!-- CỘT TRÁI: CÀI ĐẶT -->
+      <aside class="lg:col-span-4 xl:col-span-3 flex flex-col gap-2.5 lg:max-h-[calc(100vh-7.5rem)] lg:sticky lg:top-24">
+        <div class="glass rounded-2xl p-2.5 flex items-center gap-1.5">
+          <span class="text-[11px] font-bold text-[var(--pdf-muted)] shrink-0 flex items-center gap-1"><i data-lucide="zap" class="w-3.5 h-3.5 text-amber-500"></i>Mẫu:</span>
+          <select id="preset-select" class="inp flex-1 min-w-0 py-1 text-xs" aria-label="Bộ cấu hình mẫu">
+            <option value="default">Mặc định</option>
+            <option value="report">Nộp báo cáo (A4, số trang, mục lục, nén)</option>
+            <option value="scan_sim">Hồ sơ dạng bản scan (thang xám, hơi nghiêng)</option>
+          </select>
+          <button type="button" id="btn-save-preset" class="btn py-1 px-2" title="Lưu cài đặt hiện tại thành mẫu" aria-label="Lưu cài đặt hiện tại thành mẫu"><i data-lucide="save" class="w-3.5 h-3.5"></i></button>
+          <button type="button" id="btn-del-preset" class="btn py-1 px-2 hidden" title="Xóa mẫu đang chọn" aria-label="Xóa mẫu đang chọn"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i></button>
+        </div>
+
+        <div class="glass rounded-2xl p-2.5 flex flex-col flex-1 min-h-0 overflow-hidden">
+          <div class="flex gap-1 p-1 rounded-xl bg-slate-900/5 dark:bg-white/5 mb-2.5 shrink-0" role="tablist" aria-label="Nhóm cài đặt">
+            <button type="button" class="tab-btn active" data-tab="tab-pages" role="tab" aria-selected="true">1. Trang</button>
+            <button type="button" class="tab-btn" data-tab="tab-scan" role="tab" aria-selected="false">2. Scan</button>
+            <button type="button" class="tab-btn" data-tab="tab-stamp" role="tab" aria-selected="false">3. Hồ sơ</button>
+            <button type="button" class="tab-btn" data-tab="tab-export" role="tab" aria-selected="false">4. Xuất</button>
+          </div>
+
+          <div class="flex-1 overflow-y-auto custom-scroll pr-1 space-y-2.5">
+            <!-- TAB 1: TRANG -->
+            <div id="tab-pages" class="tab-pane space-y-2.5" role="tabpanel">
+              <div class="bento-sec">
+                <div class="bento-title"><span>Chọn nhanh trang</span><span id="lbl-sel-count" class="text-indigo-600 dark:text-indigo-300 normal-case">0 trang đang chọn</span></div>
+                <div class="grid grid-cols-3 gap-1.5">
+                  <button type="button" class="btn text-xs" id="btn-sel-all">Tất cả</button>
+                  <button type="button" class="btn text-xs" id="btn-sel-none">Bỏ chọn</button>
+                  <button type="button" class="btn text-xs" id="btn-sel-inv">Đảo chọn</button>
+                  <button type="button" class="btn text-xs" id="btn-sel-odd">Trang lẻ</button>
+                  <button type="button" class="btn text-xs" id="btn-sel-even">Trang chẵn</button>
+                  <button type="button" class="btn text-xs text-amber-700 dark:text-amber-300" id="btn-sel-blank" title="Tìm và chọn các trang gần như trắng">Trang trắng</button>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Sửa &amp; sắp xếp</span></div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <button type="button" class="btn text-xs" id="btn-rot-left"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>Xoay trái</button>
+                  <button type="button" class="btn text-xs" id="btn-rot-right"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i>Xoay phải</button>
+                  <button type="button" class="btn text-xs" id="btn-dup-pages"><i data-lucide="copy" class="w-3.5 h-3.5"></i>Nhân bản</button>
+                  <button type="button" class="btn text-xs" id="btn-rev-pages"><i data-lucide="arrow-down-up" class="w-3.5 h-3.5"></i>Đảo thứ tự</button>
+                  <button type="button" class="btn text-xs" id="btn-add-blank-v"><i data-lucide="file" class="w-3.5 h-3.5"></i>Trang trắng dọc</button>
+                  <button type="button" class="btn text-xs" id="btn-add-blank-h"><i data-lucide="file" class="w-3.5 h-3.5 rotate-90"></i>Trang trắng ngang</button>
+                  <button type="button" class="btn text-xs col-span-2" id="btn-open-divider"><i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>Chèn trang phân cách (bìa mục)</button>
+                  <button type="button" class="btn btn-danger text-xs col-span-2" id="btn-del-pages"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Xóa trang đang chọn</button>
+                </div>
+                <p class="text-[11px] text-[var(--pdf-muted)] mt-1.5">Chưa chọn trang nào thì xoay, cắt đôi và xuất ảnh áp dụng cho mọi trang.</p>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Cắt đôi trang scan (A3 / sách → 2 trang)</span></div>
+                <div class="space-y-2">
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <select id="split-half-dir" class="inp text-xs" aria-label="Hướng cắt đôi">
+                      <option value="vertical">Chia dọc (trái → phải)</option>
+                      <option value="horizontal">Chia ngang (trên → dưới)</option>
+                    </select>
+                    <label class="flex items-center gap-1 text-xs">
+                      <span class="text-[var(--pdf-muted)]">Đường cắt:</span>
+                      <input id="split-half-pos" type="number" min="30" max="70" value="50" class="inp w-14 text-center py-1" aria-label="Vị trí đường cắt (%)" />%
+                    </label>
+                  </div>
+                  <button type="button" class="btn w-full text-xs" id="btn-split-half"><i data-lucide="scissors" class="w-3.5 h-3.5"></i>Cắt đôi trang đang chọn</button>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Ghép xen kẽ 2 file scan hai mặt</span></div>
+                <div class="space-y-1.5 text-xs">
+                  <label class="block text-[var(--pdf-muted)]">Mặt trước (trang 1, 3, 5...):
+                    <input type="file" id="duplex-front" accept=".pdf,application/pdf" class="inp w-full mt-0.5 text-[11px]" />
+                  </label>
+                  <label class="block text-[var(--pdf-muted)]">Mặt sau (trang 2, 4, 6...):
+                    <input type="file" id="duplex-back" accept=".pdf,application/pdf" class="inp w-full mt-0.5 text-[11px]" />
+                  </label>
+                  <label class="flex items-center gap-1.5 cursor-pointer pt-0.5">
+                    <input type="checkbox" id="duplex-rev-back" checked class="rounded" />
+                    <span>Mặt sau đang ngược thứ tự (lật cả xấp khi scan)</span>
+                  </label>
+                  <button type="button" class="btn w-full mt-1" id="btn-duplex-merge"><i data-lucide="layers" class="w-3.5 h-3.5"></i>Ghép xen kẽ vào danh sách</button>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Trang tạo từ ảnh</span></div>
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                  <select id="img-page-size" class="inp" aria-label="Khổ trang cho ảnh">
+                    <option value="a4-auto">A4 tự xoay theo ảnh</option>
+                    <option value="a4-v">A4 dọc</option>
+                    <option value="a4-h">A4 ngang</option>
+                    <option value="orig">Theo cỡ ảnh</option>
+                  </select>
+                  <select id="img-margin" class="inp" aria-label="Lề trang cho ảnh">
+                    <option value="0">Không lề</option>
+                    <option value="5" selected>Lề 5 mm</option>
+                    <option value="10">Lề 10 mm</option>
+                    <option value="20">Lề 20 mm</option>
+                  </select>
+                  <select id="img-fit" class="inp col-span-2" aria-label="Cách đặt ảnh vào trang">
+                    <option value="contain">Vừa trang, giữ trọn ảnh</option>
+                    <option value="cover">Lấp kín trang (cắt bớt mép)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 2: SCAN -->
+            <div id="tab-scan" class="tab-pane hidden space-y-2.5" role="tabpanel">
+              <div class="bento-sec">
+                <div class="bento-title"><span>Làm rõ bản scan</span></div>
+                <div class="space-y-2 text-xs">
+                  <select id="scan-filter-mode" class="inp w-full" aria-label="Bộ lọc bản scan">
+                    <option value="none">Giữ nguyên</option>
+                    <option value="enhance">Tăng nét, tẩy nền xám / vàng</option>
+                    <option value="bw">Đen trắng sắc nét</option>
+                    <option value="gray">Thang xám</option>
+                  </select>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Độ sáng</span><span id="val-bright">0</span></div>
+                    <input type="range" id="scan-bright" min="-50" max="50" value="0" class="w-full" aria-label="Độ sáng" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Tương phản</span><span id="val-contrast">0</span></div>
+                    <input type="range" id="scan-contrast" min="-40" max="80" value="0" class="w-full" aria-label="Tương phản" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Cắt viền &amp; chỉnh nghiêng</span></div>
+                <div class="space-y-2 text-xs">
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Cắt bớt 4 cạnh</span><span id="val-crop">0%</span></div>
+                    <input type="range" id="scan-crop" min="0" max="15" step="0.5" value="0" class="w-full" aria-label="Cắt bớt 4 cạnh (%)" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Xoay chỉnh góc nghiêng</span><span id="val-deskew">0°</span></div>
+                    <input type="range" id="scan-deskew" min="-5" max="5" step="0.2" value="0" class="w-full" aria-label="Xoay chỉnh góc nghiêng (độ)" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title">
+                  <label for="sim-scan-enable" class="cursor-pointer text-indigo-700 dark:text-indigo-300 flex items-center gap-1"><i data-lucide="printer" class="w-3.5 h-3.5"></i>Giả lập bản scan</label>
+                  <input type="checkbox" id="sim-scan-enable" class="w-4 h-4 accent-indigo-600" />
+                </div>
+                <div id="sim-scan-body" class="space-y-2 text-xs opacity-60 pointer-events-none transition-opacity">
+                  <select id="sim-scan-color" class="inp w-full" aria-label="Kiểu bản scan giả lập">
+                    <option value="gray">Scan thang xám (tự nhiên)</option>
+                    <option value="bw">Photocopy đen trắng</option>
+                    <option value="color">Scan màu nhẹ (giữ dấu đỏ)</option>
+                  </select>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Độ nghiêng ngẫu nhiên</span><span id="val-sim-skew">0.8°</span></div>
+                    <input type="range" id="sim-scan-skew" min="0" max="2" step="0.1" value="0.8" class="w-full" aria-label="Độ nghiêng ngẫu nhiên (độ)" />
+                  </div>
+                  <div>
+                    <div class="flex justify-between mb-0.5"><span>Hạt nhiễu &amp; màu giấy</span><span id="val-sim-noise">18</span></div>
+                    <input type="range" id="sim-scan-noise" min="0" max="45" step="1" value="18" class="w-full" aria-label="Hạt nhiễu" />
+                  </div>
+                  <p class="text-[11px] text-[var(--pdf-muted)] leading-snug">Khi xuất, mọi trang được chuyển thành ảnh 175 DPI nên không còn bôi đen chép được chữ, trông như giấy vừa quét.</p>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Gộp nhiều trang lên 1 tờ</span></div>
+                <select id="nup-mode" class="inp w-full text-xs" aria-label="Số trang trên một tờ">
+                  <option value="1">1 trang / tờ (bình thường)</option>
+                  <option value="2">2 trang / tờ A4 ngang</option>
+                  <option value="4">4 trang / tờ A4 dọc</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- TAB 3: HỒ SƠ -->
+            <div id="tab-stamp" class="tab-pane hidden space-y-2.5" role="tabpanel">
+              <div class="bento-sec">
+                <div class="bento-title"><span>Ký &amp; che trên trang</span></div>
+                <div class="grid grid-cols-1 gap-1.5">
+                  <button type="button" class="btn btn-primary text-xs w-full" id="btn-open-sign"><i data-lucide="pen-line" class="w-3.5 h-3.5"></i>Ký tên, con dấu, chữ &amp; đánh dấu</button>
+                  <button type="button" class="btn text-xs w-full" id="btn-open-redact"><i data-lucide="square" class="w-3.5 h-3.5 fill-current"></i>Che thông tin nhạy cảm</button>
+                </div>
+                <p class="text-[11px] text-[var(--pdf-muted)] mt-1.5">Mở trang đang chọn đầu tiên (chưa chọn thì trang 1); đổi trang ngay trong cửa sổ.</p>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title">
+                  <label for="giaplai-enable" class="cursor-pointer flex items-center gap-1"><i data-lucide="stamp" class="w-3.5 h-3.5 text-red-500"></i>Đóng dấu giáp lai</label>
+                  <input type="checkbox" id="giaplai-enable" class="w-4 h-4 accent-red-600" />
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <input type="file" id="giaplai-file" accept="image/*" class="inp w-full text-[11px]" aria-label="Ảnh con dấu giáp lai" />
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <label class="flex items-center gap-1"><input type="checkbox" id="giaplai-remove-bg" checked /> Tách nền trắng</label>
+                    <select id="giaplai-scope" class="inp py-1" aria-label="Trang đóng dấu giáp lai">
+                      <option value="all">Mọi trang</option>
+                      <option value="selected">Trang đang chọn</option>
+                    </select>
+                  </div>
+                  <label class="flex items-center justify-between text-[11px] text-[var(--pdf-muted)]">
+                    <span>Đường kính dấu (mm):</span>
+                    <input type="number" id="giaplai-size" value="36" min="20" max="60" class="inp w-16 py-0.5 text-center" />
+                  </label>
+                  <div id="giaplai-preview-status" class="text-[11px] text-emerald-700 dark:text-emerald-300 hidden">✓ Đã nạp ảnh con dấu</div>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title">
+                  <label for="pgnum-enable" class="cursor-pointer flex items-center gap-1"><i data-lucide="hash" class="w-3.5 h-3.5"></i>Đánh số trang</label>
+                  <input type="checkbox" id="pgnum-enable" class="w-4 h-4 accent-indigo-600" />
+                </div>
+                <div class="grid grid-cols-2 gap-1.5 text-xs">
+                  <select id="pgnum-fmt" class="inp" aria-label="Kiểu số trang">
+                    <option value="n">1</option>
+                    <option value="n/t">1 / 10</option>
+                    <option value="trang" selected>Trang 1 / 10</option>
+                    <option value="dash">- 1 -</option>
+                  </select>
+                  <select id="pgnum-pos" class="inp" aria-label="Vị trí số trang">
+                    <option value="bc">Dưới, giữa</option>
+                    <option value="br">Dưới, phải</option>
+                    <option value="bl">Dưới, trái</option>
+                    <option value="tc">Trên, giữa</option>
+                    <option value="tr">Trên, phải</option>
+                    <option value="tl">Trên, trái</option>
+                  </select>
+                  <label class="flex items-center gap-1">Bắt đầu: <input type="number" id="pgnum-start" value="1" min="1" class="inp w-14 py-0.5 text-center" /></label>
+                  <label class="flex items-center gap-1">Cỡ chữ: <input type="number" id="pgnum-size" value="11" min="8" max="20" class="inp w-14 py-0.5 text-center" /></label>
+                  <label class="col-span-2 flex items-center gap-1.5 cursor-pointer pt-0.5">
+                    <input type="checkbox" id="pgnum-skip-first" />
+                    <span>Không đánh số trang đầu (trang bìa)</span>
+                  </label>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title">
+                  <label for="wm-enable" class="cursor-pointer flex items-center gap-1"><i data-lucide="droplet" class="w-3.5 h-3.5"></i>Dấu chìm (watermark)</label>
+                  <input type="checkbox" id="wm-enable" class="w-4 h-4 accent-indigo-600" />
+                </div>
+                <div class="space-y-1.5 text-xs">
+                  <input type="text" id="wm-text" value="BẢN NHÁP" placeholder="Chữ dấu chìm..." class="inp w-full" aria-label="Chữ dấu chìm" />
+                  <div class="grid grid-cols-3 gap-1">
+                    <select id="wm-color" class="inp py-1" aria-label="Màu dấu chìm">
+                      <option value="#64748b">Xám</option>
+                      <option value="#dc2626">Đỏ</option>
+                      <option value="#2563eb">Xanh</option>
+                    </select>
+                    <select id="wm-angle" class="inp py-1" aria-label="Góc dấu chìm">
+                      <option value="45">Chéo lên</option>
+                      <option value="-45">Chéo xuống</option>
+                      <option value="0">Nằm ngang</option>
+                    </select>
+                    <label class="flex items-center gap-1">
+                      <input type="number" id="wm-opacity" value="18" min="5" max="80" class="inp w-full py-1 text-center" aria-label="Độ đậm dấu chìm (%)" />%
+                    </label>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- TAB 4: XUẤT -->
+            <div id="tab-export" class="tab-pane hidden space-y-2.5" role="tabpanel">
+              <div class="bento-sec">
+                <div class="bento-title"><span>File xuất ra</span></div>
+                <div class="space-y-1.5 text-xs">
+                  <input type="text" id="out-filename" value="Ho-so-PDF" placeholder="Tên file..." class="inp w-full" aria-label="Tên file xuất" />
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-norm-a4" /><span>Đưa mọi trang về khổ A4</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-add-toc" /><span>Thêm trang mục lục ở đầu (theo tên file gốc)</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-add-bookmarks" checked /><span>Thêm bookmark theo tên file gốc</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-strip-meta" checked /><span>Bỏ thông tin ẩn (tác giả, phần mềm tạo)</span></label>
+                </div>
+              </div>
+
+              <div class="bento-sec">
+                <div class="bento-title"><span>Nén dung lượng</span></div>
+                <div class="space-y-1.5 text-xs">
+                  <select id="compress-mode" class="inp w-full" aria-label="Mức nén">
+                    <option value="none">Không nén (giữ chữ và hình gốc)</option>
+                    <option value="150">Cân bằng (150 DPI, đọc rõ, nhẹ)</option>
+                    <option value="110">Nén mạnh (110 DPI, gửi email / Zalo)</option>
+                    <option value="72">Rất nhẹ (72 DPI, bản xem tham khảo)</option>
+                  </select>
+                  <label class="flex items-center justify-between">
+                    <span>Chất lượng ảnh JPEG:</span>
+                    <select id="compress-jpg-q" class="inp w-28 py-1">
+                      <option value="0.85">Cao (85%)</option>
+                      <option value="0.72" selected>Vừa (72%)</option>
+                      <option value="0.55">Nhẹ (55%)</option>
+                    </select>
+                  </label>
+                </div>
+              </div>
+
+              <div class="bento-sec space-y-1.5">
+                <div class="bento-title"><span>Tải file PDF</span></div>
+                <button type="button" class="btn btn-primary w-full py-2" id="btn-export-all"><i data-lucide="download" class="w-4 h-4"></i>Tải PDF (tất cả trang)</button>
+                <button type="button" class="btn w-full" id="btn-export-sel"><i data-lucide="file-output" class="w-3.5 h-3.5"></i>Tách trang đang chọn thành 1 PDF</button>
+              </div>
+
+              <div class="bento-sec space-y-1.5 text-xs">
+                <div class="bento-title"><span>Tách thành nhiều file (.zip)</span></div>
+                <select id="split-zip-mode" class="inp w-full" aria-label="Cách tách file">
+                  <option value="each">Mỗi trang 1 file</option>
+                  <option value="every">Mỗi N trang 1 file</option>
+                  <option value="ranges">Theo khoảng trang (vd. 1-3, 4-6, 7-)</option>
+                </select>
+                <input type="text" id="split-zip-param" value="2" placeholder="Số trang mỗi file" class="inp w-full hidden" aria-label="Số trang hoặc khoảng trang" />
+                <button type="button" class="btn w-full" id="btn-export-split-zip"><i data-lucide="package" class="w-3.5 h-3.5"></i>Tách và tải .zip</button>
+              </div>
+
+              <div class="bento-sec space-y-1.5 text-xs">
+                <div class="bento-title"><span>Xuất ảnh &amp; chữ</span></div>
+                <div class="grid grid-cols-2 gap-1.5">
+                  <select id="exp-img-fmt" class="inp" aria-label="Định dạng ảnh xuất">
+                    <option value="image/jpeg">JPG</option>
+                    <option value="image/png">PNG</option>
+                  </select>
+                  <select id="exp-img-dpi" class="inp" aria-label="Độ phân giải ảnh xuất">
+                    <option value="96">96 DPI</option>
+                    <option value="150" selected>150 DPI</option>
+                    <option value="300">300 DPI</option>
+                  </select>
+                </div>
+                <button type="button" class="btn w-full" id="btn-export-images"><i data-lucide="image" class="w-3.5 h-3.5"></i>Xuất trang ra ảnh (.zip)</button>
+                <div class="grid grid-cols-2 gap-1.5 pt-1.5 border-t border-[var(--pdf-border)]">
+                  <button type="button" class="btn" id="btn-export-md" title="Lấy chữ trong PDF, trang scan thì tự OCR, lưu thành Markdown"><i data-lucide="file-text" class="w-3.5 h-3.5"></i>Chữ ra .md</button>
+                  <button type="button" class="btn" id="btn-export-doc" title="Lấy chữ trong PDF, trang scan thì tự OCR, lưu thành file Word"><i data-lucide="file-type" class="w-3.5 h-3.5"></i>Chữ ra Word</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- CỘT PHẢI: DANH SÁCH TRANG -->
+      <section class="lg:col-span-8 xl:col-span-9 flex flex-col gap-2.5 min-h-[70vh]" aria-label="Danh sách trang">
+        <div class="glass rounded-2xl px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="font-bold" id="stat-total">0 trang</span>
+            <span class="text-[var(--pdf-muted)]" aria-hidden="true">•</span>
+            <span id="stat-files" class="text-[var(--pdf-muted)]">0 file nguồn</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" id="btn-undo" class="btn py-1 px-2" disabled title="Hoàn tác (Ctrl+Z)" aria-label="Hoàn tác"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i></button>
+            <button type="button" id="btn-redo" class="btn py-1 px-2" disabled title="Làm lại (Ctrl+Y)" aria-label="Làm lại"><i data-lucide="redo-2" class="w-3.5 h-3.5"></i></button>
+            <div class="flex items-center bg-slate-900/5 dark:bg-white/5 rounded-lg p-0.5" role="group" aria-label="Cỡ ô trang">
+              <button type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold grid-size-btn" data-size="grid-sm">Nhỏ</button>
+              <button type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold grid-size-btn active" data-size="grid-md">Vừa</button>
+              <button type="button" class="px-2 py-0.5 rounded text-[11px] font-semibold grid-size-btn" data-size="grid-lg">Lớn</button>
+            </div>
+            <button type="button" id="btn-clear-all" class="btn btn-danger py-1 px-2.5">Xóa hết</button>
+          </div>
+        </div>
+
+        <div id="workspace-dropzone" class="glass rounded-2xl p-3 sm:p-4 flex-1 flex flex-col relative transition-all">
+          <div id="empty-state" class="flex-1 flex flex-col items-center justify-center text-center py-14 px-4 border-2 border-dashed border-slate-400/40 rounded-2xl">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-300 flex items-center justify-center mb-3">
+              <i data-lucide="upload" class="w-8 h-8"></i>
+            </div>
+            <h2 class="text-base sm:text-lg font-bold mb-1 text-slate-900 dark:text-white">Kéo thả file PDF hoặc ảnh (JPG, PNG, HEIC) vào đây</h2>
+            <p class="text-xs sm:text-sm text-[var(--pdf-muted)] max-w-md mb-4">File được xử lý ngay trên trình duyệt của bạn, không gửi lên máy chủ nào.</p>
+            <div class="flex flex-wrap items-center justify-center gap-2">
+              <button type="button" id="btn-empty-pick" class="btn btn-primary px-4 py-2"><i data-lucide="folder-open" class="w-4 h-4"></i>Chọn file PDF / ảnh</button>
+              <button type="button" id="btn-empty-camera" class="btn px-4 py-2"><i data-lucide="camera" class="w-4 h-4"></i>Chụp bằng camera</button>
+            </div>
+          </div>
+          <div id="pages-grid" class="hidden grid grid-md gap-3"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ĐANG XỬ LÝ -->
+    <div id="progress-overlay" class="modal-backdrop" style="z-index: 90;" role="status" aria-live="polite">
+      <div class="glass-strong rounded-2xl p-6 max-w-sm w-full text-center space-y-3">
+        <div class="w-10 h-10 border-4 border-indigo-500 border-t-transparent rounded-full animate-spin mx-auto" aria-hidden="true"></div>
+        <div id="progress-title" class="font-bold text-sm">Đang xử lý...</div>
+        <div class="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div id="progress-bar" class="h-full bg-indigo-600 transition-all duration-150" style="width: 0%"></div>
+        </div>
+        <div id="progress-sub" class="text-xs text-[var(--pdf-muted)]">Vui lòng chờ giây lát</div>
+      </div>
+    </div>
+
+    <!-- XEM LỚN -->
+    <div id="zoom-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="zoom-title">
+      <div class="glass-strong rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm" id="zoom-title">Trang 1</div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" class="btn text-xs" id="zoom-rot-l" aria-label="Xoay trái" title="Xoay trái"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i></button>
+            <button type="button" class="btn text-xs" id="zoom-rot-r" aria-label="Xoay phải" title="Xoay phải"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i></button>
+            <button type="button" class="btn text-xs" id="zoom-move-up" aria-label="Đưa trang này lên trước" title="Đưa trang này lên trước"><i data-lucide="arrow-left-to-line" class="w-3.5 h-3.5"></i></button>
+            <button type="button" class="btn text-xs" id="zoom-move-down" aria-label="Đưa trang này ra sau" title="Đưa trang này ra sau"><i data-lucide="arrow-right-to-line" class="w-3.5 h-3.5"></i></button>
+            <button type="button" class="btn text-xs" id="zoom-prev"><i data-lucide="chevron-left" class="w-3.5 h-3.5"></i>Trước</button>
+            <button type="button" class="btn text-xs" id="zoom-next">Sau<i data-lucide="chevron-right" class="w-3.5 h-3.5"></i></button>
+            <button type="button" class="btn btn-danger text-xs" id="zoom-close" aria-label="Đóng" title="Đóng (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div class="flex-1 overflow-auto p-4 flex items-center justify-center bg-slate-900/10">
+          <canvas id="zoom-canvas" class="max-w-full shadow-xl rounded"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHỤP BẰNG CAMERA -->
+    <div id="camera-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cam-title">
+      <div class="glass-strong rounded-2xl max-w-2xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex items-center justify-between">
+          <div class="font-bold text-sm flex items-center gap-1.5" id="cam-title"><i data-lucide="camera" class="w-4 h-4"></i>Chụp tài liệu bằng camera</div>
+          <button type="button" class="btn btn-danger text-xs" id="cam-close"><i data-lucide="x" class="w-3.5 h-3.5"></i>Đóng</button>
+        </div>
+        <div class="relative bg-black flex-1 min-h-[320px] flex items-center justify-center overflow-hidden">
+          <video id="cam-video" autoplay playsinline muted class="w-full h-full object-cover"></video>
+          <div id="cam-guide-frame" class="absolute border-2 border-emerald-400/90 rounded-lg pointer-events-none shadow-[0_0_0_9999px_rgba(0,0,0,0.45)]" style="width: 72%; aspect-ratio: 210/297;"></div>
+          <div id="cam-fallback-msg" class="hidden absolute inset-0 flex flex-col items-center justify-center bg-slate-900/95 text-white p-6 text-center gap-3">
+            <p class="text-sm">Trình duyệt chưa cho dùng camera (bạn chưa cho phép, hoặc trang không mở qua https).</p>
+            <button type="button" id="cam-btn-native" class="btn btn-primary"><i data-lucide="aperture" class="w-4 h-4"></i>Mở ứng dụng Camera của máy</button>
+          </div>
+        </div>
+        <div class="p-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <select id="cam-filter" class="inp py-1" aria-label="Bộ lọc ảnh chụp">
+              <option value="enhance">Làm rõ tài liệu</option>
+              <option value="bw">Đen trắng</option>
+              <option value="none">Ảnh màu gốc</option>
+            </select>
+            <select id="cam-orient" class="inp py-1" aria-label="Khung chụp">
+              <option value="v">Khung A4 dọc</option>
+              <option value="h">Khung A4 ngang</option>
+            </select>
+            <button type="button" id="cam-switch" class="btn py-1"><i data-lucide="switch-camera" class="w-3.5 h-3.5"></i>Đổi camera</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <span id="cam-count" class="font-bold text-emerald-700 dark:text-emerald-300">0 trang đã chụp</span>
+            <button type="button" id="cam-snap" class="btn btn-primary px-4 py-1.5"><i data-lucide="aperture" class="w-4 h-4"></i>Chụp trang</button>
+            <button type="button" id="cam-done" class="btn btn-success px-3 py-1.5"><i data-lucide="check" class="w-4 h-4"></i>Xong</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KÝ TÊN, CON DẤU, CHÈN CHỮ, ĐÁNH DẤU -->
+    <div id="sign-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="sign-title">
+      <div class="glass-strong rounded-2xl max-w-5xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm flex items-center gap-1.5" id="sign-title"><i data-lucide="pen-line" class="w-4 h-4"></i>Ký tên, con dấu, chèn chữ &amp; đánh dấu</div>
+          <div class="flex items-center gap-1.5">
+            <select id="sign-page-select" class="inp py-1 text-xs" aria-label="Trang đang ký"></select>
+            <button type="button" class="btn btn-success text-xs" id="sign-save"><i data-lucide="check" class="w-3.5 h-3.5"></i>Lưu vào trang</button>
+            <button type="button" class="btn btn-danger text-xs" id="sign-close" aria-label="Đóng không lưu" title="Đóng không lưu (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div class="flex-1 grid grid-cols-1 md:grid-cols-12 min-h-0 overflow-auto md:overflow-hidden">
+          <div class="md:col-span-4 p-3 md:border-r border-[var(--pdf-border)] md:overflow-y-auto custom-scroll space-y-3 text-xs">
+            <div class="bento-sec space-y-1.5">
+              <div class="bento-title"><span>1. Ảnh chữ ký / con dấu</span></div>
+              <input type="file" id="sign-img-file" accept="image/*" class="inp w-full text-[11px]" aria-label="Ảnh chữ ký hoặc con dấu" />
+              <label class="flex items-center gap-1.5"><input type="checkbox" id="sign-rm-bg" checked /> Tự tách nền trắng</label>
+            </div>
+            <div class="bento-sec space-y-1.5">
+              <div class="bento-title"><span>2. Chèn chữ</span></div>
+              <input type="text" id="sign-text-val" placeholder="vd. Đã kiểm tra - 21/12/2026" class="inp w-full" aria-label="Chữ cần chèn" />
+              <div class="grid grid-cols-3 gap-1">
+                <input type="color" id="sign-text-color" value="#dc2626" class="inp h-8 p-0.5 w-full" aria-label="Màu chữ" />
+                <input type="number" id="sign-text-size" value="22" min="10" max="72" class="inp text-center" aria-label="Cỡ chữ" />
+                <button type="button" id="sign-add-text" class="btn btn-primary"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Thêm</button>
+              </div>
+            </div>
+            <div class="bento-sec space-y-1.5">
+              <div class="bento-title"><span>3. Bút đánh dấu</span></div>
+              <div class="grid grid-cols-2 gap-1.5">
+                <button type="button" class="btn annot-tool-btn" data-tool="select"><i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5"></i>Chọn / kéo</button>
+                <button type="button" class="btn annot-tool-btn" data-tool="highlight"><i data-lucide="highlighter" class="w-3.5 h-3.5"></i>Tô vàng</button>
+                <button type="button" class="btn annot-tool-btn" data-tool="rect"><i data-lucide="square" class="w-3.5 h-3.5"></i>Khung đỏ</button>
+                <button type="button" class="btn annot-tool-btn" data-tool="arrow"><i data-lucide="move-up-right" class="w-3.5 h-3.5"></i>Mũi tên</button>
+              </div>
+              <p class="text-[11px] text-[var(--pdf-muted)]">Chọn công cụ rồi kéo trên ảnh trang. Dùng "Chọn / kéo" để di chuyển chữ ký, chữ đã thêm.</p>
+            </div>
+            <div class="bento-sec space-y-1.5">
+              <div class="bento-title"><span>Mục đang chọn</span></div>
+              <label class="flex items-center justify-between">
+                <span>Kích thước:</span>
+                <input type="range" id="sign-item-scale" min="30" max="250" value="100" class="w-28" />
+              </label>
+              <div class="flex gap-1.5">
+                <button type="button" id="sign-del-item" class="btn btn-danger flex-1"><i data-lucide="trash-2" class="w-3.5 h-3.5"></i>Xóa mục</button>
+                <button type="button" id="sign-clear-page" class="btn flex-1">Xóa hết trang</button>
+              </div>
+              <label class="flex items-center gap-1.5 pt-1"><input type="checkbox" id="sign-apply-all" /> Dùng lớp ký / dấu này cho MỌI trang</label>
+            </div>
+          </div>
+          <div class="md:col-span-8 bg-slate-900/15 md:overflow-auto p-4 flex items-center justify-center">
+            <canvas id="sign-canvas" class="max-w-full cursor-crosshair block bg-white shadow-2xl touch-none"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CHE THÔNG TIN -->
+    <div id="redact-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="redact-title">
+      <div class="glass-strong rounded-2xl max-w-4xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex flex-wrap items-center justify-between gap-2">
+          <div class="font-bold text-sm" id="redact-title">Che thông tin nhạy cảm</div>
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <select id="redact-page-select" class="inp py-1" aria-label="Trang cần che"></select>
+            <select id="redact-color" class="inp py-1" aria-label="Màu khung che">
+              <option value="#000000">Khung đen</option>
+              <option value="#ffffff">Khung trắng (xóa trắng)</option>
+            </select>
+            <button type="button" id="redact-undo" class="btn py-1"><i data-lucide="undo-2" class="w-3.5 h-3.5"></i>Bỏ khung cuối</button>
+            <button type="button" id="redact-save" class="btn btn-success py-1"><i data-lucide="check" class="w-3.5 h-3.5"></i>Lưu</button>
+            <button type="button" id="redact-close" class="btn btn-danger py-1" aria-label="Đóng không lưu" title="Đóng không lưu (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div class="flex-1 bg-slate-900/15 overflow-auto p-4 flex items-center justify-center">
+          <canvas id="redact-canvas" class="max-w-full shadow-2xl cursor-crosshair bg-white touch-none"></canvas>
+        </div>
+        <div class="px-4 py-2 text-xs text-[var(--pdf-muted)] text-center">Kéo trên trang để vẽ khung che. Khi xuất, trang có khung che được chuyển thành ảnh, nên không ai bôi đen chép được chữ bên dưới; chữ ở vùng che cũng không có trong file .md / Word.</div>
+      </div>
+    </div>
+
+    <!-- ĐỐI CHIẾU 2 TRANG -->
+    <div id="compare-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="cmp-title">
+      <div class="glass-strong rounded-2xl max-w-6xl w-full max-h-[94vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="font-bold text-sm" id="cmp-title">Đối chiếu 2 trang</div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <label class="flex items-center gap-1">Trang A: <select id="cmp-page-a" class="inp py-1"></select></label>
+            <label class="flex items-center gap-1">Trang B: <select id="cmp-page-b" class="inp py-1"></select></label>
+            <select id="cmp-mode" class="inp py-1 font-semibold" aria-label="Cách đối chiếu">
+              <option value="side">Đặt cạnh nhau</option>
+              <option value="diff">Chồng lên, tô đỏ chỗ khác</option>
+            </select>
+            <button type="button" class="btn btn-danger py-1" id="cmp-close" aria-label="Đóng" title="Đóng (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div class="flex-1 overflow-auto p-4 bg-slate-900/10">
+          <div id="cmp-side-view" class="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+            <div class="text-center"><div class="text-xs font-bold mb-1">Trang A</div><canvas id="cmp-canvas-a" class="max-w-full mx-auto shadow-lg rounded bg-white"></canvas></div>
+            <div class="text-center"><div class="text-xs font-bold mb-1">Trang B</div><canvas id="cmp-canvas-b" class="max-w-full mx-auto shadow-lg rounded bg-white"></canvas></div>
+          </div>
+          <div id="cmp-diff-view" class="hidden text-center space-y-2">
+            <div id="cmp-diff-stat" class="text-xs font-bold text-red-600 dark:text-red-400"></div>
+            <canvas id="cmp-canvas-diff" class="max-w-full mx-auto shadow-xl rounded bg-white"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- OCR & TÌM TỪ KHÓA -->
+    <div id="ocr-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="ocr-title">
+      <div class="glass-strong rounded-2xl max-w-4xl w-full max-h-[92vh] flex flex-col overflow-hidden">
+        <div class="px-4 py-2.5 border-b border-[var(--pdf-border)] flex items-center justify-between">
+          <div class="font-bold text-sm flex items-center gap-1.5" id="ocr-title"><i data-lucide="scan-text" class="w-4 h-4"></i>Tìm từ khóa &amp; đọc chữ trang scan (OCR)</div>
+          <button type="button" class="btn btn-danger text-xs" id="ocr-close" aria-label="Đóng" title="Đóng (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <div class="p-4 overflow-y-auto custom-scroll space-y-3 text-xs">
+          <form id="pdf-search-form" class="bento-sec flex flex-wrap items-center gap-2">
+            <input type="search" id="ocr-search-input" placeholder="Tìm từ khóa trong chữ của PDF..." class="inp flex-1 min-w-[200px]" aria-label="Từ khóa cần tìm" />
+            <button type="submit" id="btn-pdf-search" class="btn btn-primary"><i data-lucide="search" class="w-3.5 h-3.5"></i>Tìm trong hồ sơ</button>
+            <div id="ocr-search-res" class="w-full text-[11px] text-[var(--pdf-muted)]" aria-live="polite"></div>
+          </form>
+          <div class="bento-sec space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="font-bold">Đọc chữ trên ảnh scan:</span>
+                <select id="ocr-page-select" class="inp py-1" aria-label="Trang cần đọc chữ"></select>
+                <select id="ocr-lang" class="inp py-1" aria-label="Ngôn ngữ">
+                  <option value="vie+eng">Tiếng Việt + Anh</option>
+                  <option value="vie">Chỉ tiếng Việt</option>
+                  <option value="eng">Chỉ tiếng Anh</option>
+                </select>
+              </div>
+              <button type="button" id="btn-run-ocr" class="btn btn-primary"><i data-lucide="play" class="w-3.5 h-3.5"></i>Đọc chữ trang này</button>
+            </div>
+            <p class="text-[11px] text-[var(--pdf-muted)]">Lần đầu cần tải bộ đọc chữ khoảng 5 MB (cần mạng), sau đó trình duyệt nhớ lại. Ảnh trang vẫn được đọc ngay trên máy.</p>
+            <div id="ocr-status" class="text-[11px] text-indigo-700 dark:text-indigo-300 font-semibold hidden" aria-live="polite"></div>
+            <textarea id="ocr-output" rows="10" class="inp w-full font-mono text-xs" placeholder="Chữ đọc được sẽ hiện ở đây..." aria-label="Kết quả đọc chữ"></textarea>
+            <div class="flex justify-end gap-2">
+              <button type="button" id="btn-ocr-copy" class="btn"><i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>Sao chép</button>
+              <button type="button" id="btn-ocr-txt" class="btn btn-success"><i data-lucide="download" class="w-3.5 h-3.5"></i>Tải .txt</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TRANG PHÂN CÁCH -->
+    <div id="divider-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="div-heading">
+      <form id="divider-form" class="glass-strong rounded-2xl max-w-md w-full p-5 space-y-3 text-xs">
+        <div class="font-bold text-sm" id="div-heading">Chèn trang phân cách (bìa mục)</div>
+        <input type="text" id="div-title" placeholder="Tiêu đề (vd. PHẦN I - BÁO CÁO TỔNG KẾT)" class="inp w-full" aria-label="Tiêu đề trang phân cách" />
+        <input type="text" id="div-sub" placeholder="Dòng phụ (không bắt buộc)" class="inp w-full" aria-label="Dòng phụ" />
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" class="btn" id="div-cancel">Hủy</button>
+          <button type="submit" class="btn btn-primary" id="div-insert">Chèn trang</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MẬT KHẨU PDF -->
+    <div id="password-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pw-heading">
+      <form id="pw-form" class="glass-strong rounded-2xl max-w-sm w-full p-5 space-y-3 text-xs">
+        <div class="font-bold text-sm flex items-center gap-1.5" id="pw-heading"><i data-lucide="lock" class="w-4 h-4"></i>File PDF có mật khẩu</div>
+        <p id="pw-filename" class="text-[var(--pdf-muted)] break-all"></p>
+        <input type="password" id="pw-input" placeholder="Mật khẩu mở file..." class="inp w-full" aria-label="Mật khẩu mở file" autocomplete="off" />
+        <p class="text-[11px] text-[var(--pdf-muted)]">Mật khẩu chỉ dùng để mở file trên máy bạn. Trang của file này sẽ được xuất dưới dạng ảnh.</p>
+        <div class="flex justify-end gap-2">
+          <button type="button" class="btn" id="pw-skip">Bỏ qua file này</button>
+          <button type="submit" class="btn btn-primary" id="pw-submit">Mở file</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- MẸO NHANH & PHÍM TẮT -->
+    <div id="guide-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="guide-heading">
+      <div class="glass-strong rounded-2xl max-w-lg w-full p-5 space-y-3 text-xs">
+        <div class="flex items-center justify-between">
+          <div class="font-bold text-sm" id="guide-heading">Mẹo nhanh &amp; phím tắt</div>
+          <button type="button" class="btn btn-danger py-0.5 px-2" id="guide-close" aria-label="Đóng" title="Đóng (Esc)"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
+        </div>
+        <ul class="space-y-1.5 list-disc pl-4 text-[var(--pdf-sub)] leading-relaxed">
+          <li><b>Chọn nhiều trang:</b> bấm từng trang, hoặc giữ <kbd>Shift</kbd> rồi bấm để chọn cả dải.</li>
+          <li><b>Sắp xếp:</b> kéo thả ô trang (máy tính); trên điện thoại mở trang lớn rồi dùng nút đưa lên / xuống.</li>
+          <li><b>Xem lớn:</b> bấm đúp vào trang hoặc bấm nút kính lúp.</li>
+          <li><b>Phím tắt:</b> <kbd>Ctrl+Z</kbd> hoàn tác, <kbd>Ctrl+Y</kbd> làm lại, <kbd>Delete</kbd> xóa trang chọn, <kbd>Ctrl+A</kbd> chọn tất cả, <kbd>Esc</kbd> đóng cửa sổ.</li>
+          <li><b>Riêng tư:</b> file chỉ nằm trong bộ nhớ trình duyệt; đóng tab là xóa hết.</li>
+        </ul>
+        <a href="../../huong-dan-su-dung.html#sec-pdf-overview" target="_blank" rel="noopener" class="btn btn-primary w-full"><i data-lucide="book-open" class="w-3.5 h-3.5"></i>Xem hướng dẫn đầy đủ</a>
+      </div>
+    </div>
+  </main>
+
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+      <!-- ===================================================================
+           6. CHÂN TRANG (FOOTER)
+      =================================================================== -->
+      <footer class="pt-2">
+        <div class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-200/70 dark:border-white/10">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-display font-extrabold text-sm flex items-center justify-center">
+                  M
+                </div>
+                <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
+                  MạnhNT <span class="text-slate-400 font-normal text-sm">• Nguyễn Tiến Mạnh</span>
+                </span>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                Muốn trao đổi về việc văn phòng, bảng tính hay làm web, bạn liên hệ qua email hoặc các kênh bên dưới.
+              </p>
+            </div>
+
+            <!-- Các liên kết mạng xã hội & Liên hệ -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href="mailto:contact@manh.info.vn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/5 dark:hover:bg-indigo-600 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all"
+              >
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>contact@manh.info.vn</span>
+              </a>
+
+              <a
+                href="https://manh.info.vn"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Website manh.info.vn"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="Website chính thức"
+              >
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </a>
+
+              <a
+                href="#top"
+                aria-label="GitHub MạnhNT"
+                onclick="event.preventDefault(); showToast('Đang cập nhật liên kết GitHub cá nhân của MạnhNT', 'info');"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="GitHub"
+              >
+                <i data-lucide="code-xml" class="w-4 h-4"></i>
+              </a>
+
+              <a
+                href="#top"
+                aria-label="Facebook MạnhNT"
+                onclick="event.preventDefault(); showToast('Liên hệ nhanh qua email: contact@manh.info.vn', 'info');"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="Kết nối mạng xã hội"
+              >
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Bản quyền & Nút cuộn lên đầu trang -->
+          <div class="relative z-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>
+              © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong> (manh.info.vn). Làm tại Hải Phòng.
+            </p>
+
+            <button
+              type="button"
+              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all"
+            >
+              <span>Lên đầu trang</span>
+              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 1: XEM CHI TIẾT DỰ ÁN
+  ===================================================================== -->
+  <div
+    id="project-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-project-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity"
+  >
+    <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8 overflow-hidden animate-in fade-in zoom-in-95 duration-200">
+      <!-- Nút đóng -->
+      <button
+        type="button"
+        onclick="closeModal('project-modal')"
+        aria-label="Đóng cửa sổ"
+        class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div id="modal-project-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold mb-3">
+        Chi tiết dự án
+      </div>
+
+      <h3 id="modal-project-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white pr-8">
+        Tên dự án
+      </h3>
+
+      <p id="modal-project-desc" class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+        Mô tả chi tiết dự án...
+      </p>
+
+      <!-- Danh sách tính năng nổi bật -->
+      <div class="mt-5">
+        <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
+          Tính năng & Giá trị nổi bật
+        </h4>
+        <ul id="modal-project-features" class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
+          <!-- Render bằng JS -->
+        </ul>
+      </div>
+
+      <!-- Công nghệ sử dụng -->
+      <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+        <div id="modal-project-tags" class="flex flex-wrap gap-1.5">
+          <!-- Render bằng JS -->
+        </div>
+
+        <button
+          type="button"
+          onclick="closeModal('project-modal')"
+          class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+        >
+          Đóng lại
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
+  ===================================================================== -->
+  <div
+    id="coffee-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-coffee-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 text-center">
+      <button
+        type="button"
+        onclick="closeModal('coffee-modal')"
+        aria-label="Đóng cửa sổ mời cà phê"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+        <span>☕</span>
+        <span>Quét mã VietQR ủng hộ</span>
+      </div>
+
+      <h3 id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+        Cảm ơn bạn đã mời cà phê!
+      </h3>
+      <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        (Tương đương 1 ly cà phê gửi MạnhNT)
+      </p>
+
+      <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
+      <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
+        <strong class="font-extrabold">Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày.
+        <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
+      </p>
+
+      <!-- Chọn nhanh số ly ngay trong cửa sổ -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+        <button type="button" data-cups="1" aria-pressed="true" onclick="selectCoffeeCups(1); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" onclick="selectCoffeeCups(2); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" onclick="selectCoffeeCups(3); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" onclick="selectCoffeeCups(5); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
+          Khác
+          <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
+            oninput="if (this.value !== '') { selectCoffeeCups(this.value); openCoffeeModal(); }"
+            onchange="if (this.value !== '') this.value = selectedCoffeeCups();"
+            class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
+          ly
+        </label>
+      </div>
+
+      <!-- Khung mã VietQR phóng to rõ nét liên kết trực tiếp MB Bank - 0973032890 -->
+      <div class="my-5 mx-auto w-72 h-72 sm:w-80 sm:h-80 rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+        <img
+          id="vietqr-image"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
+          alt="Mã VietQR MB Bank - 0973032890"
+          class="w-full h-full object-contain rounded-2xl"
+          onerror="this.onerror=null; this.src='https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890';"
+        />
+      </div>
+
+      <!-- Thông tin chuyển khoản -->
+      <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Số tiền:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-600 dark:text-amber-400">
+            30.000 VNĐ
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Ngân hàng:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">MB Bank (Quân Đội)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Chủ tài khoản:</span>
+          <span class="font-semibold text-slate-900 dark:text-white">NGUYEN TIEN MANH</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
+          <button
+            type="button"
+            onclick="copyToClipboard('0973032890', 'Đã sao chép số tài khoản MB Bank: 0973032890!')"
+            class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <span>0973032890</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
+            <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+              Mời MạnhNT 1 ly cà phê!
+            </span>
+            <button
+              type="button"
+              onclick="copyToClipboard(document.getElementById('qr-note-text').textContent.trim(), 'Đã sao chép lời nhắn!')"
+              class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="closeModal('coffee-modal'); showToast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️');"
+        class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+      >
+        Hoàn tất & Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 3: ĐỌC TOÀN VĂN BÀI VIẾT & GHI CHÚ KỸ THUẬT
+  ===================================================================== -->
+  <div
+    id="article-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-article-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="relative w-full max-w-2xl max-h-[88vh] flex flex-col rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl overflow-hidden">
+      <!-- Header Modal -->
+      <div class="px-6 sm:px-8 pt-6 pb-4 border-b border-slate-200/80 dark:border-white/10 flex items-start justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 mb-2">
+            <span id="modal-article-category" class="px-3 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold">
+              Chuyên mục
+            </span>
+            <span id="modal-article-meta" class="text-xs text-slate-500 dark:text-slate-400">
+              Ngày đăng • Thời gian đọc
+            </span>
+          </div>
+          <h3 id="modal-article-title" class="font-display text-lg sm:text-2xl font-extrabold text-slate-900 dark:text-white leading-snug">
+            Tiêu đề bài viết
+          </h3>
+        </div>
+
+        <button
+          type="button"
+          onclick="closeModal('article-modal')"
+          aria-label="Đóng bài viết"
+          class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
+        >
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <!-- Nội dung bài viết có thể cuộn mượt -->
+      <div id="modal-article-body" class="px-6 sm:px-8 py-5 overflow-y-auto space-y-4 text-sm sm:text-[15px] text-slate-700 dark:text-slate-300 leading-relaxed">
+        <!-- Render bằng JS -->
+      </div>
+
+      <!-- Footer Modal -->
+      <div class="px-6 sm:px-8 py-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 flex items-center justify-between gap-3">
+        <span class="text-xs text-slate-500 dark:text-slate-400">
+          Tác giả: <strong class="text-slate-800 dark:text-slate-200">Nguyễn Tiến Mạnh (MạnhNT)</strong>
+        </span>
+        <button
+          type="button"
+          onclick="closeModal('article-modal')"
+          class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity"
+        >
+          Đóng bài viết
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì cuộn tới phần Mời cà phê) -->
+  <a id="coffee-fab" href="#" onclick="event.preventDefault(); openCoffeeModal();" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+    <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
+    <span class="coffee-fab-text">Mời cà phê</span>
+  </a>
+
+  <!-- =====================================================================
+       THÔNG BÁO TOAST NỔI (TOAST NOTIFICATION)
+  ===================================================================== -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="fixed bottom-16 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
+  ></div>
+
+</body>
+</html>
