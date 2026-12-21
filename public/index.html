@@ -891,7 +891,7 @@
     }
 
     /* ==========================================================================
-       7. LƯỚI BENTO 12 CỘT — GỬI LỜI NHẮN
+       7. LƯỚI BENTO 12 CỘT — GỬI tin NHẮN
        ========================================================================== */
     .bento-grid {
       display: grid;
@@ -940,11 +940,6 @@
       gap: 4px;
       font-size: 0.82rem;
       color: var(--text-muted);
-    }
-
-    .footer-sub {
-      font-size: 0.76rem;
-      opacity: 0.8;
     }
 
     .toast {
@@ -1021,9 +1016,10 @@
 
     [hidden] { display: none !important; }
 
-    /* Form gửi lời nhắn (POST /api/contact, Worker chuyển về Telegram) */
+    /* Form gửi tin nhắn (POST /api/contact, Worker chuyển về Telegram) */
     .col-12 { grid-column: span 12; }
-    .msg-form { display: grid; grid-template-columns: 0.9fr 1.4fr 1.3fr; gap: 10px; }
+    /* chiều rộng auto theo thẻ; Họ tên 30% · Email/SĐT 30% · Nội dung 40% (fr chia phần còn lại sau khoảng cách) */
+    .msg-form { display: grid; grid-template-columns: 3fr 3fr 4fr; gap: 10px; }
     .msg-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
     .msg-field label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
     .msg-input {
@@ -1037,7 +1033,7 @@
       font-size: 0.92rem;
       transition: border-color 0.2s ease, background 0.2s ease;
     }
-    .msg-input::placeholder { color: var(--text-muted); }
+    .msg-input::placeholder { color: var(--text-muted); font-size: 0.8rem; }
     .msg-input:focus { outline: none; border-color: var(--accent-blue); background: var(--row-hover); box-shadow: 0 0 0 3px var(--accent-soft); }
     textarea.msg-input { display: block; line-height: inherit; resize: vertical; }
     .msg-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
@@ -1045,11 +1041,6 @@
     .msg-note.ok { color: var(--status-text); font-weight: 600; }
     .msg-note.err { color: #f87171; font-weight: 600; }
     .msg-form .btn[disabled] { opacity: 0.6; cursor: wait; }
-    /* 3 ô chung một hàng chỉ khi đủ rộng cho chữ gợi ý ô liên hệ */
-    @media (max-width: 1100px) {
-      .msg-form { grid-template-columns: 1fr 1fr; }
-      .msg-wide { grid-column: 1 / -1; }
-    }
     @media (max-width: 680px) {
       .msg-form { grid-template-columns: 1fr; }
       .msg-foot .btn { width: 100%; }
@@ -1130,14 +1121,14 @@
         </h1>
 
         <p class="hero-desc">
-          Không gian trực tuyến của <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">manh.info.vn</strong> đang được thiết kế và tối ưu toàn diện để mang lại trải nghiệm tốt nhất. Vui lòng quay lại sau hoặc gửi lời nhắn cho quản lý trang qua form bên dưới.
+          Không gian trực tuyến của <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">manh.info.vn</strong> đang được thiết kế và tối ưu toàn diện để mang lại trải nghiệm tốt nhất. Vui lòng quay lại sau hoặc gửi tin nhắn cho MạnhNT qua mục <B>Gửi tin nhắn</b> bên dưới.
         </p>
 
         <!-- Thanh tiến độ phát sáng 88% -->
         <div class="progress-panel" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ hoàn thiện website">
           <div class="progress-header">
             <span>Tiến độ hoàn thiện tổng thể</span>
-            <span class="progress-pct font-mono">88%</span>
+            <span class="progress-pct font-mono">89%</span>
           </div>
           <div class="progress-track">
             <div class="progress-fill"></div>
@@ -1145,8 +1136,8 @@
           <div class="milestone-chips">
             <span class="m-chip done">Giao diện: Hoàn tất ✓</span>
             <span class="m-group">
-              <span class="m-chip active">Tính năng &amp; Tối ưu: Đang hoàn thiện</span>
-              <span class="m-chip">Ra mắt chính thức: Sắp tới</span>
+              <span class="m-chip active">Tính năng &amp; Tối ưu: Đang hoàn thiện...</span>
+              <span class="m-chip">Ra mắt chính thức: Sắp tới.</span>
             </span>
           </div>
         </div>
@@ -1169,42 +1160,42 @@
     </section>
 
     <!-- ======================================================================
-         LƯỚI BENTO 12 CỘT — GỬI LỜI NHẮN
+         LƯỚI BENTO 12 CỘT — GỬI TIN NHẮN
          ====================================================================== -->
-    <section class="bento-grid" aria-label="Gửi lời nhắn cho quản lý trang">
+    <section class="bento-grid" aria-label="Gửi tin nhắn cho quản lý trang">
 
-      <!-- THẺ 4 (12 CỘT): GỬI LỜI NHẮN — dùng chung /api/contact với form liên hệ của trang chủ (Worker gửi về Telegram) -->
+      <!-- THẺ 4 (12 CỘT): GỬI TIN NHẮN — dùng chung /api/contact với form liên hệ của trang chủ (Worker gửi về Telegram) -->
       <article class="bento-card glass-surface spotlight-card col-12 reveal" style="--delay: 0.44s;">
         <div class="card-kicker font-mono">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
             <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
           </svg>
-          <span>Gửi lời nhắn</span>
+          <span>Gửi tin nhắn</span>
         </div>
 
         <form id="msgForm" class="msg-form" novalidate>
           <div class="msg-field">
-            <label for="msgName">Họ tên</label>
-            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn" />
+            <label for="msgName">Họ tên:</label>
+            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên" />
           </div>
           <div class="msg-field">
-            <label for="msgContact">Email hoặc số điện thoại</label>
-            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập địa chỉ email hoặc số điện thoại của bạn" />
+            <label for="msgContact">Email hoặc số điện thoại:</label>
+            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập email hoặc SĐT" />
           </div>
-          <div class="msg-field msg-wide">
-            <label for="msgText">Nội dung</label>
-            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Bạn cần hỗ trợ gì?"></textarea>
+          <div class="msg-field">
+            <label for="msgText">Nội dung tin nhắn:</label>
+            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung"></textarea>
           </div>
           <!-- ô bẫy chống spam: người thật không thấy, máy tự điền thì Worker bỏ qua -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
           <div class="msg-foot">
-            <span id="msgNote" class="msg-note" role="status" aria-live="polite">Lời nhắn được chuyển thẳng tới MạnhNT.</span>
+            <span id="msgNote" class="msg-note" role="status" aria-live="polite">Tin nhắn của bạn sẽ được chuyển thẳng tới tài khoản của MạnhNT.</span>
             <button type="submit" class="btn btn-primary">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="m22 2-7 20-4-9-9-4Z" />
                 <path d="M22 2 11 13" />
               </svg>
-              <span>Gửi lời nhắn</span>
+              <span>Gửi tin nhắn</span>
             </button>
           </div>
         </form>
@@ -1216,7 +1207,6 @@
   <!-- Chân trang tối giản -->
   <footer class="footer reveal" style="--delay: 0.48s;">
     <div>&copy; 2026 MạnhNT &bull; manh.info.vn. Mọi quyền được bảo lưu.</div>
-    <div class="footer-sub">Hẹn gặp lại bạn sớm.</div>
   </footer>
 
   <!-- Thông báo Toast kính nổi -->
@@ -1332,7 +1322,7 @@
       }
 
       /* ----------------------------------------------------------------------
-         4b. GỬI LỜI NHẮN QUA /api/contact (Worker gửi về Telegram)
+         4b. GỬI tin NHẮN QUA /api/contact (Worker gửi về Telegram)
          Không có Worker (mở file trên máy, máy chủ tĩnh) hoặc chưa cấu hình: mở ứng dụng email thay thế.
          ---------------------------------------------------------------------- */
       const msgForm = document.getElementById("msgForm");
@@ -1350,7 +1340,7 @@
           msgForm.elements[empty[1]].focus();
           return;
         }
-        const topic = "Lời nhắn từ trang tạm (đang hoàn thiện)";
+        const topic = "tin nhắn từ trang tạm (đang hoàn thiện)";
         const btn = msgForm.querySelector('button[type="submit"]');
         const label = btn.querySelector("span");
         btn.disabled = true;
@@ -1364,23 +1354,23 @@
           });
         } catch (err) { /* offline or no Worker: email app below */ }
         btn.disabled = false;
-        label.textContent = "Gửi lời nhắn";
+        label.textContent = "Gửi tin nhắn";
 
         if (res && res.ok) {
           msgForm.reset();
           setNote("Đã gửi! Cảm ơn " + name + ", MạnhNT sẽ phản hồi qua " + contact + ".", "ok");
-          showToast("Đã gửi lời nhắn");
+          showToast("Đã gửi tin nhắn");
           return;
         }
         if (res && [404, 405, 501].indexOf(res.status) < 0) {
           const data = await res.json().catch(function () { return {}; });
-          setNote(data.error || "Chưa gửi được lời nhắn. Vui lòng thử lại sau ít phút.", "err");
+          setNote(data.error || "Chưa gửi được tin nhắn. Vui lòng thử lại sau ít phút.", "err");
           return;
         }
         const subject = "[manh.info.vn] " + topic + " — " + name;
         const body = message + "\n\n---\nHọ tên: " + name + "\nLiên hệ: " + contact;
         window.location.href = "mailto:contact@manh.info.vn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        setNote("Đã mở ứng dụng email để bạn gửi lời nhắn.", "ok");
+        setNote("Đã mở ứng dụng email để bạn gửi tin nhắn.", "ok");
       });
 
       /* ----------------------------------------------------------------------
