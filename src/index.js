@@ -5,11 +5,19 @@
 //   - Chạy thử trên máy (wrangler dev): tạo file .dev.vars cạnh wrangler.jsonc, mỗi dòng TEN=giatri (file này không được đưa lên git)
 // Token dán nguyên dạng 123456789:AA... (không thêm chữ "bot" ở đầu). Thiếu token hoặc sai dạng thì Telegram trả "Not Found".
 
+const HTML_AS_IS = new Set(['/trang-chu.html', '/huong-dan-su-dung.html']);
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
     if (url.pathname === '/api/contact' && request.method === 'POST') {
       return handleContactForm(request, env);
+    }
+    // Pages linked by their .html name (so they also open on a plain local server): serve them as is,
+    // instead of the asset layer's 307 to the extensionless URL (the home iframe loads trang-chu.html on every visit).
+    // Needs these paths in run_worker_first (wrangler.jsonc).
+    if (HTML_AS_IS.has(url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) {
+      return env.ASSETS.fetch(new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request));
     }
     // Studio moved to /tools/studio-xu-ly-anh-pro/: links shared before the move keep working
     if (url.pathname === '/studio-xu-ly-anh-pro' || url.pathname === '/studio-xu-ly-anh-pro.html') {

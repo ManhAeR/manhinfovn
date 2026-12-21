@@ -1,0 +1,19 @@
+# Header bảo mật cho mọi file tĩnh (Cloudflare đọc file này, không phục vụ nó ra ngoài).
+# CSP liệt kê đúng các nguồn site đang dùng; thêm thư viện/CDN mới thì phải thêm vào đây, nếu không trình duyệt sẽ chặn.
+#  - script 'unsafe-inline': các trang còn dùng onclick="..." viết trong HTML
+#  - style 'unsafe-inline': Tailwind CDN tạo CSS lúc chạy; nhiều thẻ có style="..."
+#  - cdn.jsdelivr.net: Studio tải heic2any (ảnh HEIC) và JSZip khi cần; worker-src blob: cho heic2any
+#  - www.youtube.com, www.tiktok.com: xem trước video (oEmbed) và trình phát TikTok nhúng
+#  - api.github.com: nút tải bản cài mới nhất; challenges.cloudflare.com: Turnstile cho form liên hệ (nếu bật)
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://img.vietqr.io https://placehold.co https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com; media-src 'self' blob: data:; connect-src 'self' data: blob: https://www.youtube.com https://www.tiktok.com https://api.github.com https://cdn.jsdelivr.net; frame-src 'self' https://www.tiktok.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'
+  X-Frame-Options: SAMEORIGIN
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()
+  Strict-Transport-Security: max-age=31536000
+
+# Studio: heic2any (đổi ảnh HEIC của iPhone) chạy libheif cần new Function, nên chỉ trang này được thêm 'unsafe-eval'
+/tools/studio-xu-ly-anh-pro/*
+  ! Content-Security-Policy
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://cdn.tailwindcss.com https://unpkg.com https://cdn.jsdelivr.net https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://img.vietqr.io https://placehold.co https://i.ytimg.com https://*.tiktokcdn.com https://*.tiktokcdn-us.com; media-src 'self' blob: data:; connect-src 'self' data: blob: https://www.youtube.com https://www.tiktok.com https://api.github.com https://cdn.jsdelivr.net; frame-src 'self' https://www.tiktok.com https://challenges.cloudflare.com; worker-src 'self' blob:; frame-ancestors 'self'; base-uri 'self'; form-action 'self'; object-src 'none'

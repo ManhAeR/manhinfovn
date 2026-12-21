@@ -78,3 +78,14 @@ test('old Studio address redirects to /tools/studio-xu-ly-anh-pro/', async () =>
     assert.equal(res.headers.get('Location'), 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/?x=1');
   }
 });
+
+test('trang-chu.html and huong-dan-su-dung.html are served as is, no redirect', async () => {
+  const seen = [];
+  const env = { ...ENV, ASSETS: { fetch: async (req) => { seen.push(new URL(req.url).pathname + new URL(req.url).search); return new Response('page'); } } };
+  for (const p of ['/trang-chu.html', '/huong-dan-su-dung.html?a=1']) {
+    const res = await worker.fetch(new Request('https://manh.info.vn' + p), env);
+    assert.equal(res.status, 200);
+    assert.equal(await res.text(), 'page');
+  }
+  assert.deepEqual(seen, ['/trang-chu', '/huong-dan-su-dung?a=1']);
+});
