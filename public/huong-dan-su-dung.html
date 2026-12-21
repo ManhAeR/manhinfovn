@@ -69,7 +69,7 @@
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M6 9V4h12v5M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v6H6z"/></svg>
           In / Lưu PDF
         </button>
-        <a href="studio-xu-ly-anh-pro.html" class="btn btn-primary btn-sm">
+        <a href="tools/studio-xu-ly-anh-pro/" class="btn btn-primary btn-sm">
           Mở Công cụ
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
         </a>
@@ -82,7 +82,7 @@
     <section class="hero">
       <div class="hero-head">
         <h1>Tài liệu hướng dẫn Studio Xử Lý Ảnh Toàn Diện — Pro</h1>
-        <p>Chọn nhanh tình huống bên dưới để nhảy tới hướng dẫn chi tiết. Toàn bộ công cụ xử lý <strong>100% cục bộ trên trình duyệt</strong>, đồng bộ hoàn toàn giao diện Sáng/Tối với <code>studio-xu-ly-anh-pro.html</code>.</p>
+        <p>Chọn nhanh tình huống bên dưới để nhảy tới hướng dẫn chi tiết. Toàn bộ công cụ xử lý <strong>100% cục bộ trên trình duyệt</strong>, đồng bộ hoàn toàn giao diện Sáng/Tối với trang Studio.</p>
       </div>
 
       <div id="scenarioGrid" class="scenario-grid">
@@ -385,7 +385,7 @@
             <!-- Localhost Commands -->
             <div class="sub-card">
               <h4>Chạy Localhost trên Windows (bật đầy đủ Clipboard)</h4>
-              <p class="mb-2">Mở PowerShell tại thư mục chứa <code>studio-xu-ly-anh-pro.html</code> (trong mã nguồn là thư mục <code>public</code>). Máy có Python hoặc Node.js thì chạy một trong hai lệnh; <strong>máy không có Python</strong> làm theo hướng dẫn ngay bên dưới.</p>
+              <p class="mb-2">Mở PowerShell tại thư mục gốc của web, nơi có <code>index.html</code> và thư mục <code>tools</code> (trong mã nguồn là thư mục <code>public</code>). Máy có Python hoặc Node.js thì chạy một trong hai lệnh; <strong>máy không có Python</strong> làm theo hướng dẫn ngay bên dưới.</p>
               <div class="code-box">
                 <code>python -m http.server 8080</code>
                 <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="python -m http.server 8080">Sao chép</button>
@@ -395,8 +395,8 @@
                 <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="npx serve . -l 8080">Sao chép</button>
               </div>
               <div class="code-box">
-                <code>http://localhost:8080/studio-xu-ly-anh-pro.html</code>
-                <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="http://localhost:8080/studio-xu-ly-anh-pro.html">Sao chép</button>
+                <code>http://localhost:8080/tools/studio-xu-ly-anh-pro/</code>
+                <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="http://localhost:8080/tools/studio-xu-ly-anh-pro/">Sao chép</button>
               </div>
             </div>
           </div>
@@ -406,10 +406,10 @@
             <h4>Máy không có Python: chạy Localhost chỉ bằng PowerShell có sẵn trên Windows</h4>
             <p class="mb-2">Không cần cài gì thêm và không cần quyền Administrator. Đoạn lệnh dưới tạo một máy chủ nhỏ chỉ chạy trên máy bạn (<code>localhost</code>), không mở ra mạng ngoài. Mở qua <code>http://localhost</code> thì trình duyệt cho phép nút <em>Sao chép để dán vào Word</em> và dán ảnh <kbd>Ctrl+V</kbd> hoạt động đầy đủ, điều mà đường dẫn <code>file:///</code> bị chặn.</p>
             <ol class="clean-list">
-              <li><strong>Mở đúng thư mục:</strong> Trong File Explorer, mở thư mục có file <code>studio-xu-ly-anh-pro.html</code> (cùng chỗ với thư mục <code>css</code> và <code>js</code>).</li>
+              <li><strong>Mở đúng thư mục:</strong> Trong File Explorer, mở thư mục gốc của web: thư mục có <code>index.html</code>, cùng chỗ với các thư mục <code>css</code>, <code>js</code> và <code>tools</code>.</li>
               <li><strong>Mở PowerShell tại thư mục đó:</strong> Bấm vào thanh địa chỉ của File Explorer, xóa hết, gõ <code>powershell</code> rồi nhấn <kbd>Enter</kbd>. Cửa sổ PowerShell mở ra đã đứng sẵn ở thư mục này.</li>
               <li><strong>Sao chép và dán đoạn lệnh:</strong> Bấm <em>Sao chép</em> ở khung dưới, quay lại PowerShell, bấm chuột phải (hoặc <kbd>Ctrl+V</kbd>) để dán rồi nhấn <kbd>Enter</kbd>. Khi thấy dòng <code>Studio dang chay: http://localhost:8080/...</code> là máy chủ đã chạy.</li>
-              <li><strong>Mở Studio:</strong> Dán địa chỉ <code>http://localhost:8080/studio-xu-ly-anh-pro.html</code> vào Chrome hoặc Edge. Giữ cửa sổ PowerShell mở trong lúc dùng (có thể thu nhỏ).</li>
+              <li><strong>Mở Studio:</strong> Dán địa chỉ <code>http://localhost:8080/tools/studio-xu-ly-anh-pro/</code> vào Chrome hoặc Edge. Giữ cửa sổ PowerShell mở trong lúc dùng (có thể thu nhỏ).</li>
               <li><strong>Dừng máy chủ:</strong> Nhấn <kbd>Ctrl+C</kbd> trong PowerShell hoặc đóng cửa sổ. Lần sau chỉ cần lặp lại bước 1–3.</li>
             </ol>
             <div class="code-block">
@@ -420,7 +420,7 @@ $mime = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf
 $server = New-Object System.Net.HttpListener
 $server.Prefixes.Add("http://localhost:$port/")
 $server.Start()
-Write-Host "Studio dang chay: http://localhost:$port/studio-xu-ly-anh-pro.html  (Ctrl+C de dung)"
+Write-Host "Studio dang chay: http://localhost:$port/tools/studio-xu-ly-anh-pro/  (Ctrl+C de dung)"
 try {
   while ($server.IsListening) {
     $task = $server.GetContextAsync()
@@ -428,7 +428,7 @@ try {
     $ctx = $task.Result
     try {
       $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
-      if ($path -eq '') { $path = 'index.html' }
+      if ($path -eq '' -or $path.EndsWith('/')) { $path += 'index.html' }
       $file = [IO.Path]::GetFullPath((Join-Path $root $path))
       if ($file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $file -PathType Leaf)) {
         $bytes = [IO.File]::ReadAllBytes($file)
@@ -442,8 +442,8 @@ try {
 } finally { $server.Stop() }</pre>
             </div>
             <ul class="clean-list">
-              <li><strong>Báo lỗi cổng đang bận</strong> (<em>conflicts with an existing registration</em> / <em>Access is denied</em>): đổi số <code>8080</code> ở dòng đầu thành <code>8090</code> rồi dán lại, và mở <code>http://localhost:8090/studio-xu-ly-anh-pro.html</code>.</li>
-              <li><strong>Trang trắng hoặc báo 404:</strong> PowerShell chưa đứng đúng thư mục. Gõ <code>dir</code> để kiểm tra phải thấy <code>studio-xu-ly-anh-pro.html</code>; nếu không, đóng cửa sổ và làm lại từ bước 1.</li>
+              <li><strong>Báo lỗi cổng đang bận</strong> (<em>conflicts with an existing registration</em> / <em>Access is denied</em>): đổi số <code>8080</code> ở dòng đầu thành <code>8090</code> rồi dán lại, và mở <code>http://localhost:8090/tools/studio-xu-ly-anh-pro/</code>.</li>
+              <li><strong>Trang trắng hoặc báo 404:</strong> PowerShell chưa đứng đúng thư mục. Gõ <code>dir</code> để kiểm tra phải thấy <code>index.html</code> và thư mục <code>tools</code>; nếu không, đóng cửa sổ và làm lại từ bước 1.</li>
               <li><strong>Không muốn dùng dòng lệnh:</strong> nếu máy có Visual Studio Code, cài tiện ích <em>Live Server</em>, mở thư mục rồi bấm <em>Go Live</em> ở góc dưới (địa chỉ thường là <code>http://127.0.0.1:5500</code>).</li>
             </ul>
           </div>
@@ -534,7 +534,7 @@ try {
 
   <footer>
     Hướng dẫn sử dụng <strong>Studio Xử Lý Ảnh Toàn Diện — Pro</strong> • 100% Offline •
-    <a href="studio-xu-ly-anh-pro.html">Mở Công cụ xử lý ảnh</a> •
+    <a href="tools/studio-xu-ly-anh-pro/">Mở Công cụ xử lý ảnh</a> •
     <a href="index.html">Trang chủ MạnhNT</a>
   </footer>
 

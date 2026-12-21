@@ -100,6 +100,18 @@
     // Khởi tạo bộ icon Lucide
     lucide.createIcons();
 
+    // Trang chủ gồm 2 tài liệu: index.html (thanh trên, chân trang, cửa sổ nổi) và trang-chu.html (nội dung, nằm trong iframe).
+    // Ở trong iframe, toast và các cửa sổ nổi được mở bên khung ngoài để phủ đúng màn hình.
+    const frame = document.getElementById('home-frame');
+    let host = null;
+    try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) host = window.parent; } catch (_) { /* file://: the two documents can't reach each other */ }
+    if (host && window.frameElement) {
+      // the iframe grows with its content, so the whole page scrolls as one
+      const fit = () => { window.frameElement.style.height = Math.ceil(document.body.getBoundingClientRect().height) + 'px'; };
+      new ResizeObserver(fit).observe(document.body);
+      fit();
+    }
+
     /* ---------------------------------------------------------------------
        1. CHUYỂN ĐỔI GIAO DIỆN SÁNG / TỐI (DARK / LIGHT MODE) & MENU MOBILE
     --------------------------------------------------------------------- */
@@ -154,6 +166,7 @@
        3. SAO CHÉP CLIPBOARD & THÔNG BÁO TOAST NỔI
     --------------------------------------------------------------------- */
     function showToast(message) {
+      if (host) return host.showToast(message);
       const container = document.getElementById('toast-container');
       if (!container) return;
 
@@ -318,6 +331,7 @@
     };
 
     function openProjectModal(projectKey) {
+      if (host) return host.openProjectModal(projectKey);
       const project = PROJECTS_DATA[projectKey];
       if (!project) return;
 
@@ -365,6 +379,7 @@
     }
 
     function openCoffeeModal() {
+      if (host) return host.openCoffeeModal();
       const totalAmount = selectedCups * PRICE_PER_CUP;
       const finalNote = `Moi ManhNT ${selectedCups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
 
@@ -387,6 +402,7 @@
     }
 
     function closeModal(modalId) {
+      if (host) return host.closeModal(modalId);
       const modal = document.getElementById(modalId);
       if (!modal) return;
       modal.classList.add('hidden');
@@ -448,6 +464,7 @@
     };
 
     function openArticleModal(articleKey) {
+      if (host) return host.openArticleModal(articleKey);
       const article = ARTICLES_DATA[articleKey];
       if (!article) return;
 
@@ -544,7 +561,7 @@
       // fallback: the message goes out through the visitor's own email app
       const subject = `[manh.info.vn] ${topic} — ${name}`;
       const body = `${message}\n\n---\nHọ tên: ${name}\nLiên hệ: ${contactInfo}\nChủ đề: ${topic}`;
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      (host || window).location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
       successTitle.textContent = 'Đã mở ứng dụng email để gửi lời nhắn!';
       successDetail.textContent = `Cảm ơn ${name}! Hãy bấm Gửi trong ứng dụng email vừa mở. Nếu máy chưa cài ứng dụng email, bạn gửi trực tiếp tới ${CONTACT_EMAIL}.`;
@@ -569,19 +586,49 @@
 
       showToast(`Đã điền sẵn yêu cầu nhận "${resourceName}" ở form liên hệ!`);
       if (contactSection) {
-        contactSection.scrollIntoView({ behavior: 'smooth' });
+        if (!goToSection('#lien-he', true)) contactSection.scrollIntoView({ behavior: 'smooth' });
         setTimeout(() => {
           document.getElementById('contact-name')?.focus();
         }, 600);
       }
     }
 
-    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong index.html
+    // Link trong trang (#du-an…): các mục nằm trong iframe, nên cuộn tới chúng từ cả hai tài liệu
+    function goToSection(hash, smooth) {
+      const doc = host ? document : frame?.contentDocument;
+      let el = null;
+      try { el = hash.length > 1 && doc ? doc.getElementById(decodeURIComponent(hash.slice(1))) : null; } catch (_) {}
+      if (!el) return false;
+      // scroll the outer page ourselves: scrollIntoView through an iframe ignores part of the scroll-margin under the fixed header
+      const w = host || window;
+      const frameTop = (host ? window.frameElement : frame).getBoundingClientRect().top;
+      const margin = parseFloat(getComputedStyle(el).scrollMarginTop) || 0;
+      let docTop = 0; // layout position: sections still sliding in (reveal-on-scroll transform) would shift getBoundingClientRect
+      for (let n = el; n; n = n.offsetParent) docTop += n.offsetTop;
+      w.scrollTo({ top: w.scrollY + frameTop + docTop - margin, behavior: smooth ? 'smooth' : 'auto' });
+      w.history.replaceState(null, '', hash);
+      return true;
+    }
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href^="#"]');
+      const hash = a?.getAttribute('href');
+      if (!hash || hash === '#') return;
+      if (hash === '#top' && host) { e.preventDefault(); host.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+      if (goToSection(hash, true)) e.preventDefault();
+    });
+    // địa chỉ có sẵn #muc (vd. manh.info.vn/#du-an): cuộn tới khi nội dung trong iframe đã tải xong
+    if (frame) {
+      const jump = () => { if (location.hash) goToSection(location.hash, false); };
+      frame.addEventListener('load', jump);
+      if (frame.contentDocument?.readyState === 'complete' && frame.contentDocument.getElementById('gioi-thieu')) jump();
+    }
+
+    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong index.html và trang-chu.html
     Object.assign(window, { closeModal, copyToClipboard, selectedCoffeeCups, filterProjects, handleContactSubmit, openArticleModal, openCoffeeModal, openProjectModal, requestResource, selectCoffeeCups, showToast, toggleFaq });
   }
 
   /* ======================================================================
-     STUDIO XỬ LÝ ẢNH — studio-xu-ly-anh-pro.html
+     STUDIO XỬ LÝ ẢNH — tools/studio-xu-ly-anh-pro/index.html
      ====================================================================== */
   function initStudio() {
     (() => {
@@ -2213,7 +2260,7 @@
             assert(dpiBytes[13] === 1 && ((dpiBytes[14] << 8) | dpiBytes[15]) === 300, 'File ảnh thẻ thiếu 300 DPI');
             assert(isHeicFile({ name: 'IMG_1.HEIC', type: '' }) && normalizeHeicResult(['A', 'B']) === 'A', 'HEIC guard sai');
             const link = document.getElementById('btn-open-guide');
-            assert(link && link.getAttribute('href') === 'huong-dan-su-dung.html', 'Thiếu link huong-dan-su-dung.html');
+            assert(link && link.getAttribute('href') === '../../huong-dan-su-dung.html', 'Thiếu link huong-dan-su-dung.html');
             return 'Ảnh thẻ 354×472 + Trang in 1181×1772 + HEIC Guard + Link Hướng dẫn OK';
           }},
           { name: '15. All 7 Drag & Drop zones & max-size guidance notes', fn: async () => {
@@ -2245,7 +2292,7 @@
 
       initCoffee(toast);
 
-      // no button for visitors any more: developers open studio-xu-ly-anh-pro.html#selftest
+      // no button for visitors any more: developers open tools/studio-xu-ly-anh-pro/#selftest
       const openSelfTest = () => { if (location.hash === '#selftest') { $('#selfTestModal').classList.remove('hidden'); runAllSelfTests(); } };
       window.addEventListener('hashchange', openSelfTest);
       openSelfTest();

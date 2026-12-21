@@ -251,7 +251,7 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
 }
 
 /* ======================================================================
-   STUDIO XỬ LÝ ẢNH — studio-xu-ly-anh-pro.html (data-page="studio")
+   STUDIO XỬ LÝ ẢNH — tools/studio-xu-ly-anh-pro/index.html (data-page="studio")
    ====================================================================== */
 
 /* =====================================================================
@@ -721,7 +721,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 
 /* =====================================================================
    1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
-   Đồng bộ hoàn toàn với studio-xu-ly-anh-pro.html (key: studio_img_theme)
+   Đồng bộ hoàn toàn với Studio (tools/studio-xu-ly-anh-pro/, key: studio_img_theme)
    ===================================================================== */
 :root:where([data-page="guide"]) {
   --bg-canvas: #070a10;

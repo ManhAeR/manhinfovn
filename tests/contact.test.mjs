@@ -70,3 +70,11 @@ test('other paths and GET go to static files', async () => {
   assert.equal(await res.text(), 'asset');
   assert.equal(calls.length, 0);
 });
+
+test('old Studio address redirects to /tools/studio-xu-ly-anh-pro/', async () => {
+  for (const p of ['/studio-xu-ly-anh-pro', '/studio-xu-ly-anh-pro.html']) {
+    const res = await worker.fetch(new Request('https://manh.info.vn' + p + '?x=1'), ENV);
+    assert.equal(res.status, 301);
+    assert.equal(res.headers.get('Location'), 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/?x=1');
+  }
+});

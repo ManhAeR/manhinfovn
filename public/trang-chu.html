@@ -1,0 +1,1499 @@
+<!DOCTYPE html>
+<html lang="vi" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Nội dung trang chủ — MạnhNT</title>
+  <!-- chỉ là phần nội dung hiển thị trong iframe của index.html: không đứng riêng trên kết quả tìm kiếm -->
+  <meta name="robots" content="noindex, indexifembedded" />
+  <link rel="canonical" href="https://manh.info.vn/" />
+  <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ -->
+  <script>if (window.top === window) location.replace('./' + location.hash);</script>
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+
+  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <script src="js/main.js"></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body class="bg-transparent text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 space-y-20">
+
+    <!-- ===================================================================
+         2. KHU VỰC HERO & GIỚI THIỆU MỞ RỘNG (BENTO GRID LAYOUT)
+    =================================================================== -->
+    <section id="gioi-thieu" class="scroll-mt-28">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
+
+        <!-- Thẻ 1: Profile Chính với hiệu ứng nghiêng 3D & Spotlight (8 cột) -->
+        <div id="hero-tilt-card" class="bento-card tilt-card md:col-span-8 rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+          <div class="relative z-10">
+            <!-- Hàng trạng thái sẵn sàng kết nối -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+              <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                </span>
+                Nhận góp ý và hợp tác ngoài giờ
+              </div>
+
+              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-white/5 px-3 py-1 rounded-full border border-slate-200/70 dark:border-white/10">
+                @MạnhNT • Portfolio 2026
+              </span>
+            </div>
+
+            <!-- Avatar & Tiêu đề chính -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-5 mb-6">
+              <div class="relative shrink-0 group/avatar">
+                <!-- Vòng hào quang phát sáng sau Avatar -->
+                <div class="absolute -inset-1.5 rounded-[28px] bg-gradient-to-tr from-indigo-600 via-sky-400 to-amber-400 opacity-45 blur-md group-hover/avatar:opacity-75 transition-opacity"></div>
+                <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-0.5 shadow-xl shadow-indigo-500/25">
+                  <div class="w-full h-full rounded-[22px] bg-slate-900 flex items-center justify-center overflow-hidden relative">
+                    <!-- Avatar minh họa vector hiện đại -->
+                    <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
+                      <rect width="120" height="120" fill="url(#avatarGrad)" />
+                      <circle cx="60" cy="46" r="21" fill="#F8FAFC" fill-opacity="0.95" />
+                      <path d="M24 108C24 88.1177 40.1177 72 60 72C79.8823 72 96 88.1177 96 108" fill="#F8FAFC" fill-opacity="0.95" />
+                      <circle cx="92" cy="28" r="8" fill="#38BDF8" fill-opacity="0.85" />
+                      <defs>
+                        <linearGradient id="avatarGrad" x1="0" y1="0" x2="120" y2="120" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#4F46E5" />
+                          <stop offset="1" stop-color="#0EA5E9" />
+                        </linearGradient>
+                      </defs>
+                    </svg>
+                  </div>
+                </div>
+                <div class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-md flex items-center justify-center text-base" title="Đam mê công nghệ">
+                  🚀
+                </div>
+              </div>
+
+              <div>
+                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tracking-wide uppercase mb-1">
+                  Xin chào, mình là
+                </p>
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+                  Nguyễn Tiến Mạnh
+                  <span class="block sm:inline text-gradient-animated">
+                    (MạnhNT)
+                  </span>
+                </h1>
+                <p class="mt-2 text-sm sm:text-base font-medium text-slate-600 dark:text-slate-300">
+                  Chuyên viên Hành chính – Tổng hợp • Tự viết công cụ web cho việc văn phòng
+                </p>
+              </div>
+            </div>
+
+            <!-- Mô tả định hướng giá trị -->
+            <p class="text-slate-600 dark:text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
+              Mình làm hành chính – tổng hợp và tự viết công cụ cho chính công việc đó: <strong class="font-semibold text-slate-900 dark:text-white">theo dõi văn bản đến, gộp bảng tính, xử lý ảnh hồ sơ</strong>. Việc gì tuần nào cũng phải làm tay, mình tìm cách để máy làm thay.
+            </p>
+          </div>
+
+          <!-- Cụm nút hành động chính -->
+          <div class="relative z-10 mt-8 pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-3">
+            <a href="#du-an" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5">
+              <span>Xem dự án</span>
+              <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+            </a>
+
+            <a href="tools/studio-xu-ly-anh-pro/" target="_top" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all hover:-translate-y-0.5">
+              <i data-lucide="image" class="w-4 h-4"></i>
+              <span>Studio xử lý ảnh Pro</span>
+            </a>
+
+            <button
+              type="button"
+              onclick="copyToClipboard('contact@manh.info.vn', 'Đã sao chép email: contact@manh.info.vn')"
+              class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-medium text-sm transition-all"
+            >
+              <i data-lucide="copy" class="w-4 h-4 text-indigo-500"></i>
+              <span>Sao chép Email</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Cột phải của Bento Hero (4 cột): Gồm 2 thẻ xếp dọc -->
+        <div class="md:col-span-4 flex flex-col gap-5">
+
+          <!-- Thẻ 2: Vị trí & Kết nối nhanh -->
+          <div class="bento-card rounded-3xl p-6 flex-1 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="flex items-center justify-between mb-4">
+                <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i>
+                  Vị trí & Liên hệ
+                </span>
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 font-medium">
+                  GMT+7
+                </span>
+              </div>
+
+              <!-- Đồ họa bản đồ Hải Phòng cách điệu -->
+              <div class="relative rounded-2xl bg-gradient-to-br from-sky-500/10 via-indigo-500/10 to-slate-500/5 border border-slate-200/70 dark:border-white/10 p-4 mb-4 overflow-hidden">
+                <div class="flex items-center justify-between">
+                  <div>
+                    <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
+                      Hải Phòng, Việt Nam
+                    </h2>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Làm việc trực tiếp hoặc online
+                    </p>
+                  </div>
+                  <div class="w-10 h-10 rounded-2xl bg-white/90 dark:bg-slate-800/90 shadow-sm flex items-center justify-center text-indigo-600 dark:text-indigo-400">
+                    <i data-lucide="compass" class="w-5 h-5"></i>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Hộp Email sao chép nhanh -->
+            <div class="relative z-10">
+              <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Email công việc:</p>
+              <button
+                type="button"
+                onclick="copyToClipboard('contact@manh.info.vn', 'Đã sao chép địa chỉ email vào bộ nhớ tạm!')"
+                class="w-full group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-950/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-white/10 transition-all text-left"
+              >
+                <div class="flex items-center gap-2.5 min-w-0">
+                  <i data-lucide="mail" class="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0"></i>
+                  <span class="text-xs sm:text-sm font-semibold text-slate-800 dark:text-slate-100 truncate">
+                    contact@manh.info.vn
+                  </span>
+                </div>
+                <span class="shrink-0 inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-lg bg-white dark:bg-white/10 text-indigo-600 dark:text-indigo-300 shadow-sm group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+                  <i data-lucide="copy" class="w-3 h-3"></i>
+                  Copy
+                </span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Thẻ 3: Thống kê / Triết lý làm việc nhanh -->
+          <div class="bento-card rounded-3xl p-6">
+            <div class="relative z-10 grid grid-cols-2 gap-3">
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-white/5 p-3.5 border border-slate-200/60 dark:border-white/5">
+                <div class="text-2xl font-display font-extrabold text-indigo-600 dark:text-indigo-400">5</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 mt-1 font-medium">Dự án cá nhân đã làm</div>
+              </div>
+              <div class="rounded-2xl bg-slate-100/80 dark:bg-white/5 p-3.5 border border-slate-200/60 dark:border-white/5">
+                <div class="text-2xl font-display font-extrabold text-sky-600 dark:text-sky-400">0 đ</div>
+                <div class="text-xs text-slate-600 dark:text-slate-300 mt-1 font-medium">Studio ảnh, dùng miễn phí</div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Thẻ 4: Giới thiệu mở rộng & Triết lý làm việc (Bento 2 khối 7/5) -->
+        <div class="bento-card md:col-span-7 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              Vì sao mình viết code
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Từ việc giấy tờ đến những công cụ nhỏ
+            </h2>
+            <p class="mt-3 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Việc hằng ngày của mình là văn bản, số liệu và báo cáo phải nộp đúng hạn. Có những thao tác tuần nào cũng lặp lại: chép số liệu từ file này sang file khác, dò xem văn bản nào sắp đến hạn, nén ảnh cho vừa dung lượng nộp hồ sơ. Mình tự học lập trình web để làm công cụ cho chính những việc đó.
+            </p>
+            <p class="mt-3 text-sm sm:text-[15px] text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Mình nghĩ một công cụ tốt không cần to. Nó cần <strong class="font-semibold text-slate-900 dark:text-white">mở ra là dùng được, chạy nhanh và khó bấm nhầm</strong>.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-5 border-t border-slate-200/70 dark:border-white/10 grid grid-cols-3 gap-3">
+            <div>
+              <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">01. Chuẩn xác</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Số liệu đúng, đối chiếu được</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-sky-600 dark:text-sky-400">02. Tự động</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Việc lặp lại thì để máy làm</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold text-emerald-600 dark:text-emerald-400">03. Tinh gọn</div>
+              <div class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">Mở là dùng, không cần cài</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Thẻ 5: 3 Nguyên tắc cốt lõi (5 cột) -->
+        <div class="bento-card md:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10 space-y-4">
+            <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+              <i data-lucide="target" class="w-4 h-4"></i>
+              Giá trị theo đuổi
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+              <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">⚡</span>
+                Làm cho việc có thật
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Công cụ nào cũng bắt đầu từ một việc mình hoặc đồng nghiệp đang phải làm tay.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+              <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs">🛡️</span>
+                Dữ liệu ở lại trên máy
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Ảnh và bảng tính được xử lý ngay trên trình duyệt, không gửi lên máy chủ, nên dùng được cho giấy tờ nội bộ.
+              </p>
+            </div>
+
+            <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
+              <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">🤝</span>
+                Chia sẻ cách làm
+              </div>
+              <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
+                Mẫu biểu, công thức Excel hay cách đưa web lên mạng, ai cần mình gửi và chỉ cách dùng.
+              </p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2.2. NĂNG LỰC CHUYÊN MÔN & CHỈ SỐ HIỆU QUẢ THỰC TẾ (MỚI)
+    =================================================================== -->
+    <section id="nang-luc" class="scroll-mt-28 reveal-on-scroll">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-2">
+            <i data-lucide="gauge" class="w-3.5 h-3.5"></i>
+            Kỹ năng
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Mình làm được những gì
+          </h2>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+          Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc.
+        </p>
+      </div>
+
+      <!-- 4 Thẻ chỉ số ấn tượng (Key Impact Metrics) -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 mb-6">
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-3">
+              <i data-lucide="zap" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">4 tab</div>
+            <div class="text-xs sm:text-sm font-semibold text-indigo-600 dark:text-indigo-400 mt-1">Studio xử lý ảnh</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Nén ảnh, scan, tách chữ ký, ảnh thẻ</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+              <i data-lucide="file-check-2" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">v2.4</div>
+            <div class="text-xs sm:text-sm font-semibold text-emerald-600 dark:text-emerald-400 mt-1">VanBanDen đang dùng</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Vào sổ, giao việc, nhắc hạn văn bản đến</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center mb-3">
+              <i data-lucide="rocket" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">100%</div>
+            <div class="text-xs sm:text-sm font-semibold text-sky-600 dark:text-sky-400 mt-1">Ảnh xử lý trên máy bạn</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Studio không tải ảnh lên máy chủ</p>
+          </div>
+        </div>
+
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10">
+            <div class="w-10 h-10 rounded-2xl bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center mb-3">
+              <i data-lucide="layers" class="w-5 h-5"></i>
+            </div>
+            <div class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">3</div>
+            <div class="text-xs sm:text-sm font-semibold text-amber-600 dark:text-amber-400 mt-1">Mẫu biểu tặng miễn phí</div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-1">Theo dõi văn bản đến, KPI, checklist Cloudflare</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thẻ Bento Ma trận Kỹ năng trực quan -->
+      <div class="bento-card rounded-3xl p-6 sm:p-8">
+        <div class="relative z-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-indigo-500"></span>
+              Làm web
+            </h3>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">HTML5 / Tailwind CSS / Responsive UI</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">JavaScript & web app</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 88%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Cloudflare Workers, DNS & HTTPS</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-indigo-600 to-sky-400" style="width: 90%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-4">
+            <h3 class="font-display font-bold text-base sm:text-lg text-slate-900 dark:text-white flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span>
+              Hành chính & bảng tính
+            </h3>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Excel Nâng cao, Power Query & Apps Script</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 96%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Văn bản, hồ sơ & tham mưu tổng hợp</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 95%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1.5">
+                <span class="text-slate-700 dark:text-slate-200">Dùng AI (Claude, Gemini) khi viết code và soạn thảo</span>
+              </div>
+              <div class="h-2 rounded-full bg-slate-200/80 dark:bg-white/10 overflow-hidden">
+                <div class="h-full rounded-full bg-gradient-to-r from-emerald-500 to-teal-400" style="width: 92%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         2.5. HÀNH TRÌNH CHUYỂN ĐỔI SỐ (TIMELINE) & HỆ SINH THÁI CÔNG CỤ
+    =================================================================== -->
+    <section id="hanh-trinh" class="scroll-mt-28 reveal-on-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Cột trái (6 cột): Dòng thời gian phát triển -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="milestone" class="w-3.5 h-3.5"></i>
+              Các mốc
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-6">
+              Mình đã làm gì (2024 – 2026)
+            </h2>
+
+            <!-- Dòng thời gian trực quan -->
+            <div class="relative pl-6 border-l-2 border-indigo-500/30 dark:border-indigo-400/25 space-y-6">
+
+              <!-- Mốc 2026 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-indigo-600 ring-4 ring-indigo-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">
+                    2026 • Hiện tại
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-300">
+                    Website & công cụ
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Đưa manh.info.vn lên mạng, làm Studio xử lý ảnh, nâng cấp VanBanDen v2
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Website <span class="font-semibold text-slate-800 dark:text-slate-200">manh.info.vn</span> chạy trên Cloudflare Workers, form liên hệ gửi lời nhắn thẳng về Telegram. Mình cũng dùng AI để hỗ trợ phân tích và tóm tắt dữ liệu hành chính.
+                </p>
+              </div>
+
+              <!-- Mốc 2025 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-sky-500 ring-4 ring-sky-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-sky-600 dark:text-sky-400">
+                    2025
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300">
+                    Phần mềm
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Viết phần mềm Quản lý văn bản đến (VanBanDen)
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Đưa vào dùng để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời.
+                </p>
+              </div>
+
+              <!-- Mốc 2024 -->
+              <div class="relative">
+                <span class="absolute -left-[31px] top-1 w-3.5 h-3.5 rounded-full bg-amber-500 ring-4 ring-amber-500/20"></span>
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+                  <span class="text-xs font-extrabold uppercase tracking-wider text-amber-600 dark:text-amber-400">
+                    2024
+                  </span>
+                  <span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-300">
+                    Chuyển đổi số & Đề án 06
+                  </span>
+                </div>
+                <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                  Tham gia Đề án 06, chuẩn hóa dữ liệu hành chính – tổng hợp
+                </h3>
+                <p class="mt-1 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Số hóa hồ sơ, chuẩn hóa dữ liệu phục vụ chuyển đổi số hành chính và dựng các mẫu bảng tính dùng chung.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải (6 cột): Công cụ & Hệ sinh thái sử dụng (Tech Stack & Workflow) -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-semibold mb-2">
+              <i data-lucide="cpu" class="w-3.5 h-3.5"></i>
+              Tech Stack & Workflow
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Công cụ mình dùng hằng ngày
+            </h2>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Từ xử lý số liệu đến đưa web lên mạng.
+            </p>
+
+            <!-- Lưới 6 công cụ cốt lõi -->
+            <div class="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+
+              <!-- Công cụ 1 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-indigo-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="terminal-square" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">VS Code & Claude Code</h3>
+                    <span class="text-[11px] font-medium text-indigo-600 dark:text-indigo-400">AI-Assisted Coding</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Viết code trong VS Code, nhờ Claude Code đọc lỗi, gợi ý cách sửa và viết thử từng phần.
+                </p>
+              </div>
+
+              <!-- Công cụ 2 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-sky-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="code-2" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">HTML / CSS / Tailwind / JS</h3>
+                    <span class="text-[11px] font-medium text-sky-600 dark:text-sky-400">Frontend Core</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Giao diện chạy tốt trên điện thoại lẫn máy tính, viết thuần, không dùng framework nặng.
+                </p>
+              </div>
+
+              <!-- Công cụ 3 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-emerald-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Excel & Google Sheets</h3>
+                    <span class="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">Data & Reporting</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Hàm mảng động, Power Query và Apps Script để gộp số liệu và làm báo cáo định kỳ.
+                </p>
+              </div>
+
+              <!-- Công cụ 4 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-orange-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="cloud" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Cloudflare Workers & DNS</h3>
+                    <span class="text-[11px] font-medium text-orange-600 dark:text-orange-400">Edge Deployment</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Đưa manh.info.vn lên mạng bằng Wrangler, quản lý DNS, HTTPS và khóa bí mật cho form liên hệ.
+                </p>
+              </div>
+
+              <!-- Công cụ 5 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-violet-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="palette" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Iconify & Glassmorphism UI</h3>
+                    <span class="text-[11px] font-medium text-violet-600 dark:text-violet-400">Visual System</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Biểu tượng vector và giao diện kính mờ, dùng thống nhất cho trang chủ, Studio và trang hướng dẫn.
+                </p>
+              </div>
+
+              <!-- Công cụ 6 -->
+              <div class="p-4 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 hover:border-rose-500/40 transition-all">
+                <div class="flex items-center gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0">
+                    <i data-lucide="server" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h3 class="font-display font-bold text-sm text-slate-900 dark:text-white">Linux / Debian Terminal</h3>
+                    <span class="text-[11px] font-medium text-rose-600 dark:text-rose-400">System & CLI</span>
+                  </div>
+                </div>
+                <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
+                  Làm việc với dòng lệnh: chạy script, sao lưu dữ liệu và quản lý vài dịch vụ mạng nhỏ.
+                </p>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3. MỤC DỰ ÁN NỔI BẬT (FEATURED PROJECTS - BENTO GRID + FILTER)
+    =================================================================== -->
+    <section id="du-an" class="scroll-mt-28 reveal-on-scroll">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+            <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+            Dự án
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Những thứ mình đã làm
+          </h2>
+        </div>
+
+        <!-- Bộ lọc danh mục dự án tương tác -->
+        <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-sm self-start md:self-auto">
+          <button
+            type="button"
+            data-filter="all"
+            onclick="filterProjects('all', this)"
+            class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all"
+          >
+            Tất cả (5)
+          </button>
+          <button
+            type="button"
+            data-filter="webapp"
+            onclick="filterProjects('webapp', this)"
+            class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
+          >
+            Web App (5)
+          </button>
+          <button
+            type="button"
+            data-filter="automation"
+            onclick="filterProjects('automation', this)"
+            class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
+          >
+            Tự động hóa (2)
+          </button>
+          <button
+            type="button"
+            data-filter="uiux"
+            onclick="filterProjects('uiux', this)"
+            class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
+          >
+            UI/UX Design (2)
+          </button>
+        </div>
+      </div>
+
+      <!-- Lưới Bento: 1 dự án nổi bật chiếm 2 cột + 4 dự án 2x2 cân đối trên Desktop -->
+      <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- DỰ ÁN NỔI BẬT: Studio Xử Lý Ảnh Pro — thẻ ngang chiếm trọn 2 cột, lưới 2x2 bên dưới giữ nguyên -->
+        <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300 md:col-span-2">
+          <div class="relative z-10 md:grid md:grid-cols-2 md:gap-8 md:items-center">
+            <div class="relative h-48 md:h-56 rounded-2xl bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 p-4 mb-5 md:mb-0 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none" role="img" aria-label="Minh họa giao diện Studio xử lý ảnh">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <!-- thanh tab chức năng -->
+                <rect x="26" y="22" width="44" height="10" rx="5" fill="#6366F1" />
+                <rect x="76" y="22" width="40" height="10" rx="5" fill="#334155" />
+                <rect x="122" y="22" width="40" height="10" rx="5" fill="#334155" />
+                <rect x="168" y="22" width="34" height="10" rx="5" fill="#334155" />
+                <!-- khung ảnh so sánh trước / sau -->
+                <rect x="26" y="40" width="150" height="88" rx="8" fill="#1E293B" />
+                <path d="M34 120 L70 80 L94 104 L112 88 L168 120 Z" fill="#38BDF8" fill-opacity="0.45" />
+                <circle cx="146" cy="62" r="9" fill="#FBBF24" fill-opacity="0.8" />
+                <rect x="100" y="40" width="76" height="88" fill="#FFFFFF" fill-opacity="0.06" />
+                <line x1="100" y1="40" x2="100" y2="128" stroke="#818CF8" stroke-width="2" />
+                <circle cx="100" cy="84" r="5" fill="#818CF8" />
+                <!-- bảng thông số -->
+                <rect x="186" y="40" width="66" height="88" rx="8" fill="#1E293B" />
+                <rect x="194" y="50" width="40" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="194" y="61" width="50" height="4" rx="2" fill="#334155" /><rect x="194" y="61" width="30" height="4" rx="2" fill="#22D3EE" />
+                <rect x="194" y="74" width="34" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="194" y="85" width="50" height="4" rx="2" fill="#334155" /><rect x="194" y="85" width="18" height="4" rx="2" fill="#22D3EE" />
+                <rect x="194" y="108" width="50" height="12" rx="6" fill="#10B981" fill-opacity="0.35" />
+              </svg>
+            </div>
+
+            <div>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                  Image Tool
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  100% Cục bộ
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                  Mới
+                </span>
+              </div>
+
+              <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
+                Studio Xử Lý Ảnh Toàn Diện — Pro
+              </h3>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Bộ công cụ ảnh chạy ngay trên trình duyệt cho công việc văn phòng: đổi cỡ và nén hàng loạt, xóa EXIF/GPS, scan tài liệu, tách chữ ký &amp; con dấu, che thông tin nhạy cảm, ghép ảnh xuất PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không rời khỏi máy của bạn.
+              </p>
+              <ul class="mt-3 grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs text-slate-600 dark:text-slate-300">
+                <li class="flex items-center gap-1.5"><i data-lucide="scaling" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>Đổi cỡ &amp; nén hàng loạt</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="scan-line" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>16 hiệu ứng &amp; Scan</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="signature" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>Tách chữ ký, con dấu</li>
+                <li class="flex items-center gap-1.5"><i data-lucide="id-card" class="w-3.5 h-3.5 text-sky-500 shrink-0"></i>Ảnh thẻ &amp; PDF A4</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí • Không cần cài đặt</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="openProjectModal('studio')"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+              </button>
+              <a
+                href="tools/studio-xu-ly-anh-pro/"
+                target="_top"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-sky-600 dark:hover:bg-sky-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Mở Studio</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </a>
+            </div>
+          </div>
+        </article>
+
+        <!-- DỰ ÁN 1: VanBanDen -->
+        <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
+          <div class="relative z-10">
+            <!-- Minh họa SVG sắc nét cho Phần mềm Quản lý Văn bản đến -->
+            <div class="relative h-48 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-4 mb-5 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <circle cx="32" cy="26" r="4" fill="#F87171" />
+                <circle cx="44" cy="26" r="4" fill="#FBBF24" />
+                <circle cx="56" cy="26" r="4" fill="#34D399" />
+                <rect x="76" y="22" width="90" height="8" rx="4" fill="#334155" />
+                <rect x="28" y="44" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="51" width="14" height="8" rx="2" fill="#38BDF8" />
+                <rect x="58" y="51" width="110" height="8" rx="4" fill="#E2E8F0" />
+                <rect x="196" y="50" width="46" height="10" rx="5" fill="#10B981" fill-opacity="0.25" />
+                <circle cx="205" cy="55" r="2.5" fill="#34D399" />
+
+                <rect x="28" y="74" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="81" width="14" height="8" rx="2" fill="#818CF8" />
+                <rect x="58" y="81" width="95" height="8" rx="4" fill="#CBD5E1" />
+                <rect x="196" y="80" width="46" height="10" rx="5" fill="#F59E0B" fill-opacity="0.25" />
+                <circle cx="205" cy="85" r="2.5" fill="#FBBF24" />
+
+                <rect x="28" y="104" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="111" width="14" height="8" rx="2" fill="#38BDF8" />
+                <rect x="58" y="111" width="122" height="8" rx="4" fill="#94A3B8" />
+                <rect x="196" y="110" width="46" height="10" rx="5" fill="#10B981" fill-opacity="0.25" />
+                <circle cx="205" cy="115" r="2.5" fill="#34D399" />
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                Web & Desktop App
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                Văn thư
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+              Phần mềm Quản lý văn bản đến (VanBanDen)
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phiên bản 2.4 • Đang sử dụng</span>
+            <button
+              type="button"
+              onclick="openProjectModal('vanbanden')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+            >
+              <span>Xem chi tiết</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- DỰ ÁN 2: Website tải video YouTube, Facebook, TikTok -->
+        <article data-category="webapp" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
+          <div class="relative z-10">
+            <div class="relative h-48 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-orange-500 p-4 mb-5 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none" role="img" aria-label="Minh họa trang tải video: ô dán link, khung video và các lựa chọn tải">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <!-- ô dán link + nút tải -->
+                <rect x="28" y="24" width="224" height="22" rx="11" fill="#1E293B" stroke="#FB7185" stroke-opacity="0.45" />
+                <rect x="40" y="32" width="128" height="6" rx="3" fill="#CBD5E1" />
+                <rect x="204" y="28" width="42" height="14" rx="7" fill="#F43F5E" />
+                <!-- khung video -->
+                <rect x="28" y="56" width="124" height="70" rx="10" fill="#1E293B" />
+                <circle cx="90" cy="91" r="15" fill="#FFFFFF" fill-opacity="0.12" />
+                <path d="M85 82 L99 91 L85 100 Z" fill="#FFFFFF" />
+                <!-- lựa chọn định dạng -->
+                <rect x="162" y="56" width="90" height="20" rx="6" fill="#F43F5E" fill-opacity="0.28" />
+                <text x="172" y="69" fill="#FFE4E6" font-size="8" font-weight="bold" font-family="sans-serif">MP4 · HD</text>
+                <rect x="162" y="81" width="90" height="20" rx="6" fill="#1E293B" />
+                <text x="172" y="94" fill="#CBD5E1" font-size="8" font-family="sans-serif">MP4 · SD</text>
+                <rect x="162" y="106" width="90" height="20" rx="6" fill="#1E293B" />
+                <text x="172" y="119" fill="#CBD5E1" font-size="8" font-family="sans-serif">MP3 · Âm thanh</text>
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                Video Tool
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-300 border border-orange-500/20">
+                Web App
+              </span>
+            </div>
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+              Website tải video YouTube, Facebook, TikTok
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Dán link video từ YouTube, Facebook hoặc TikTok để tải về máy. Dùng được trên cả điện thoại lẫn máy tính, không phải cài phần mềm.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">YouTube • Facebook • TikTok</span>
+            <button
+              type="button"
+              onclick="openProjectModal('videodl')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-rose-600 dark:hover:bg-rose-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+            >
+              <span>Xem chi tiết</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- DỰ ÁN 3: Website Cá nhân MạnhNT (manh.info.vn) -->
+        <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
+          <div class="relative z-10">
+            <div class="relative h-48 rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 p-4 mb-5 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <rect x="28" y="26" width="136" height="54" rx="10" fill="#4F46E5" fill-opacity="0.45" stroke="#818CF8" stroke-opacity="0.4" />
+                <circle cx="48" cy="48" r="10" fill="#C7D2FE" />
+                <rect x="66" y="42" width="76" height="6" rx="3" fill="#FFFFFF" />
+                <rect x="66" y="53" width="52" height="5" rx="2.5" fill="#A5B4FC" />
+
+                <rect x="172" y="26" width="80" height="54" rx="10" fill="#1E293B" stroke="#FFFFFF" stroke-opacity="0.1" />
+                <circle cx="212" cy="53" r="14" fill="#F59E0B" fill-opacity="0.25" />
+                <text x="206" y="57" fill="#FBBF24" font-size="12">☕</text>
+
+                <rect x="28" y="88" width="70" height="36" rx="8" fill="#1E293B" />
+                <rect x="106" y="88" width="70" height="36" rx="8" fill="#1E293B" />
+                <rect x="184" y="88" width="68" height="36" rx="8" fill="#38BDF8" fill-opacity="0.25" />
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                Bento Grid UI
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300 border border-fuchsia-500/20">
+                Glassmorphism
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+              Website Cá nhân MạnhNT (manh.info.vn)
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Chính là trang bạn đang xem: giới thiệu, dự án, ghi chú và form liên hệ gửi thẳng về Telegram. Có chế độ sáng/tối, chạy trên Cloudflare.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">manh.info.vn • Cloudflare</span>
+            <button
+              type="button"
+              onclick="openProjectModal('portfolio')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-violet-600 dark:hover:bg-violet-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+            >
+              <span>Xem chi tiết</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- DỰ ÁN 4 (MỚI): Bộ Tiện ích Chuẩn hóa & Tra cứu Dữ liệu Hành chính -->
+        <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
+          <div class="relative z-10">
+            <div class="relative h-48 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 p-4 mb-5 overflow-hidden flex items-center justify-center">
+              <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+              <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <rect x="28" y="26" width="224" height="24" rx="8" fill="#1E293B" stroke="#F59E0B" stroke-opacity="0.4" />
+                <circle cx="42" cy="38" r="5" stroke="#FBBF24" stroke-width="2" />
+                <rect x="54" y="35" width="120" height="6" rx="3" fill="#E2E8F0" />
+                <rect x="202" y="32" width="42" height="12" rx="6" fill="#F59E0B" />
+
+                <rect x="28" y="60" width="108" height="64" rx="10" fill="#1E293B" />
+                <rect x="38" y="72" width="54" height="6" rx="3" fill="#38BDF8" />
+                <rect x="38" y="84" width="88" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="38" y="95" width="72" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="38" y="108" width="44" height="8" rx="4" fill="#10B981" fill-opacity="0.3" />
+
+                <rect x="144" y="60" width="108" height="64" rx="10" fill="#1E293B" />
+                <rect x="154" y="72" width="60" height="6" rx="3" fill="#FBBF24" />
+                <rect x="154" y="84" width="84" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="154" y="95" width="66" height="5" rx="2.5" fill="#94A3B8" />
+                <rect x="154" y="108" width="44" height="8" rx="4" fill="#6366F1" fill-opacity="0.35" />
+              </svg>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5 mb-3">
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20">
+                Data Cleaning
+              </span>
+              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                Web Utility
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+              Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính
+            </h3>
+            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Dán danh sách từ Excel vào để tìm dòng trùng, sửa định dạng ngày tháng, viết hoa họ tên cho đúng và đánh dấu ô còn thiếu.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Chạy trên trình duyệt • Không gửi dữ liệu đi</span>
+            <button
+              type="button"
+              onclick="openProjectModal('datacleaner')"
+              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-amber-600 dark:hover:bg-amber-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+            >
+              <span>Xem chi tiết</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3.2. LĨNH VỰC HỖ TRỢ & THƯ VIỆN TÀI NGUYÊN MIỄN PHÍ
+    =================================================================== -->
+    <section id="dich-vu" class="scroll-mt-28 reveal-on-scroll space-y-8">
+      <!-- Phần 1: Lĩnh vực hỗ trợ & Hợp tác -->
+      <div>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="briefcase" class="w-3.5 h-3.5"></i>
+              Hợp tác
+            </div>
+            <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+              Mình có thể giúp gì
+            </h2>
+          </div>
+          <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+            Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          <!-- Dịch vụ 1 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
+                <i data-lucide="table-properties" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Tự động hóa Excel & Sheets
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Bảng tính gộp số liệu từ nhiều file; Power Query và Apps Script để báo cáo định kỳ tự cập nhật.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-emerald-600 dark:text-emerald-400">Bớt việc chép tay</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 2 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4">
+                <i data-lucide="layout-dashboard" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Web app nội bộ
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Phần mềm nhỏ để theo dõi văn bản, đầu việc, tra cứu hồ sơ và nhắc hạn. Mở bằng trình duyệt là dùng.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-indigo-600 dark:text-indigo-400">Làm theo quy trình của bạn</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 3 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-violet-500/15 text-violet-600 dark:text-violet-400 flex items-center justify-center mb-4">
+                <i data-lucide="sparkles" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Trang giới thiệu cá nhân
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Trang giống trang này: hồ sơ, dự án, form liên hệ, mã QR nhận chuyển khoản và chế độ tối.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-violet-600 dark:text-violet-400">Làm riêng cho bạn</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+
+          <!-- Dịch vụ 4 -->
+          <div class="bento-card rounded-3xl p-6 flex flex-col justify-between">
+            <div class="relative z-10">
+              <div class="w-11 h-11 rounded-2xl bg-orange-500/15 text-orange-600 dark:text-orange-400 flex items-center justify-center mb-4">
+                <i data-lucide="shield-check" class="w-5 h-5"></i>
+              </div>
+              <h3 class="font-display font-bold text-base text-slate-900 dark:text-white">
+                Cloudflare & tên miền
+              </h3>
+              <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Hướng dẫn đưa website lên Cloudflare, trỏ tên miền .vn / .info.vn và bật HTTPS miễn phí.
+              </p>
+            </div>
+            <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
+              <span class="font-semibold text-orange-600 dark:text-orange-400">Không tốn phí hosting</span>
+              <a href="#lien-he" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">Trao đổi →</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Phần 2: Thư viện Tài nguyên Miễn phí (7 cột) & Phản hồi từ Đồng nghiệp (5 cột) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Thư viện Tài nguyên & Mẫu biểu -->
+        <div class="bento-card lg:col-span-12 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold">
+                <i data-lucide="gift" class="w-3.5 h-3.5"></i>
+                Chia sẻ cộng đồng
+              </span>
+              <span class="text-xs text-slate-400">Cập nhật Q4/2026</span>
+            </div>
+            <h3 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+              Mẫu biểu miễn phí
+            </h3>
+            <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              Mẫu do mình tự soạn cho việc văn phòng. Bấm Nhận mẫu, form liên hệ bên dưới sẽ điền sẵn yêu cầu và mình gửi lại cho bạn.
+            </p>
+
+            <div class="mt-5 space-y-3">
+              <!-- Tài nguyên 1 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Mẫu Excel theo dõi văn bản đến, tự tô màu khi sắp đến hạn (.xlsx)
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Dòng nào còn dưới 24 giờ đến hạn sẽ tự đổi màu; có sẵn bảng thống kê theo tháng.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Mẫu Excel theo dõi văn bản đến (.xlsx)')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+
+              <!-- Tài nguyên 2 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Mẫu đánh giá KPI cá nhân và phòng ban
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Nhập kết quả từng việc, bảng tự tính tỷ lệ hoàn thành và xếp loại thi đua, có biểu đồ đi kèm.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Mẫu đánh giá KPI')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+
+              <!-- Tài nguyên 3 -->
+              <div class="p-4 rounded-2xl bg-white/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-3">
+                  <div class="w-10 h-10 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-400 flex items-center justify-center shrink-0 mt-0.5">
+                    <i data-lucide="book-marked" class="w-5 h-5"></i>
+                  </div>
+                  <div>
+                    <h4 class="font-display font-bold text-sm text-slate-900 dark:text-white">
+                      Checklist đưa website tĩnh lên Cloudflare từ A đến Z
+                    </h4>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                      Từng bước trỏ tên miền, bật HTTPS và kiểm tra tốc độ tải trang.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onclick="requestResource('Checklist đưa website lên Cloudflare')"
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Nhận mẫu</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         3.5. GÓC CHIA SẺ / BÀI VIẾT NGẮN & GHI CHÚ KỸ THUẬT (NOTES & INSIGHTS)
+    =================================================================== -->
+    <section id="ghi-chu" class="scroll-mt-28 reveal-on-scroll">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-400 text-xs font-semibold mb-2">
+            <i data-lucide="book-open-text" class="w-3.5 h-3.5"></i>
+            Notes & Insights
+          </div>
+          <h2 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Ghi chú kỹ thuật
+          </h2>
+        </div>
+        <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+          Mỗi bài là một việc cụ thể mình đã làm, có các bước để bạn làm theo.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+
+        <!-- Bài viết 1 -->
+        <article class="bento-card rounded-3xl p-6 flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 font-semibold">
+                Quy trình văn thư
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                3 phút đọc
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors leading-snug">
+              Theo dõi văn bản đến bằng màu trạng thái thay cho sổ giấy
+            </h3>
+
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Ba màu cho ba trạng thái và một ô tìm kiếm chung, để mở ra là biết văn bản nào cần xử lý trước.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs text-slate-400">12/11/2026</span>
+            <button
+              type="button"
+              onclick="openArticleModal('vanbanden_ui')"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+            >
+              <span>Đọc toàn văn</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Bài viết 2 -->
+        <article class="bento-card rounded-3xl p-6 flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-orange-500/10 text-orange-600 dark:text-orange-300 font-semibold">
+                Website & Cloudflare
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                3 phút đọc
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-orange-600 dark:group-hover:text-orange-400 transition-colors leading-snug">
+              Đưa website tĩnh lên Cloudflare Workers với tên miền .info.vn
+            </h3>
+
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Các bước mình dùng cho manh.info.vn: khai báo thư mục web, cất khóa bí mật của form liên hệ, gắn tên miền và deploy bằng một lệnh.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs text-slate-400">28/11/2026</span>
+            <button
+              type="button"
+              onclick="openArticleModal('cloudflare_pages')"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline"
+            >
+              <span>Đọc toàn văn</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+        <!-- Bài viết 3 -->
+        <article class="bento-card rounded-3xl p-6 flex flex-col justify-between group">
+          <div class="relative z-10">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+              <span class="px-2.5 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 font-semibold">
+                Excel
+              </span>
+              <span class="inline-flex items-center gap-1">
+                <i data-lucide="clock" class="w-3.5 h-3.5"></i>
+                3 phút đọc
+              </span>
+            </div>
+
+            <h3 class="font-display text-lg font-bold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors leading-snug">
+              Gộp báo cáo từ nhiều file Excel bằng Power Query
+            </h3>
+
+            <p class="mt-2.5 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+              Mỗi bộ phận gửi một file cùng mẫu: để chung một thư mục, Power Query gộp lại, tháng sau chỉ cần bấm Refresh All.
+            </p>
+          </div>
+
+          <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
+            <span class="text-xs text-slate-400">09/12/2026</span>
+            <button
+              type="button"
+              onclick="openArticleModal('excel_automation')"
+              class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
+            >
+              <span>Đọc toàn văn</span>
+              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================
+         5. FAQ (CÂU HỎI THƯỜNG GẶP) & FORM LIÊN HỆ NHANH
+    =================================================================== -->
+    <section id="lien-he" class="scroll-mt-28 reveal-on-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+        <!-- Cột trái (6 cột): FAQ Accordion -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="help-circle" class="w-3.5 h-3.5"></i>
+              Giải đáp nhanh
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+              Câu hỏi thường gặp (FAQ)
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">
+              Những câu mình hay được hỏi.
+            </p>
+
+            <div class="space-y-3" id="faq-accordion">
+
+              <!-- FAQ 1 -->
+              <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                <button
+                  type="button"
+                  onclick="toggleFaq(this)"
+                  aria-expanded="true"
+                  class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white"
+                >
+                  <span>1. Mình có thể xin mẫu biểu Excel tự động hóa hoặc trao đổi về phần mềm VanBanDen không?</span>
+                  <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
+                </button>
+                <div class="faq-content px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Được. Mình gửi mẫu biểu, công thức Excel hoặc trao đổi cách làm luồng quản lý văn bản đến cho anh chị em làm hành chính – văn phòng. Bạn để lại lời nhắn ở form bên cạnh hoặc gửi email cho mình.
+                </div>
+              </div>
+
+              <!-- FAQ 2 -->
+              <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                <button
+                  type="button"
+                  onclick="toggleFaq(this)"
+                  aria-expanded="false"
+                  class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white"
+                >
+                  <span>2. MạnhNT có nhận thiết kế website cá nhân hoặc công cụ web nội bộ nhỏ không?</span>
+                  <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-content hidden px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Có, ngoài giờ hành chính. Mình nhận làm trang giới thiệu cá nhân và công cụ web nội bộ nhỏ: theo dõi công việc, tra cứu dữ liệu, nhập liệu theo mẫu.
+                </div>
+              </div>
+
+              <!-- FAQ 3 -->
+              <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                <button
+                  type="button"
+                  onclick="toggleFaq(this)"
+                  aria-expanded="false"
+                  class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white"
+                >
+                  <span>3. Chi phí vận hành các ứng dụng web như manh.info.vn có tốn kém không?</span>
+                  <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-content hidden px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Không nhiều. Website tĩnh như manh.info.vn chạy được trên gói miễn phí của Cloudflare, nên thường chỉ tốn tiền gia hạn tên miền mỗi năm. Chứng chỉ HTTPS cũng được cấp miễn phí.
+                </div>
+              </div>
+
+              <!-- FAQ 4 -->
+              <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+                <button
+                  type="button"
+                  onclick="toggleFaq(this)"
+                  aria-expanded="false"
+                  class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white"
+                >
+                  <span>4. Thời gian phản hồi khi gửi liên hệ trực tiếp qua website là bao lâu?</span>
+                  <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+                </button>
+                <div class="faq-content hidden px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                  Lời nhắn gửi qua form đến thẳng Telegram của mình, còn hộp thư <strong class="text-slate-800 dark:text-slate-200">contact@manh.info.vn</strong> mình đọc mỗi ngày. Thường mình trả lời trong 2 – 12 giờ làm việc. Việc gấp thì bạn ghi rõ ở chủ đề để mình xem trước.
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+        <!-- Cột phải (6 cột): Form Gửi Lời Nhắn Trực Tiếp -->
+        <div class="bento-card lg:col-span-6 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+          <div class="relative z-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs font-semibold mb-2">
+              <i data-lucide="send" class="w-3.5 h-3.5"></i>
+              Kết nối trực tiếp
+            </div>
+            <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight mb-2">
+              Gửi lời nhắn cho MạnhNT
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">
+              Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây.
+            </p>
+
+            <!-- data-turnstile-sitekey: điền site key Cloudflare Turnstile để bật ô chống spam (để trống = tắt) -->
+            <form id="quick-contact-form" onsubmit="handleContactSubmit(event)" data-turnstile-sitekey="" class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                  <label for="contact-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Họ và tên của bạn *
+                  </label>
+                  <input
+                    id="contact-name"
+                    type="text"
+                    required
+                    placeholder="Nguyễn Văn A"
+                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+
+                <div>
+                  <label for="contact-email" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                    Email hoặc Số điện thoại *
+                  </label>
+                  <input
+                    id="contact-email"
+                    type="text"
+                    required
+                    placeholder="ban@domain.vn"
+                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="contact-topic" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Chủ đề trao đổi
+                </label>
+                <select
+                  id="contact-topic"
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                >
+                  <option value="Hợp tác dự án & Thiết kế Web">Hợp tác dự án & Thiết kế Web</option>
+                  <option value="Trao đổi về VanBanDen & Quản trị văn phòng">Trao đổi về VanBanDen & Quản trị văn phòng</option>
+                  <option value="Tự động hóa Excel & Báo cáo">Tự động hóa Excel & Báo cáo</option>
+                  <option value="Kết nối giao lưu & Góp ý">Kết nối giao lưu & Góp ý</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="contact-message" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
+                  Nội dung lời nhắn *
+                </label>
+                <textarea
+                  id="contact-message"
+                  rows="3"
+                  required
+                  placeholder="Nhập nội dung bạn muốn trao đổi với MạnhNT..."
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                ></textarea>
+              </div>
+
+              <!-- bẫy spam: người dùng không thấy ô này; bot tự điền vào thì lời nhắn bị bỏ qua -->
+              <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
+              <div id="contact-turnstile"></div>
+
+              <button
+                type="submit"
+                class="w-full py-3.5 px-6 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2 transition-all hover:-translate-y-0.5 active:scale-[0.99]"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                <span>Gửi lời nhắn</span>
+              </button>
+            </form>
+
+            <!-- Hộp phản hồi tức thì sau khi gửi form -->
+            <div id="contact-success-box" class="hidden mt-4 p-4 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-800 dark:text-emerald-200 text-xs sm:text-sm">
+              <div class="flex items-start gap-2.5">
+                <span class="text-base">✅</span>
+                <div>
+                  <p id="contact-success-title" class="font-bold">Đã gửi lời nhắn!</p>
+                  <p id="contact-success-detail" class="mt-1 opacity-90"></p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+  </main>
+</body>
+</html>

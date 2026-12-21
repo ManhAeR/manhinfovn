@@ -11,6 +11,10 @@ export default {
     if (url.pathname === '/api/contact' && request.method === 'POST') {
       return handleContactForm(request, env);
     }
+    // Studio moved to /tools/studio-xu-ly-anh-pro/: links shared before the move keep working
+    if (url.pathname === '/studio-xu-ly-anh-pro' || url.pathname === '/studio-xu-ly-anh-pro.html') {
+      return Response.redirect(new URL('/tools/studio-xu-ly-anh-pro/' + url.search, url), 301);
+    }
     return env.ASSETS.fetch(request);
   },
 };
