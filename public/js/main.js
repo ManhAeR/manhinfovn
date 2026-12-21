@@ -256,64 +256,64 @@
     --------------------------------------------------------------------- */
     const PROJECTS_DATA = {
       studio: {
-        badge: 'Image Tool • 100% Cục bộ trên trình duyệt',
+        badge: 'Image Tool • Xử lý ngay trên trình duyệt',
         title: 'Studio Xử Lý Ảnh Toàn Diện — Pro',
-        desc: 'Công cụ xử lý ảnh dành cho công việc hành chính, văn phòng: mọi thao tác chạy trực tiếp trên trình duyệt, ảnh không tải lên máy chủ nào nên an toàn cho giấy tờ, hồ sơ nội bộ.',
+        desc: 'Bộ công cụ ảnh cho việc văn phòng. Ảnh được xử lý ngay trên trình duyệt, không tải lên máy chủ nào, nên dùng được cho giấy tờ và hồ sơ nội bộ.',
         features: [
           'Đổi cỡ, nén theo dung lượng mục tiêu (dưới 500 KB / 1 MB), đổi tên và đóng dấu hàng loạt; tự xóa EXIF/GPS khi xuất.',
           'Scan tài liệu chụp bằng điện thoại và 16 hiệu ứng ảnh, xem so sánh trước/sau.',
           'Tách chữ ký, con dấu, logo khỏi nền giấy để dán vào Word; che mờ khuôn mặt, biển số, số CCCD.',
           'Ghép lưới ảnh, xuất PDF A4 và làm ảnh thẻ 3×4, 4×6 chuẩn 300 DPI kèm tờ in 10×15 cm.'
         ],
-        tags: ['HTML5 Canvas', 'Vanilla JavaScript', 'Local-First Privacy', 'Không cần cài đặt']
+        tags: ['HTML5 Canvas', 'JavaScript thuần', 'Xử lý trên máy', 'Không cần cài đặt']
       },
       vanbanden: {
-        badge: 'Web & Desktop App • Phiên bản v2.4',
-        title: 'Phần mềm Quản lý Văn bản đến (VanBanDen)',
-        desc: 'Hệ thống hỗ trợ cán bộ văn thư và chuyên viên tổng hợp tiếp nhận, phân luồng xử lý, giao việc và cảnh báo thời hạn văn bản đến hoàn toàn trực quan.',
+        badge: 'Web & Desktop App • Phiên bản 2.4',
+        title: 'Phần mềm Quản lý văn bản đến (VanBanDen)',
+        desc: 'Phần mềm cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Mình viết nó để thay cuốn sổ theo dõi và các file Excel rời bằng một danh sách chung.',
         features: [
-          'Tiếp nhận & trích yếu văn bản đến theo số thứ tự tự động, chống trùng lặp số ký hiệu.',
-          'Hệ thống nhãn trạng thái thông minh cảnh báo văn bản sắp đến hạn xử lý trước 24 giờ.',
-          'Tra cứu tức thì toàn văn trích yếu, cơ quan ban hành và người chủ trì giải quyết.',
-          'Xuất báo cáo thống kê tình hình giải quyết văn bản theo tuần/tháng chỉ với 1 cú nhấp chuột.'
+          'Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.',
+          'Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.',
+          'Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.',
+          'Xuất bảng thống kê tình hình giải quyết văn bản theo tuần, theo tháng.'
         ],
-        tags: ['HTML5 / Tailwind CSS', 'Vanilla JavaScript', 'Local-First Storage', 'UI/UX Văn phòng']
+        tags: ['HTML / Tailwind CSS', 'JavaScript', 'Lưu dữ liệu trên máy', 'Giao diện văn phòng']
       },
-      kpi: {
-        badge: 'Data Automation • Tiết kiệm 70% thời gian',
-        title: 'Hệ thống Tự động hóa Báo cáo & Đánh giá KPI',
-        desc: 'Giải pháp chuẩn hóa dữ liệu từ nhiều bảng tính thành phần, tự động tổng hợp chỉ số hoàn thành nhiệm vụ và trực quan hóa biểu đồ KPI.',
+      videodl: {
+        badge: 'Video Tool • YouTube, Facebook, TikTok',
+        title: 'Website tải video YouTube, Facebook, TikTok',
+        desc: 'Trang web để tải video về máy từ YouTube, Facebook và TikTok: dán link, chọn bản muốn tải rồi lưu lại. Dùng được trên điện thoại lẫn máy tính, không phải cài phần mềm hay tiện ích trình duyệt.',
         features: [
-          'Tự động hợp nhất dữ liệu báo cáo từ nhiều bộ phận mà không cần sao chép thủ công.',
-          'Ứng dụng công thức mảng động (XLOOKUP, FILTER, LET) & Power Query giúp tính điểm chính xác.',
-          'Dashboard trực quan hiển thị tỷ lệ hoàn thành mục tiêu, tiến độ từng đầu việc theo thời gian thực.',
-          'Giảm thiểu tối đa sai sót nhập liệu và rút ngắn 70% thời gian lập báo cáo định kỳ.'
+          'Dán link video YouTube, Facebook hoặc TikTok vào một ô duy nhất.',
+          'Chọn chất lượng video (MP4) hoặc chỉ lấy phần âm thanh (MP3) trước khi tải.',
+          'Giao diện gọn, dùng tốt trên điện thoại.',
+          'Chỉ nên tải video của chính bạn hoặc video người đăng cho phép tải lại.'
         ],
-        tags: ['Excel Automation', 'Power Query', 'Google Apps Script', 'Dashboard KPI']
+        tags: ['Web App', 'YouTube', 'Facebook', 'TikTok']
       },
       portfolio: {
-        badge: 'Bento Grid UI • manh.info.vn',
+        badge: 'Website cá nhân • manh.info.vn',
         title: 'Website Cá nhân MạnhNT (manh.info.vn)',
-        desc: 'Nền tảng giới thiệu hồ sơ năng lực, dự án công nghệ và kết nối cộng đồng của Nguyễn Tiến Mạnh được thiết kế theo ngôn ngữ Liquid Glass & Spatial Bento Grid.',
+        desc: 'Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, các dự án, bài ghi chú và cách liên hệ. Bố cục dạng lưới ô (bento) với hiệu ứng kính mờ.',
         features: [
-          'Giao diện Bento Grid hiện đại, hỗ trợ chuyển đổi Sáng / Tối (Dark / Light Mode) mượt mà.',
-          'Tích hợp bộ lọc dự án trực tiếp, cửa sổ đọc bài viết chuyên sâu và hiệu ứng Spotlight 3D.',
-          'Tích hợp tính năng Mời cà phê tạo mã VietQR động theo số ly và lời nhắn gửi trực tiếp.',
-          'Triển khai trên hạ tầng Cloudflare Pages đạt điểm hiệu năng tối đa và bảo mật SSL tự động.'
+          'Chế độ sáng/tối, nhớ lựa chọn chung cho trang chủ, Studio và trang hướng dẫn.',
+          'Lọc dự án theo nhóm, mở chi tiết dự án và bài viết trong cửa sổ nổi.',
+          'Nút Mời cà phê tạo mã VietQR theo số ly bạn chọn.',
+          'Chạy trên Cloudflare Workers; form liên hệ gửi lời nhắn về Telegram mà không lộ khóa bí mật ra trình duyệt.'
         ],
-        tags: ['Bento Grid', 'Glassmorphism', 'VietQR API', 'Cloudflare Pages']
+        tags: ['Tailwind CSS', 'Glassmorphism', 'VietQR', 'Cloudflare Workers']
       },
       datacleaner: {
-        badge: 'Web Utility • Local-First Privacy',
-        title: 'Bộ Tiện ích Chuẩn hóa & Tra cứu Dữ liệu Hành chính',
-        desc: 'Công cụ web xử lý dữ liệu trực tiếp trên trình duyệt (không gửi dữ liệu lên máy chủ) giúp cán bộ tổng hợp làm sạch danh sách, phát hiện trùng lặp và chuẩn hóa định dạng bảng tính trong vài giây.',
+        badge: 'Web Utility • Xử lý trên máy',
+        title: 'Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính',
+        desc: 'Công cụ web làm sạch danh sách trước khi tổng hợp: tìm bản ghi trùng, thống nhất định dạng và đánh dấu dòng thiếu thông tin. Dữ liệu được xử lý ngay trên trình duyệt, không gửi lên máy chủ.',
         features: [
-          'Chuẩn hóa tự động họ tên tiếng Việt, định dạng ngày/tháng/năm và số định danh.',
-          'Phát hiện nhanh các bản ghi trùng lặp hoặc thiếu trường thông tin bắt buộc trước khi tổng hợp.',
-          'Xử lý hoàn toàn cục bộ trên trình duyệt (Client-side), đảm bảo an toàn tuyệt đối cho dữ liệu nội bộ.',
-          'Hỗ trợ sao chép trực tiếp sang Excel / Google Sheets giữ nguyên cấu trúc cột.'
+          'Viết hoa họ tên tiếng Việt cho đúng, thống nhất định dạng ngày/tháng/năm và số định danh.',
+          'Tìm bản ghi trùng hoặc thiếu trường bắt buộc trước khi tổng hợp.',
+          'Xử lý trên trình duyệt, dữ liệu nội bộ không đi ra ngoài.',
+          'Sao chép kết quả dán thẳng vào Excel / Google Sheets, giữ nguyên các cột.'
         ],
-        tags: ['JavaScript ES6+', 'Data Validation', 'Local-First Security', 'Excel Compatible']
+        tags: ['JavaScript', 'Kiểm tra dữ liệu', 'Xử lý trên máy', 'Dùng với Excel']
       }
     };
 
@@ -353,43 +353,20 @@
     function updateCoffeeUI(cups) {
       const parsed = Math.max(1, Math.min(100, parseInt(cups, 10) || 1));
       selectedCups = parsed;
-      const total = selectedCups * PRICE_PER_CUP;
-      const formattedTotal = `${total.toLocaleString('vi-VN')}đ`;
-
-      const customInput = document.getElementById('custom-cups-input');
-      if (customInput && parseInt(customInput.value, 10) !== selectedCups) {
-        customInput.value = selectedCups;
-      }
-
-      const totalBadge = document.getElementById('coffee-total-badge');
-      if (totalBadge) totalBadge.textContent = `Tổng: ${formattedTotal}`;
-
-      const submitText = document.getElementById('coffee-submit-text');
-      if (submitText) submitText.textContent = `Mời MạnhNT cà phê (${formattedTotal})`;
-
-      document.querySelectorAll('.coffee-preset-btn').forEach(btn => {
-        const btnCups = parseInt(btn.getAttribute('data-cups'), 10);
-        if (btnCups === selectedCups) {
-          btn.className = 'coffee-preset-btn active-coffee flex flex-col items-center justify-center p-3.5 rounded-2xl border-2 border-amber-500 bg-amber-500/10 text-amber-900 dark:text-amber-200 transition-all';
-        } else {
-          btn.className = 'coffee-preset-btn flex flex-col items-center justify-center p-3.5 rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50/70 dark:bg-white/5 hover:border-amber-400 text-slate-800 dark:text-slate-200 transition-all';
-        }
-      });
+      document.querySelectorAll('.coffee-modal-cup').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cups === selectedCups)));
+      const modalCustom = document.getElementById('coffee-modal-custom');
+      if (modalCustom && document.activeElement !== modalCustom) modalCustom.value = [1, 2, 3, 5].includes(selectedCups) ? '' : selectedCups;
     }
+
+    const selectedCoffeeCups = () => selectedCups;
 
     function selectCoffeeCups(cups) {
       updateCoffeeUI(cups);
     }
 
-    function handleCustomCupsChange(val) {
-      if (val === '') return;
-      updateCoffeeUI(val);
-    }
-
     function openCoffeeModal() {
       const totalAmount = selectedCups * PRICE_PER_CUP;
-      const customNote = document.getElementById('coffee-message').value.trim();
-      const finalNote = customNote || `Mời MạnhNT ${selectedCups} ly cà phê!`;
+      const finalNote = `Moi ManhNT ${selectedCups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
 
       document.getElementById('qr-amount-display').textContent = `${totalAmount.toLocaleString('vi-VN')} VNĐ`;
       document.getElementById('qr-cups-display').textContent = `(Tương đương ${selectedCups} ly cà phê gửi MạnhNT)`;
@@ -439,33 +416,33 @@
     --------------------------------------------------------------------- */
     const ARTICLES_DATA = {
       vanbanden_ui: {
-        category: 'Quy trình & UI/UX',
-        meta: '12/11/2026 • 5 phút đọc',
-        title: 'Tối ưu hóa quy trình xử lý văn bản đến với giao diện trực quan',
+        category: 'Quy trình văn thư',
+        meta: '12/11/2026 • 3 phút đọc',
+        title: 'Theo dõi văn bản đến bằng màu trạng thái thay cho sổ giấy',
         paragraphs: [
-          'Trong công tác Hành chính – Tổng hợp, mỗi ngày bộ phận văn thư tiếp nhận hàng chục văn bản với mức độ khẩn và thời hạn phản hồi khác nhau. Khi quản lý bằng sổ giấy hoặc bảng tính đơn thuần, việc rà soát văn bản nào sắp trễ hạn thường tốn nhiều thời gian và dễ bỏ sót.',
-          'Khi thiết kế phần mềm VanBanDen, mình áp dụng nguyên tắc phân cấp thị giác (Visual Hierarchy): sử dụng các nhãn màu trạng thái rõ ràng (Xanh lá: Đã hoàn thành, Vàng hổ phách: Đang xử lý, Đỏ: Sắp đến hạn trong 24h) kết hợp thanh tìm kiếm tức thì theo trích yếu hoặc số ký hiệu.',
-          'Kết quả thực tế cho thấy cán bộ phụ trách chỉ mất chưa đầy 3 giây để nắm bắt toàn bộ đầu việc ưu tiên trong ngày, giảm đáng kể áp lực rà soát thủ công và nâng cao tính minh bạch trong phối hợp giữa các bộ phận.'
+          'Bộ phận văn thư mỗi ngày nhận hàng chục văn bản, mỗi văn bản có độ khẩn và hạn trả lời khác nhau. Theo dõi bằng sổ giấy hoặc một file Excel thì muốn biết văn bản nào sắp trễ hạn phải dò lại từng dòng.',
+          'Trong VanBanDen, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.',
+          'Mở phần mềm ra, những dòng màu đỏ là việc cần làm trước trong ngày. Nếu bộ phận bạn chưa dùng phần mềm, cách tô màu này làm được ngay trong Excel bằng Conditional Formatting: so cột hạn xử lý với hàm TODAY() và đặt màu cho từng khoảng thời gian.'
         ]
       },
       cloudflare_pages: {
-        category: 'Cloud & Hạ tầng Web',
-        meta: '28/11/2026 • 4 phút đọc',
-        title: 'Kinh nghiệm triển khai website tĩnh tốc độ cao trên Cloudflare Pages & tên miền .info.vn',
+        category: 'Website & Cloudflare',
+        meta: '28/11/2026 • 3 phút đọc',
+        title: 'Đưa website tĩnh lên Cloudflare Workers với tên miền .info.vn',
         paragraphs: [
-          'Đối với một website cá nhân hoặc trang giới thiệu dự án, việc thuê máy chủ VPS truyền thống thường phát sinh chi phí duy trì hàng tháng và công sức bảo trì bảo mật. Kiến trúc Jamstack kết hợp Cloudflare Pages là lời giải tối ưu cho bài toán này.',
-          'Bằng cách tách bạch giao diện thành mã nguồn tĩnh tinh gọn (HTML5, Tailwind CSS, Vanilla JS) và phân phối qua mạng lưới CDN toàn cầu của Cloudflare, trang web manh.info.vn đạt tốc độ phản hồi dưới 50ms tại Việt Nam với chứng chỉ SSL/TLS tự động gia hạn.',
-          'Một lưu ý quan trọng khi cấu hình tên miền .info.vn trên Cloudflare DNS là bật chế độ mã hóa SSL/TLS Full (Strict), kích hoạt tính năng Auto Minify và thiết lập Cache Rules hợp lý để mọi cập nhật giao diện hiển thị tức thì cho người truy cập.'
+          'Trang cá nhân hay trang giới thiệu dự án phần lớn chỉ là HTML, CSS và JavaScript. Thuê VPS cho loại trang này vừa tốn phí hằng tháng vừa phải tự lo cập nhật bảo mật. Cloudflare Workers phục vụ được file tĩnh, và gói miễn phí là đủ cho một trang cá nhân.',
+          'Với manh.info.vn, mọi file web nằm trong thư mục public. File wrangler.jsonc khai báo thư mục đó ở mục assets, còn một Worker nhỏ chỉ xử lý đường dẫn /api/contact để chuyển lời nhắn sang Telegram. Sửa xong, chạy npx wrangler deploy là bản mới lên mạng.',
+          'Khóa bot Telegram không bao giờ viết vào mã nguồn. Mình lưu nó bằng lệnh npx wrangler secret put TELEGRAM_BOT_TOKEN; khi chạy thử trên máy thì để trong file .dev.vars và cho file này vào .gitignore. Tên miền .info.vn chuyển nameserver về Cloudflare, rồi gắn vào Worker làm Custom Domain, chứng chỉ HTTPS được cấp tự động.'
         ]
       },
       excel_automation: {
-        category: 'Excel Automation',
-        meta: '09/12/2026 • 6 phút đọc',
-        title: 'Ứng dụng hàm nâng cao trong Excel để tự động hóa tổng hợp báo cáo định kỳ',
+        category: 'Excel',
+        meta: '09/12/2026 • 3 phút đọc',
+        title: 'Gộp báo cáo từ nhiều file Excel bằng Power Query',
         paragraphs: [
-          'Nhiều báo cáo tổng hợp hàng tuần hoặc hàng tháng thực chất được lặp lại theo một cấu trúc cố định, nhưng người làm thường mất hàng giờ để sao chép thủ công từ nhiều file nguồn khác nhau.',
-          'Thay vì dùng các hàm VLOOKUP truyền thống dễ lỗi khi chèn cột, mình ưu tiên bộ hàm mảng động hiện đại như XLOOKUP, FILTER, UNIQUE kết hợp với hàm LET để đặt biến trung gian giúp công thức ngắn gọn và dễ bảo trì.',
-          'Khi kết hợp thêm Power Query để tự động làm sạch dữ liệu đầu vào từ thư mục chứa các file báo cáo thành phần, toàn bộ quy trình tổng hợp số liệu và tính điểm KPI chỉ còn gói gọn trong một nút bấm Refresh All.'
+          'Nhiều báo cáo tuần, báo cáo tháng có cấu trúc giống hệt nhau, chỉ khác số liệu. Vậy mà lần nào cũng phải mở từng file của từng bộ phận rồi chép sang file tổng.',
+          'Cách mình làm: để tất cả file cùng mẫu vào một thư mục. Trong file tổng, vào Data > Get Data > From File > From Folder, chọn thư mục đó rồi bấm Combine & Transform Data. Power Query ghép các file thành một bảng, kèm cột tên file để biết dòng nào của bộ phận nào. Bỏ dòng trống và chỉnh kiểu dữ liệu một lần là xong.',
+          'Kỳ sau chỉ cần chép file mới vào thư mục và bấm Data > Refresh All. Ở phần tính toán, mình dùng XLOOKUP thay cho VLOOKUP để không bị lệch khi chèn cột, FILTER và UNIQUE để lọc danh sách, LET để đặt tên cho các bước trung gian cho công thức dễ đọc.'
         ]
       }
     };
@@ -584,7 +561,7 @@
       const messageInput = document.getElementById('contact-message');
 
       if (topicSelect) {
-        topicSelect.value = 'Tự động hóa Excel & Báo cáo KPI';
+        topicSelect.value = 'Tự động hóa Excel & Báo cáo';
       }
       if (messageInput) {
         messageInput.value = `Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên "${resourceName}". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!`;
@@ -600,7 +577,7 @@
     }
 
     // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong index.html
-    Object.assign(window, { closeModal, copyToClipboard, filterProjects, handleContactSubmit, handleCustomCupsChange, openArticleModal, openCoffeeModal, openProjectModal, requestResource, selectCoffeeCups, showToast, toggleFaq });
+    Object.assign(window, { closeModal, copyToClipboard, selectedCoffeeCups, filterProjects, handleContactSubmit, openArticleModal, openCoffeeModal, openProjectModal, requestResource, selectCoffeeCups, showToast, toggleFaq });
   }
 
   /* ======================================================================
@@ -2266,6 +2243,8 @@
         $('#selfTestSummary').innerHTML = `Kết quả: <strong style="color:${pass === tests.length ? 'var(--success)' : 'var(--danger)'}">${pass}/${tests.length} PASS</strong> · Tổng thời gian: <strong>${(performance.now() - t0All).toFixed(0)} ms</strong>`;
       }
 
+      initCoffee(toast);
+
       // no button for visitors any more: developers open studio-xu-ly-anh-pro.html#selftest
       const openSelfTest = () => { if (location.hash === '#selftest') { $('#selfTestModal').classList.remove('hidden'); runAllSelfTests(); } };
       window.addEventListener('hashchange', openSelfTest);
@@ -2290,6 +2269,47 @@
   /* ======================================================================
      HƯỚNG DẪN SỬ DỤNG — huong-dan-su-dung.html
      ====================================================================== */
+  /* ======================================================================
+     MỜI CÀ PHÊ — popup VietQR dùng chung cho Studio và Hướng dẫn
+     (cùng tài khoản và giá với trang chủ; link index.html trên nút chỉ là dự phòng khi không có JS)
+     ====================================================================== */
+  function initCoffee(toast) {
+    if (!document.getElementById('coffeeModal')) return;
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => Array.from(document.querySelectorAll(s));
+    const COFFEE_PRICE = 30000;
+    let coffeeCups = 1;
+    const setCoffee = (n) => {
+      coffeeCups = Math.max(1, Math.min(100, parseInt(n, 10) || 1));
+      const amount = coffeeCups * COFFEE_PRICE;
+      const note = `Moi ManhNT ${coffeeCups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
+      $('#coffeeAmount').textContent = `${amount.toLocaleString('vi-VN')} VNĐ`;
+      $('#coffeeNote').textContent = note;
+      $('#coffeeQr').src = `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent('NGUYEN TIEN MANH')}`;
+      $$('.coffee-cup').forEach(b => b.classList.toggle('btn-primary', +b.dataset.cups === coffeeCups));
+    };
+    const closeCoffee = () => $('#coffeeModal').classList.add('hidden');
+    const copyCoffee = async (text, msg) => {
+      try { await navigator.clipboard.writeText(text); toast(msg); } catch (_) { toast(`Không sao chép tự động được, hãy chép tay: ${text}`, true); }
+    };
+    $('#btn-coffee').addEventListener('click', (e) => {
+      e.preventDefault();
+      setCoffee(coffeeCups);
+      $('#coffeeModal').classList.remove('hidden');
+      $('#coffeeCloseBtn').focus();
+    });
+    $$('.coffee-cup').forEach(b => b.addEventListener('click', () => { $('#coffeeCustom').value = ''; setCoffee(b.dataset.cups); }));
+    $('#coffeeCustom').addEventListener('input', (e) => { if (e.target.value !== '') setCoffee(e.target.value); });
+    $('#coffeeCustom').addEventListener('change', (e) => { if (e.target.value !== '') e.target.value = coffeeCups; });
+    $('#coffeeQr').addEventListener('error', () => { $('#coffeeQr').alt = 'Không tải được mã QR, hãy chuyển khoản theo thông tin bên dưới.'; });
+    $('#coffeeCopyAcc').addEventListener('click', () => copyCoffee('0973032890', 'Đã sao chép số tài khoản MB Bank'));
+    $('#coffeeCopyNote').addEventListener('click', () => copyCoffee($('#coffeeNote').textContent, 'Đã sao chép nội dung chuyển khoản'));
+    $('#coffeeCloseBtn').addEventListener('click', closeCoffee);
+    $('#coffeeDoneBtn').addEventListener('click', () => { closeCoffee(); toast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️'); });
+    $('#coffeeModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeCoffee(); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
+  }
+
   function initGuide() {
     (() => {
       'use strict';
@@ -2304,6 +2324,7 @@
         $('#toastWrap').appendChild(el);
         setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s'; setTimeout(() => el.remove(), 260); }, 2600);
       }
+      initCoffee(showToast);
 
       /* Theme: shared site theme (setSiteTheme) — this page only syncs its sun/moon icons */
       const syncThemeIcons = () => { const t = document.documentElement.getAttribute('data-theme'); $('#icoSun').classList.toggle('hidden', t === 'light'); $('#icoMoon').classList.toggle('hidden', t === 'dark'); };
@@ -2430,7 +2451,8 @@
       }));
       // Clipboard API first; execCommand signals failure through its return value, not an exception
       $$('.copy-cmd-btn').forEach(btn => btn.addEventListener('click', async () => {
-        const txt = btn.dataset.copy || '';
+        // data-copy-from: copy a long block (e.g. the PowerShell script) from the element with that id
+        const txt = btn.dataset.copy || document.getElementById(btn.dataset.copyFrom || '')?.textContent || '';
         let ok = false;
         try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {
           const ta = document.createElement('textarea');
@@ -2439,7 +2461,7 @@
           try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
           ta.remove();
         }
-        showToast(ok ? 'Đã sao chép: ' + txt : 'Không thể tự sao chép, vui lòng bôi đen để copy.');
+        showToast(ok ? (txt.length > 80 ? 'Đã sao chép đoạn lệnh' : 'Đã sao chép: ' + txt) : 'Không thể tự sao chép, vui lòng bôi đen để copy.');
       }));
     })();
   }

@@ -125,8 +125,7 @@
       <a class="toc-pill" href="#sec-tab2">3. Tab 2: Hiệu ứng &amp; Scan</a>
       <a class="toc-pill" href="#sec-tab3">4. Tab 3: Xóa nền &amp; Chữ ký</a>
       <a class="toc-pill" href="#sec-tab4">5. Tab 4: Văn phòng</a>
-      <a class="toc-pill" href="#sec-selftest">6. Tự kiểm tra (15 bài)</a>
-      <a class="toc-pill" href="#sec-faq">7. Phím tắt, Localhost &amp; FAQ</a>
+      <a class="toc-pill" href="#sec-faq">6. Phím tắt, Localhost &amp; FAQ</a>
     </nav>
 
     <!-- 2-COLUMN LAYOUT -->
@@ -140,8 +139,7 @@
             <li><a class="toc-link" href="#sec-tab2"><span class="toc-num">3</span>Tab 2: Hiệu ứng &amp; Scan</a></li>
             <li><a class="toc-link" href="#sec-tab3"><span class="toc-num">4</span>Tab 3: Xóa nền &amp; Chữ ký</a></li>
             <li><a class="toc-link" href="#sec-tab4"><span class="toc-num">5</span>Tab 4: Tiện ích Văn phòng</a></li>
-            <li><a class="toc-link" href="#sec-selftest"><span class="toc-num">6</span>Tự kiểm tra (15 bài)</a></li>
-            <li><a class="toc-link" href="#sec-faq"><span class="toc-num">7</span>Phím tắt, Localhost &amp; FAQ</a></li>
+            <li><a class="toc-link" href="#sec-faq"><span class="toc-num">6</span>Phím tắt, Localhost &amp; FAQ</a></li>
           </ul>
         </div>
       </aside>
@@ -175,34 +173,16 @@
             </div>
           </div>
 
-          <div class="sub-card mb-3">
-            <h4>Cấu trúc thư mục chuẩn (Liên kết 2 chiều)</h4>
-            <p class="mb-2">Giữ các file trong cùng một thư mục như sơ đồ dưới để nút <strong>Hướng dẫn</strong> và nút <strong>Mở Công cụ</strong> liên kết trực tiếp, đồng thời đồng bộ chế độ Sáng/Tối giữa các trang qua khóa <code>site-theme</code>. Giữ nguyên 2 thư mục <code>css/</code> và <code>js/</code> vì cả 3 trang dùng chung:</p>
-            <div class="tree-box">studio-xu-ly-anh-pro/
-├── index.html                     (Trang chủ)
-├── studio-xu-ly-anh-pro.html      (Công cụ Studio Xử Lý Ảnh Toàn Diện — Pro)
-├── huong-dan-su-dung.html         (Trang tài liệu hướng dẫn này)
-├── favicon.svg
-├── css/style.css                  (giao diện chung)
-├── js/main.js                     (mã chung)
-├── og/                            (ảnh xem trước 1200×630 khi chia sẻ link)
-│   ├── og-home.jpg
-│   └── og-studio.jpg
-├── functions/api/contact.js       (nhận form liên hệ, chỉ chạy trên Cloudflare Pages)
-└── tests/contact.test.mjs         (kiểm tra form liên hệ: node --test tests/)</div>
-            <p class="mt-2">Studio chỉ cần 3 file HTML cùng <code>css/</code> và <code>js/</code>, nên mở trực tiếp trên máy vẫn dùng được đầy đủ. <code>og/</code> và <code>functions/</code> chỉ cần khi đưa web lên mạng; <code>tests/</code> không bắt buộc.</p>
-          </div>
-
           <h4 style="margin:0 0 8px; font-size:14px;">Bảng Giới hạn dung lượng khuyến nghị &amp; Cơ chế tự bảo vệ</h4>
           <div class="table-wrap mb-3">
             <table>
               <thead><tr><th>Khu vực / Vùng kéo thả</th><th>Dung lượng khuyến nghị</th><th>Lưu ý tối ưu</th></tr></thead>
               <tbody>
-                <tr><td><strong>Tab 1 (Đổi cỡ hàng loạt)</strong></td><td class="tabular">≤ 50 MB/ảnh · 20–40 ảnh/lô</td><td>JPG, PNG, WEBP, HEIC · Dán Ctrl+V</td></tr>
+                <tr><td><strong>Tab 1 (Đổi cỡ hàng loạt)</strong></td><td class="tabular">≤ 30 MB/ảnh · tối đa 40 ảnh/lô</td><td>JPG, PNG, WEBP, HEIC · Dán Ctrl+V</td></tr>
                 <tr><td><strong>Logo đóng dấu (Tab 1)</strong></td><td class="tabular">≤ 5 MB</td><td>Khuyên dùng PNG nền trong suốt</td></tr>
-                <tr><td><strong>Tab 2 (Hiệu ứng) &amp; Tab 3 (Xóa nền)</strong></td><td class="tabular">≤ 15–20 MB/ảnh</td><td>Dưới 4000×4000 px (~16 MP) để chỉnh mượt</td></tr>
+                <tr><td><strong>Tab 2 (Hiệu ứng) &amp; Tab 3 (Xóa nền)</strong></td><td class="tabular">Tab 2 ≤ 20 MB · Tab 3 ≤ 15 MB</td><td>Dưới 4000×4000 px (~16 MP) để chỉnh mượt</td></tr>
                 <tr><td><strong>Tab 4A (Che mờ thông tin)</strong></td><td class="tabular">≤ 20 MB/ảnh</td><td>Khoanh nhiều vùng Blur / Pixelate / Đen</td></tr>
-                <tr><td><strong>Tab 4B (Ghép lưới &amp; PDF A4)</strong></td><td class="tabular">≤ 20 MB/ảnh · ≤ 30–50 ảnh/lần</td><td>Xuất PDF A4 thuần JS 100% offline</td></tr>
+                <tr><td><strong>Tab 4B (Ghép lưới &amp; PDF A4)</strong></td><td class="tabular">≤ 20 MB/ảnh · tối đa 50 ảnh/lần</td><td>Xuất PDF A4 thuần JS 100% offline</td></tr>
                 <tr><td><strong>Tab 4C (Tạo ảnh thẻ)</strong></td><td class="tabular">≤ 15 MB/ảnh</td><td>Ảnh chân dung rõ mặt, xuất 300 DPI</td></tr>
               </tbody>
             </table>
@@ -293,7 +273,7 @@
           <ul class="clean-list">
             <li><strong>Nạp ảnh linh hoạt:</strong> Kéo thả trực tiếp vào vùng thả Tab 2, dán <kbd>Ctrl+V</kbd>, hoặc bấm <em>Lấy ảnh đầu tiên ở Tab 1</em>.</li>
             <li><strong>Bộ lọc nổi bật — Scan tài liệu:</strong> Tự ước lượng độ sáng nền cục bộ để khử bóng đổ giấy xám/ngả vàng, đưa nền giấy về trắng tinh và tăng sắc nét chữ đen như máy scan văn phòng.</li>
-            <li><strong>15 hiệu ứng sáng tạo:</strong> Đen trắng, Tương phản cao, Sepia, Âm bản, Bút chì, Dập nổi, Làm nét, Mờ Gaussian, Duotone, Cổ điển, Hạt phim, Tông ấm, Tông lạnh, Hoạt hình...</li>
+            <li><strong>14 hiệu ứng sáng tạo</strong> (cùng <em>Scan tài liệu</em> và <em>Gốc</em> là 16 lựa chọn): Đen trắng, Tương phản cao, Sepia, Âm bản, Bút chì, Dập nổi, Làm nét, Mờ Gaussian, Duotone, Cổ điển, Hạt phim, Tông ấm, Tông lạnh, Hoạt hình.</li>
             <li><strong>Xếp chồng &amp; Đối chiếu:</strong> Kéo thanh <em>Cường độ</em>, xem trước bám dính (Sau / So sánh / Ảnh gốc), bấm <strong>Giữ và thêm hiệu ứng khác</strong> để chốt lớp hiện tại rồi áp thêm hiệu ứng mới (VD: <em>Scan tài liệu</em> + <em>Làm nét</em>). Xuất JPG/PNG/WEBP hoặc chuyển thẳng sang Tab 1 nén nhẹ.</li>
           </ul>
         </section>
@@ -378,35 +358,13 @@
         </section>
 
         <!-- ===============================================================
-             MỤC 6: HỆ THỐNG TỰ KIỂM TRA (SELF-TEST — 15 BÀI TEST)
-             =============================================================== -->
-        <section id="sec-selftest" class="bento-card doc-section searchable-section">
-          <div class="sec-head">
-            <h2 class="sec-title">
-              <span class="sec-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg></span>
-              6. Hệ thống Tự kiểm tra (Self-Test — 15 bài test tự động)
-            </h2>
-            <span class="badge badge-ok">PASS / FAIL + ms</span>
-          </div>
-          <p class="text-sm text-muted" style="margin:0 0 10px;">
-            Dành cho người phát triển: mở <code>studio-xu-ly-anh-pro.html#selftest</code> (thêm <code>#selftest</code> vào cuối địa chỉ) để hệ thống tự sinh ảnh mẫu bằng Canvas và kiểm chứng toàn bộ <strong>15 bài test cốt lõi</strong>:
-          </p>
-          <ul class="clean-list">
-            <li><strong>Bài 1–5 (Tab 1):</strong> Đổi tên bỏ dấu tiếng Việt, Resize + Blur Fill, Nén Binary Search theo Max KB, Đóng dấu lặp chéo, Bộ đọc EXIF &amp; phát hiện tag GPS thuần JS.</li>
-            <li><strong>Bài 6–10 (Tab 2 &amp; Tab 3):</strong> Scan tài liệu + xếp chồng hiệu ứng, Tách chữ ký &amp; đổi màu mực, Flood Fill 4 mép giữ trắng bên trong sản phẩm, Khử đốm bụi BFS + xoay góc nhỏ + Auto-trim, Nhúng chunk nhị phân <code>pHYs</code> chuẩn cm cho Word.</li>
-            <li><strong>Bài 11–15 (Tab 4 &amp; Hệ thống):</strong> Che mờ Blur/Pixelate, Ghép lưới Collage 2×2, Xuất PDF A4 thuần JS (<code>%PDF-1.4</code>), Ảnh thẻ 3×4 + trang in 10×15 cm + HEIC Guard + xác minh liên kết <code>huong_dan_su_dung.html</code> (Bài 14), và kiểm chứng đủ <strong>7 vùng kéo thả kèm ghi chú dung lượng</strong> (Bài 15).</li>
-            <li><strong>Thử tay nhanh:</strong> Trong cửa sổ Tự kiểm tra, bấm <strong>Nạp ảnh mẫu vào cả 4 Tab</strong> để trải nghiệm ngay mọi tính năng mà không cần chuẩn bị ảnh sẵn.</li>
-          </ul>
-        </section>
-
-        <!-- ===============================================================
-             MỤC 7: PHÍM TẮT, LOCALHOST TRÊN WINDOWS & FAQ
+             MỤC 6: PHÍM TẮT, LOCALHOST TRÊN WINDOWS & FAQ
              =============================================================== -->
         <section id="sec-faq" class="bento-card doc-section searchable-section">
           <div class="sec-head">
             <h2 class="sec-title">
               <span class="sec-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg></span>
-              7. Phím tắt, Chạy Localhost &amp; Xử lý sự cố (FAQ)
+              6. Phím tắt, Chạy Localhost &amp; Xử lý sự cố (FAQ)
             </h2>
           </div>
 
@@ -427,7 +385,7 @@
             <!-- Localhost Commands -->
             <div class="sub-card">
               <h4>Chạy Localhost trên Windows (bật đầy đủ Clipboard)</h4>
-              <p class="mb-2">Mở PowerShell tại thư mục chứa 2 file và chạy một trong hai lệnh sau:</p>
+              <p class="mb-2">Mở PowerShell tại thư mục chứa <code>studio-xu-ly-anh-pro.html</code> (trong mã nguồn là thư mục <code>public</code>). Máy có Python hoặc Node.js thì chạy một trong hai lệnh; <strong>máy không có Python</strong> làm theo hướng dẫn ngay bên dưới.</p>
               <div class="code-box">
                 <code>python -m http.server 8080</code>
                 <button type="button" class="btn btn-sm copy-cmd-btn" data-copy="python -m http.server 8080">Sao chép</button>
@@ -443,6 +401,53 @@
             </div>
           </div>
 
+          <!-- Localhost without Python: PowerShell only (HttpListener has shipped with every Windows 10/11) -->
+          <div class="sub-card mb-3">
+            <h4>Máy không có Python: chạy Localhost chỉ bằng PowerShell có sẵn trên Windows</h4>
+            <p class="mb-2">Không cần cài gì thêm và không cần quyền Administrator. Đoạn lệnh dưới tạo một máy chủ nhỏ chỉ chạy trên máy bạn (<code>localhost</code>), không mở ra mạng ngoài. Mở qua <code>http://localhost</code> thì trình duyệt cho phép nút <em>Sao chép để dán vào Word</em> và dán ảnh <kbd>Ctrl+V</kbd> hoạt động đầy đủ, điều mà đường dẫn <code>file:///</code> bị chặn.</p>
+            <ol class="clean-list">
+              <li><strong>Mở đúng thư mục:</strong> Trong File Explorer, mở thư mục có file <code>studio-xu-ly-anh-pro.html</code> (cùng chỗ với thư mục <code>css</code> và <code>js</code>).</li>
+              <li><strong>Mở PowerShell tại thư mục đó:</strong> Bấm vào thanh địa chỉ của File Explorer, xóa hết, gõ <code>powershell</code> rồi nhấn <kbd>Enter</kbd>. Cửa sổ PowerShell mở ra đã đứng sẵn ở thư mục này.</li>
+              <li><strong>Sao chép và dán đoạn lệnh:</strong> Bấm <em>Sao chép</em> ở khung dưới, quay lại PowerShell, bấm chuột phải (hoặc <kbd>Ctrl+V</kbd>) để dán rồi nhấn <kbd>Enter</kbd>. Khi thấy dòng <code>Studio dang chay: http://localhost:8080/...</code> là máy chủ đã chạy.</li>
+              <li><strong>Mở Studio:</strong> Dán địa chỉ <code>http://localhost:8080/studio-xu-ly-anh-pro.html</code> vào Chrome hoặc Edge. Giữ cửa sổ PowerShell mở trong lúc dùng (có thể thu nhỏ).</li>
+              <li><strong>Dừng máy chủ:</strong> Nhấn <kbd>Ctrl+C</kbd> trong PowerShell hoặc đóng cửa sổ. Lần sau chỉ cần lặp lại bước 1–3.</li>
+            </ol>
+            <div class="code-block">
+              <div class="code-head"><span>PowerShell (Windows 10/11)</span><button type="button" class="btn btn-sm copy-cmd-btn" data-copy-from="psLocalhost">Sao chép</button></div>
+              <pre id="psLocalhost">$port = 8080
+$root = (Get-Location).Path.TrimEnd('\') + '\'
+$mime = @{ '.html' = 'text/html; charset=utf-8'; '.css' = 'text/css; charset=utf-8'; '.js' = 'text/javascript; charset=utf-8'; '.mjs' = 'text/javascript; charset=utf-8'; '.json' = 'application/json'; '.svg' = 'image/svg+xml'; '.png' = 'image/png'; '.jpg' = 'image/jpeg'; '.jpeg' = 'image/jpeg'; '.webp' = 'image/webp'; '.ico' = 'image/x-icon'; '.pdf' = 'application/pdf' }
+$server = New-Object System.Net.HttpListener
+$server.Prefixes.Add("http://localhost:$port/")
+$server.Start()
+Write-Host "Studio dang chay: http://localhost:$port/studio-xu-ly-anh-pro.html  (Ctrl+C de dung)"
+try {
+  while ($server.IsListening) {
+    $task = $server.GetContextAsync()
+    while (-not $task.Wait(500)) { }
+    $ctx = $task.Result
+    try {
+      $path = [Uri]::UnescapeDataString($ctx.Request.Url.AbsolutePath.TrimStart('/'))
+      if ($path -eq '') { $path = 'index.html' }
+      $file = [IO.Path]::GetFullPath((Join-Path $root $path))
+      if ($file.StartsWith($root, [StringComparison]::OrdinalIgnoreCase) -and (Test-Path -LiteralPath $file -PathType Leaf)) {
+        $bytes = [IO.File]::ReadAllBytes($file)
+        $type = $mime[[IO.Path]::GetExtension($file).ToLower()]
+        if ($type) { $ctx.Response.ContentType = $type }
+        $ctx.Response.OutputStream.Write($bytes, 0, $bytes.Length)
+      } else { $ctx.Response.StatusCode = 404 }
+    } catch { $ctx.Response.StatusCode = 500 }
+    $ctx.Response.Close()
+  }
+} finally { $server.Stop() }</pre>
+            </div>
+            <ul class="clean-list">
+              <li><strong>Báo lỗi cổng đang bận</strong> (<em>conflicts with an existing registration</em> / <em>Access is denied</em>): đổi số <code>8080</code> ở dòng đầu thành <code>8090</code> rồi dán lại, và mở <code>http://localhost:8090/studio-xu-ly-anh-pro.html</code>.</li>
+              <li><strong>Trang trắng hoặc báo 404:</strong> PowerShell chưa đứng đúng thư mục. Gõ <code>dir</code> để kiểm tra phải thấy <code>studio-xu-ly-anh-pro.html</code>; nếu không, đóng cửa sổ và làm lại từ bước 1.</li>
+              <li><strong>Không muốn dùng dòng lệnh:</strong> nếu máy có Visual Studio Code, cài tiện ích <em>Live Server</em>, mở thư mục rồi bấm <em>Go Live</em> ở góc dưới (địa chỉ thường là <code>http://127.0.0.1:5500</code>).</li>
+            </ul>
+          </div>
+
           <!-- FAQ Accordion -->
           <div class="faq-list">
             <div class="faq-item open" data-keywords="sao chep dan vao word clipboard file:/// localhost">
@@ -451,7 +456,7 @@
                 <svg class="faq-chevron svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><polyline points="6 9 12 15 18 9"/></svg>
               </button>
               <div class="faq-a">
-                Trình duyệt chỉ cấp quyền ghi ảnh vào Clipboard (<code>navigator.clipboard.write</code>) trong ngữ cảnh bảo mật <code>https://</code> hoặc <code>http://localhost</code>. Khi mở trực tiếp bằng đường dẫn <code>file:///</code>, hãy dùng nút <strong>Tải PNG nền trong</strong> rồi chèn vào Word, hoặc chạy lệnh <code>python -m http.server 8080</code> ở hộp bên trên để mở qua localhost.
+                Trình duyệt chỉ cấp quyền ghi ảnh vào Clipboard (<code>navigator.clipboard.write</code>) trong ngữ cảnh bảo mật <code>https://</code> hoặc <code>http://localhost</code>. Khi mở trực tiếp bằng đường dẫn <code>file:///</code>, hãy dùng nút <strong>Tải PNG nền trong</strong> rồi chèn vào Word, hoặc chạy Localhost theo hướng dẫn ở trên (máy không có Python dùng đoạn lệnh PowerShell có sẵn trên Windows).
               </div>
             </div>
 
@@ -500,12 +505,43 @@
     </div>
   </main>
 
+  <!-- MODAL: MỜI CÀ PHÊ (VietQR MB Bank, cùng thông tin với trang chủ) -->
+  <div id="coffeeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
+    <div class="modal-box coffee-box">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="coffeeTitle" style="margin:0; font-size:15px;">☕ Mời MạnhNT một ly cà phê</h3>
+        <button id="coffeeCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
+      </div>
+      <p class="coffee-intro mb-3"><strong>Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày. <strong class="coffee-thanks">Cảm ơn bạn rất nhiều! ☕</strong></p>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button class="btn btn-sm coffee-cup" data-cups="1">1 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="2">2 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="3">3 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="5">5 ly</button>
+        <label class="coffee-custom">Khác <input id="coffeeCustom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)" /> ly</label>
+      </div>
+      <div class="coffee-qr"><img id="coffeeQr" width="220" height="220" alt="Mã VietQR MB Bank 0973032890" /></div>
+      <div class="sub-panel text-sm">
+        <div class="coffee-row"><span class="text-muted">Số tiền</span><strong id="coffeeAmount" class="tabular">30.000 VNĐ</strong></div>
+        <div class="coffee-row"><span class="text-muted">Ngân hàng</span><span>MB Bank (Quân Đội)</span></div>
+        <div class="coffee-row"><span class="text-muted">Chủ tài khoản</span><span>NGUYEN TIEN MANH</span></div>
+        <div class="coffee-row"><span class="text-muted">Số tài khoản</span><button id="coffeeCopyAcc" class="btn btn-sm btn-ghost tabular" title="Sao chép số tài khoản">0973032890 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        <div class="coffee-row"><span class="text-muted">Nội dung</span><button id="coffeeCopyNote" class="btn btn-sm btn-ghost" title="Sao chép nội dung chuyển khoản"><span id="coffeeNote">Moi ManhNT 1 ly ca phe</span> <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      </div>
+      <button id="coffeeDoneBtn" class="btn btn-primary w-full mt-3">Hoàn tất &amp; Đóng</button>
+    </div>
+  </div>
+
   <footer>
     Hướng dẫn sử dụng <strong>Studio Xử Lý Ảnh Toàn Diện — Pro</strong> • 100% Offline •
     <a href="studio-xu-ly-anh-pro.html">Mở Công cụ xử lý ảnh</a> •
     <a href="index.html">Trang chủ MạnhNT</a>
   </footer>
 
+  <a id="btn-coffee" href="index.html" class="coffee-fab" title="Hướng dẫn giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+    <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
+    <span class="coffee-fab-text">Mời cà phê</span>
+  </a>
   <div id="toastWrap"></div>
 
 </body>

@@ -73,10 +73,6 @@
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
           Hướng dẫn
         </a>
-        <a id="btn-coffee" href="index.html#moi-ca-phe" class="btn btn-pill btn-sm btn-coffee" title="Ủng hộ MạnhNT một ly cà phê">
-          <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg>
-          Mời cà phê
-        </a>
       </div>
     </header>
   </div>
@@ -797,6 +793,33 @@
     </div>
   </div>
 
+  <!-- MODAL: MỜI CÀ PHÊ (VietQR MB Bank, cùng thông tin với trang chủ) -->
+  <div id="coffeeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
+    <div class="modal-box coffee-box">
+      <div class="flex items-center justify-between mb-3">
+        <h3 id="coffeeTitle" style="margin:0; font-size:15px;">☕ Mời MạnhNT một ly cà phê</h3>
+        <button id="coffeeCloseBtn" class="btn btn-sm btn-ghost">Đóng</button>
+      </div>
+      <p class="coffee-intro mb-3"><strong>Studio miễn phí, ảnh của bạn không rời khỏi máy.</strong> Mỗi ly cà phê là thêm động lực để mình làm thêm tính năng mới, giúp bạn xử lý giấy tờ, ảnh hồ sơ nhanh hơn mỗi ngày. <strong class="coffee-thanks">Cảm ơn bạn rất nhiều! ☕</strong></p>
+      <div class="flex flex-wrap items-center gap-2 mb-3">
+        <button class="btn btn-sm coffee-cup" data-cups="1">1 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="2">2 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="3">3 ly</button>
+        <button class="btn btn-sm coffee-cup" data-cups="5">5 ly</button>
+        <label class="coffee-custom">Khác <input id="coffeeCustom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)" /> ly</label>
+      </div>
+      <div class="coffee-qr"><img id="coffeeQr" width="220" height="220" alt="Mã VietQR MB Bank 0973032890" /></div>
+      <div class="sub-panel text-sm">
+        <div class="coffee-row"><span class="text-muted">Số tiền</span><strong id="coffeeAmount" class="tabular">30.000 VNĐ</strong></div>
+        <div class="coffee-row"><span class="text-muted">Ngân hàng</span><span>MB Bank (Quân Đội)</span></div>
+        <div class="coffee-row"><span class="text-muted">Chủ tài khoản</span><span>NGUYEN TIEN MANH</span></div>
+        <div class="coffee-row"><span class="text-muted">Số tài khoản</span><button id="coffeeCopyAcc" class="btn btn-sm btn-ghost tabular" title="Sao chép số tài khoản">0973032890 <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+        <div class="coffee-row"><span class="text-muted">Nội dung</span><button id="coffeeCopyNote" class="btn btn-sm btn-ghost" title="Sao chép nội dung chuyển khoản"><span id="coffeeNote">Moi ManhNT 1 ly ca phe</span> <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></button></div>
+      </div>
+      <button id="coffeeDoneBtn" class="btn btn-primary w-full mt-3">Hoàn tất &amp; Đóng</button>
+    </div>
+  </div>
+
   <!-- MODAL: SELF-TEST (15 AUTOMATED TESTS) -->
   <div id="selfTestModal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -818,6 +841,12 @@
     <a href="huong-dan-su-dung.html" target="_blank" rel="noopener">Xem Hướng dẫn sử dụng chi tiết</a> •
     <a href="index.html">Trang chủ MạnhNT</a>
   </footer>
+
+  <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì mở phần mời cà phê ở trang chủ) -->
+  <a id="btn-coffee" href="index.html" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+    <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
+    <span class="coffee-fab-text">Mời cà phê</span>
+  </a>
 
   <div id="toastWrap"></div>
 
