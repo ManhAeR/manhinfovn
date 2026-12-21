@@ -178,7 +178,7 @@
       flex-direction: column;
       align-items: center;
       justify-content: space-between;
-      padding: 96px 20px 36px;
+      padding: 96px 20px 84px; /* đáy chừa chỗ cho footer cố định */
       position: relative;
       overflow-x: hidden;
       transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
@@ -932,19 +932,34 @@
     /* ==========================================================================
        8. FOOTER & FLOATING GLASS TOAST
        ========================================================================== */
-    .footer {
-      margin-top: 36px;
-      text-align: center;
+    /* Footer: khung kính bo tròn như thanh điều hướng, cố định ở đáy màn hình, rộng bằng .main-shell */
+    .footer-fixed {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 40px);
+      max-width: 1100px;
+      z-index: 50;
       display: flex;
-      flex-direction: column;
-      gap: 4px;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .pill-footer {
+      pointer-events: auto;
+      width: 100%;
+      border-radius: 9999px;
+      padding: 10px 18px;
+      background: var(--glass-bg-strong);
+      text-align: center;
       font-size: 0.82rem;
       color: var(--text-muted);
     }
 
     .toast {
       position: fixed;
-      bottom: 24px;
+      bottom: 70px; /* nằm trên footer cố định, cách 12px */
       right: 24px;
       transform: translateY(20px) scale(0.95);
       background: var(--toast-bg);
@@ -992,10 +1007,7 @@
 
     @media (max-width: 680px) {
       body {
-        padding: 86px 14px 28px;
-      }
-      .navbar-fixed {
-        width: calc(100% - 28px);
+        padding: 86px 14px 82px;
       }
       .brand-domain, .clock-loc {
         display: none;
@@ -1014,6 +1026,15 @@
         left: 16px;
         right: 16px;
         justify-content: center;
+      }
+      .navbar-fixed,
+      .footer-fixed {
+        width: calc(100% - 28px);
+      }
+      .pill-footer {
+        padding: 9px 12px;
+        font-size: 0.7rem;
+        letter-spacing: -0.01em;
       }
     }
 
@@ -1179,15 +1200,15 @@
         <form id="msgForm" class="msg-form" novalidate>
           <div class="msg-field">
             <label for="msgName">Họ tên:</label>
-            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn." />
+            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn..." />
           </div>
           <div class="msg-field">
-            <label for="msgContact">Email hoặc số điện thoại:</label>
-            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập Email hoặc Số điện thoại của bạn." />
+            <label for="msgContact">Email hoặc Số điện thoại:</label>
+            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập Email hoặc Số điện thoại của bạn..." />
           </div>
           <div class="msg-field">
             <label for="msgText">Nội dung tin nhắn:</label>
-            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung bạn muốn nhắn."></textarea>
+            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung bạn muốn nhắn..."></textarea>
           </div>
           <!-- ô bẫy chống spam: người thật không thấy, máy tự điền thì Worker bỏ qua -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
@@ -1208,8 +1229,8 @@
   </main>
 
   <!-- Chân trang tối giản -->
-  <footer class="footer reveal" style="--delay: 0.48s;">
-    <div>&copy; 2026 MạnhNT &bull; manh.info.vn. Mọi quyền được bảo lưu.</div>
+  <footer class="footer-fixed">
+    <div class="pill-footer glass-surface reveal" style="--delay: 0.48s;">&copy; 2026 MạnhNT &bull; manh.info.vn. Mọi quyền được bảo lưu.</div>
   </footer>
 
   <!-- Thông báo Toast kính nổi -->
