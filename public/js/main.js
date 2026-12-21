@@ -2266,7 +2266,10 @@
         $('#selfTestSummary').innerHTML = `Kết quả: <strong style="color:${pass === tests.length ? 'var(--success)' : 'var(--danger)'}">${pass}/${tests.length} PASS</strong> · Tổng thời gian: <strong>${(performance.now() - t0All).toFixed(0)} ms</strong>`;
       }
 
-      $('#openSelfTestBtn').addEventListener('click', () => { $('#selfTestModal').classList.remove('hidden'); runAllSelfTests(); });
+      // no button for visitors any more: developers open studio-xu-ly-anh-pro.html#selftest
+      const openSelfTest = () => { if (location.hash === '#selftest') { $('#selfTestModal').classList.remove('hidden'); runAllSelfTests(); } };
+      window.addEventListener('hashchange', openSelfTest);
+      openSelfTest();
       $('#runSelfTestBtn').addEventListener('click', runAllSelfTests);
       $('#selfTestCloseBtn').addEventListener('click', () => $('#selfTestModal').classList.add('hidden'));
       $('#loadDemoAllBtn').addEventListener('click', async () => {
