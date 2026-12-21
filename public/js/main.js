@@ -1,6 +1,6 @@
 /* JS dùng chung cho cả 3 trang.
    Nạp trong <head> (không defer): cấu hình Tailwind + theme của trang chủ phải chạy trước khi trang được vẽ.
-   Phần còn lại chạy khi DOM sẵn sàng, theo <html data-page="home|studio|guide">. */
+   Phần còn lại chạy khi DOM sẵn sàng, theo <html data-page="home|studio|guide"> (trang tools/ho-tro-tai dùng data-page="home" + data-tool). */
 (function () {
   const page = document.documentElement.dataset.page;
 
@@ -88,10 +88,41 @@
   window.addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) applySiteTheme(e.newValue); });
 
   document.addEventListener('DOMContentLoaded', function () {
-    if (page === 'home') initHome();
+    if (page === 'home') (document.documentElement.dataset.tool === 'ho-tro-tai' ? initVideoTool : initHome)();
     else if (page === 'studio') initStudio();
     else if (page === 'guide') initGuide();
   });
+
+  /* ======================================================================
+     TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (giao diện trang chủ, data-tool="ho-tro-tai")
+     ====================================================================== */
+  // same link patterns as the Windows app (YTB-TT-Download/app.py: YT_RE, TT_RE, FB_RE)
+  const VIDEO_PLATFORMS = [
+    { name: 'YouTube', re: /^https?:\/\/([a-z0-9-]+\.)*(youtube\.com|youtu\.be)\/\S+/i, note: 'chọn chất lượng từ 360p đến 4K hoặc lấy riêng MP3.' },
+    { name: 'TikTok', re: /^https?:\/\/([a-z0-9-]+\.)*tiktok\.com\/\S+/i, note: 'tải bản không logo.' },
+    { name: 'Facebook', re: /^https?:\/\/([a-z0-9-]+\.)*(facebook\.com|fb\.watch|fb\.com)\/\S+/i, note: 'tải bản SD/HD; video riêng tư dùng nút "Tải video FB riêng tư".' },
+  ];
+  function videoPlatformOf(text) {
+    const url = (String(text).match(/https?:\/\/\S+/i) || [''])[0]; // shared text often wraps the link in other words
+    return VIDEO_PLATFORMS.find(p => p.re.test(url)) || null;
+  }
+
+  function initVideoTool() {
+    lucide.createIcons();
+    document.getElementById('theme-toggle').addEventListener('click', () => {
+      setSiteTheme(document.documentElement.classList.contains('dark') ? 'light' : 'dark');
+    });
+    const input = document.getElementById('vd-url');
+    const out = document.getElementById('vd-result');
+    document.getElementById('vd-check').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const p = videoPlatformOf(input.value.trim());
+      out.className = 'mt-3 text-sm ' + (p ? 'text-emerald-700 dark:text-emerald-300' : 'text-rose-600 dark:text-rose-300');
+      out.textContent = !input.value.trim() ? 'Bạn dán link video vào ô trên nhé.'
+        : p ? `Link ${p.name} hợp lệ. Dán link này vào phần mềm để tải: ${p.note}`
+        : 'Chưa nhận ra link. Phần mềm nhận link YouTube, TikTok và Facebook (bắt đầu bằng https://).';
+    });
+  }
 
   /* ======================================================================
      TRANG CHỦ — index.html
@@ -293,16 +324,16 @@
         tags: ['HTML / Tailwind CSS', 'JavaScript', 'Lưu dữ liệu trên máy', 'Giao diện văn phòng']
       },
       videodl: {
-        badge: 'Video Tool • YouTube, Facebook, TikTok',
-        title: 'Website tải video YouTube, Facebook, TikTok',
-        desc: 'Trang web để tải video về máy từ YouTube, Facebook và TikTok: dán link, chọn bản muốn tải rồi lưu lại. Dùng được trên điện thoại lẫn máy tính, không phải cài phần mềm hay tiện ích trình duyệt.',
+        badge: 'Phần mềm Windows • YouTube, Facebook, TikTok',
+        title: 'Phần mềm tải video YouTube, Facebook, TikTok',
+        desc: 'Phần mềm nhỏ cho Windows 10/11: dán link, chọn chất lượng rồi tải. Máy chủ Flask chỉ chạy trên máy bạn, giao diện mở trong trình duyệt, video tải thẳng từ nền tảng về máy. Trang giới thiệu và hướng dẫn: manh.info.vn/tools/ho-tro-tai/.',
         features: [
-          'Dán link video YouTube, Facebook hoặc TikTok vào một ô duy nhất.',
-          'Chọn chất lượng video (MP4) hoặc chỉ lấy phần âm thanh (MP3) trước khi tải.',
-          'Giao diện gọn, dùng tốt trên điện thoại.',
-          'Chỉ nên tải video của chính bạn hoặc video người đăng cho phép tải lại.'
+          'YouTube đến 4K, thấy trước dung lượng; lấy riêng âm thanh MP3.',
+          'TikTok luôn tải bản không logo; Facebook bản SD/HD, cả video riêng tư bạn xem được (dán mã nguồn trang, xử lý ngay trên máy).',
+          'Tự chuyển sang H.264 khi máy không mở được bản 2K/4K hoặc TikTok 1080p.',
+          'Lần chạy đầu tự tải Python, yt-dlp, ffmpeg; gỡ cài đặt ngay từ biểu tượng ở khay hệ thống.'
         ],
-        tags: ['Web App', 'YouTube', 'Facebook', 'TikTok']
+        tags: ['Python', 'yt-dlp', 'ffmpeg', 'C# launcher']
       },
       portfolio: {
         badge: 'Website cá nhân • manh.info.vn',

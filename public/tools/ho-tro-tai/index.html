@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth" data-page="home" data-tool="ho-tro-tai">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hỗ trợ tải video YouTube, Facebook, TikTok — MạnhNT</title>
+  <meta name="description" content="Phần mềm Windows tải video YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư). Chạy ngay trên máy của bạn." />
+  <link rel="canonical" href="https://manh.info.vn/tools/ho-tro-tai/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/tools/ho-tro-tai/" />
+  <meta property="og:title" content="Hỗ trợ tải video YouTube, Facebook, TikTok — MạnhNT" />
+  <meta property="og:description" content="YouTube đến 4K, TikTok không logo, Facebook SD/HD. Phần mềm chạy trên máy Windows của bạn." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <!-- dùng chung cấu hình Tailwind, theme và giao diện với trang chủ -->
+  <script src="../../js/main.js"></script>
+  <link rel="stylesheet" href="../../css/style.css" />
+</head>
+<body id="top" class="bg-slate-50 text-slate-800 dark:bg-[#060913] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500 selection:text-white">
+
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute inset-0 bg-dot-pattern"></div>
+    <div class="absolute -top-36 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-1);"></div>
+    <div class="absolute top-1/3 -right-28 w-[460px] h-[460px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-2); animation-delay: 4s;"></div>
+  </div>
+
+  <!-- THANH TRÊN -->
+  <header class="fixed top-4 inset-x-0 z-40 px-4">
+    <nav aria-label="Điều hướng chính" class="liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2">
+      <a href="../../" class="flex items-center gap-2.5 shrink-0">
+        <div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md">M</div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span></span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">manh.info.vn</span>
+        </div>
+      </a>
+      <div class="flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="../../" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12"><i data-lucide="house" class="w-3.5 h-3.5 opacity-80"></i><span class="hidden sm:inline">Trang chủ</span></a>
+        <a href="../studio-xu-ly-anh-pro/" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12"><i data-lucide="image" class="w-3.5 h-3.5 opacity-80"></i><span class="hidden sm:inline">Studio ảnh</span></a>
+        <a href="../../#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90 dark:hover:bg-white/12"><i data-lucide="mail" class="w-3.5 h-3.5 opacity-80"></i><span class="hidden sm:inline">Liên hệ</span></a>
+      </div>
+      <button id="theme-toggle" type="button" aria-label="Chuyển đổi giao diện Sáng / Tối" class="w-9 h-9 shrink-0 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all">
+        <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+        <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+      </button>
+    </nav>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-10 space-y-16">
+
+    <!-- GIỚI THIỆU + Ô KIỂM TRA LINK -->
+    <section class="bento-card rounded-3xl p-6 sm:p-10">
+      <div class="relative z-10 max-w-3xl">
+        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+          <i data-lucide="monitor-down" class="w-3.5 h-3.5"></i> Phần mềm cho Windows 10/11
+        </span>
+        <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          Tải video YouTube, Facebook, TikTok về máy
+        </h1>
+        <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+          YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư mà bạn xem được).
+          Phần mềm chạy ngay trên máy bạn: video tải thẳng từ nền tảng về máy, không qua máy chủ nào khác.
+        </p>
+
+        <form id="vd-check" class="mt-6 flex flex-col sm:flex-row gap-2" novalidate>
+          <label for="vd-url" class="sr-only">Link video</label>
+          <input id="vd-url" type="url" inputmode="url" autocomplete="off" placeholder="Dán link video YouTube, Facebook hoặc TikTok"
+            class="flex-1 px-4 py-3 rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200 dark:border-white/10 focus:outline-none focus:ring-2 focus:ring-rose-500/40 text-sm" />
+          <button type="submit" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-rose-600 dark:hover:bg-rose-400 font-semibold text-sm transition-all">
+            <i data-lucide="search" class="w-4 h-4"></i> Kiểm tra link
+          </button>
+        </form>
+        <div id="vd-result" class="mt-3 text-sm" role="status" aria-live="polite"></div>
+
+        <div class="mt-6 flex flex-wrap gap-2">
+          <a href="#tai-phan-mem" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-all hover:-translate-y-0.5">
+            <i data-lucide="download" class="w-4 h-4"></i> Tải phần mềm
+          </a>
+          <a href="#cach-dung" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+            <i data-lucide="list-checks" class="w-4 h-4"></i> Cách dùng
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- TỪNG NỀN TẢNG -->
+    <section aria-labelledby="nen-tang" class="space-y-6">
+      <h2 id="nen-tang" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Tải được gì</h2>
+      <div class="grid md:grid-cols-3 gap-4">
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 rounded-2xl bg-red-500/10 text-red-600 dark:text-red-400 flex items-center justify-center"><i data-lucide="circle-play" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">YouTube</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Chọn chất lượng từ 360p đến 4K, thấy trước dung lượng tệp.</li>
+              <li>Lấy riêng âm thanh thành MP3.</li>
+              <li>Máy không mở được bản 2K/4K thì chọn dòng "chuyển sang H.264".</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 rounded-2xl bg-slate-900/10 dark:bg-white/10 text-slate-900 dark:text-white flex items-center justify-center"><i data-lucide="music-2" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">TikTok</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Luôn tải bản không logo.</li>
+              <li>Nhận cả link rút gọn kiểu vt.tiktok.com.</li>
+              <li>Bản 1080p không mở được thì chọn dòng "chuyển sang H.264".</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 rounded-2xl bg-blue-500/10 text-blue-600 dark:text-blue-400 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Facebook</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Video và reel công khai: bản SD hoặc HD.</li>
+              <li>Video riêng tư bạn xem được: dùng nút "Tải video FB riêng tư" (dán mã nguồn trang).</li>
+              <li>Mã nguồn trang chỉ được xử lý trên máy, không lưu, không gửi đi.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- CÁCH DÙNG -->
+    <section id="cach-dung" aria-labelledby="cach-dung-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+      <div class="relative z-10">
+        <h2 id="cach-dung-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Cách dùng</h2>
+        <ol class="mt-4 grid sm:grid-cols-2 gap-3 text-sm text-slate-600 dark:text-slate-300">
+          <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Mở video trên YouTube, TikTok hoặc Facebook, bấm <b>Chia sẻ → Sao chép liên kết</b>.</li>
+          <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Trong phần mềm, bấm <b>Dán</b> (hoặc Ctrl + V vào ô link) rồi bấm <b>Lấy video</b>.</li>
+          <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Chọn chất lượng và bấm <b>Tải xuống</b>. Dung lượng hiện cạnh nút, tiến trình hiện bên dưới.</li>
+          <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Chọn nơi lưu, hoặc để phần mềm tự lưu vào thư mục <b>Video-Download</b> trên Desktop. Tải xong, thư mục tự mở.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- TẢI PHẦN MỀM -->
+    <section id="tai-phan-mem" aria-labelledby="tai-h" class="grid lg:grid-cols-12 gap-4 scroll-mt-28">
+      <div class="bento-card rounded-3xl p-6 sm:p-8 lg:col-span-7">
+        <div class="relative z-10">
+          <h2 id="tai-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Cài đặt</h2>
+          <ol class="mt-4 space-y-2 text-sm text-slate-600 dark:text-slate-300 list-decimal list-inside">
+            <li>Tải file ZIP, giải nén ra một thư mục (đừng chạy thẳng trong file ZIP).</li>
+            <li>Bấm đúp <b>Video-Downloader.exe</b>. Lần đầu, phần mềm hỏi để tự tải Python, yt-dlp và ffmpeg (khoảng 80 MB).</li>
+            <li>Phần mềm mở giao diện trong trình duyệt và chạy ẩn dưới khay hệ thống.</li>
+            <li>Gỡ cài đặt: chuột phải biểu tượng ở khay hệ thống → <b>Gỡ cài đặt...</b></li>
+          </ol>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Cần Windows 10/11 64-bit và có Internet. Báo lỗi: chuột phải biểu tượng ở khay → <b>Xem nhật ký</b>, chụp màn hình lỗi và gửi kèm link video.</p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a href="../../#lien-he" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-sm transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i> Liên hệ nhận bản cài
+            </a>
+            <a href="https://github.com/ManhAeR/cac-du-an-cua-toi/tree/main/YTB-TT-Download" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="code-xml" class="w-4 h-4"></i> Mã nguồn trên GitHub
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-6 sm:p-8 lg:col-span-5">
+        <div class="relative z-10">
+          <h2 class="font-display text-xl font-bold text-slate-900 dark:text-white">Vì sao là phần mềm, không phải trang web?</h2>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            YouTube, TikTok và Facebook chặn trình duyệt tải video trực tiếp từ trang khác, và thường chặn cả máy chủ đám mây.
+            Phần mềm dùng mạng nhà bạn và các công cụ mã nguồn mở yt-dlp, ffmpeg nên tải được bản chất lượng cao, ghép hình với tiếng và đổi định dạng ngay trên máy.
+          </p>
+          <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+            <b class="text-slate-900 dark:text-white">Tôn trọng quyền tác giả:</b> chỉ tải video của bạn hoặc video người đăng cho phép tải lại.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CHÂN TRANG -->
+    <footer class="bento-card rounded-3xl p-6 sm:p-8">
+      <div class="relative z-10 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+        <p>© 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong> (manh.info.vn). Làm tại Hải Phòng.</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <a href="mailto:contact@manh.info.vn" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all"><i data-lucide="mail" class="w-3.5 h-3.5"></i> contact@manh.info.vn</a>
+          <a href="#top" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">Lên đầu trang <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i></a>
+        </div>
+      </div>
+    </footer>
+  </main>
+</body>
+</html>
