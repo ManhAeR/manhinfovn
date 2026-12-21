@@ -1,11 +1,11 @@
-// Tests for the pure helpers of the video page (public/js/main.js, region "video-helpers"). Run: node --test tests/
+// Tests for the pure helpers of the video page (public/js/ho-tro-tai.js, region "video-helpers"). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../public/js/main.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../public/js/ho-tro-tai.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region video-helpers[\s\S]*?\/\/ #endregion video-helpers/);
-assert.ok(region, 'video-helpers region not found in main.js');
+assert.ok(region, 'video-helpers region not found in ho-tro-tai.js');
 const { videoLinkIn, pickVideoRelease } = new Function(region[0] + '\nreturn { videoLinkIn, pickVideoRelease };')();
 
 test('finds the platform, also inside shared text', () => {

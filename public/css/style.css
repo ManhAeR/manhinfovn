@@ -229,6 +229,14 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
 :where(html[data-page="home"]) .nav-pill-item:hover {
   transform: translateY(-1px);
 }
+/* menu "Công cụ" trên thanh trên: hiện khi rê chuột, khi focus bằng bàn phím, hoặc khi bấm (.open, màn cảm ứng) */
+:where(html[data-page="home"]) .nav-tools-menu { display: none; }
+:where(html[data-page="home"]) .nav-tools:hover .nav-tools-menu,
+:where(html[data-page="home"]) .nav-tools:focus-within .nav-tools-menu,
+:where(html[data-page="home"]) .nav-tools.open .nav-tools-menu { display: block; }
+:where(html[data-page="home"]) .nav-tools-caret { transition: transform 0.2s ease; }
+:where(html[data-page="home"]) .nav-tools:hover .nav-tools-caret,
+:where(html[data-page="home"]) .nav-tools.open .nav-tools-caret { transform: rotate(180deg); }
 
 /* ======================================================================
    STUDIO XỬ LÝ ẢNH — tools/studio-xu-ly-anh-pro/index.html (data-page="studio")

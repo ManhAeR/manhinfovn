@@ -1,11 +1,11 @@
-// Tests for the pure helpers of PDF Pro (public/js/main.js, region "pdf-helpers"). Run: node --test tests/
+// Tests for the pure helpers of PDF Pro (public/js/pdf-pro.js, region "pdf-helpers"). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const src = readFileSync(new URL('../public/js/main.js', import.meta.url), 'utf8');
+const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
-assert.ok(region, 'pdf-helpers region not found in main.js');
+assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
 const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize } =
   new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize };')();
 
