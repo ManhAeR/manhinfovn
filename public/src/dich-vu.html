@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
-  <script>if (window.top === window) location.replace('../home.html#dich-vu');</script>
+  <script src="../js/to-home.js" data-home="dich-vu"></script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
@@ -178,7 +178,7 @@
                 </div>
                 <button
                   type="button"
-                  onclick="requestResource('Mẫu Excel theo dõi văn bản đến (.xlsx)')"
+                  data-action="resource" data-arg="Mẫu Excel theo dõi văn bản đến (.xlsx)"
                   class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold transition-colors"
                 >
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -203,7 +203,7 @@
                 </div>
                 <button
                   type="button"
-                  onclick="requestResource('Mẫu đánh giá KPI')"
+                  data-action="resource" data-arg="Mẫu đánh giá KPI"
                   class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
                 >
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
@@ -228,7 +228,7 @@
                 </div>
                 <button
                   type="button"
-                  onclick="requestResource('Checklist đưa website lên Cloudflare')"
+                  data-action="resource" data-arg="Checklist đưa website lên Cloudflare"
                   class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold transition-colors"
                 >
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>

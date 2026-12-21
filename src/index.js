@@ -38,17 +38,23 @@ async function handleContactForm(request, env) {
   // only this site's own pages may post here
   const origin = request.headers.get('Origin');
   if (origin && origin !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
+  // a script can skip the Origin header, so cap how often one address may send (CONTACT_LIMIT in wrangler.jsonc)
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (env.CONTACT_LIMIT && !(await env.CONTACT_LIMIT.limit({ key: ip })).success) {
+    return json(429, { error: 'Bạn gửi hơi nhanh, đợi 1 phút rồi thử lại nhé.' });
+  }
 
   let body;
   try { body = await request.json(); } catch { return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' }); }
   if (!body || typeof body !== 'object') return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' });
   if (body.website) return json(200, { success: true }); // hidden honeypot field was filled: a bot, drop it quietly
 
-  const str = (v) => (typeof v === 'string' ? v.trim() : '');
-  const name = str(body.name).slice(0, 100);
-  const contact = str(body.contact || body.email).slice(0, 150);
-  const topic = str(body.topic || body.subject).slice(0, 120) || 'Không chọn chủ đề';
-  const message = str(body.message).slice(0, 3500); // Telegram caps one message at 4096 chars
+  // cut by characters, not UTF-16 units, so an emoji at the cut is never split in half
+  const str = (v, max) => (typeof v === 'string' ? Array.from(v.trim()).slice(0, max).join('') : '');
+  const name = str(body.name, 100);
+  const contact = str(body.contact || body.email, 150);
+  const topic = str(body.topic || body.subject, 120) || 'Không chọn chủ đề';
+  const message = str(body.message, 3500); // Telegram caps one message at 4096 chars
   if (!name || !contact || !message) return json(400, { error: 'Vui lòng điền đầy đủ thông tin.' });
 
   // tolerate the usual paste mistakes: spaces/newlines around the value, or a leading "bot"
@@ -59,18 +65,16 @@ async function handleContactForm(request, env) {
     return json(500, { error: 'Form liên hệ chưa được cấu hình xong. Bạn vui lòng gửi email tới contact@manh.info.vn.' });
   }
 
-  const text = `<b>📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN</b>\n\n` +
-               `<b>👤 Họ tên:</b> ${escapeHtml(name)}\n` +
-               `<b>📞 Liên hệ:</b> ${escapeHtml(contact)}\n` +
-               `<b>📌 Chủ đề:</b> ${escapeHtml(topic)}\n` +
-               `<b>💬 Nội dung:</b>\n${escapeHtml(message)}`;
+  // plain text, no parse_mode: what the visitor typed is sent as is and never grows past the cut above
+  const text = `📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN\n\n👤 Họ tên: ${name}\n📞 Liên hệ: ${contact}\n📌 Chủ đề: ${topic}\n💬 Nội dung:\n${message}`;
 
   let result;
   try {
     const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text, parse_mode: 'HTML' }),
+      body: JSON.stringify({ chat_id: chatId, text }),
+      signal: AbortSignal.timeout(8000), // Telegram hanging: answer the visitor instead of spinning until the Worker times out
     });
     result = await res.json();
   } catch (err) {
@@ -84,7 +88,3 @@ async function handleContactForm(request, env) {
   return json(200, { success: true });
 }
 
-// Telegram HTML mode: escape <, >, & typed by the visitor
-function escapeHtml(str) {
-  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-}

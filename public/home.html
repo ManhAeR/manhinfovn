@@ -30,7 +30,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="js/main.js"></script>
@@ -213,7 +213,7 @@
   ===================================================================== -->
   <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
     <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
-      <button type="button" onclick="openCoffeeModal()" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
+      <button type="button" data-action="coffee" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
         <i data-lucide="coffee" class="w-4 h-4"></i><span>Mời cà phê</span>
       </button>
       <p class="truncate flex-1 min-w-0">
@@ -224,8 +224,8 @@
           <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
         </a>
         <a href="https://manh.info.vn/home" target="_blank" rel="noopener noreferrer" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
-        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" onclick="event.preventDefault(); showToast('Đang cập nhật liên kết GitHub cá nhân của MạnhNT', 'info');" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
-        <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" onclick="shareCurrentPage()" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
+        <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" data-action="share" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
         <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
           <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Lên đầu trang</span>
         </a>
@@ -246,7 +246,7 @@
     <div class="no-scrollbar relative w-full max-w-[69rem] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 lg:p-10 text-center">
       <button
         type="button"
-        onclick="closeModal('coffee-modal')"
+        data-action="close" data-arg="coffee-modal"
         aria-label="Đóng cửa sổ mời cà phê"
         class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
       >
@@ -276,15 +276,14 @@
 
       <!-- Chọn nhanh số ly ngay trong cửa sổ -->
       <div class="mt-4 flex flex-wrap items-center justify-center md:justify-start gap-2" role="group" aria-label="Chọn số ly cà phê">
-        <button type="button" data-cups="1" aria-pressed="true" onclick="selectCoffeeCups(1); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
-        <button type="button" data-cups="2" aria-pressed="false" onclick="selectCoffeeCups(2); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
-        <button type="button" data-cups="3" aria-pressed="false" onclick="selectCoffeeCups(3); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
-        <button type="button" data-cups="5" aria-pressed="false" onclick="selectCoffeeCups(5); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
         <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
           Khác
           <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
-            oninput="if (this.value !== '') { selectCoffeeCups(this.value); openCoffeeModal(); }"
-            onchange="if (this.value !== '') this.value = selectedCoffeeCups();"
+            data-coffee-custom
             class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
           ly
         </label>
@@ -297,7 +296,7 @@
           src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
           alt="Mã VietQR MB Bank - 0973032890"
           class="w-full h-full object-contain rounded-2xl"
-          onerror="this.onerror=null; this.src='https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890';"
+          data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
         />
       </div>
 
@@ -321,7 +320,7 @@
           <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
           <button
             type="button"
-            onclick="copyToClipboard('0973032890', 'Đã sao chép số tài khoản MB Bank: 0973032890!')"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
             class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
             <span>0973032890</span>
@@ -336,7 +335,7 @@
             </span>
             <button
               type="button"
-              onclick="copyToClipboard(document.getElementById('qr-note-text').textContent.trim(), 'Đã sao chép lời nhắn!')"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
               class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
             >
               Copy
@@ -347,7 +346,7 @@
 
       <button
         type="button"
-        onclick="closeModal('coffee-modal'); showToast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️');"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
         class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
       >
         Hoàn tất & Đóng

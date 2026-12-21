@@ -88,19 +88,24 @@
      MỜI CÀ PHÊ — popup VietQR dùng chung cho Studio và Hướng dẫn
      (cùng tài khoản và giá với trang chủ; link home trên nút chỉ là dự phòng khi không có JS)
      ====================================================================== */
+  // Mời cà phê: giá, tài khoản và nội dung chuyển khoản ở một chỗ cho mọi trang (home.js, Studio, Hướng dẫn)
+  const COFFEE_PRICE = 30000;
+  const coffeeQr = (cups) => {
+    const amount = cups * COFFEE_PRICE;
+    const note = `Moi ManhNT ${cups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
+    return { amount, note, src: `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent('NGUYEN TIEN MANH')}` };
+  };
   function initCoffee(toast) {
     if (!document.getElementById('coffeeModal')) return;
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => Array.from(document.querySelectorAll(s));
-    const COFFEE_PRICE = 30000;
     let coffeeCups = 1;
     const setCoffee = (n) => {
       coffeeCups = Math.max(1, Math.min(100, parseInt(n, 10) || 1));
-      const amount = coffeeCups * COFFEE_PRICE;
-      const note = `Moi ManhNT ${coffeeCups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
+      const { amount, note, src } = coffeeQr(coffeeCups);
       $('#coffeeAmount').textContent = `${amount.toLocaleString('vi-VN')} VNĐ`;
       $('#coffeeNote').textContent = note;
-      $('#coffeeQr').src = `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent('NGUYEN TIEN MANH')}`;
+      $('#coffeeQr').src = src;
       $$('.coffee-cup').forEach(b => b.classList.toggle('btn-primary', +b.dataset.cups === coffeeCups));
     };
     const closeCoffee = () => $('#coffeeModal').classList.add('hidden');
@@ -125,5 +130,5 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, initCoffee };
+  window.MNT = { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, initCoffee, coffeeQr };
 })();

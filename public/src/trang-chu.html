@@ -8,7 +8,7 @@
   <meta name="robots" content="noindex, indexifembedded" />
   <link rel="canonical" href="https://manh.info.vn/home" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
-  <script>if (window.top === window) location.replace('../home.html' + location.hash);</script>
+  <script src="../js/to-home.js" data-home=""></script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -19,7 +19,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
@@ -117,7 +117,7 @@
 
             <button
               type="button"
-              onclick="copyToClipboard('contact@manh.info.vn', 'Đã sao chép email: contact@manh.info.vn')"
+              data-action="copy" data-arg="contact@manh.info.vn" data-toast="Đã sao chép email: contact@manh.info.vn"
               class="inline-flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-100/90 hover:bg-slate-200/80 dark:bg-white/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 border border-slate-200/80 dark:border-white/10 font-medium text-sm transition-all"
             >
               <i data-lucide="copy" class="w-4 h-4 text-indigo-500"></i>
@@ -165,7 +165,7 @@
               <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Email công việc:</p>
               <button
                 type="button"
-                onclick="copyToClipboard('contact@manh.info.vn', 'Đã sao chép địa chỉ email vào bộ nhớ tạm!')"
+                data-action="copy" data-arg="contact@manh.info.vn" data-toast="Đã sao chép địa chỉ email vào bộ nhớ tạm!"
                 class="w-full group flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-2xl bg-slate-100/90 dark:bg-slate-950/60 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 border border-slate-200/80 dark:border-white/10 transition-all text-left"
               >
                 <div class="flex items-center gap-2.5 min-w-0">

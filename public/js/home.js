@@ -1,7 +1,7 @@
 /* JS riêng của trang chủ home.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText } = window.MNT;
+  const { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, coffeeQr } = window.MNT;
 
   /* ======================================================================
      TRANG CHỦ — home.html (địa chỉ /home; "/" là trang tạm index.html)
@@ -261,7 +261,7 @@
     };
 
     function openProjectModal(projectKey, fromAddress) {
-      const project = PROJECTS_DATA[projectKey];
+      const project = Object.hasOwn(PROJECTS_DATA, projectKey) && PROJECTS_DATA[projectKey]; // own keys only: "#constructor" is not a project
       if (!project) return;
       if (!fromAddress) routeWindow(projectKey);
 
@@ -288,7 +288,6 @@
     /* ---------------------------------------------------------------------
        6. LOGIC MỤC MỜI CÀ PHÊ & TẠO MÃ VIETQR ĐỘNG (MB BANK - 0973032890)
     --------------------------------------------------------------------- */
-    const PRICE_PER_CUP = 30000;
     let selectedCups = 1;
 
     function updateCoffeeUI(cups) {
@@ -306,20 +305,14 @@
     }
 
     function openCoffeeModal() {
-      const totalAmount = selectedCups * PRICE_PER_CUP;
-      const finalNote = `Moi ManhNT ${selectedCups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
+      const { amount: totalAmount, note: finalNote, src } = coffeeQr(selectedCups);
 
       document.getElementById('qr-amount-display').textContent = `${totalAmount.toLocaleString('vi-VN')} VNĐ`;
       document.getElementById('qr-cups-display').textContent = `(Tương đương ${selectedCups} ly cà phê gửi MạnhNT)`;
       document.getElementById('qr-note-text').textContent = finalNote;
 
-      // Cập nhật đường dẫn ảnh VietQR động phóng to cho ngân hàng MB Bank - STK 0973032890
       const qrImg = document.getElementById('vietqr-image');
-      if (qrImg) {
-        const encodedNote = encodeURIComponent(finalNote);
-        const encodedName = encodeURIComponent('NGUYEN TIEN MANH');
-        qrImg.src = `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${totalAmount}&addInfo=${encodedNote}&accountName=${encodedName}`;
-      }
+      if (qrImg) qrImg.src = src;
 
       placeModal(document.getElementById('coffee-modal'), true);
     }
@@ -343,8 +336,8 @@
     }
     function openWindowFromAddress() {
       const sub = hashText(location.hash); // inside the frame the hash is only the window: #studio
-      if (document.getElementById('project-modal')) { if (PROJECTS_DATA[sub]) openProjectModal(sub, true); else closeModal('project-modal', true); }
-      if (document.getElementById('article-modal')) { if (ARTICLES_DATA[sub]) openArticleModal(sub, true); else closeModal('article-modal', true); }
+      if (document.getElementById('project-modal')) { if (Object.hasOwn(PROJECTS_DATA, sub)) openProjectModal(sub, true); else closeModal('project-modal', true); }
+      if (document.getElementById('article-modal')) { if (Object.hasOwn(ARTICLES_DATA, sub)) openArticleModal(sub, true); else closeModal('article-modal', true); }
       if (!sub) windowPushed = false;
     }
 
@@ -408,7 +401,7 @@
     };
 
     function openArticleModal(articleKey, fromAddress) {
-      const article = ARTICLES_DATA[articleKey];
+      const article = Object.hasOwn(ARTICLES_DATA, articleKey) && ARTICLES_DATA[articleKey];
       if (!article) return;
       if (!fromAddress) routeWindow(articleKey);
 
@@ -585,7 +578,35 @@
     }
 
     // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong home.html và các trang mục
-    Object.assign(window, { closeModal, copyToClipboard, selectedCoffeeCups, filterProjects, handleContactSubmit, openArticleModal, openCoffeeModal, openProjectModal, requestResource, selectCoffeeCups, shareCurrentPage, showToast, toggleFaq });
+    // Nút trong HTML ghi việc cần làm ở data-action (CSP chặn onclick="..." viết thẳng trong HTML)
+    const ACTIONS = {
+      coffee: (cups) => { if (cups) selectCoffeeCups(cups); openCoffeeModal(); },
+      info: (msg) => showToast(msg, 'info'),
+      share: () => shareCurrentPage(),
+      close: (id, el) => { closeModal(id); if (el.dataset.toast) showToast(el.dataset.toast); },
+      copy: (text, el) => copyToClipboard(el.dataset.copyFrom ? document.getElementById(el.dataset.copyFrom).textContent.trim() : text, el.dataset.toast),
+      top: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
+      resource: (name) => requestResource(name),
+      filter: (category, el) => filterProjects(category, el),
+      project: (key) => openProjectModal(key),
+      article: (key) => openArticleModal(key),
+      faq: (_, el) => toggleFaq(el),
+    };
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-action]');
+      if (!el || !Object.hasOwn(ACTIONS, el.dataset.action)) return;
+      if (el.tagName === 'A') e.preventDefault(); // these links are href="#" placeholders: stay on the page
+      ACTIONS[el.dataset.action](el.dataset.arg, el);
+    });
+    // ô "số ly khác" trong hộp mời cà phê
+    document.addEventListener('input', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') { selectCoffeeCups(e.target.value); openCoffeeModal(); } });
+    document.addEventListener('change', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') e.target.value = selectedCoffeeCups(); });
+    // ảnh QR không tải được (mất mạng, VietQR lỗi): đổi sang ảnh dự phòng; lỗi ảnh không nổi bọt nên nghe ở pha capture
+    const useFallback = (img) => { const u = img.dataset?.fallback; if (u && img.getAttribute('src') !== u) img.src = u; };
+    document.addEventListener('error', (e) => useFallback(e.target), true);
+    document.querySelectorAll('img[data-fallback]').forEach(img => { if (img.complete && !img.naturalWidth) useFallback(img); }); // failed before this script ran
+    contactForm?.addEventListener('submit', handleContactSubmit);
+    Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js
   }
 
   // Nền hạt sáng nối chòm sao, nghiêng nhẹ theo chuột: giống index.html

@@ -16,14 +16,15 @@ beforeEach(() => {
 const post = (body, env = ENV, headers = { Origin: 'https://manh.info.vn' }) =>
   worker.fetch(new Request(URL_, { method: 'POST', headers, body: typeof body === 'string' ? body : JSON.stringify(body) }), env);
 
-test('sends to the right Telegram URL with escaped HTML', async () => {
+test('sends to the right Telegram URL as plain text', async () => {
   const res = await post(good);
   assert.equal(res.status, 200);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, 'https://api.telegram.org/bot123456789:AAtest-token_x/sendMessage');
   const sent = JSON.parse(calls[0].init.body);
   assert.equal(sent.chat_id, '42');
-  assert.match(sent.text, /&lt;b&gt;hi&lt;\/b&gt; &amp; bye/);
+  assert.match(sent.text, /<b>hi<\/b> & bye/);
+  assert.equal(sent.parse_mode, undefined);
 });
 
 test('token pasted with spaces or a leading "bot" still works', async () => {
@@ -60,9 +61,28 @@ test('rejects bad input and other origins; honeypot drops silently', async () =>
   assert.equal(calls.length, 0);
 });
 
-test('long message is cut to fit Telegram', async () => {
-  await post({ ...good, message: 'x'.repeat(10000) });
-  assert.ok(JSON.parse(calls[0].init.body).text.length < 4096);
+test('long message is cut to fit Telegram, even full of < & and emoji', async () => {
+  for (const message of ['x'.repeat(10000), '<&>'.repeat(3000), '😀'.repeat(5000)]) {
+    calls = [];
+    await post({ ...good, name: 'n'.repeat(500), message });
+    const { text } = JSON.parse(calls[0].init.body);
+    assert.ok(Array.from(text).length < 4096);
+    assert.ok(!/[\uD800-\uDBFF]$/.test(text), 'no half emoji at the cut');
+  }
+});
+
+test('rate limit: over the limit gets 429, Telegram not called', async () => {
+  const keys = [];
+  const env = { ...ENV, CONTACT_LIMIT: { limit: async ({ key }) => { keys.push(key); return { success: false }; } } };
+  const res = await post(good, env, { Origin: 'https://manh.info.vn', 'CF-Connecting-IP': '1.2.3.4' });
+  assert.equal(res.status, 429);
+  assert.deepEqual(keys, ['1.2.3.4']);
+  assert.equal(calls.length, 0);
+});
+
+test('Telegram not answering: 502, not a hang', async () => {
+  globalThis.fetch = async (url, init) => { assert.ok(init.signal, 'fetch has a timeout signal'); throw new DOMException('timed out', 'TimeoutError'); };
+  assert.equal((await post(good)).status, 502);
 });
 
 test('other paths and GET go to static files', async () => {

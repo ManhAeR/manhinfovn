@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
-  <script>if (window.top === window) location.replace('../home.html#ghi-chu' + (location.hash.length > 1 ? '/' + location.hash.slice(1) : ''));</script>
+  <script src="../js/to-home.js" data-home="ghi-chu"></script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
@@ -88,7 +88,7 @@
             <span class="text-xs text-slate-400">12/11/2026</span>
             <button
               type="button"
-              onclick="openArticleModal('vanbanden_ui')"
+              data-action="article" data-arg="vanbanden_ui"
               class="inline-flex items-center gap-1.5 text-xs font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
             >
               <span>Đọc toàn văn</span>
@@ -123,7 +123,7 @@
             <span class="text-xs text-slate-400">28/11/2026</span>
             <button
               type="button"
-              onclick="openArticleModal('cloudflare_pages')"
+              data-action="article" data-arg="cloudflare_pages"
               class="inline-flex items-center gap-1.5 text-xs font-bold text-orange-600 dark:text-orange-400 hover:underline"
             >
               <span>Đọc toàn văn</span>
@@ -158,7 +158,7 @@
             <span class="text-xs text-slate-400">09/12/2026</span>
             <button
               type="button"
-              onclick="openArticleModal('excel_automation')"
+              data-action="article" data-arg="excel_automation"
               class="inline-flex items-center gap-1.5 text-xs font-bold text-emerald-600 dark:text-emerald-400 hover:underline"
             >
               <span>Đọc toàn văn</span>
@@ -200,7 +200,7 @@
 
         <button
           type="button"
-          onclick="closeModal('article-modal')"
+          data-action="close" data-arg="article-modal"
           aria-label="Đóng bài viết"
           class="w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center shrink-0 transition-colors"
         >
@@ -220,7 +220,7 @@
         </span>
         <button
           type="button"
-          onclick="closeModal('article-modal')"
+          data-action="close" data-arg="article-modal"
           class="px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold hover:opacity-90 transition-opacity"
         >
           Đóng bài viết

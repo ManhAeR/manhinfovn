@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
-  <script>if (window.top === window) location.replace('../home.html#nang-luc');</script>
+  <script src="../js/to-home.js" data-home="nang-luc"></script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>

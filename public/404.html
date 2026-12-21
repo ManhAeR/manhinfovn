@@ -11,7 +11,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="/js/vendor/lucide.min.js"></script>
   <script src="/js/main.js"></script>
   <script src="/js/home.js" defer></script>
   <link rel="stylesheet" href="/css/style.css" />
@@ -249,7 +249,7 @@
               <a
                 href="#top"
                 aria-label="GitHub MạnhNT"
-                onclick="event.preventDefault(); showToast('Đang cập nhật liên kết GitHub cá nhân của MạnhNT', 'info');"
+                data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT"
                 class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
                 title="GitHub"
               >
@@ -259,7 +259,7 @@
               <a
                 href="#top"
                 aria-label="Facebook MạnhNT"
-                onclick="event.preventDefault(); showToast('Liên hệ nhanh qua email: contact@manh.info.vn', 'info');"
+                data-action="info" data-arg="Liên hệ nhanh qua email: contact@manh.info.vn"
                 class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
                 title="Kết nối mạng xã hội"
               >
@@ -276,7 +276,7 @@
 
             <button
               type="button"
-              onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+              data-action="top"
               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all"
             >
               <span>Lên đầu trang</span>
@@ -300,7 +300,7 @@
     <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 text-center">
       <button
         type="button"
-        onclick="closeModal('coffee-modal')"
+        data-action="close" data-arg="coffee-modal"
         aria-label="Đóng cửa sổ mời cà phê"
         class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
       >
@@ -327,15 +327,14 @@
 
       <!-- Chọn nhanh số ly ngay trong cửa sổ -->
       <div class="mt-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
-        <button type="button" data-cups="1" aria-pressed="true" onclick="selectCoffeeCups(1); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
-        <button type="button" data-cups="2" aria-pressed="false" onclick="selectCoffeeCups(2); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
-        <button type="button" data-cups="3" aria-pressed="false" onclick="selectCoffeeCups(3); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
-        <button type="button" data-cups="5" aria-pressed="false" onclick="selectCoffeeCups(5); openCoffeeModal();" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
         <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
           Khác
           <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
-            oninput="if (this.value !== '') { selectCoffeeCups(this.value); openCoffeeModal(); }"
-            onchange="if (this.value !== '') this.value = selectedCoffeeCups();"
+            data-coffee-custom
             class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
           ly
         </label>
@@ -348,7 +347,7 @@
           src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
           alt="Mã VietQR MB Bank - 0973032890"
           class="w-full h-full object-contain rounded-2xl"
-          onerror="this.onerror=null; this.src='https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890';"
+          data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
         />
       </div>
 
@@ -372,7 +371,7 @@
           <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
           <button
             type="button"
-            onclick="copyToClipboard('0973032890', 'Đã sao chép số tài khoản MB Bank: 0973032890!')"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
             class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
           >
             <span>0973032890</span>
@@ -387,7 +386,7 @@
             </span>
             <button
               type="button"
-              onclick="copyToClipboard(document.getElementById('qr-note-text').textContent.trim(), 'Đã sao chép lời nhắn!')"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
               class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
             >
               Copy
@@ -398,7 +397,7 @@
 
       <button
         type="button"
-        onclick="closeModal('coffee-modal'); showToast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️');"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
         class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
       >
         Hoàn tất & Đóng
@@ -407,7 +406,7 @@
   </div>
 
   <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì cuộn tới phần Mời cà phê) -->
-  <a id="coffee-fab" href="#" onclick="event.preventDefault(); openCoffeeModal();" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+  <a id="coffee-fab" href="#" data-action="coffee" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
     <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
     <span class="coffee-fab-text">Mời cà phê</span>
   </a>

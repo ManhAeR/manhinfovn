@@ -19,7 +19,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
-  <script>if (window.top === window) location.replace('../home.html#du-an' + (location.hash.length > 1 ? '/' + location.hash.slice(1) : ''));</script>
+  <script src="../js/to-home.js" data-home="du-an"></script>
   <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
   <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -30,7 +30,7 @@
   <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
 
   <!-- Lucide Icons -->
-  <script src="https://unpkg.com/lucide@1.94.0"></script>
+  <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
@@ -61,7 +61,7 @@
           <button
             type="button"
             data-filter="all"
-            onclick="filterProjects('all', this)"
+            data-action="filter" data-arg="all"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all"
           >
             Tất cả (6)
@@ -69,7 +69,7 @@
           <button
             type="button"
             data-filter="webapp"
-            onclick="filterProjects('webapp', this)"
+            data-action="filter" data-arg="webapp"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
           >
             Web App (6)
@@ -77,7 +77,7 @@
           <button
             type="button"
             data-filter="automation"
-            onclick="filterProjects('automation', this)"
+            data-action="filter" data-arg="automation"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
           >
             Tự động hóa (3)
@@ -85,7 +85,7 @@
           <button
             type="button"
             data-filter="uiux"
-            onclick="filterProjects('uiux', this)"
+            data-action="filter" data-arg="uiux"
             class="project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all"
           >
             UI/UX Design (2)
@@ -158,7 +158,7 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                onclick="openProjectModal('studio')"
+                data-action="project" data-arg="studio"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-semibold transition-all"
               >
                 <span>Xem chi tiết</span>
@@ -244,7 +244,7 @@
             <div class="flex items-center gap-2">
               <button
                 type="button"
-                onclick="openProjectModal('pdfpro')"
+                data-action="project" data-arg="pdfpro"
                 class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-white/15 text-xs font-semibold transition-all"
               >
                 <span>Xem chi tiết</span>
@@ -314,7 +314,7 @@
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phiên bản 2.4 • Đang sử dụng</span>
             <button
               type="button"
-              onclick="openProjectModal('vanbanden')"
+              data-action="project" data-arg="vanbanden"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
             >
               <span>Xem chi tiết</span>
@@ -368,7 +368,7 @@
             <a href="../tools/ho-tro-tai/" target="_top" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">Mở trang tải <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
             <button
               type="button"
-              onclick="openProjectModal('videodl')"
+              data-action="project" data-arg="videodl"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-rose-600 dark:hover:bg-rose-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
             >
               <span>Xem chi tiết</span>
@@ -420,7 +420,7 @@
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">manh.info.vn • Cloudflare</span>
             <button
               type="button"
-              onclick="openProjectModal('portfolio')"
+              data-action="project" data-arg="portfolio"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-violet-600 dark:hover:bg-violet-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
             >
               <span>Xem chi tiết</span>
@@ -476,7 +476,7 @@
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Chạy trên trình duyệt • Không gửi dữ liệu đi</span>
             <button
               type="button"
-              onclick="openProjectModal('datacleaner')"
+              data-action="project" data-arg="datacleaner"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-amber-600 dark:hover:bg-amber-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
             >
               <span>Xem chi tiết</span>
@@ -503,7 +503,7 @@
       <!-- Nút đóng -->
       <button
         type="button"
-        onclick="closeModal('project-modal')"
+        data-action="close" data-arg="project-modal"
         aria-label="Đóng cửa sổ"
         class="absolute top-5 right-5 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
       >
@@ -540,7 +540,7 @@
 
         <button
           type="button"
-          onclick="closeModal('project-modal')"
+          data-action="close" data-arg="project-modal"
           class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-semibold transition-colors"
         >
           Đóng lại
