@@ -1079,7 +1079,8 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   padding: 8px 12px; border-radius: 10px; background: var(--glass-subtle);
   border: 1px solid var(--border-strong); font-family: var(--font-mono); font-size: 12.5px;
 }
-:where(html[data-page="guide"]) .code-box code { background: transparent; border: none; padding: 0; color: var(--text-primary); }
+:where(html[data-page="guide"]) .code-box code { background: transparent; border: none; padding: 0; color: var(--text-primary); min-width: 0; overflow-wrap: anywhere; }
+:where(html[data-page="guide"]) .code-box .btn { flex-shrink: 0; }
 /* multi-line command block with its own copy button */
 :where(html[data-page="guide"]) .code-block { margin-top: 10px; border-radius: 10px; border: 1px solid var(--border-strong); background: var(--glass-subtle); overflow: hidden; }
 :where(html[data-page="guide"]) .code-head {

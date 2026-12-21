@@ -107,7 +107,7 @@
             </div>
             <p class="text-xs text-muted mb-2">Mức an toàn theo hướng dẫn phổ biến. Quy định có thể thay đổi: hãy đối chiếu thông báo mới nhất của nơi nộp.</p>
             <div class="flex gap-1">
-              <input id="rPresetName" class="inp" type="text" placeholder="Đặt tên preset cá nhân..." />
+              <input id="rPresetName" aria-label="Tên preset cá nhân" class="inp" type="text" placeholder="Đặt tên preset cá nhân..." />
               <button id="rSavePresetBtn" class="btn btn-sm btn-primary">Lưu</button>
             </div>
             <div id="rUserPresets" class="flex flex-wrap gap-1 mt-2"></div>
@@ -173,7 +173,7 @@
 
             <div id="rQualityWrap" class="slider-row mb-3">
               <div class="slider-head"><span class="text-muted">Chất lượng nén</span><span id="rQualityVal" class="val-pill">85%</span></div>
-              <input id="rQuality" type="range" min="10" max="100" value="85" />
+              <input id="rQuality" aria-label="Chất lượng nén" type="range" min="10" max="100" value="85" />
             </div>
 
             <div id="rMaxKBWrap" class="hidden mb-3">
@@ -247,13 +247,13 @@
                 </div>
                 <div class="flex flex-col gap-2" style="flex:1;">
                   <label class="switch-row"><span>Lặp chéo phủ ảnh</span><input id="rWmTile" type="checkbox" /></label>
-                  <div class="flex items-center justify-between gap-2"><span class="text-xs text-muted">Màu chữ</span><input id="rWmColor" class="inp-color" type="color" value="#ffffff" /></div>
+                  <div class="flex items-center justify-between gap-2"><span class="text-xs text-muted">Màu chữ</span><input id="rWmColor" aria-label="Màu chữ watermark" class="inp-color" type="color" value="#ffffff" /></div>
                 </div>
               </div>
               <div class="grid-3">
-                <div><label class="lbl">Cỡ %</label><input id="rWmSize" class="inp tabular" type="number" value="5" min="1" max="30" /></div>
-                <div><label class="lbl">Mờ %</label><input id="rWmOpacity" class="inp tabular" type="number" value="55" min="5" max="100" /></div>
-                <div><label class="lbl">Lề %</label><input id="rWmMargin" class="inp tabular" type="number" value="3" min="0" max="20" /></div>
+                <div><label class="lbl">Cỡ %</label><input id="rWmSize" aria-label="Cỡ watermark (%)" class="inp tabular" type="number" value="5" min="1" max="30" /></div>
+                <div><label class="lbl">Mờ %</label><input id="rWmOpacity" aria-label="Độ mờ watermark (%)" class="inp tabular" type="number" value="55" min="5" max="100" /></div>
+                <div><label class="lbl">Lề %</label><input id="rWmMargin" aria-label="Lề watermark (%)" class="inp tabular" type="number" value="3" min="0" max="20" /></div>
               </div>
             </div>
 
@@ -355,13 +355,13 @@
           <div class="sub-panel mb-3">
             <div class="slider-row mb-2">
               <div class="slider-head"><span class="text-muted">Cường độ hiệu ứng</span><span id="eIntensityVal" class="val-pill">100%</span></div>
-              <input id="eIntensity" type="range" min="0" max="100" value="100" />
+              <input id="eIntensity" aria-label="Cường độ hiệu ứng" type="range" min="0" max="100" value="100" />
             </div>
             <button id="eKeepStackBtn" class="btn btn-sm w-full" disabled>Giữ và thêm hiệu ứng khác</button>
           </div>
 
           <div class="flex flex-wrap gap-2 items-center">
-            <select id="eFormat" class="inp" style="width:auto; flex:1;">
+            <select id="eFormat" aria-label="Định dạng xuất" class="inp" style="width:auto; flex:1;">
               <option value="image/jpeg">JPG</option>
               <option value="image/png">PNG</option>
               <option value="image/webp">WEBP</option>
@@ -380,7 +380,7 @@
             </div>
             <div id="eSplitWrap" class="hidden flex items-center gap-2" style="width:180px;">
               <span class="text-xs text-muted">Chia:</span>
-              <input id="eSplitRange" type="range" min="0" max="100" value="50" />
+              <input id="eSplitRange" aria-label="Vị trí đường chia trước / sau" type="range" min="0" max="100" value="50" />
             </div>
           </div>
           <div class="stage">
@@ -442,11 +442,11 @@
             <div class="grid-2 mb-2">
               <div class="flex items-center justify-between sub-panel" style="padding:7px 10px;">
                 <span class="text-xs text-muted">Màu nền</span>
-                <input id="bBgColor" class="inp-color" type="color" value="#ffffff" />
+                <input id="bBgColor" aria-label="Màu nền" class="inp-color" type="color" value="#ffffff" />
               </div>
               <div class="flex items-center justify-between sub-panel" style="padding:7px 10px;">
                 <span class="text-xs text-muted">Màu mực</span>
-                <input id="bInkColor" class="inp-color" type="color" value="#dc2626" />
+                <input id="bInkColor" aria-label="Màu mực" class="inp-color" type="color" value="#dc2626" />
               </div>
             </div>
 
@@ -456,12 +456,12 @@
             </label>
 
             <div class="flex flex-col gap-2">
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Độ rộng màu nền</span><span id="bTolVal" class="val-pill">42</span></div><input id="bTol" type="range" min="1" max="150" value="42" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Viền mềm</span><span id="bFeatherVal" class="val-pill">14</span></div><input id="bFeather" type="range" min="0" max="60" value="14" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Làm đậm nét</span><span id="bDarkenVal" class="val-pill">20</span></div><input id="bDarken" type="range" min="0" max="100" value="20" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Khử viền màu nền</span><span id="bDefringeVal" class="val-pill">30</span></div><input id="bDefringe" type="range" min="0" max="100" value="30" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xóa đốm bụi (BFS px)</span><span id="bDustVal" class="val-pill">0</span></div><input id="bDust" type="range" min="0" max="150" value="0" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xoay góc nghiêng</span><span id="bRotateVal" class="val-pill">0°</span></div><input id="bRotate" type="range" min="-15" max="15" step="0.5" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Độ rộng màu nền</span><span id="bTolVal" class="val-pill">42</span></div><input id="bTol" aria-label="Độ rộng màu nền" type="range" min="1" max="150" value="42" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Viền mềm</span><span id="bFeatherVal" class="val-pill">14</span></div><input id="bFeather" aria-label="Viền mềm" type="range" min="0" max="60" value="14" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Làm đậm nét</span><span id="bDarkenVal" class="val-pill">20</span></div><input id="bDarken" aria-label="Làm đậm nét" type="range" min="0" max="100" value="20" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Khử viền màu nền</span><span id="bDefringeVal" class="val-pill">30</span></div><input id="bDefringe" aria-label="Khử viền màu nền" type="range" min="0" max="100" value="30" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xóa đốm bụi (BFS px)</span><span id="bDustVal" class="val-pill">0</span></div><input id="bDust" aria-label="Xóa đốm bụi" type="range" min="0" max="150" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Xoay góc nghiêng</span><span id="bRotateVal" class="val-pill">0°</span></div><input id="bRotate" aria-label="Xoay góc nghiêng" type="range" min="-15" max="15" step="0.5" value="0" /></div>
             </div>
 
             <div class="grid-2 mt-3 mb-2">
@@ -483,7 +483,7 @@
 
             <div class="flex items-center justify-between gap-2 mt-2">
               <label class="switch-row" style="gap:8px;"><span>Cắt sát nội dung</span><input id="bTrim" type="checkbox" checked /></label>
-              <div class="flex items-center gap-1 text-xs"><span class="text-muted">Lề:</span><input id="bTrimPad" class="inp tabular" type="number" value="8" min="0" max="80" style="width:62px;" /></div>
+              <div class="flex items-center gap-1 text-xs"><span class="text-muted">Lề:</span><input id="bTrimPad" aria-label="Lề khi cắt sát nội dung" class="inp tabular" type="number" value="8" min="0" max="80" style="width:62px;" /></div>
             </div>
           </div>
 
@@ -492,7 +492,7 @@
             <div class="sec-header"><h3 class="sec-title"><span class="sec-num">02</span> Cọ thủ công &amp; Xuất Word</h3></div>
             <div class="slider-row mb-2">
               <div class="slider-head"><span class="text-muted">Cỡ cọ tẩy / khôi phục</span><span id="bBrushSizeVal" class="val-pill">18px</span></div>
-              <input id="bBrushSize" type="range" min="4" max="80" value="18" />
+              <input id="bBrushSize" aria-label="Cỡ cọ tẩy / khôi phục" type="range" min="4" max="80" value="18" />
             </div>
             <div class="grid-2 mb-3">
               <button id="bUndoBtn" class="btn btn-sm" disabled>Hoàn tác (Ctrl+Z)</button>
@@ -583,7 +583,7 @@
             </select>
             <div class="slider-row mb-3">
               <div class="slider-head"><span class="text-muted">Mức độ che</span><span id="mStrengthVal" class="val-pill">18</span></div>
-              <input id="mStrength" type="range" min="6" max="48" value="18" />
+              <input id="mStrength" aria-label="Mức độ che" type="range" min="6" max="48" value="18" />
             </div>
             <div class="grid-2 mb-2">
               <button id="mUndoBtn" class="btn btn-sm" disabled>Hoàn tác vùng</button>
@@ -648,8 +648,8 @@
                 </div>
               </div>
               <div class="grid-2 mb-2">
-                <div class="slider-row"><div class="slider-head"><span class="text-muted">Khoảng cách</span><span id="cGapVal" class="val-pill">16px</span></div><input id="cGap" type="range" min="0" max="60" value="16" /></div>
-                <div class="slider-row"><div class="slider-head"><span class="text-muted">Bo góc</span><span id="cRadVal" class="val-pill">12px</span></div><input id="cRad" type="range" min="0" max="48" value="12" /></div>
+                <div class="slider-row"><div class="slider-head"><span class="text-muted">Khoảng cách</span><span id="cGapVal" class="val-pill">16px</span></div><input id="cGap" aria-label="Khoảng cách" type="range" min="0" max="60" value="16" /></div>
+                <div class="slider-row"><div class="slider-head"><span class="text-muted">Bo góc</span><span id="cRadVal" class="val-pill">12px</span></div><input id="cRad" aria-label="Bo góc" type="range" min="0" max="48" value="12" /></div>
               </div>
               <div class="grid-2">
                 <button id="cDownloadPngBtn" class="btn btn-success btn-sm" disabled>Tải lưới PNG</button>
@@ -721,9 +721,9 @@
             </div>
             <label class="switch-row mb-3"><span>Tự tách nền trắng để đổ nền mới</span><input id="idRemoveWhite" type="checkbox" /></label>
             <div class="flex flex-col gap-2 mb-3">
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Phóng to</span><span id="idZoomVal" class="val-pill">1.0x</span></div><input id="idZoom" type="range" min="0.5" max="2.5" step="0.05" value="1" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch ngang (X)</span><span id="idPanXVal" class="val-pill">0</span></div><input id="idPanX" type="range" min="-200" max="200" value="0" /></div>
-              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch dọc (Y)</span><span id="idPanYVal" class="val-pill">0</span></div><input id="idPanY" type="range" min="-200" max="200" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Phóng to</span><span id="idZoomVal" class="val-pill">1.0x</span></div><input id="idZoom" aria-label="Phóng to" type="range" min="0.5" max="2.5" step="0.05" value="1" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch ngang (X)</span><span id="idPanXVal" class="val-pill">0</span></div><input id="idPanX" aria-label="Dịch ngang (X)" type="range" min="-200" max="200" value="0" /></div>
+              <div class="slider-row"><div class="slider-head"><span class="text-muted">Dịch dọc (Y)</span><span id="idPanYVal" class="val-pill">0</span></div><input id="idPanY" aria-label="Dịch dọc (Y)" type="range" min="-200" max="200" value="0" /></div>
             </div>
             <div class="grid-2">
               <button id="idDownloadSingleBtn" class="btn btn-success btn-sm" disabled>Tải 1 ảnh thẻ</button>
@@ -760,7 +760,7 @@
         <button id="editRotR" class="btn btn-sm">Xoay phải 90°</button>
         <button id="editFlipH" class="btn btn-sm">Lật ngang</button>
         <button id="editFlipV" class="btn btn-sm">Lật dọc</button>
-        <select id="editRatio" class="inp" style="width:auto;">
+        <select id="editRatio" aria-label="Tỉ lệ cắt" class="inp" style="width:auto;">
           <option value="free">Cắt tự do</option><option value="1:1">1:1</option>
           <option value="4:3">4:3</option><option value="3:4">3:4</option><option value="16:9">16:9</option>
         </select>
@@ -786,7 +786,7 @@
       <div class="stage mb-2" style="min-height:300px;"><canvas id="cmpCanvas"></canvas></div>
       <div class="flex items-center gap-3 mb-3">
         <button id="cmpPrevBtn" class="btn btn-sm">Trước</button>
-        <input id="cmpRange" type="range" min="0" max="100" value="50" />
+        <input id="cmpRange" aria-label="Vị trí đường so sánh trước / sau" type="range" min="0" max="100" value="50" />
         <button id="cmpNextBtn" class="btn btn-sm">Sau</button>
       </div>
       <div id="cmpThumbs" class="flex gap-1" style="overflow-x:auto; padding-bottom:4px;"></div>
