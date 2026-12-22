@@ -27,24 +27,38 @@ async function keyFor(team, kid) {
 const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); // base64url
 const part = (s) => JSON.parse(new TextDecoder().decode(bytes(s)));
 
+// the team domain as Access writes it in tokens (manh.cloudflareaccess.com), however it was pasted:
+// "https://manh.cloudflareaccess.com/", "MANH.cloudflareaccess.com", or just the team name "manh"
+export function teamHost(v) {
+  const h = String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
+  return !h ? '' : h.includes('.') ? h : `${h}.cloudflareaccess.com`;
+}
+// why a token was refused, for wrangler tail / Workers logs: names the setting to check, never its value
+const refuse = (why) => { console.warn('admin: không cho vào:', why); return null; };
+const hostOf = (iss) => { try { return new URL(iss).host; } catch { return String(iss); } };
+
 export async function adminEmail(request, env) {
   const host = new URL(request.url).hostname;
   if (env.ADMIN_DEV_EMAIL && (host === '127.0.0.1' || host === 'localhost')) return { email: String(env.ADMIN_DEV_EMAIL), dev: true };
-  const team = String(env.ACCESS_TEAM_DOMAIN || '').trim(), aud = String(env.ACCESS_AUD || '').trim();
+  const team = teamHost(env.ACCESS_TEAM_DOMAIN), aud = String(env.ACCESS_AUD || '').trim();
   const owner = String(env.ADMIN_EMAIL || '').trim().toLowerCase();
   const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
-  if (!team || !aud || !owner || !token) return null;
+  if (!team || !aud || !owner) return refuse('thiếu ACCESS_TEAM_DOMAIN, ACCESS_AUD hoặc ADMIN_EMAIL');
+  if (!token) return refuse('yêu cầu không có Cf-Access-Jwt-Assertion (đường dẫn chưa nằm trong ứng dụng Access?)');
   try {
     const [h, p, sig] = token.split('.');
     const header = part(h), claims = part(p);
-    if (header.alg !== 'RS256' || !sig) return null;
+    if (header.alg !== 'RS256' || !sig) return refuse('vé không phải RS256');
+    // the issuer first: with a wrong team domain the keys below would be fetched from the wrong team
+    if (claims.iss !== `https://${team}`) return refuse(`vé do team ${hostOf(claims.iss)} cấp, khác ACCESS_TEAM_DOMAIN`);
     const key = await keyFor(team, header.kid);
-    if (!key || !(await crypto.subtle.verify(ALG, key, bytes(sig), new TextEncoder().encode(`${h}.${p}`)))) return null;
+    if (!key || !(await crypto.subtle.verify(ALG, key, bytes(sig), new TextEncoder().encode(`${h}.${p}`)))) return refuse('chữ ký vé không đúng');
     const now = Date.now() / 1000;
     const auds = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (!auds.includes(aud) || claims.iss !== `https://${team}` || !(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) return null;
+    if (!auds.includes(aud)) return refuse('vé của ứng dụng Access khác: ACCESS_AUD không khớp AUD tag');
+    if (!(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) return refuse('vé hết hạn hoặc chưa tới giờ dùng');
     const email = String(claims.email || '').toLowerCase();
-    return email === owner ? { email, dev: false } : null;
+    return email === owner ? { email, dev: false } : refuse('email đăng nhập khác ADMIN_EMAIL');
   } catch (err) {
     console.error('admin: Access token not checked', String(err));
     return null;

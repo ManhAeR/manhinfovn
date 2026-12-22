@@ -17,16 +17,28 @@ Dòng đó khi có id trông như sau: `"kv_namespaces": [{ "binding": "CONTENT"
 
 ## 2. Cloudflare Access (khóa cửa /admin)
 
-1. Vào https://one.dash.cloudflare.com (Zero Trust). Lần đầu, Cloudflare hỏi tên team: đặt một tên ngắn, ví dụ `manh`, rồi chọn gói **Free**.
-2. **Access → Applications → Add an application → Self-hosted**.
-3. **Application name**: `Quản trị manh.info.vn`. Thêm 2 **public hostname**:
-   - Domain `manh.info.vn`, Path `admin`
-   - Domain `manh.info.vn`, Path `api/admin`
-4. **Policies → Add a policy**: Action **Allow**, Include **Emails**, điền email của bạn.
-5. **Login methods**: để **One-time PIN** (Cloudflare gửi mã đăng nhập vào email).
-6. Lưu. Mở lại ứng dụng vừa tạo, chép 2 giá trị:
-   - **Application Audience (AUD) Tag** (một chuỗi dài chữ và số), ở tab Overview hoặc Basic information.
-   - **Team domain**, dạng `manh.cloudflareaccess.com`, ở **Settings → Custom Pages** (hoặc dòng Team domain trong Settings).
+Theo giao diện Cloudflare One (tài liệu Cloudflare cập nhật 12/2026). Tên nút có thể lệch đôi chút khi Cloudflare đổi giao diện; tìm đúng chữ in đậm.
+
+**2a. Bật Zero Trust (chỉ lần đầu).** Vào https://dash.cloudflare.com → chọn **Zero Trust** ở cột trái. Màn hình đầu tiên hỏi **team name**: đặt tên ngắn, ví dụ `manh` (team domain sẽ là `manh.cloudflareaccess.com`). Chọn gói **Free**. Cloudflare vẫn bắt nhập thẻ thanh toán ở bước này nhưng gói Free không bị trừ tiền.
+
+**2b. Bật đăng nhập bằng mã gửi qua email.** **Zero Trust → Integrations → Identity providers** → **Add new identity provider** → **One-time PIN** → lưu. (Tổ chức mới không còn được bật sẵn One-time PIN.)
+
+**2c. Tạo ứng dụng.** **Zero Trust → Access controls → Applications** → **Create new application** → **Self-hosted and private**.
+- Tên ứng dụng: `Quản trị manh.info.vn`.
+- **Add public hostname** 3 lần, Domain chọn `manh.info.vn`, Path lần lượt:
+  - `admin`
+  - `admin/*`
+  - `api/admin/*`
+
+  (Theo tài liệu, `admin/*` không gồm chính `/admin`, nên cần cả hai dòng đầu.)
+- **Access policies**: tạo policy mới, tên `Chỉ chủ trang`, Action **Allow**, quy tắc **Include** → **Emails** → điền email của bạn. Không thêm ai khác.
+- Đăng nhập: chỉ chọn **One-time PIN**. Bật **Apply instant authentication** để vào thẳng ô nhập email.
+- **Session Duration**: `24 hours` (hết hạn thì đăng nhập lại bằng mã mới).
+- Bấm **Create**.
+
+**2d. Chép 2 giá trị cho bước 3.**
+- **AUD**: **Access controls → Applications** → **Edit** ứng dụng vừa tạo → tab **Additional settings** → chép **Application Audience (AUD) Tag**.
+- **Team domain**: **Zero Trust → Settings** xem team name; team domain là `<team name>.cloudflareaccess.com`.
 
 ## 3. Ba biến bí mật cho Worker
 
@@ -56,6 +68,12 @@ npx wrangler deploy
 
 Mở `https://manh.info.vn/admin`, nhập email, nhập mã Cloudflare gửi tới. Sửa thử một chữ (ví dụ dòng phụ ở Thanh trên), bấm **Lưu**, đợi khoảng 1 phút rồi mở `/home`.
 Mỗi lần lưu, Telegram (bot của form liên hệ) báo một tin; đổi giá hoặc tài khoản Mời cà phê thì có dòng cảnh báo ghi giá trị cũ → mới.
+
+**Đăng nhập Cloudflare xong mà trang báo "Không có quyền vào trang quản trị":** Worker không nhận vé. Chạy lệnh dưới, tải lại `/admin`, đọc dòng `admin: không cho vào: …`: nó nói biến nào không khớp (ACCESS_TEAM_DOMAIN, ACCESS_AUD hay ADMIN_EMAIL), rồi đặt lại biến đó bằng `npx wrangler secret put`. Team domain dán kiểu nào cũng được (`manh`, `manh.cloudflareaccess.com`, có hoặc không `https://`).
+
+```powershell
+npx wrangler tail --format pretty
+```
 
 ## Cần biết
 

@@ -64,3 +64,28 @@ test('the local test login works only on 127.0.0.1 or localhost', async () => {
   assert.deepEqual(await adminEmail(req(null, 'http://localhost:8787/admin'), env), { email: 'dev@local', dev: true });
   assert.equal(await adminEmail(req(null, 'https://manh.info.vn/admin'), env), null);
 });
+
+test('the team domain may be pasted as a URL, with a slash, or as the bare team name', async () => {
+  for (const team of ['https://manh.cloudflareaccess.com/', ' MANH.cloudflareaccess.com\n', 'manh', 'https://manh.cloudflareaccess.com/cdn-cgi/access/certs']) {
+    _resetKeys();
+    assert.ok(await adminEmail(req(await jwt()), { ...ENV, ACCESS_TEAM_DOMAIN: team, ACCESS_AUD: ' aud-123\n', ADMIN_EMAIL: ' Owner@Example.com ' }), JSON.stringify(team));
+  }
+});
+
+test('a refusal logs which check failed, never the settings', async () => {
+  const logs = [];
+  const warn = console.warn; console.warn = (...a) => logs.push(a.join(' '));
+  try {
+    await adminEmail(req(await jwt({ aud: ['other'] })), ENV);
+    await adminEmail(req(await jwt({ email: 'someone@example.com' })), ENV);
+    await adminEmail(req(await jwt({ iss: 'https://khac.cloudflareaccess.com' })), ENV);
+    await adminEmail(req(null), ENV);
+  } finally { console.warn = warn; }
+  assert.equal(logs.length, 4);
+  assert.match(logs[0], /ACCESS_AUD/);
+  assert.match(logs[1], /ADMIN_EMAIL/);
+  assert.match(logs[2], /ACCESS_TEAM_DOMAIN/);
+  assert.match(logs[2], /khac\.cloudflareaccess\.com/, 'the team the token came from, to compare');
+  assert.match(logs[3], /Cf-Access-Jwt-Assertion/);
+  for (const l of logs) assert.ok(!l.includes('aud-123') && !l.includes('owner@example.com'), l);
+});
