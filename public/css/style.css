@@ -723,7 +723,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 
 /* =====================================================================
    1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
-   Màu dùng chung với Studio: xem phần DESIGN TOKENS của Studio ở trên (key: studio_img_theme)
+   Màu dùng chung với Studio: xem phần DESIGN TOKENS của Studio ở trên (khóa lưu: site-theme, js/main.js)
    ===================================================================== */
 html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 92px; }
 :where(html[data-page="guide"]) body {

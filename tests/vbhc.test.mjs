@@ -164,3 +164,22 @@ test('xlsx text runs: an empty <t/> and phonetic <rPh> do not swallow the next r
   });
   assert.deepEqual(await V.readXlsx(buf), [['Nguyễn Văn An', 'B']]);
 });
+
+test('CSV export: formula cells stay text, numbers stay numbers, tabs split columns, and it reads back', () => {
+  assert.equal(V.csvCell('=1+1'), `"'=1+1"`);
+  assert.equal(V.csvCell('+2+3'), `"'+2+3"`);
+  assert.equal(V.csvCell('@SUM(A1)'), `"'@SUM(A1)"`);
+  assert.equal(V.csvCell('=HYPERLINK("https://example.invalid","Xem")'), `"'=HYPERLINK(""https://example.invalid"",""Xem"")"`);
+  assert.equal(V.csvCell('-5000'), '-5000');
+  assert.equal(V.csvCell('-5.000.000'), '-5.000.000');
+  assert.equal(V.csvCell('+84,5'), '"+84,5"'); // a comma still gets quoted, but no '
+  assert.equal(V.csvCell('-'), '-');
+  assert.equal(V.csvCell('0912345678'), '="0912345678"');
+  assert.equal(V.csvCell('a\tb'), '"a\tb"');
+  const rows = [['An', '=1+1'], ['Hà Nội, Ba Đình', '0912345678'], ['Ghi "chú"', '-500']];
+  const text = V.toCsv(['Tên', 'Ghi chú'], rows);
+  assert.equal(text.split('\r\n')[0], '\uFEFFTên\tGhi chú');
+  const bytes = V.toUtf16le(text);
+  assert.deepEqual([...bytes.slice(0, 4)], [0xFF, 0xFE, 0x54, 0x00]); // BOM, then "T"
+  assert.deepEqual(V.parseDelimited(new TextDecoder('utf-16le').decode(bytes)), [['Tên', 'Ghi chú'], ...rows]);
+});

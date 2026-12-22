@@ -45,9 +45,11 @@
     setTimeout(() => URL.revokeObjectURL(url), 4000);
   }
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
-  const saveCsv = (name, headers, rows) => download(`${name}-${localDate()}.csv`, V.toCsv(headers, rows), 'text/csv;charset=utf-8');
+  const saveCsv = (name, headers, rows) => download(`${name}-${localDate()}.csv`, new Blob([V.toUtf16le(V.toCsv(headers, rows))], { type: 'text/csv;charset=utf-16le' }));
   async function readText(file) {
-    const buf = await file.arrayBuffer();
+    const buf = await file.arrayBuffer(), bom = new Uint8Array(buf, 0, Math.min(2, buf.byteLength));
+    if (bom[0] === 0xFF && bom[1] === 0xFE) return new TextDecoder('utf-16le').decode(buf); // .csv do trang này xuất ra, hoặc "Unicode Text" của Excel
+    if (bom[0] === 0xFE && bom[1] === 0xFF) return new TextDecoder('utf-16be').decode(buf);
     try { return new TextDecoder('utf-8', { fatal: true }).decode(buf); }
     catch (_) { return new TextDecoder('windows-1252').decode(buf); } // CSV cũ lưu bằng font TCVN3/VNI: giữ nguyên ký tự để đổi bảng mã sau
   }
@@ -73,7 +75,7 @@
   async function busy(btn, fn) {
     if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'Đang xử lý…'; }
     try { return await fn(); }
-    catch (e) { toast(e.message || 'Có lỗi khi xử lý', 'error'); }
+    catch (e) { if (!e.cleared) toast(e.message || 'Có lỗi khi xử lý', 'error'); } // cleared: the session was wiped on purpose
     finally { if (btn) { btn.disabled = false; btn.innerHTML = btn.dataset.label; icons(); } }
   }
 
@@ -90,7 +92,7 @@
   }
   async function compute(op, args, size) {
     if (size >= BIG && window.Worker) {
-      try { return await workerCall(op, args); } catch (e) { console.warn('Worker:', e); } // không tạo được worker: chạy ngay trên trang
+      try { return await workerCall(op, args); } catch (e) { if (e.cleared) throw e; console.warn('Worker:', e); } // không tạo được worker: chạy ngay trên trang (trừ khi vừa xóa phiên: dữ liệu cũ không được chạy lại)
     }
     await new Promise(r => setTimeout(r)); // để nút "Đang xử lý…" kịp hiện
     return V[op](...args);
@@ -979,7 +981,7 @@
       const rows = [['030095001234', 'Nữ']];
       const w = await workerCall('validateTable', [['CCCD', 'Giới tính'], rows, ['cccd', 'gender'], {}]);
       workerLine = w.rowStatus[0] === 'err' ? '<li class="vb-ok">✓ Web Worker chạy được (dùng cho bảng từ 3.000 dòng)</li>' : '<li class="vb-err">✗ Web Worker trả kết quả sai</li>';
-    } catch (err) { workerLine = `<li class="vb-warn">! Web Worker không chạy: bảng lớn sẽ xử lý ngay trên trang (${esc(err.message)})</li>`; }
+    } catch (err) { if (err.cleared) throw err; workerLine = `<li class="vb-warn">! Web Worker không chạy: bảng lớn sẽ xử lý ngay trên trang (${esc(err.message)})</li>`; }
     const fail = res.filter(r => !r.ok);
     const out = $('vb-selftest-out');
     out.classList.remove('hidden');
@@ -1005,6 +1007,9 @@
     store.clear();
     setCommunes([], false);
     if (worker) { worker.terminate(); worker = null; }
+    // jobs still waiting on the stopped worker end with an error, so their busy buttons come back
+    const wiped = Object.assign(new Error('Đã xóa phiên làm việc.'), { cleared: true });
+    pending.forEach(p => p.reject(wiped)); pending.clear();
     ddUi(); $('tx-mode').dispatchEvent(new Event('change')); renderProvinces();
     $('lu-solar').value = localDate(); solarChanged();
     toast('Đã xóa phiên làm việc');

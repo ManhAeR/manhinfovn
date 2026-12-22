@@ -315,7 +315,7 @@
           el.addEventListener('click', (e) => {
             if (e.target.dataset.del !== undefined) {
               const arr = getUserPresets(); arr.splice(idx, 1);
-              try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); } catch (_) {}
+              try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); } catch (_) { return toast('Không xóa được preset: trình duyệt đang chặn bộ nhớ lưu trữ.', true); }
               renderUserPresets(); return;
             }
             $('#rMode').value = p.mode; updateResizeModeUI();
@@ -333,7 +333,7 @@
         if (!name) return toast('Nhập tên preset trước khi lưu.');
         const arr = getUserPresets();
         arr.push({ name, mode: $('#rMode').value, maxPx: $('#rMaxPx').value, percent: $('#rPercent').value, fw: $('#rFixedW').value, fh: $('#rFixedH').value, fit: $('#rFitMode').value, fmt: $('#rFormat').value, q: $('#rQuality').value });
-        try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); } catch (_) {}
+        try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); } catch (_) { return toast('Không lưu được preset: trình duyệt đang chặn hoặc hết bộ nhớ lưu trữ.', true); }
         $('#rPresetName').value = ''; renderUserPresets(); toast('Đã lưu preset: ' + name);
       });
       renderUserPresets();
@@ -461,6 +461,7 @@
           if (it.outBlob) {
             const pct = Math.round((1 - it.outBlob.size / Math.max(1, it.origSize)) * 100);
             meta += ` → <strong class="text-xs tabular" style="color:var(--success)">${it.outW}×${it.outH} · ${fmtBytes(it.outBlob.size)} (${pct >= 0 ? '-' + pct : '+' + Math.abs(pct)}%)${it.keptOriginal ? ' · giữ ảnh gốc' : ''}</strong>`;
+            if (it.overKB) meta += ` <span class="badge badge-warn">Vượt ${it.overKB} KB</span>`;
           }
           div.innerHTML = `
             <img class="item-thumb" src="${it.thumbUrl}" alt="" />
@@ -563,12 +564,15 @@
       async function compressToTargetKB(canvas, mime, targetKB) {
         const targetBytes = targetKB * 1024;
         let cur = canvas;
+        const shrink = (f) => {
+          const n = document.createElement('canvas'); n.width = Math.max(1, Math.round(cur.width * f)); n.height = Math.max(1, Math.round(cur.height * f));
+          n.getContext('2d').drawImage(cur, 0, 0, n.width, n.height); cur = n;
+        };
+        // shrinking goes on until the file fits or the picture is 120 px wide (5 steps stopped a 4K photo at ~31 KB);
+        // the caller compares the result with the target and tells the user when it still does not fit
         if (mime === 'image/png') {
           let blob = await canvasToBlob(cur, mime);
-          for (let i = 0; i < 6 && blob.size > targetBytes && cur.width > 120; i++) {
-            const n = document.createElement('canvas'); n.width = Math.round(cur.width * 0.8); n.height = Math.round(cur.height * 0.8);
-            n.getContext('2d').drawImage(cur, 0, 0, n.width, n.height); cur = n; blob = await canvasToBlob(cur, mime);
-          }
+          for (let i = 0; i < 25 && blob.size > targetBytes && cur.width > 120; i++) { shrink(0.8); blob = await canvasToBlob(cur, mime); }
           return { blob, canvas: cur };
         }
         let lo = 0.08, hi = 0.96, best = null;
@@ -578,10 +582,8 @@
         }
         if (!best) {
           best = await canvasToBlob(cur, mime, 0.08);
-          for (let i = 0; i < 5 && best.size > targetBytes && cur.width > 120; i++) {
-            const n = document.createElement('canvas'); n.width = Math.round(cur.width * 0.78); n.height = Math.round(cur.height * 0.78);
-            n.getContext('2d').drawImage(cur, 0, 0, n.width, n.height); cur = n; best = await canvasToBlob(cur, mime, 0.4);
-          }
+          for (let i = 0; i < 25 && best.size > targetBytes && cur.width > 120; i++) { shrink(0.78); best = await canvasToBlob(cur, mime, 0.4); }
+          if (best.size > targetBytes) { const b = await canvasToBlob(cur, mime, 0.08); if (b && b.size < best.size) best = b; }
         }
         return { blob: best, canvas: cur };
       }
@@ -636,7 +638,7 @@
         };
         const sv = $('#rRenameStart').value, tpl = $('#rRenameTpl').value, start = sv === '' ? 1 : Math.max(0, parseInt(sv, 10) || 0), pad = +$('#rRenamePad').value || 2; // 0 is a valid start (min="0")
         const names = parseNameList($('#rNameList').value), usedNames = new Set(), dpi300 = $('#rDpi300').checked;
-        let ok = 0, failed = 0, capped = false;
+        let ok = 0, failed = 0, capped = false, missed = 0, shrunk = 0;
         try {
           for (let i = 0; i < rState.items.length; i++) {
             const it = rState.items[i];
@@ -645,7 +647,7 @@
               let outC = renderResizedCanvas(await itemCanvas(it), { ...opts, format: mime, focalX: it.focalX, focalY: it.focalY });
               capped = capped || outC.capped;
               applyWatermark(outC, wm);
-              let blob;
+              let blob, w0 = outC.width;
               if (opts.compressMode === 'maxkb') { const r = await compressToTargetKB(outC, mime, opts.maxKB); blob = r.blob; outC = r.canvas; }
               else blob = await canvasToBlob(outC, mime, opts.quality);
               if (!blob) throw new Error('trình duyệt không tạo được file (ảnh quá lớn?)');
@@ -656,6 +658,8 @@
               it.keptOriginal = !!(opts.keepSmaller && it.origFile && blob.size > it.origSize && sameAsOriginal && safeOriginal);
               if (it.keptOriginal) blob = it.origFile;
               else if (dpi300 && mime === 'image/jpeg') blob = await jpegWithDpi(blob, 300);
+              it.overKB = opts.compressMode === 'maxkb' && blob.size > opts.maxKB * 1024 ? opts.maxKB : 0;
+              if (it.overKB) missed++; else if (outC.width < w0) shrunk++;
               it.outBlob = blob; it.outW = outC.width; it.outH = outC.height;
               it.outName = uniqueName(formatBatchName(tpl, it.name, i, start, pad, outC.width, outC.height, it.keptOriginal ? it.origType : mime, names[i]), usedNames);
               ok++;
@@ -673,7 +677,9 @@
           renderTab1List();
         }
         if (capped) toast(`Kích thước vượt giới hạn an toàn ${MAX_SAFE_DIM}px của thiết bị nên đã được giảm xuống.`, true);
-        toast(failed ? `Xong ${ok}/${ok + failed} ảnh, ${failed} ảnh lỗi.` : `Đã xử lý xong ${ok} ảnh!`, failed > 0);
+        if (shrunk) toast(`Đã thu nhỏ kích thước ${shrunk} ảnh để xuống dưới ${opts.maxKB} KB.`);
+        if (missed) toast(`${missed} ảnh vẫn lớn hơn ${opts.maxKB} KB dù đã giảm chất lượng và kích thước. Hãy đặt mức KB cao hơn.`, true);
+        toast(failed ? `Xong ${ok}/${ok + failed} ảnh, ${failed} ảnh lỗi.` : missed ? `Xong ${ok} ảnh, ${missed} ảnh chưa đạt ${opts.maxKB} KB.` : `Đã xử lý xong ${ok} ảnh!`, failed > 0 || missed > 0);
       });
 
       $('#rDownloadZipBtn').addEventListener('click', async () => {

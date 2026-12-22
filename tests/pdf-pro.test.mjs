@@ -80,3 +80,29 @@ test('presets: a preset named "__proto__" survives save and load; bad JSON gives
   assert.equal(pdfPresetMap(null).constructor, undefined); // nothing inherited from Object.prototype
   for (const bad of ['{', 'null', '"x"', '']) assert.deepEqual(Object.keys(pdfPresetMap(bad)), []);
 });
+
+test('cover boxes and marks turn with the page and come back after a full turn', async () => {
+  const { pdfRotateMarks } = new Function(region[0] + '\nreturn { pdfRotateMarks };')();
+  const reds = [{ x: 0.1, y: 0.2, w: 0.3, h: 0.1 }];
+  const anns = [
+    { type: 'image', x: 0.5, y: 0.6, w: 0.2, h: 0.1, baseW: 0.4, baseH: 0.2, dataUrl: 'x' },
+    { type: 'text', x: 0.1, y: 0.9, size: 20, baseSize: 10, text: 'A' },
+    { type: 'arrow', x1: 0.1, y1: 0.1, x2: 0.4, y2: 0.2 },
+    { type: 'rect', x: 0, y: 0, w: 0.5, h: 0.25 }
+  ];
+  // a clockwise quarter turn: a point (x, y) of the content goes to (1 - y, x)
+  const r = pdfRotateMarks(reds, anns, 90, 0.75);
+  const near = (a, b) => Object.keys(b).forEach(k => assert.ok(Math.abs(a[k] - b[k]) < 1e-9, `${k}: ${a[k]} ≠ ${b[k]}`));
+  near(r.redactions[0], { x: 0.7, y: 0.1, w: 0.1, h: 0.3 });
+  near(r.annotations[0], { x: 0.3, y: 0.5, w: 0.1, h: 0.2, rot: 90, baseW: 0.2, baseH: 0.4 });
+  near(r.annotations[1], { x: 0.1, y: 0.1, rot: 90, size: 15, baseSize: 7.5 }); // width shrinks from 0.75 to 1 of the height: same px size
+  near(r.annotations[2], { x1: 0.9, y1: 0.1, x2: 0.8, y2: 0.4 });
+  near(r.annotations[3], { x: 0.75, y: 0, w: 0.25, h: 0.5 });
+  // four quarter turns, or 90 + 270, bring everything back
+  for (const back of [pdfRotateMarks(r.redactions, r.annotations, 270, 1 / 0.75), pdfRotateMarks(reds, anns, 360)]) {
+    near(back.redactions[0], reds[0]);
+    anns.forEach((a, i) => near(back.annotations[i], Object.fromEntries(Object.entries(a).filter(([, v]) => typeof v === 'number'))));
+    assert.equal((back.annotations[0].rot || 0) % 360, 0);
+  }
+  assert.deepEqual(pdfRotateMarks(undefined, undefined, 90), { redactions: [], annotations: [] });
+});

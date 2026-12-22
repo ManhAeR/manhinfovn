@@ -118,17 +118,28 @@
     }
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
     // ="0912..." là cách Excel giữ số 0 đầu: bỏ vỏ khi đọc lại
-    return rows.filter(r => r.some(c => c.trim() !== '')).map(r => r.map(c => c.replace(/^="(.*)"$/s, '$1').trim()));
+    // dấu ' mà csvCell thêm trước ô dạng công thức cũng bỏ khi đọc lại tệp do trang xuất ra
+    return rows.filter(r => r.some(c => c.trim() !== '')).map(r => r.map(c => c.replace(/^="(.*)"$/s, '$1').replace(/^'(?=[=+\-@])/, '').trim()));
   }
   // Ô CSV cho Excel: số dài hoặc có số 0 đầu bọc ="..." để Excel không xóa số 0 / đổi sang 1E+11
   function csvCell(val) {
     const s = String(val == null ? '' : val);
     const esc = s.replace(/"/g, '""');
     if (/^0\d+$/.test(s) || /^\d{10,}$/.test(s)) return '="' + esc + '"';
+    // ô mà Excel sẽ chạy như công thức (=, +, -, @ ở đầu): thêm ' để Excel giữ là chữ; số thường như -5.000 vẫn là số
+    if (s.length > 1 && /^[=+\-@\t\r]/.test(s) && !/^[+-]?[\d.,]*\d[\d.,]*$/.test(s)) return '"\'' + esc + '"';
     if (/[",\n\r;\t]/.test(s)) return '"' + esc + '"';
     return s;
   }
-  const toCsv = (headers, rows) => '\uFEFF' + [headers, ...rows].filter(Boolean).map(r => r.map(csvCell).join(',')).join('\r\n');
+  // Tách cột bằng Tab, lưu UTF-16LE có BOM (xem toUtf16le): Excel mở đúng cột và đúng dấu tiếng Việt
+  // dù máy đặt dấu phẩy hay dấu chấm phẩy để tách cột (CSV dấu phẩy dồn hết vào một cột trên máy kiểu Việt Nam)
+  const toCsv = (headers, rows) => '\uFEFF' + [headers, ...rows].filter(Boolean).map(r => r.map(csvCell).join('\t')).join('\r\n');
+  // chuỗi → byte UTF-16LE (ký tự \uFEFF ở đầu thành BOM FF FE)
+  function toUtf16le(text) {
+    const s = String(text), b = new Uint8Array(s.length * 2);
+    for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); b[2 * i] = c & 255; b[2 * i + 1] = c >> 8; }
+    return b;
+  }
 
   /* =====================================================================
      4. NGÀY THÁNG (Nghị định 30/2020: ngày < 10 và tháng 1, 2 thêm số 0)
@@ -1380,7 +1391,7 @@
   return {
     PROVINCES, OLD_MAP, OLD_LIST, PLATE_MAP, SPECIAL_ZONES, shortName,
     stripInvisible, removeAccents, fold, digitsOnly, lowerVi, upperVi,
-    detectSep, parseDelimited, csvCell, toCsv,
+    detectSep, parseDelimited, csvCell, toCsv, toUtf16le,
     isValidDate, parseVNDate, formatVNDate, serialToDate, VN_DAYS,
     titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,

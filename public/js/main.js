@@ -5,29 +5,54 @@
   const page = document.documentElement.dataset.page;
 
   /* ======================================================================
-     GIAO DIỆN SÁNG / TỐI DÙNG CHUNG CHO CẢ 3 TRANG — chạy ngay trong <head>
+     GIAO DIỆN SÁNG / TỐI DÙNG CHUNG CHO MỌI TRANG — chạy ngay trong <head>
      Trang chủ đọc class "dark" (Tailwind), Studio & Hướng dẫn đọc data-theme:
      cả hai được đặt cùng lúc từ một khóa lưu duy nhất.
+     Tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00. Bấm nút Sáng/Tối là chọn tay,
+     lựa chọn đó giữ đến mốc 06:00 hoặc 18:00 kế tiếp rồi trang lại tự đổi theo giờ.
      ====================================================================== */
-  const THEME_KEY = 'site-theme';
-  const LEGACY_THEME_KEYS = ['manhnt-theme', 'studio_img_theme']; // choices saved before the pages shared one key
+  // #region theme-helpers (pure functions, checked by tests/theme.test.mjs)
+  // the theme the clock asks for at local time d
+  function clockTheme(d) { const h = d.getHours(); return h >= 6 && h < 18 ? 'light' : 'dark'; }
+  // the next 06:00 or 18:00 after d, local time, in ms
+  function nextThemeSwitch(d) {
+    const n = new Date(d.getTime()), h = d.getHours();
+    n.setHours(h < 6 ? 6 : h < 18 ? 18 : 30, 0, 0, 0); // 30 h = 06:00 tomorrow
+    return n.getTime();
+  }
+  // a hand-picked theme holds until its switch time; one more than 13 h ahead means the clock was set back, so it is dropped
+  // (12 h is the longest wait, 13 h on the night the clocks go back in countries with summer time)
+  function pickTheme(saved, until, d) {
+    const left = Number(until) - d.getTime();
+    return (saved === 'light' || saved === 'dark') && left > 0 && left <= 13 * 3600e3 ? saved : clockTheme(d);
+  }
+  // #endregion theme-helpers
+  const THEME_KEY = 'site-theme', THEME_UNTIL_KEY = 'site-theme-until';
+  let memPick = null; // the hand pick of this page when storage is blocked, so the 30 s check does not undo it
   function applySiteTheme(t) {
     const root = document.documentElement;
     root.classList.toggle('dark', t === 'dark');
     root.setAttribute('data-theme', t);
     document.dispatchEvent(new CustomEvent('site-theme', { detail: t }));
   }
+  function currentTheme() {
+    if (memPick) return pickTheme(memPick.saved, memPick.until, new Date()); // this page's own pick could not be saved
+    let saved = null, until = 0;
+    try { saved = localStorage.getItem(THEME_KEY); until = localStorage.getItem(THEME_UNTIL_KEY); } catch (_) { /* private mode: follow the clock */ }
+    return pickTheme(saved, until, new Date());
+  }
   function setSiteTheme(t) {
     applySiteTheme(t);
-    try { localStorage.setItem(THEME_KEY, t); } catch (_) { /* private mode: theme just isn't remembered */ }
+    const until = nextThemeSwitch(new Date());
+    try { localStorage.setItem(THEME_UNTIL_KEY, String(until)); localStorage.setItem(THEME_KEY, t); memPick = null; } catch (_) { memPick = { saved: t, until }; } // storage blocked: kept for this page only
   }
-  (function () {
-    let saved = null;
-    try { saved = [THEME_KEY, ...LEGACY_THEME_KEYS].map(k => localStorage.getItem(k)).find(v => v === 'light' || v === 'dark') || null; } catch (_) {}
-    applySiteTheme(saved || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'));
-  })();
-  // another open tab (e.g. the guide opened from the studio) switched theme: follow it
-  window.addEventListener('storage', (e) => { if (e.key === THEME_KEY && (e.newValue === 'light' || e.newValue === 'dark')) applySiteTheme(e.newValue); });
+  applySiteTheme(currentTheme());
+  // follow the clock while the page stays open (checked every 30 s and when the tab comes back), and follow other tabs
+  // (e.g. the guide opened from the studio, or the home frame and the page inside it) when one switches by hand
+  const followTheme = () => { const t = currentTheme(); if (t !== document.documentElement.getAttribute('data-theme')) applySiteTheme(t); };
+  setInterval(followTheme, 30000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) followTheme(); });
+  window.addEventListener('storage', (e) => { if (e.key === THEME_KEY || e.key === THEME_UNTIL_KEY || e.key === null) followTheme(); });
 
   /* ======================================================================
      TRANG CHỦ DẠNG KHUNG — chạy ở mọi trang

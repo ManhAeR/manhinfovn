@@ -117,3 +117,30 @@ test('old guide address redirects to /src/huong-dan-su-dung', async () => {
     assert.equal(res.headers.get('Location'), 'https://manh.info.vn/src/huong-dan-su-dung?x=1');
   }
 });
+
+test('with TURNSTILE_SECRET set, a message needs a token Cloudflare accepts', async () => {
+  const env = { ...ENV, TURNSTILE_SECRET: 'test-secret' };
+  // no token: refused without asking anyone, nothing sent to Telegram
+  let res = await post(good, env);
+  assert.equal(res.status, 403);
+  assert.equal(calls.length, 0);
+  // token rejected by Cloudflare
+  reply = () => new Response('{"success":false}');
+  res = await post({ ...good, token: 'bad' }, env, { Origin: 'https://manh.info.vn', 'CF-Connecting-IP': '1.2.3.4' });
+  assert.equal(res.status, 403);
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, 'https://challenges.cloudflare.com/turnstile/v0/siteverify');
+  const form = new URLSearchParams(String(calls[0].init.body));
+  assert.deepEqual([form.get('secret'), form.get('response'), form.get('remoteip')], ['test-secret', 'bad', '1.2.3.4']);
+  // token accepted: checked, then sent
+  calls = [];
+  reply = () => new Response('{"success":true,"ok":true}');
+  res = await post({ ...good, token: 'good' }, env);
+  assert.equal(res.status, 200);
+  assert.deepEqual(calls.map(c => new URL(c.url).host), ['challenges.cloudflare.com', 'api.telegram.org']);
+  // Cloudflare unreachable: refused, not let through
+  calls = [];
+  globalThis.fetch = async () => { throw new TypeError('network down'); };
+  res = await post({ ...good, token: 'good' }, env);
+  assert.equal(res.status, 403);
+});

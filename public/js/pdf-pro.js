@@ -55,6 +55,23 @@
   function pdfPresetMap(text) {
     try { const v = JSON.parse(text || '{}'); return Object.assign(Object.create(null), v && typeof v === 'object' ? v : {}); } catch (_) { return Object.create(null); }
   }
+  // Turns a page's cover boxes and marks with the page (delta 90/180/270, clockwise) so they stay on the same content.
+  // Coordinates are 0..1 of the page after rotation and split; aspect = page width / height before the turn (text size follows the width).
+  function pdfRotateMarks(redactions, annotations, delta, aspect = 1) {
+    const box = (o) => ({ ...o, x: 1 - o.y - o.h, y: o.x, w: o.h, h: o.w });
+    let reds = redactions || [], anns = annotations || [];
+    for (let k = 0, n = (((delta / 90) % 4) + 4) % 4; k < n; k++, aspect = 1 / aspect) {
+      reds = reds.map(box);
+      anns = anns.map(a => {
+        const rot = ((a.rot || 0) + 90) % 360;
+        if (a.type === 'arrow') return { ...a, x1: 1 - a.y1, y1: a.x1, x2: 1 - a.y2, y2: a.x2 };
+        // the size slider of the sign window scales from baseSize / baseW, baseH: they turn with the mark
+        if (a.type === 'text') return { ...a, x: 1 - a.y, y: a.x, rot, size: (a.size || 22) * aspect, ...(a.baseSize ? { baseSize: a.baseSize * aspect } : {}) };
+        return a.type === 'image' ? { ...box(a), rot, ...(a.baseW ? { baseW: a.baseH, baseH: a.baseW } : {}) } : box(a);
+      });
+    }
+    return { redactions: reds, annotations: anns };
+  }
   // #endregion pdf-helpers
 
   function initPdfPro() {
@@ -362,14 +379,25 @@
       for (let i = 0; i < items.length; i++) {
         const a = items[i];
         if (a.type === 'image' && a.dataUrl) {
-          try { ctx.drawImage(await cachedImage(a.dataUrl), a.x * sw, a.y * sh, a.w * sw, a.h * sh); } catch (_) { /* unreadable image: skip it */ }
+          try {
+            const img = await cachedImage(a.dataUrl), w = a.w * sw, h = a.h * sh, q = a.rot || 0, [dw, dh] = q % 180 ? [h, w] : [w, h];
+            ctx.save(); ctx.translate(a.x * sw + w / 2, a.y * sh + h / 2); ctx.rotate(q * Math.PI / 180);
+            ctx.drawImage(img, -dw / 2, -dh / 2, dw, dh); ctx.restore();
+          } catch (_) { /* unreadable image: skip it */ }
         } else if (a.type === 'text') {
           const px = Math.max(8, Math.round((a.size || 22) * (sw / 600)));
+          const q = (a.rot || 0) * Math.PI / 180, ax = a.x * sw, ay = a.y * sh;
+          ctx.save(); ctx.translate(ax, ay); ctx.rotate(q);
           ctx.fillStyle = a.color || '#dc2626';
           ctx.font = `bold ${px}px ${FONT}`;
           ctx.textBaseline = 'alphabetic';
-          ctx.fillText(a.text || '', a.x * sw, a.y * sh);
-          a.bw = ctx.measureText(a.text || '').width / sw; a.bh = px / sh; // box for hit-testing in the sign window
+          ctx.fillText(a.text || '', 0, 0);
+          const tw = ctx.measureText(a.text || '').width;
+          ctx.restore();
+          // box for hit-testing in the sign window: the text's corners, turned with it
+          const pts = [[0, -px], [tw, -px], [0, px / 4], [tw, px / 4]].map(([u, v]) => [ax + u * Math.cos(q) - v * Math.sin(q), ay + u * Math.sin(q) + v * Math.cos(q)]);
+          const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+          a.hit = { x: Math.min(...xs) / sw, y: Math.min(...ys) / sh, w: (Math.max(...xs) - Math.min(...xs)) / sw, h: (Math.max(...ys) - Math.min(...ys)) / sh };
         } else if (a.type === 'highlight') {
           ctx.fillStyle = 'rgba(250, 204, 21, 0.42)';
           ctx.fillRect(a.x * sw, a.y * sh, a.w * sw, a.h * sh);
@@ -390,7 +418,7 @@
       }
     }
     function annotBox(a) {
-      if (a.type === 'text') return { x: a.x, y: a.y - (a.bh || 0.03), w: a.bw || 0.2, h: (a.bh || 0.03) * 1.25 };
+      if (a.type === 'text') return a.hit || { x: a.x, y: a.y - 0.03, w: 0.2, h: 0.0375 };
       if (a.type === 'arrow') return { x: Math.min(a.x1, a.x2), y: Math.min(a.y1, a.y2), w: Math.abs(a.x2 - a.x1), h: Math.abs(a.y2 - a.y1) };
       return { x: a.x, y: a.y, w: a.w, h: a.h };
     }
@@ -475,6 +503,7 @@
         sc.getContext('2d').drawImage(raw, vertical && !first ? cut : 0, !vertical && !first ? cut : 0, sc.width, sc.height, 0, 0, sc.width, sc.height);
         work = sc;
       }
+      page.aspect = work.width / work.height; // used to keep text marks the same size when the page is turned
 
       const cropPct = applyEffects ? +$('scan-crop').value / 100 : 0;
       const simEnable = applyEffects && $('sim-scan-enable').checked;
@@ -528,11 +557,21 @@
         }
       }
 
-      for (const r of (opts.noRedactions ? [] : page.redactions || [])) {
-        ctx.fillStyle = r.color || '#000000';
-        ctx.fillRect(r.x * sw, r.y * sh, r.w * sw, r.h * sh);
+      // cover boxes and marks are stored on the page before crop and tilt: draw them with the same move as the content,
+      // so changing crop, tilt or a preset after covering never slides the content out from under a box
+      const reds = opts.noRedactions ? [] : page.redactions || [], anns = opts.noAnnotations ? [] : page.annotations || [];
+      if (reds.length || anns.length) {
+        ctx.save();
+        ctx.translate(sw / 2, sh / 2);
+        if (Math.abs(skew) > 0.01) ctx.rotate((skew * Math.PI) / 180);
+        ctx.translate(-sw / 2 - sx, -sh / 2 - sy);
+        for (const r of reds) {
+          ctx.fillStyle = r.color || '#000000';
+          ctx.fillRect(r.x * work.width, r.y * work.height, r.w * work.width, r.h * work.height);
+        }
+        await drawAnnotations(ctx, anns, work.width, work.height);
+        ctx.restore();
       }
-      if (!opts.noAnnotations) await drawAnnotations(ctx, page.annotations || [], sw, sh);
       return { rawWidth: raw.width };
     }
 
@@ -694,10 +733,22 @@
       updateSelectionUI();
       toast(found ? `Đã chọn ${found} trang trắng` : 'Không có trang trắng nào', found ? undefined : 'info');
     });
+    // turns pages with their cover boxes and marks; a split half cannot be remapped (the cut moves), so one with marks is left as is
+    function rotatePages(idxs, delta) {
+      let kept = 0;
+      idxs.forEach(i => {
+        const p = state.pages[i];
+        if (p.splitPart && (p.redactions?.length || p.annotations?.length)) { kept++; return; }
+        Object.assign(p, pdfRotateMarks(p.redactions, p.annotations, delta, p.aspect || 1));
+        if (p.aspect && (delta / 90) % 2) p.aspect = 1 / p.aspect;
+        p.rotation = (p.rotation + delta) % 360;
+      });
+      if (kept) toast(`${kept} trang đã tách nửa có khung che hoặc chữ ký nên chưa xoay. Hãy xoay trang trước rồi mới che, ký.`, 'info');
+    }
     function rotateTargets(delta) {
       if (!state.pages.length) return;
       pushHistory();
-      targetIdx().forEach(i => { state.pages[i].rotation = (state.pages[i].rotation + delta) % 360; });
+      rotatePages(targetIdx(), delta);
       renderGrid();
     }
     $('btn-rot-left').addEventListener('click', () => rotateTargets(270));
@@ -859,7 +910,7 @@
       zc.width = c.width; zc.height = c.height;
       zc.getContext('2d').drawImage(c, 0, 0);
     }
-    const zoomRotate = (delta) => { pushHistory(); state.pages[zoomIdx].rotation = (state.pages[zoomIdx].rotation + delta) % 360; renderGrid(); openZoom(zoomIdx); };
+    const zoomRotate = (delta) => { pushHistory(); rotatePages([zoomIdx], delta); renderGrid(); openZoom(zoomIdx); };
     const zoomMove = (step) => {
       const j = zoomIdx + step;
       if (j < 0 || j >= state.pages.length) return;
@@ -876,7 +927,9 @@
     $('zoom-move-down').addEventListener('click', () => zoomMove(1));
 
     /* ---------- chụp bằng camera ---------- */
+    let camSeq = 0; // each start or stop gets a number; a stream that arrives for an older number is stopped at once
     function stopCameraStream() {
+      camSeq++;
       state.camStream?.getTracks().forEach(t => t.stop());
       state.camStream = null;
       $('cam-video').srcObject = null;
@@ -887,13 +940,16 @@
       $('cam-fallback-msg').classList.add('hidden');
       if (resetCount) { state.camCapturedCount = 0; $('cam-count').textContent = '0 trang đã chụp'; }
       if (!navigator.mediaDevices?.getUserMedia) { $('cam-fallback-msg').classList.remove('hidden'); return; }
+      stopCameraStream();
+      const my = camSeq;
       try {
-        stopCameraStream();
-        state.camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.camFacing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
-        if (!$('camera-modal').classList.contains('open')) return stopCameraStream(); // closed while asking for permission
-        $('cam-video').srcObject = state.camStream;
+        const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: state.camFacing, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
+        // a second tap, a camera switch or closing the window while asking for permission: this stream is no longer wanted
+        if (my !== camSeq || !$('camera-modal').classList.contains('open')) { stream.getTracks().forEach(t => t.stop()); return; }
+        state.camStream = stream;
+        $('cam-video').srcObject = stream;
       } catch (_) {
-        $('cam-fallback-msg').classList.remove('hidden');
+        if (my === camSeq) $('cam-fallback-msg').classList.remove('hidden'); // a newer start may already be showing video
       }
     }
     $('btn-open-camera').addEventListener('click', () => startCamera());
@@ -970,7 +1026,7 @@
       const p = state.pages[idx];
       signItems = clone(p.annotations);
       signSelIdx = -1;
-      await renderPageToCanvas(p, signBase, 720, true, { noAnnotations: true });
+      await renderPageToCanvas(p, signBase, 720, false, { noAnnotations: true });
       const sc = $('sign-canvas');
       sc.width = signBase.width; sc.height = signBase.height;
       await drawSignOverlay();
@@ -1092,7 +1148,7 @@
     async function loadRedactPage(idx) {
       const p = state.pages[idx];
       redBoxes = clone(p.redactions);
-      await renderPageToCanvas(p, redBase, 720, true, { noRedactions: true });
+      await renderPageToCanvas(p, redBase, 720, false, { noRedactions: true });
       const rc = $('redact-canvas');
       rc.width = redBase.width; rc.height = redBase.height;
       drawRedactOverlay();

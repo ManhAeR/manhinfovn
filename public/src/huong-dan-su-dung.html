@@ -62,7 +62,7 @@
 
       <!-- Actions -->
       <div class="flex flex-wrap items-center gap-1">
-        <button id="themeToggle" class="btn btn-icon" title="Chuyển chế độ Sáng / Tối" aria-label="Chuyển chế độ Sáng / Tối">
+        <button id="themeToggle" class="btn btn-icon" title="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)" aria-label="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)">
           <svg id="icoSun" class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
           <svg id="icoMoon" class="svg-ico hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
         </button>
@@ -87,8 +87,8 @@
     <section class="hero">
       <div class="hero-head">
         <h1>Hướng dẫn Studio Xử Lý Ảnh Pro, PDF Pro &amp; Dữ liệu hành chính</h1>
-        <p>Bấm vào việc bạn đang cần làm để nhảy thẳng tới phần hướng dẫn. Ảnh, file PDF và bảng dữ liệu chỉ được xử lý <strong>ngay trong trình duyệt của bạn</strong>, không gửi lên máy chủ nào. Bật chế độ sáng hay tối ở đây thì Studio và trang chủ cũng đổi theo.</p>
-          <p>Trên <a href="../home">manh.info.vn/home</a>, Studio ảnh, PDF Pro và bộ tiện ích dữ liệu hành chính nằm sẵn trong menu: bấm là công cụ mở ngay giữa trang, thanh menu vẫn ở trên để quay lại các mục khác. Muốn mở riêng một tab cho rộng thì dùng địa chỉ <code>manh.info.vn/tools/studio-xu-ly-anh-pro/</code> , <code>manh.info.vn/tools/pdf-pro/</code> hoặc <code>manh.info.vn/tools/tien-ich-tra-cuu-vbhc/</code>.</p>
+        <p>Bấm vào việc bạn đang cần làm để nhảy thẳng tới phần hướng dẫn. Ảnh, file PDF và bảng dữ liệu chỉ được xử lý <strong>ngay trong trình duyệt của bạn</strong>, không gửi lên máy chủ nào. Giao diện tự chuyển theo giờ trên máy: Sáng từ 06:00 đến 18:00, Tối từ 18:00 đến 06:00 sáng hôm sau. Bấm nút Sáng/Tối để đổi tay; lựa chọn đó dùng cho trang chủ và mọi công cụ, giữ đến mốc 06:00 hoặc 18:00 kế tiếp thì trang lại tự đổi theo giờ.</p>
+          <p>Trên <a href="../home">manh.info.vn/home</a>, Studio ảnh, PDF Pro và bộ tiện ích dữ liệu hành chính nằm sẵn trong menu: bấm là công cụ mở ngay giữa trang, thanh menu vẫn ở trên để quay lại các mục khác. Muốn mở riêng một tab cho rộng thì dùng địa chỉ <code>manh.info.vn/tools/studio-xu-ly-anh-pro/</code> , <code>manh.info.vn/tools/pdf-pro/</code> hoặc <code>manh.info.vn/tools/tien-ich-tra-cuu-vbhc/</code>. Trang <a href="../tools/ho-tro-tai/">Tải video</a> có phần Cách dùng riêng ngay trên trang đó.</p>
       </div>
 
       <div id="scenarioGrid" class="scenario-grid">
@@ -377,7 +377,7 @@
           <div class="grid-3">
             <div class="sub-card">
               <h3 class="h4">4A. Che mờ thông tin nhạy cảm</h3>
-              <p>Kéo chuột khoanh vùng trực tiếp trên ảnh để ẩn khuôn mặt, biển số xe, CCCD, SĐT với 3 kiểu: <strong>Làm mờ (Blur)</strong>, <strong>Ô vuông (Pixelate)</strong> và <strong>Khối đen đặc</strong>. Hỗ trợ Undo từng vùng (<kbd>Ctrl+Z</kbd>) và tải nhanh PNG/JPG.</p>
+              <p>Kéo chuột khoanh vùng trực tiếp trên ảnh để ẩn khuôn mặt, biển số xe, CCCD, SĐT với 3 kiểu: <strong>Làm mờ (Blur)</strong>, <strong>Ô vuông (Pixelate)</strong> và <strong>Khối đen đặc</strong>. Trên Safari cũ (trước bản 18) không làm mờ được, nên vùng chọn Blur tự chuyển sang ô vuông để chữ không bị lộ. Hỗ trợ Undo từng vùng (<kbd>Ctrl+Z</kbd>) và tải nhanh PNG/JPG.</p>
             </div>
             <div class="sub-card">
               <h3 class="h4">4B. Ghép lưới &amp; Xuất PDF A4</h3>
@@ -606,7 +606,7 @@ try {
             </div>
             <div class="sub-card">
               <h3 class="h4">Che thông tin</h3>
-              <p>Bấm <strong>Che thông tin nhạy cảm</strong> rồi kéo khung lên số CCCD, số tài khoản… (khung đen hoặc khung trắng). Trang có khung che được xuất dạng ảnh, nên chữ bên dưới bị xóa hẳn, không chỉ bị phủ lên.</p>
+              <p>Bấm <strong>Che thông tin nhạy cảm</strong> rồi kéo khung lên số CCCD, số tài khoản… (khung đen hoặc khung trắng). Trang có khung che được xuất dạng ảnh, nên chữ bên dưới bị xóa hẳn, không chỉ bị phủ lên. Khung che, chữ ký và chữ chèn gắn với nội dung trang: cắt mép, chỉnh nghiêng, đổi bộ lọc hay xoay trang sau đó thì chúng vẫn nằm đúng chỗ.</p>
             </div>
           </div>
 
