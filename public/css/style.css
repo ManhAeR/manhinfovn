@@ -229,6 +229,8 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
 :where(html[data-page="home"]) .nav-pill-item:hover {
   transform: translateY(-1px);
 }
+/* dark: a faint pill instead of hover:bg-white/90, which left white text on white */
+html.dark .nav-pill-item:hover { background-color: rgb(255 255 255 / 0.12); }
 /* menu "Công cụ" trên thanh trên: hiện khi rê chuột, khi focus bằng bàn phím, hoặc khi bấm (.open, màn cảm ứng) */
 :where(html[data-page="home"]) .nav-tools-menu { display: none; }
 :where(html[data-page="home"]) .nav-tools:hover .nav-tools-menu,
@@ -245,7 +247,7 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
 /* =====================================================================
    1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
    ===================================================================== */
-:root:where([data-page="studio"]) {
+:root:where([data-page="studio"], [data-page="guide"]) {
   --bg-canvas: #070a10;
   --bg-grad-a: #0b1120;
   --bg-grad-b: #090d16;
@@ -281,7 +283,10 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
   --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
-[data-theme="light"]:where([data-page="studio"]) {
+/* the guide's dark glass is a touch more opaque */
+:root:where([data-page="guide"]) { --glass-strong: rgba(20, 27, 42, 0.90); --glass-subtle: rgba(30, 41, 59, 0.52); --glass-hover: rgba(30, 41, 59, 0.74); }
+
+[data-theme="light"]:where([data-page="studio"], [data-page="guide"]) {
   --bg-canvas: #f1f5fb;
   --bg-grad-a: #e8effc;
   --bg-grad-b: #f4f7fc;
@@ -302,16 +307,16 @@ html.dark:where([data-page="home"]) .liquid-glass-nav {
   --accent-grad: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
   --accent-soft: rgba(79, 70, 229, 0.11);
   --accent-glow: 0 0 0 3px rgba(79, 70, 229, 0.20);
-  --success: #059669;
+  --success: #065f46; /* light theme: 4.5:1 or more for 11px badge text on its soft background */
   --success-soft: rgba(5, 150, 105, 0.13);
-  --warn: #d97706;
+  --warn: #92400e;
   --warn-soft: rgba(217, 119, 6, 0.14);
-  --danger: #e11d48;
+  --danger: #be123c;
   --danger-soft: rgba(225, 29, 72, 0.12);
   --orb-alpha: 0.22;
 }
 
-:where(html[data-page="studio"]), :where(html[data-page="studio"]) *, :where(html[data-page="studio"])::before, :where(html[data-page="studio"]) *::before, :where(html[data-page="studio"])::after, :where(html[data-page="studio"]) *::after { box-sizing: border-box; }
+:where(html[data-page="studio"], html[data-page="guide"]), :where(html[data-page="studio"], html[data-page="guide"]) *, :where(html[data-page="studio"], html[data-page="guide"])::before, :where(html[data-page="studio"], html[data-page="guide"]) *::before, :where(html[data-page="studio"], html[data-page="guide"])::after, :where(html[data-page="studio"], html[data-page="guide"]) *::after { box-sizing: border-box; }
 html:where([data-page="studio"]) { scroll-behavior: smooth; }
 :where(html[data-page="studio"]) body {
   margin: 0; padding: 0; min-height: 100vh;
@@ -321,45 +326,45 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 }
 
 /* Ambient Mesh Gradient Orbs (subtle, never washes out photo color judgment) */
-:where(html[data-page="studio"]) .ambient-mesh {
+:where(html[data-page="studio"], html[data-page="guide"]) .ambient-mesh {
   position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
   background: radial-gradient(circle at 12% 8%, var(--bg-grad-a), transparent 55%),
               radial-gradient(circle at 88% 90%, var(--bg-grad-b), transparent 55%),
               var(--bg-canvas);
 }
-:where(html[data-page="studio"]) .mesh-orb {
+:where(html[data-page="studio"], html[data-page="guide"]) .mesh-orb {
   position: absolute; border-radius: 9999px; filter: blur(110px); opacity: var(--orb-alpha);
   animation: drift 26s ease-in-out infinite alternate;
 }
-:where(html[data-page="studio"]) .mesh-orb.o1 { width: 480px; height: 480px; background: #6366f1; top: -180px; left: -140px; }
-:where(html[data-page="studio"]) .mesh-orb.o2 { width: 440px; height: 440px; background: #06b6d4; bottom: -160px; right: -120px; animation-delay: -9s; }
-:where(html[data-page="studio"]) .mesh-orb.o3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 52%; animation-delay: -16s; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mesh-orb.o1 { width: 480px; height: 480px; background: #6366f1; top: -180px; left: -140px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mesh-orb.o2 { width: 440px; height: 440px; background: #06b6d4; bottom: -160px; right: -120px; animation-delay: -9s; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mesh-orb.o3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 52%; animation-delay: -16s; }
 @keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(24px, -20px) scale(1.06); } }
 
 /* Utilities */
 :where(html[data-page="studio"]) .shell { max-width: 1400px; width: 100%; margin: 0 auto; padding: 0 18px; }
-:where(html[data-page="studio"]) .hidden { display: none !important; }
-:where(html[data-page="studio"]) .tabular { font-variant-numeric: tabular-nums; }
-:where(html[data-page="studio"]) .mono { font-family: var(--font-mono); }
-:where(html[data-page="studio"]) .flex { display: flex; }
-:where(html[data-page="studio"]) .flex-col { flex-direction: column; }
-:where(html[data-page="studio"]) .flex-wrap { flex-wrap: wrap; }
-:where(html[data-page="studio"]) .items-center { align-items: center; }
-:where(html[data-page="studio"]) .justify-between { justify-content: space-between; }
-:where(html[data-page="studio"]) .gap-1 { gap: 6px; }
-:where(html[data-page="studio"]) .gap-2 { gap: 10px; }
-:where(html[data-page="studio"]) .gap-3 { gap: 14px; }
-:where(html[data-page="studio"]) .mt-2 { margin-top: 8px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .hidden { display: none !important; }
+:where(html[data-page="studio"], html[data-page="guide"]) .tabular { font-variant-numeric: tabular-nums; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mono { font-family: var(--font-mono); }
+:where(html[data-page="studio"], html[data-page="guide"]) .flex { display: flex; }
+:where(html[data-page="studio"], html[data-page="guide"]) .flex-col { flex-direction: column; }
+:where(html[data-page="studio"], html[data-page="guide"]) .flex-wrap { flex-wrap: wrap; }
+:where(html[data-page="studio"], html[data-page="guide"]) .items-center { align-items: center; }
+:where(html[data-page="studio"], html[data-page="guide"]) .justify-between { justify-content: space-between; }
+:where(html[data-page="studio"], html[data-page="guide"]) .gap-1 { gap: 6px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .gap-2 { gap: 10px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .gap-3 { gap: 14px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mt-2 { margin-top: 8px; }
 :where(html[data-page="studio"]) .mt-3 { margin-top: 12px; }
-:where(html[data-page="studio"]) .mb-2 { margin-bottom: 8px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .mb-2 { margin-bottom: 8px; }
 :where(html[data-page="studio"]) .mb-1 { margin-bottom: 4px; }
 :where(html[data-page="studio"]) .mt-1 { margin-top: 4px; }
 :where(html[data-page="studio"]) textarea.inp { resize: vertical; min-height: 64px; line-height: 1.5; }
 :where(html[data-page="studio"]) .mb-3 { margin-bottom: 12px; }
 :where(html[data-page="studio"], html[data-page="guide"]) .w-full { width: 100%; }
-:where(html[data-page="studio"]) .text-xs { font-size: 12px; }
+:where(html[data-page="studio"], html[data-page="guide"]) .text-xs { font-size: 12px; }
 :where(html[data-page="studio"]) .text-sm { font-size: 13px; }
-:where(html[data-page="studio"]) .text-muted { color: var(--text-muted); }
+:where(html[data-page="studio"], html[data-page="guide"]) .text-muted { color: var(--text-muted); }
 :where(html[data-page="studio"]) .svg-ico { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.75; }
 
 /* =====================================================================
@@ -369,7 +374,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
   position: sticky; top: 12px; z-index: 40;
   padding: 12px 18px 0; max-width: 1436px; width: 100%; margin: 0 auto;
 }
-:where(html[data-page="studio"]) .topbar {
+:where(html[data-page="studio"], html[data-page="guide"]) .topbar {
   display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
   padding: 8px 12px 8px 14px; border-radius: 999px;
   background: var(--glass-strong);
@@ -378,7 +383,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 }
 @media (max-width: 1020px) { :where(html[data-page="studio"]) .topbar { border-radius: 20px; } }
 
-:where(html[data-page="studio"]) .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
+:where(html[data-page="studio"], html[data-page="guide"]) .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 :where(html[data-page="studio"]) .brand-mark {
   width: 34px; height: 34px; border-radius: 11px;
   background: var(--accent-grad); color: #fff;
@@ -518,7 +523,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 :where(html[data-page="studio"], html[data-page="guide"]) .coffee-qr { display: flex; justify-content: center; margin-bottom: 12px; }
 :where(html[data-page="studio"], html[data-page="guide"]) .coffee-qr img { width: 220px; height: 220px; padding: 8px; border-radius: 14px; background: #fff; }
 :where(html[data-page="studio"], html[data-page="guide"]) .coffee-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 3px 0; }
-:where(html[data-page="studio"]) .btn-success { background: var(--success); color: #fff; border-color: transparent; }
+:where(html[data-page="studio"]) .btn-success { background: #047857; color: #fff; border-color: transparent; } /* white text 5.5:1; #10b981 was 2.5:1 */
 :where(html[data-page="studio"], html[data-page="guide"]) .btn-ghost { background: transparent; border-color: var(--border-hairline); }
 :where(html[data-page="studio"]) .btn.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
 
@@ -551,6 +556,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
   box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55); transition: transform 0.12s ease;
 }
 :where(html[data-page="studio"]) input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.15); }
+:where(html[data-page="studio"]) input[type="range"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
 /* Sleek Toggle Switch */
 :where(html[data-page="studio"]) .switch-row {
@@ -597,10 +603,10 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
   border-radius: 999px; font-size: 11px; font-weight: 700;
 }
-:where(html[data-page="studio"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
-:where(html[data-page="studio"]) .badge-ok { background: var(--success-soft); color: var(--success); }
-:where(html[data-page="studio"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
-:where(html[data-page="studio"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
+:where(html[data-page="studio"], html[data-page="guide"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
+:where(html[data-page="studio"], html[data-page="guide"]) .badge-ok { background: var(--success-soft); color: var(--success); }
+:where(html[data-page="studio"], html[data-page="guide"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
+:where(html[data-page="studio"], html[data-page="guide"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
 
 /* =====================================================================
    5. REDESIGNED DRAG & DROP ZONES + MAX-SIZE HINT PILL (ALL 7)
@@ -701,14 +707,14 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 }
 :where(html[data-page="studio"]) .toast-pill.warn { background: rgba(180, 83, 9, 0.94); border-color: rgba(251, 191, 36, 0.4); }
 
-:where(html[data-page="studio"]) footer {
+:where(html[data-page="studio"], html[data-page="guide"]) footer {
   border-top: 1px solid var(--border-hairline); padding: 16px; text-align: center;
   font-size: 12.5px; color: var(--text-muted); margin-top: auto;
 }
 /* leave room so the floating coffee button never covers the footer links when scrolled to the bottom */
-:where(html[data-page="studio"]) footer { padding-bottom: 64px; }
-:where(html[data-page="studio"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
-:where(html[data-page="studio"]) footer a:hover { text-decoration: underline; }
+:where(html[data-page="studio"], html[data-page="guide"]) footer { padding-bottom: 64px; }
+:where(html[data-page="studio"], html[data-page="guide"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+:where(html[data-page="studio"], html[data-page="guide"]) footer a:hover { text-decoration: underline; }
 
 /* ======================================================================
    HƯỚNG DẪN SỬ DỤNG — huong-dan-su-dung.html (data-page="guide")
@@ -716,74 +722,8 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 
 /* =====================================================================
    1. DESIGN TOKENS — APPLE LIQUID GLASS & BENTO GRID PRO (100% OFFLINE)
-   Đồng bộ hoàn toàn với Studio (tools/studio-xu-ly-anh-pro/, key: studio_img_theme)
+   Màu dùng chung với Studio: xem phần DESIGN TOKENS của Studio ở trên (key: studio_img_theme)
    ===================================================================== */
-:root:where([data-page="guide"]) {
-  --bg-canvas: #070a10;
-  --bg-grad-a: #0b1120;
-  --bg-grad-b: #090d16;
-  --glass-bg: rgba(17, 23, 36, 0.72);
-  --glass-strong: rgba(20, 27, 42, 0.90);
-  --glass-subtle: rgba(30, 41, 59, 0.52);
-  --glass-hover: rgba(30, 41, 59, 0.74);
-  --border-hairline: rgba(255, 255, 255, 0.09);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  --shadow-glass: 0 20px 44px -16px rgba(0, 0, 0, 0.65), var(--specular);
-  --shadow-float: 0 12px 32px -8px rgba(0, 0, 0, 0.55), var(--specular);
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --accent: #6366f1;
-  --accent-2: #06b6d4;
-  --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
-  --accent-soft: rgba(99, 102, 241, 0.18);
-  --accent-glow: 0 0 0 3px rgba(99, 102, 241, 0.28);
-  --success: #10b981;
-  --success-soft: rgba(16, 185, 129, 0.16);
-  --warn: #f59e0b;
-  --warn-soft: rgba(245, 158, 11, 0.16);
-  --danger: #f43f5e;
-  --danger-soft: rgba(244, 63, 94, 0.16);
-  --orb-alpha: 0.16;
-  --radius-xl: 22px;
-  --radius-lg: 16px;
-  --radius-md: 12px;
-  --font-sans: "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
-
-[data-theme="light"]:where([data-page="guide"]) {
-  --bg-canvas: #f1f5fb;
-  --bg-grad-a: #e8effc;
-  --bg-grad-b: #f4f7fc;
-  --glass-bg: rgba(255, 255, 255, 0.82);
-  --glass-strong: rgba(255, 255, 255, 0.94);
-  --glass-subtle: rgba(241, 245, 249, 0.86);
-  --glass-hover: rgba(226, 232, 240, 0.72);
-  --border-hairline: rgba(15, 23, 42, 0.08);
-  --border-strong: rgba(15, 23, 42, 0.16);
-  --specular: inset 0 1px 0 rgba(255, 255, 255, 0.95);
-  --shadow-glass: 0 14px 36px -14px rgba(15, 23, 42, 0.12), 0 4px 12px -4px rgba(15, 23, 42, 0.06), var(--specular);
-  --shadow-float: 0 12px 30px -10px rgba(15, 23, 42, 0.14), var(--specular);
-  --text-primary: #0f172a;
-  --text-secondary: #334155;
-  --text-muted: #475569;
-  --accent: #4f46e5;
-  --accent-2: #0891b2;
-  --accent-grad: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
-  --accent-soft: rgba(79, 70, 229, 0.11);
-  --accent-glow: 0 0 0 3px rgba(79, 70, 229, 0.20);
-  --success: #059669;
-  --success-soft: rgba(5, 150, 105, 0.13);
-  --warn: #d97706;
-  --warn-soft: rgba(217, 119, 6, 0.14);
-  --danger: #e11d48;
-  --danger-soft: rgba(225, 29, 72, 0.12);
-  --orb-alpha: 0.22;
-}
-
-:where(html[data-page="guide"]), :where(html[data-page="guide"]) *, :where(html[data-page="guide"])::before, :where(html[data-page="guide"]) *::before, :where(html[data-page="guide"])::after, :where(html[data-page="guide"]) *::after { box-sizing: border-box; }
 html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 92px; }
 :where(html[data-page="guide"]) body {
   margin: 0; padding: 0; min-height: 100vh;
@@ -793,41 +733,12 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 }
 
 /* Ambient Mesh Gradient Orbs */
-:where(html[data-page="guide"]) .ambient-mesh {
-  position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
-  background: radial-gradient(circle at 12% 8%, var(--bg-grad-a), transparent 55%),
-              radial-gradient(circle at 88% 90%, var(--bg-grad-b), transparent 55%),
-              var(--bg-canvas);
-}
-:where(html[data-page="guide"]) .mesh-orb {
-  position: absolute; border-radius: 9999px; filter: blur(110px); opacity: var(--orb-alpha);
-  animation: drift 26s ease-in-out infinite alternate;
-}
-:where(html[data-page="guide"]) .mesh-orb.o1 { width: 480px; height: 480px; background: #6366f1; top: -180px; left: -140px; }
-:where(html[data-page="guide"]) .mesh-orb.o2 { width: 440px; height: 440px; background: #06b6d4; bottom: -160px; right: -120px; animation-delay: -9s; }
-:where(html[data-page="guide"]) .mesh-orb.o3 { width: 320px; height: 320px; background: #8b5cf6; top: 45%; left: 52%; animation-delay: -16s; }
-@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(24px, -20px) scale(1.06); } }
 
 /* Utilities */
 :where(html[data-page="guide"]) .shell { max-width: 1320px; width: 100%; margin: 0 auto; padding: 0 18px; }
-:where(html[data-page="guide"]) .hidden { display: none !important; }
-:where(html[data-page="guide"]) .tabular { font-variant-numeric: tabular-nums; }
-:where(html[data-page="guide"]) .mono { font-family: var(--font-mono); }
-:where(html[data-page="guide"]) .flex { display: flex; }
-:where(html[data-page="guide"]) .flex-col { flex-direction: column; }
-:where(html[data-page="guide"]) .flex-wrap { flex-wrap: wrap; }
-:where(html[data-page="guide"]) .items-center { align-items: center; }
-:where(html[data-page="guide"]) .justify-between { justify-content: space-between; }
-:where(html[data-page="guide"]) .gap-1 { gap: 6px; }
-:where(html[data-page="guide"]) .gap-2 { gap: 10px; }
-:where(html[data-page="guide"]) .gap-3 { gap: 14px; }
-:where(html[data-page="guide"]) .mt-2 { margin-top: 8px; }
 :where(html[data-page="guide"]) .mt-3 { margin-top: 14px; }
-:where(html[data-page="guide"]) .mb-2 { margin-bottom: 8px; }
 :where(html[data-page="guide"]) .mb-3 { margin-bottom: 14px; }
-:where(html[data-page="guide"]) .text-xs { font-size: 12px; }
 :where(html[data-page="guide"]) .text-sm { font-size: 13.5px; }
-:where(html[data-page="guide"]) .text-muted { color: var(--text-muted); }
 :where(html[data-page="guide"]) .svg-ico { width: 16px; height: 16px; flex-shrink: 0; stroke-width: 1.8; }
 
 /* =====================================================================
@@ -837,16 +748,8 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   position: sticky; top: 12px; z-index: 50;
   padding: 12px 18px 0; max-width: 1356px; width: 100%; margin: 0 auto;
 }
-:where(html[data-page="guide"]) .topbar {
-  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-  padding: 8px 12px 8px 14px; border-radius: 999px;
-  background: var(--glass-strong);
-  backdrop-filter: blur(22px) saturate(160%); -webkit-backdrop-filter: blur(22px) saturate(160%);
-  border: 1px solid var(--border-hairline); box-shadow: var(--shadow-float);
-}
 @media (max-width: 980px) { :where(html[data-page="guide"]) .topbar { border-radius: 20px; } }
 
-:where(html[data-page="guide"]) .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: inherit; }
 :where(html[data-page="guide"]) .brand-mark {
   width: 34px; height: 34px; border-radius: 11px; flex-shrink: 0;
   background: var(--accent-grad); color: #fff;
@@ -898,10 +801,6 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   display: inline-flex; align-items: center; gap: 4px;
   padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
 }
-:where(html[data-page="guide"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
-:where(html[data-page="guide"]) .badge-ok { background: var(--success-soft); color: var(--success); }
-:where(html[data-page="guide"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
-:where(html[data-page="guide"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
 
 :where(html[data-page="guide"]) kbd {
   display: inline-block; padding: 2px 7px; font-size: 11.5px; font-family: var(--font-mono);
@@ -1120,13 +1019,6 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
 }
 
-:where(html[data-page="guide"]) footer {
-  border-top: 1px solid var(--border-hairline); padding: 16px; text-align: center;
-  font-size: 12.5px; color: var(--text-muted); margin-top: auto;
-}
-:where(html[data-page="guide"]) footer { padding-bottom: 64px; }
-:where(html[data-page="guide"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
-:where(html[data-page="guide"]) footer a:hover { text-decoration: underline; }
 
 /* =====================================================================
    4. @MEDIA PRINT — CLEAN WHITE PDF EXPORT
@@ -1228,7 +1120,7 @@ html.dark #pdf-app {
 :where(#pdf-app) .btn-danger { background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: rgba(239, 68, 68, 0.3); }
 html.dark :where(#pdf-app) .btn-danger { color: #f87171; }
 :where(#pdf-app) .btn-danger:hover:not(:disabled) { background: #ef4444; color: #fff; border-color: #ef4444; }
-:where(#pdf-app) .btn-success { background: linear-gradient(135deg, #059669, #10b981); color: #fff; border-color: transparent; }
+:where(#pdf-app) .btn-success { background: linear-gradient(135deg, #065f46, #047857); color: #fff; border-color: transparent; }
 :where(#pdf-app) .tab-btn {
   flex: 1; padding: 0.5rem 0.25rem; border-radius: 0.6rem;
   font-size: 0.74rem; font-weight: 600; text-align: center; cursor: pointer;
@@ -1356,3 +1248,9 @@ html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter
 /* vùng cuộn được nhưng không hiện thanh cuộn (cửa sổ Mời cà phê) */
 .no-scrollbar { scrollbar-width: none; -ms-overflow-style: none; }
 .no-scrollbar::-webkit-scrollbar { display: none; }
+
+/* "giảm chuyển động" in the OS: stop the endless background motion and smooth scrolling (the home shell does its own above) */
+@media (prefers-reduced-motion: reduce) {
+  .mesh-orb, .text-gradient-animated { animation: none; }
+  html { scroll-behavior: auto; }
+}

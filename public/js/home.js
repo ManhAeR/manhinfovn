@@ -150,7 +150,7 @@
           revealObserver.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0 }); // 0, not 0.12: a section taller than ~8 screens (Dự án on a small phone) never reaches 12% and stayed invisible
 
     document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
 
