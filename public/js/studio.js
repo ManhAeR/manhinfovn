@@ -119,9 +119,12 @@
         a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
         setTimeout(() => freeObjUrl(u), 2500);
       }
+      // toBlob hands back null when the image is too big for memory: turn that into an error the user sees
       function canvasToBlob(canvas, type = 'image/png', quality = 0.9) {
-        return new Promise((res) => canvas.toBlob(b => res(b), type, quality));
+        return new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('Ảnh quá lớn, trình duyệt không tạo được file. Thử giảm kích thước.'))), type, quality));
       }
+      // download/send buttons have no try/catch of their own: show whatever they throw instead of failing silently
+      window.addEventListener('unhandledrejection', (e) => toast(e.reason?.message || 'Có lỗi, vui lòng thử lại.', true));
       function hexToRgb(hex) {
         const m = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex || '#ffffff');
         return m ? [parseInt(m[1], 16), parseInt(m[2], 16), parseInt(m[3], 16)] : [255, 255, 255];
@@ -680,7 +683,7 @@
           const zip = new JSZip(); done.forEach(i => zip.file(i.outName, i.outBlob));
           downloadBlob(await zip.generateAsync({ type: 'blob' }), 'studio-anh-pro.zip');
           toast('Đã tải gói ZIP!');
-        } catch (_) { toast('Không tải được JSZip khi offline. Vui lòng tải lẻ từng ảnh.', true); }
+        } catch (err) { toast('Không tạo được gói ZIP: ' + (err?.message || 'cần mạng để tải JSZip lần đầu') + '. Bạn có thể tải lẻ từng ảnh.', true); }
       });
       $('#rClearBtn').addEventListener('click', () => { if (tab1Busy()) return; rState.items = []; renderTab1List(); });
 
@@ -974,18 +977,18 @@
 
       function removeDustBFS(alpha, w, h, minPixels) {
         if (minPixels <= 0) return;
-        const vis = new Uint8Array(w * h), q = new Int32Array(w * h), comp = [];
+        const vis = new Uint8Array(w * h), q = new Int32Array(w * h); // q[0..tail) is the current component
         for (let i = 0; i < w * h; i++) {
           if (vis[i] || alpha[i] < 16) continue;
-          let head = 0, tail = 0; q[tail++] = i; vis[i] = 1; comp.length = 0;
+          let head = 0, tail = 0; q[tail++] = i; vis[i] = 1;
           while (head < tail) {
-            const p = q[head++]; comp.push(p); const x = p % w, y = (p - x) / w;
+            const p = q[head++], x = p % w, y = (p - x) / w;
             if (x > 0 && !vis[p - 1] && alpha[p - 1] >= 16) { vis[p - 1] = 1; q[tail++] = p - 1; }
             if (x + 1 < w && !vis[p + 1] && alpha[p + 1] >= 16) { vis[p + 1] = 1; q[tail++] = p + 1; }
             if (y > 0 && !vis[p - w] && alpha[p - w] >= 16) { vis[p - w] = 1; q[tail++] = p - w; }
             if (y + 1 < h && !vis[p + w] && alpha[p + w] >= 16) { vis[p + w] = 1; q[tail++] = p + w; }
           }
-          if (comp.length < minPixels) for (let k = 0; k < comp.length; k++) alpha[comp[k]] = 0;
+          if (tail < minPixels) for (let k = 0; k < tail; k++) alpha[q[k]] = 0;
         }
       }
 
@@ -1237,10 +1240,12 @@
           const x = Math.max(0, Math.round(b.x)), y = Math.max(0, Math.round(b.y));
           const w = Math.min(c.width - x, Math.round(b.w)), h = Math.min(c.height - y, Math.round(b.h));
           if (w < 2 || h < 2) return;
-          if (b.mode === 'black') { ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, w, h); }
-          else if (b.mode === 'blur') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = `blur(${b.strength}px)`; ctx.drawImage(src, 0, 0); ctx.restore(); }
+          if (b.mode === 'black') { ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, w, h); return; }
+          // strength is in px: on a 4000 px photo 18 px left an ID number readable, so never go below a quarter of the box
+          const k = Math.max(4, b.strength, Math.min(w, h) / 4);
+          if (b.mode === 'blur') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = `blur(${k}px)`; ctx.drawImage(src, 0, 0); ctx.restore(); }
           else {
-            const step = Math.max(4, b.strength), sw = Math.max(1, Math.round(w / step)), sh = Math.max(1, Math.round(h / step));
+            const sw = Math.max(1, Math.round(w / k)), sh = Math.max(1, Math.round(h / k));
             const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh; tmp.getContext('2d').drawImage(src, x, y, w, h, 0, 0, sw, sh);
             ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, sw, sh, x, y, w, h); ctx.restore();
           }
@@ -1384,7 +1389,7 @@
       }
       async function addCollageFiles(files) {
         for (const f of files) {
-          try { const { img, url } = await loadImageFromFile(f); cState.items.push(drawSafeCanvas(img)); freeObjUrl(url); }
+          try { const { img, url } = await loadImageFromFile(f); cState.items.push(downscaleCanvas(drawSafeCanvas(img), PREVIEW_MAX)); freeObjUrl(url); } // cells are 600×450; 1600 px ≈ 210 DPI on an A4 PDF page
           catch (err) { toast(err.message, true); } // one bad file must not drop the rest
         }
         renderCollagePreview();
@@ -1392,7 +1397,7 @@
       $('#cFromTab1Btn').addEventListener('click', async () => {
         if (!rState.items.length) return toast('Tab 1 chưa có ảnh.');
         const items = [];
-        for (const it of rState.items) { try { items.push(cloneCanvas(await itemCanvas(it))); } catch (err) { toast(err.message, true); } }
+        for (const it of rState.items) { try { items.push(cloneCanvas(downscaleCanvas(await itemCanvas(it), PREVIEW_MAX))); } catch (err) { toast(err.message, true); } }
         cState.items = items; renderCollagePreview();
       });
       $('#cClearBtn').addEventListener('click', () => { cState.items = []; renderCollagePreview(); });

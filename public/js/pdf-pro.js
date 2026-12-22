@@ -84,7 +84,7 @@
     const nextUid = () => 'pg_' + (uidCounter++) + '_' + Math.random().toString(36).slice(2, 6);
     const nextSrcId = (kind) => 'src_' + kind + '_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
     const clone = (v) => JSON.parse(JSON.stringify(v || []));
-    const newPage = (src, pageIndex) => ({ uid: nextUid(), sourceId: src.id, sourceName: src.name, pageIndex, rotation: 0, selected: false, annotations: [], redactions: [], rev: 0 });
+    const newPage = (src, pageIndex) => (src.used = true, { uid: nextUid(), sourceId: src.id, sourceName: src.name, pageIndex, rotation: 0, selected: false, annotations: [], redactions: [], rev: 0 });
     const selectedIdx = () => state.pages.map((p, i) => p.selected ? i : -1).filter(i => i >= 0);
     const targetIdx = () => { const s = selectedIdx(); return s.length ? s : state.pages.map((_, i) => i); };
     const fileStem = (fallback) => ($('out-filename').value.trim() || fallback).replace(/[\\/:*?"<>|]+/g, '-');
@@ -120,7 +120,18 @@
       state.history.push(snap);
       if (state.history.length > 30) state.history.shift();
       state.redoStack = [];
+      pruneSources();
       updateHistoryButtons();
+    }
+    // a file no page, undo step or redo step uses any more is freed; "used" skips one still loading (no page made yet)
+    function pruneSources() {
+      const live = new Set([state.pages, ...state.history, ...state.redoStack].flat().map(p => p.sourceId));
+      for (const [id, src] of state.sources) {
+        if (!src.used || live.has(id)) continue;
+        src.pdfDoc?.destroy();
+        if (src.imgEl?.src.startsWith('blob:')) URL.revokeObjectURL(src.imgEl.src);
+        state.sources.delete(id);
+      }
     }
     function updateHistoryButtons() {
       $('btn-undo').disabled = !state.history.length;
@@ -1176,14 +1187,18 @@
       openModal('ocr-modal');
       $('ocr-search-input').focus();
     });
-    $('ocr-close').addEventListener('click', () => closeModal('ocr-modal'));
+    const closeOcr = () => { // free the engine unless a read is still running; it reloads from the browser cache next time
+      closeModal('ocr-modal');
+      if (!$('btn-run-ocr').disabled) { ocrWorker?.terminate(); ocrWorker = null; }
+    };
+    $('ocr-close').addEventListener('click', closeOcr);
     $('pdf-search-form').addEventListener('submit', async (e) => {
       e.preventDefault();
       const q = fold($('ocr-search-input').value);
       if (!q) return;
       const hits = [];
       for (let i = 0; i < state.pages.length; i++) {
-        const text = await pageTextLayer(state.pages[i]);
+        const text = await pageTextLayer(state.pages[i]).catch(() => null); // a broken page is skipped, not fatal
         if (text !== null && fold(text).includes(q)) hits.push(i + 1);
       }
       $('ocr-search-res').textContent = hits.length
@@ -1593,7 +1608,7 @@
     $('btn-open-guide').addEventListener('click', () => openModal('guide-modal'));
     $('guide-close').addEventListener('click', () => closeModal('guide-modal'));
     // Esc closes windows that hold no unsaved work (the sign and cover windows close with their own buttons)
-    const ESC_CLOSE = { 'zoom-modal': () => closeModal('zoom-modal'), 'camera-modal': closeCamera, 'compare-modal': () => closeModal('compare-modal'), 'ocr-modal': () => closeModal('ocr-modal'), 'divider-modal': () => closeModal('divider-modal'), 'password-modal': () => $('pw-skip').click(), 'guide-modal': () => closeModal('guide-modal') };
+    const ESC_CLOSE = { 'zoom-modal': () => closeModal('zoom-modal'), 'camera-modal': closeCamera, 'compare-modal': () => closeModal('compare-modal'), 'ocr-modal': closeOcr, 'divider-modal': () => closeModal('divider-modal'), 'password-modal': () => $('pw-skip').click(), 'guide-modal': () => closeModal('guide-modal') };
     window.addEventListener('keydown', (e) => {
       const open = Array.from(document.querySelectorAll('#pdf-app .modal-backdrop.open')).filter(m => m.id !== 'progress-overlay');
       if (open.length) {
