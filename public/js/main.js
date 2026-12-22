@@ -39,6 +39,7 @@
     'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
     'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
     'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/',
+    'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/',
   };
   let homeHost = null; // window của home.html khi trang này đang nằm trong iframe của nó
   try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) homeHost = window.parent; } catch (_) { /* file://: the documents can't reach each other */ }

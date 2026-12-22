@@ -1,0 +1,140 @@
+// Lõi của bộ tiện ích dữ liệu hành chính (public/js/vbhc-core.js): bộ tự kiểm tra trong trang, đọc/ghi .xlsx, bảng lớn.
+// Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { deflateRawSync } from 'node:zlib';
+
+const V = createRequire(import.meta.url)('../public/js/vbhc-core.js');
+
+test('every built-in self-test passes', () => {
+  const failed = V.runSelfTests().filter(r => !r.ok);
+  assert.deepEqual(failed, []);
+});
+
+test('validateTable: cross-check, duplicates, score and the cross option', () => {
+  const head = ['Họ tên', 'CCCD', 'Ngày sinh', 'Giới tính', 'SĐT'];
+  const types = head.map(V.guessColType);
+  assert.deepEqual(types, ['name', 'cccd', 'date', 'gender', 'phone']);
+  const rows = [
+    ['Nguyễn Văn An', '030095001234', '12/05/1995', 'Nam', '0912345678'],
+    ['Trần Thị Bình', '030095001234', '12/05/1996', 'Nữ', '+84 912 345 678'],
+  ];
+  const r = V.validateTable(head, rows, types);
+  assert.equal(r.rowStatus[0], 'ok');
+  assert.equal(r.rowStatus[1], 'err'); // năm sinh và giới tính lệch CCCD
+  assert.equal(r.cells[1][1].dup, 1); // CCCD trùng dòng 1
+  assert.equal(r.cells[1][4].dup, 1); // SĐT +84 = 0912…
+  assert.ok(r.score > 0 && r.score < 100);
+  assert.equal(V.validateTable(head, rows, types, { cross: false }).rowIssues[1].some(m => m.includes('CCCD ghi')), false);
+});
+
+test('xlsx written by the tool reads back with leading zeros and marks', async () => {
+  const rows = [['Họ tên', 'CCCD', 'SĐT'], ['Lê <An> & "Bình"', '001305000001', '0912345678']];
+  const bytes = V.writeXlsx(rows, [[], ['', 'err', 'warn']]);
+  assert.deepEqual(await V.readXlsx(bytes.buffer), rows);
+  const z = await V.unzip(bytes.buffer);
+  const sheet = await z.text('xl/worksheets/sheet1.xml');
+  assert.match(sheet, /r="B2" t="inlineStr" s="1"/); // ô lỗi tô đỏ
+  assert.match(sheet, /r="C2" t="inlineStr" s="2"/); // ô cảnh báo tô vàng
+});
+
+// tệp như Excel lưu: nén deflate, chuỗi chung (sharedStrings), ô ngày là số kèm kiểu ngày
+function zipDeflate(files) {
+  const enc = new TextEncoder();
+  const parts = [], central = [];
+  let off = 0;
+  const le = (n, len) => { const b = Buffer.alloc(len); b.writeUIntLE(n, 0, len); return b; };
+  for (const [name, text] of Object.entries(files)) {
+    const raw = enc.encode(text), data = deflateRawSync(raw), nm = Buffer.from(name);
+    const crc = V.crc32(raw);
+    const local = Buffer.concat([le(0x04034b50, 4), le(20, 2), le(0, 2), le(8, 2), le(0, 4), le(crc, 4), le(data.length, 4), le(raw.length, 4), le(nm.length, 2), le(0, 2), nm]);
+    central.push(Buffer.concat([le(0x02014b50, 4), le(20, 2), le(20, 2), le(0, 2), le(8, 2), le(0, 4), le(crc, 4), le(data.length, 4), le(raw.length, 4), le(nm.length, 2), le(0, 6), le(0, 6), le(off, 4), nm])); // extra, comment, disk | internal, external attrs
+    parts.push(local, data);
+    off += local.length + data.length;
+  }
+  const cd = Buffer.concat(central);
+  const end = Buffer.concat([le(0x06054b50, 4), le(0, 4), le(central.length, 2), le(central.length, 2), le(cd.length, 4), le(off, 4), le(0, 2)]);
+  return new Uint8Array(Buffer.concat([...parts, cd, end])).buffer;
+}
+
+test('reads a deflated Excel file: shared strings, date cells, sparse cells', async () => {
+  const buf = zipDeflate({
+    'xl/workbook.xml': '<workbook xmlns:r="r"><sheets><sheet name="S" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml': '<sst><si><t>Họ tên</t></si><si><t>Ngày sinh</t></si><si><r><t>Nguyễn </t></r><r><t>Văn An</t></r></si></sst>',
+    'xl/styles.xml': '<styleSheet><cellXfs count="2"><xf numFmtId="0"/><xf numFmtId="14"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="C1" t="s"><v>1</v></c></row>'
+      + '<row r="2"><c r="A2" t="s"><v>2</v></c><c r="B2"><v>12</v></c><c r="C2" s="1"><v>46027</v></c></row></sheetData></worksheet>',
+  });
+  assert.deepEqual(await V.readXlsx(buf), [['Họ tên', '', 'Ngày sinh'], ['Nguyễn Văn An', '12', '05/01/2026']]);
+});
+
+test('a 50,000-row table validates in reasonable time', () => {
+  const rows = Array.from({ length: 50000 }, (_, i) => [`Người ${i}`, '0300950' + String(i).padStart(5, '0'), '12/05/1995', 'Nam', '09' + String(i).padStart(8, '0')]);
+  const t0 = performance.now();
+  const r = V.validateTable(['Họ tên', 'CCCD', 'Ngày sinh', 'Giới tính', 'SĐT'], rows, ['name', 'cccd', 'date', 'gender', 'phone']);
+  const ms = performance.now() - t0;
+  assert.equal(r.rowStatus.length, 50000);
+  assert.ok(ms < 15000, `took ${Math.round(ms)} ms`);
+});
+
+test('fuzzy grouping on a large list uses the fast path and still finds near duplicates', () => {
+  const keys = Array.from({ length: 5000 }, (_, i) => 'k' + (Math.imul(i + 1, 2654435761) >>> 0).toString(36).padStart(7, 'q') + 'z'.repeat(i % 3));
+  keys.push(keys[42] + 'a'); // gõ thừa 1 chữ
+  const groups = V.fuzzyGroups(keys, 0.85);
+  assert.ok(groups.some(g => g.includes(42) && g.includes(5000)));
+  assert.ok(groups.length > 4900, `${groups.length} groups: unrelated keys were merged`);
+});
+
+test('reads a workbook saved by Excel: sheet list, hidden sheet, text CCCD, date formulas', async () => {
+  const { readFileSync } = await import('node:fs');
+  const buf = readFileSync(new URL('./fixtures/excel-nhieu-sheet.xlsx', import.meta.url));
+  const x = await V.openXlsx(buf);
+  assert.deepEqual(x.sheets.map(s => [s.name, s.hidden]), [['Ghi chú', false], ['Danh sách', false], ['Ẩn', true]]);
+  const rows = await x.read(1);
+  assert.deepEqual(rows[1], ['Nguyễn Văn An', '030095001234', '12/05/1995', 'Nam', '1250000']);
+  assert.equal(rows[2][2], '03/07/2005');
+  assert.deepEqual(await V.readXlsx(buf), [['Trang này chỉ có ghi chú']]); // không chọn trang: trang hiện đầu tiên
+  await assert.rejects(x.read(5));
+});
+
+test('working-day deadline: Saturdays, edited holidays, make-up day, calendar mode', () => {
+  // 30/4/2022 là thứ Bảy: nghỉ bù thứ Hai 2/5 (1/5 Chủ nhật bù thứ Ba 3/5)
+  const cal = V.workCalendar(2022, 2022);
+  assert.deepEqual(cal.comp.filter(d => d.startsWith('2022-05')), ['2022-05-02', '2022-05-03']);
+  assert.equal(V.workingDeadline('2022-04-29', 1).end, '2022-05-04');
+  assert.equal(V.workingDeadline('2026-12-25', 1, { saturday: true }).end, '2026-12-26');
+  assert.equal(V.workingDeadline('2026-12-31', 1, { holidays: [] }).end, '2027-01-01'); // danh sách ngày nghỉ người dùng xóa hết
+  assert.equal(V.workingDeadline('2026-12-31', 1).end, '2027-01-04');
+  assert.equal(V.workingDeadline('2026-04-20', 10, { mode: 'calendar' }).end, '2026-05-04'); // 20/4 + 10 ngày = 30/4 (lễ), 1/5 lễ, rồi thứ Bảy, Chủ nhật → thứ Hai 4/5
+  assert.equal(V.countWorkingDays('2026-05-08', '2026-05-01'), 0);
+});
+
+test('address conversion: ambiguous mapping, merged-cell mapping files, unknown province', () => {
+  const map = V.parseAddressMap([
+    ['Tên xã cũ', 'Huyện cũ', 'Tỉnh cũ', 'Tên xã mới'],
+    ['Xã An Hòa', 'Huyện Một', 'Hải Dương', 'Xã Mới Một'],
+    ['Xã An Hòa', 'Huyện Hai', '', 'Xã Mới Hai'], // ô tỉnh gộp: lấy theo dòng trên
+  ]);
+  assert.equal(map[1].oldTinh, map[0].oldTinh);
+  assert.equal(V.convertAddress('xã An Hòa, huyện Hai, tỉnh Hải Dương', map).text, 'Xã Mới Hai, thành phố Hải Phòng');
+  assert.match(V.convertAddress('xã An Hòa, tỉnh Hải Dương', map).notes[0], /2 cách đổi/);
+  assert.match(V.convertAddress('xã Gì Đó, tỉnh Không Có').notes.join(' '), /Không nhận ra tỉnh/);
+  assert.throws(() => V.parseAddressMap([['A', 'B'], ['1', '2']]), /xã cũ/);
+});
+
+test('compare two tables: duplicate keys, empty keys, columns by header name', () => {
+  const a = { headers: ['CCCD', 'Tên', 'SĐT'], rows: [['1', 'An', '090'], ['1', 'An', '090'], ['', 'Rỗng', ''], ['2', 'Bình', '091']] };
+  const b = { headers: ['sđt', 'cccd'], rows: [['0912', '2'], ['093', '3'], ['094', '3'], ['+84 90', '1']] };
+  const r = V.compareTables(a, b, [0], [1]);
+  assert.deepEqual([r.onlyA, r.onlyB, r.dupA, r.dupB], [[], [1, 2], 1, 1]);
+  assert.deepEqual(r.both.find(x => x.a === 0).diffs, []); // số điện thoại +84 90 = 090 // dòng trùng khóa vẫn được liệt kê, chỉ dòng đầu được so giá trị
+  assert.deepEqual(r.both.find(x => x.a === 3).diffs.map(d => [d.col, d.from, d.to]), [['SĐT', '091', '0912']]);
+});
+
+test('QR string from a chip CCCD: rejects other strings, keeps missing fields empty', () => {
+  assert.equal(V.parseCccdQr('https://example.com'), null);
+  assert.equal(V.parseCccdQr('12345|a|b|c|d'), null);
+  assert.deepEqual(V.parseCccdQr('001305000001||Trần Thị Bình|03072005|Nữ'), ['001305000001', '', 'Trần Thị Bình', '03/07/2005', 'Nữ', '', '']);
+});

@@ -29,3 +29,17 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
 
+# Dữ liệu hành chính: nút quét mã QR trên CCCD bằng camera
+/tools/tien-ich-tra-cuu-vbhc/*
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+
+# Khung trang chủ: iframe #home-frame mở PDF Pro, Dữ liệu hành chính ngay trong trang; trang cha tắt camera thì khung con không bật lại được
+/home
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+
+/home.html
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
+

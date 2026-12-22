@@ -1,0 +1,28 @@
+{
+  "name": "Dữ liệu hành chính — MạnhNT",
+  "short_name": "Dữ liệu HC",
+  "description": "Kiểm tra CCCD, MST, BHXH, lọc trùng, chuẩn hóa địa chỉ, tính hạn ngày làm việc, tra 34 tỉnh. Xử lý ngay trên máy.",
+  "lang": "vi",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0b1120",
+  "icons": [
+    {
+      "src": "../ho-tro-tai/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "../ho-tro-tai/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "../../favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

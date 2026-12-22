@@ -9,7 +9,8 @@ module.exports = {
     './public/src/{trang-chu,nang-luc,hanh-trinh,du-an,dich-vu,goc-chia-se,lien-he}.html',
     './public/tools/pdf-pro/index.html',
     './public/tools/ho-tro-tai/index.html',
-    './public/js/{main,home,pdf-pro,ho-tro-tai}.js',
+    './public/tools/tien-ich-tra-cuu-vbhc/index.html',
+    './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc}.js',
   ],
   darkMode: 'class',
   theme: {

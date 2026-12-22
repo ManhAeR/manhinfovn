@@ -250,14 +250,16 @@
       datacleaner: {
         badge: 'Web Utility • Xử lý trên máy',
         title: 'Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính',
-        desc: 'Công cụ web làm sạch danh sách trước khi tổng hợp: tìm bản ghi trùng, thống nhất định dạng và đánh dấu dòng thiếu thông tin. Dữ liệu được xử lý ngay trên trình duyệt, không gửi lên máy chủ.',
+        desc: 'Trang manh.info.vn/tools/tien-ich-tra-cuu-vbhc/ làm sạch danh sách trước khi tổng hợp, theo các quy định mới: bỏ cấp huyện (Luật 72/2025), MST cá nhân và mã BHXH dùng số định danh (TT 86/2024, KH 3115), biển số theo 34 tỉnh (TT 51/2025). Dữ liệu xử lý ngay trên trình duyệt, không gửi lên máy chủ.',
         features: [
-          'Viết hoa họ tên tiếng Việt cho đúng, thống nhất định dạng ngày/tháng/năm và số định danh.',
-          'Tìm bản ghi trùng hoặc thiếu trường bắt buộc trước khi tổng hợp.',
-          'Xử lý trên trình duyệt, dữ liệu nội bộ không đi ra ngoài.',
-          'Sao chép kết quả dán thẳng vào Excel / Google Sheets, giữ nguyên các cột.'
+          'Kiểm tra cả bảng: CCCD, MST, BHXH, SĐT, email, ngày sinh, địa chỉ; đối chiếu CCCD với năm sinh và giới tính; chấm điểm chất lượng, sửa theo gợi ý ngay trong bảng.',
+          'Đọc và xuất thẳng .xlsx (tô đỏ, vàng ô lỗi, giữ số 0 đầu); bảng 50.000 dòng vẫn chạy mượt nhờ Web Worker.',
+          'Lọc trùng nhiều cột, so gần đúng ("Nguyễn Văn An" ≈ "Nguyen Van Ann"); tách, ghép họ đệm tên và xếp theo tên tiếng Việt.',
+          'Viết hoa tên, địa chỉ, cơ quan, viện dẫn văn bản theo NĐ 30/2020; đổi TCVN3, VNI sang Unicode; xem trước/sau từng chữ.',
+          'Quy trình 1 chạm có bộ chọn sẵn, ẩn danh CCCD/SĐT trước khi chia sẻ; đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch.',
+          'Tra 34 tỉnh, mã CCCD tỉnh cũ, biển số, 13 đặc khu và mã xã 5 số từ tệp danh mục bạn có.'
         ],
-        tags: ['JavaScript', 'Kiểm tra dữ liệu', 'Xử lý trên máy', 'Dùng với Excel']
+        tags: ['JavaScript', 'Web Worker', 'Đọc/ghi .xlsx', 'Xử lý trên máy']
       }
     };
 
@@ -613,7 +615,7 @@
     document.addEventListener('error', (e) => useFallback(e.target), true);
     document.querySelectorAll('img[data-fallback]').forEach(img => { if (img.complete && !img.naturalWidth) useFallback(img); }); // failed before this script ran
     contactForm?.addEventListener('submit', handleContactSubmit);
-    Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js
+    Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js, tien-ich-vbhc.js
   }
 
   // Nền hạt sáng nối chòm sao, nghiêng nhẹ theo chuột: giống index.html

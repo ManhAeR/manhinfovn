@@ -1,0 +1,22 @@
+// Service worker bộ tiện ích dữ liệu hành chính: mở được khi mất mạng và cài lên màn hình chính (PWA).
+// Luôn lấy bản mới từ mạng trước; chỉ khi mất mạng mới dùng bản đã lưu. Dữ liệu người dùng không đi qua mạng nên không có gì để lưu.
+const CACHE = 'vbhc-v1';
+self.addEventListener('install', (e) => { // lưu sẵn Web Worker: trang chỉ gọi nó khi bảng lớn, có thể lần đầu dùng là lúc mất mạng
+  self.skipWaiting();
+  e.waitUntil(caches.open(CACHE).then(c => c.add('vbhc-worker.js')).catch(() => {}));
+});
+self.addEventListener('activate', (e) => e.waitUntil(
+  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+));
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  // chỉ những gì trang cần để tự vẽ (cả vbhc-worker.js); liên hệ, mã QR cà phê luôn đi mạng
+  if (req.method !== 'GET' || !['document', 'script', 'style', 'font', 'worker'].includes(req.destination)) return;
+  const key = req.mode === 'navigate' ? new URL(req.url).pathname : req;
+  e.respondWith(
+    fetch(req).then(res => {
+      if (res.ok || res.type === 'opaque') { const copy = res.clone(); e.waitUntil(caches.open(CACHE).then(c => c.put(key, copy))); }
+      return res;
+    }).catch(() => caches.match(key).then(r => r || Response.error()))
+  );
+});

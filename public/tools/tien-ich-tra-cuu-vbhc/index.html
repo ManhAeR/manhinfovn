@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth" data-page="home" data-tool="tien-ich-vbhc">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chuẩn hóa &amp; tra cứu dữ liệu hành chính: CCCD, MST, BHXH, 34 tỉnh — MạnhNT</title>
+  <meta name="description" content="Kiểm tra CCCD, mã số thuế, mã BHXH, số điện thoại, ngày sinh; lọc trùng gần đúng; viết hoa tên, địa chỉ theo Nghị định 30; đổi TCVN3, VNI sang Unicode; tra 34 tỉnh, biển số. Xử lý ngay trên máy." />
+  <link rel="canonical" href="https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/" />
+  <meta property="og:title" content="Chuẩn hóa &amp; tra cứu dữ liệu hành chính: CCCD, MST, BHXH, 34 tỉnh — MạnhNT" />
+  <meta property="og:description" content="Kiểm tra, chuẩn hóa danh sách CCCD, MST, BHXH, SĐT, ngày sinh, địa chỉ 2 cấp; tra 34 tỉnh và biển số. Dữ liệu không rời khỏi máy bạn." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-vbhc.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Bộ tiện ích dữ liệu hành chính: kiểm tra CCCD, MST, BHXH, lọc trùng, tra 34 tỉnh" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+
+  <link rel="icon" href="../../favicon.svg" type="image/svg+xml" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="../ho-tro-tai/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script defer src="../../js/vendor/lucide.min.js"></script>
+  <!-- dùng chung cấu hình Tailwind, theme và giao diện với trang chủ -->
+  <script src="../../js/main.js"></script>
+  <script src="../../js/home.js" defer></script>
+  <script src="../../js/vbhc-core.js" defer></script>
+  <script src="../../js/tien-ich-vbhc.js" defer></script>
+  <link rel="stylesheet" href="../../css/style.css" />
+  <link rel="stylesheet" href="../../css/tailwind.css" />
+</head>
+<body id="top" class="bg-slate-50 text-slate-800 dark:bg-[#060913] dark:text-slate-100 transition-colors duration-300 antialiased selection:bg-indigo-500 selection:text-white">
+
+
+  <!-- Hiệu ứng ánh sáng nền Ambient Mesh & Grid -->
+  <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+    <div class="absolute inset-0 bg-dot-pattern"></div>
+    <div class="absolute -top-36 -left-24 w-[520px] h-[520px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-1);"></div>
+    <div class="absolute top-1/3 -right-28 w-[460px] h-[460px] rounded-full blur-[120px] animate-blob" style="background: var(--bg-mesh-2); animation-delay: 4s;"></div>
+    <div class="absolute -bottom-36 left-1/4 w-[520px] h-[520px] rounded-full blur-[130px] animate-blob" style="background: var(--bg-mesh-3); animation-delay: 8s;"></div>
+  </div>
+
+  <!-- =====================================================================
+       1. THANH ĐIỀU HƯỚNG NỔI (APPLE LIQUID GLASS TOP BAR)
+  ===================================================================== -->
+  <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" class="liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+      <!-- Logo Thương hiệu -->
+      <a href="../../home" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
+          M
+          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
+        </div>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+            Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
+          </span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">
+            manh.info.vn
+          </span>
+        </div>
+      </a>
+
+      <!-- Liên kết điều hướng đồng bộ icon SVG tối giản (Desktop & Tablet) -->
+      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="../../home#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="../../home#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="../../home#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="../../home#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="../../home#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="../../home#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <!-- Công cụ: mở khi rê chuột / focus (css/style.css .nav-tools), bấm để bật tắt trên màn cảm ứng (js/home.js) -->
+        <div class="nav-tools relative">
+          <button type="button" id="nav-tools-btn" aria-haspopup="true" aria-expanded="false" aria-controls="nav-tools-menu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+            <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Công cụ</span>
+            <svg class="nav-tools-caret w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="nav-tools-menu" class="nav-tools-menu absolute right-0 top-full pt-3">
+            <div class="w-64 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-900/10 dark:border-white/10 shadow-xl flex flex-col gap-0.5">
+                <a href="../studio-xu-ly-anh-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Studio ảnh</span><span class="text-xs text-slate-500 dark:text-slate-400">Nén, scan, tách chữ ký, ảnh thẻ</span></span>
+                </a>
+                <a href="../ho-tro-tai/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Tải video</span><span class="text-xs text-slate-500 dark:text-slate-400">YouTube, Facebook, TikTok</span></span>
+                </a>
+                <a href="../pdf-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">PDF Pro</span><span class="text-xs text-slate-500 dark:text-slate-400">Ghép, tách, ký hồ sơ PDF</span></span>
+                </a>
+                <a href="./" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Dữ liệu hành chính</span><span class="text-xs text-slate-500 dark:text-slate-400">Kiểm tra CCCD, MST, lọc trùng</span></span>
+                </a>
+            </div>
+          </div>
+        </div>
+        <a href="../../home#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+
+      <!-- Hành động bên phải: Nút Đổi Giao diện + Menu Mobile -->
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+
+        <!-- Nút chuyển đổi Sáng / Tối -->
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Chuyển đổi giao diện Sáng / Tối"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+
+        <!-- Nút Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Mở menu điều hướng"
+          class="xl:hidden w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-900/[0.06] dark:border-white/10 transition-all"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Dropdown Menu trên Mobile -->
+    <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="../../home#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="../../home#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="../../home#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="../../home#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="../../home#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="../../home#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <a href="../../home#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+      <p class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Công cụ</p>
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="../studio-xu-ly-anh-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Studio ảnh</span>
+        </a>
+        <a href="../ho-tro-tai/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          <span>Tải video</span>
+        </a>
+        <a href="../pdf-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>PDF Pro</span>
+        </a>
+        <a href="./" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+          <span>Dữ liệu hành chính</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       NỘI DUNG CHÍNH: Bộ tiện ích Chuẩn hóa & Tra cứu Dữ liệu Hành chính
+       Logic ở js/vbhc-core.js (dùng chung với Web Worker tools/tien-ich-tra-cuu-vbhc/vbhc-worker.js và tests/vbhc.test.mjs), giao diện ở js/tien-ich-vbhc.js.
+  ===================================================================== -->
+  <main id="vb-app" class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 space-y-6">
+
+    <!-- GIỚI THIỆU -->
+    <section class="bento-card rounded-3xl p-6 sm:p-8">
+      <div class="relative z-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div class="max-w-3xl">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-teal-500/10 text-teal-700 dark:text-teal-300 border border-teal-500/20">
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i> Xử lý ngay trên máy, không gửi dữ liệu đi đâu
+          </span>
+          <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            Chuẩn hóa &amp; tra cứu dữ liệu hành chính
+          </h1>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+            Dán bảng từ Excel hoặc mở tệp .xlsx/.csv: kiểm tra CCCD, MST, mã BHXH, số điện thoại, email, ngày sinh; đối chiếu CCCD với ngày sinh và giới tính;
+            lọc trùng (cả gần đúng); viết hoa tên, địa chỉ, cơ quan theo Nghị định 30/2020; đổi chữ TCVN3, VNI sang Unicode; tra 34 tỉnh, biển số, mã xã.
+          </p>
+          <div class="mt-4 flex flex-wrap gap-1.5 text-[11px] font-semibold">
+            <span class="vb-chip">TT 86/2024: MST cá nhân = số định danh</span>
+            <span class="vb-chip">KH 3115: mã BHXH = số định danh</span>
+            <span class="vb-chip">Luật 72/2025: bỏ cấp huyện, có đặc khu</span>
+            <span class="vb-chip">TT 51/2025: biển số theo 34 tỉnh</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button type="button" id="vb-selftest" class="vb-btn"><i data-lucide="flask-conical" class="w-4 h-4"></i> Tự kiểm tra</button>
+          <button type="button" id="vb-clear" class="vb-btn vb-btn-danger"><i data-lucide="eraser" class="w-4 h-4"></i> Xóa phiên làm việc</button>
+        </div>
+      </div>
+      <div id="vb-selftest-out" class="relative z-10 mt-5 hidden" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- THANH PHÂN HỆ -->
+    <nav class="vb-tabs no-scrollbar" role="tablist" aria-label="Các phân hệ">
+      <button type="button" role="tab" id="tab-bang" aria-controls="panel-bang" aria-selected="true" class="vb-tab"><i data-lucide="table-properties" class="w-4 h-4"></i> Kiểm tra bảng</button>
+      <button type="button" role="tab" id="tab-trung" aria-controls="panel-trung" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="copy-x" class="w-4 h-4"></i> Trùng lặp</button>
+      <button type="button" role="tab" id="tab-ngay" aria-controls="panel-ngay" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="calendar-days" class="w-4 h-4"></i> Ngày tháng</button>
+      <button type="button" role="tab" id="tab-vanban" aria-controls="panel-vanban" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="case-sensitive" class="w-4 h-4"></i> Văn bản &amp; viết hoa</button>
+      <button type="button" role="tab" id="tab-quytrinh" aria-controls="panel-quytrinh" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="workflow" class="w-4 h-4"></i> Quy trình 1 chạm</button>
+      <button type="button" role="tab" id="tab-tien" aria-controls="panel-tien" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="banknote" class="w-4 h-4"></i> Tiền, lịch &amp; hạn</button>
+      <button type="button" role="tab" id="tab-tracuu" aria-controls="panel-tracuu" aria-selected="false" tabindex="-1" class="vb-tab"><i data-lucide="map-pinned" class="w-4 h-4"></i> Tra cứu</button>
+    </nav>
+
+    <!-- 1. KIỂM TRA BẢNG ================================================= -->
+    <section id="panel-bang" role="tabpanel" aria-labelledby="tab-bang" class="space-y-4">
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Dán bảng hoặc mở tệp</h2>
+              <div class="flex flex-wrap gap-2">
+                <label class="vb-btn cursor-pointer"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Mở .xlsx / .csv
+                  <input id="tb-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label>
+                <button type="button" id="tb-sample" class="vb-btn"><i data-lucide="sparkles" class="w-4 h-4"></i> Dữ liệu mẫu</button>
+              </div>
+            </div>
+            <label for="tb-input" class="sr-only">Bảng dữ liệu</label>
+            <textarea id="tb-input" class="vb-input vb-drop" rows="9" spellcheck="false" placeholder="Copy vùng ô trong Excel (cả dòng tiêu đề) rồi dán vào đây, hoặc kéo thả tệp .xlsx / .csv.&#10;Ví dụ:&#10;Họ tên	CCCD	Ngày sinh	Giới tính	SĐT"></textarea>
+            <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-sm">
+              <label class="inline-flex items-center gap-2"><input id="tb-header" type="checkbox" checked class="vb-check" /> Dòng đầu là tiêu đề</label>
+              <label class="inline-flex items-center gap-2"><input id="tb-cross" type="checkbox" checked class="vb-check" /> Đối chiếu CCCD ↔ năm sinh ↔ giới tính</label>
+              <label id="tb-sheet-wrap" class="inline-flex items-center gap-2 hidden">Trang tính <select id="tb-sheet" class="vb-input w-auto"></select></label>
+              <span id="tb-src" class="text-xs text-slate-500 dark:text-slate-400"></span>
+            </div>
+          </div>
+          <div class="lg:col-span-4">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Kiểm tra nhanh 1 giá trị</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Tự nhận loại: CCCD, MST, SĐT, email, ngày, họ tên.</p>
+            <div class="mt-3 flex gap-2">
+              <label for="one-input" class="sr-only">Giá trị cần kiểm tra</label>
+              <input id="one-input" type="text" autocomplete="off" class="vb-input" placeholder="030095001234" />
+              <label for="one-type" class="sr-only">Loại dữ liệu</label>
+              <select id="one-type" class="vb-input w-auto">
+                <option value="auto">Tự nhận</option><option value="cccd">CCCD</option><option value="mst">MST</option><option value="bhxh">BHXH</option>
+                <option value="phone">SĐT</option><option value="email">Email</option><option value="date">Ngày</option><option value="name">Họ tên</option><option value="address">Địa chỉ</option>
+              </select>
+            </div>
+            <div id="one-result" class="mt-3 text-sm" role="status" aria-live="polite"></div>
+            <h2 class="mt-5 font-display text-lg font-bold text-slate-900 dark:text-white">Quét mã QR trên CCCD</h2>
+            <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Dùng máy quét 2D cắm USB (quét xong tự nhấn Enter) hoặc dán chuỗi đọc được. Mỗi lần quét thêm một dòng vào bảng bên trái.</p>
+            <div class="mt-3 flex gap-2">
+              <label for="qr-input" class="sr-only">Chuỗi mã QR trên CCCD</label>
+              <input id="qr-input" type="text" autocomplete="off" spellcheck="false" class="vb-input" placeholder="Bấm vào đây rồi quét" />
+              <button type="button" id="qr-cam" class="vb-btn hidden" title="Quét bằng camera"><i data-lucide="camera" class="w-4 h-4"></i><span class="sr-only">Quét bằng camera</span></button>
+            </div>
+            <div id="qr-camwrap" class="mt-2 hidden"><video id="qr-video" class="w-full rounded-xl bg-black" playsinline muted></video>
+              <button type="button" id="qr-stop" class="vb-btn vb-btn-sm mt-2">Tắt camera</button></div>
+            <p id="qr-status" class="mt-2 text-xs" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="tb-colsbox" class="bento-card rounded-3xl p-5 sm:p-6 hidden">
+        <div class="relative z-10">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Loại dữ liệu từng cột</h2>
+            <button type="button" id="tb-run" class="vb-btn vb-btn-primary"><i data-lucide="scan-search" class="w-4 h-4"></i> Kiểm tra bảng</button>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Đoán theo tiêu đề cột. Đổi lại nếu đoán sai; chọn "Bỏ qua" cho cột không cần kiểm tra.</p>
+          <div id="tb-cols" class="mt-3 grid sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
+          <div class="mt-4 flex flex-wrap items-center gap-2 text-sm">
+            <span class="font-semibold">Mẫu kiểm tra</span>
+            <label for="tb-tpl" class="sr-only">Mẫu đã lưu</label>
+            <select id="tb-tpl" class="vb-input w-auto"><option value="">Chưa có mẫu</option></select>
+            <button type="button" id="tb-tpl-apply" class="vb-btn vb-btn-sm">Áp dụng</button>
+            <button type="button" id="tb-tpl-save" class="vb-btn vb-btn-sm"><i data-lucide="save" class="w-4 h-4"></i> Lưu thành mẫu</button>
+            <button type="button" id="tb-tpl-del" class="vb-btn vb-btn-sm">Xóa mẫu</button>
+          </div>
+          <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">Mẫu nhớ loại dữ liệu và quy tắc (bắt buộc, độ dài, giá trị cho phép) theo tên cột, lưu trên máy này. Mở bảng có cùng tên cột thì áp dụng lại được ngay.</p>
+        </div>
+      </div>
+
+      <div id="tb-resultbox" class="bento-card rounded-3xl p-5 sm:p-6 hidden">
+        <div class="relative z-10 space-y-4">
+          <div id="tb-kpi" class="grid grid-cols-2 sm:grid-cols-5 gap-2"></div>
+          <div class="flex flex-wrap items-center gap-2">
+            <label for="tb-filter" class="sr-only">Lọc dòng</label>
+            <select id="tb-filter" class="vb-input w-auto">
+              <option value="all">Mọi dòng</option><option value="bad">Dòng có lỗi hoặc cảnh báo</option><option value="err">Chỉ dòng lỗi</option><option value="ok">Chỉ dòng hợp lệ</option>
+            </select>
+            <button type="button" id="tb-fixall" class="vb-btn"><i data-lucide="wand-sparkles" class="w-4 h-4"></i> Sửa theo gợi ý</button>
+            <button type="button" id="tb-undo" class="vb-btn" title="Hoàn tác (Ctrl+Z)" disabled><i data-lucide="undo-2" class="w-4 h-4"></i> Hoàn tác</button>
+            <button type="button" id="tb-fill" class="vb-btn" title="Điền giới tính còn trống theo CCCD; chưa có cột ngày sinh thì thêm cột năm sinh"><i data-lucide="id-card" class="w-4 h-4"></i> Điền từ CCCD</button>
+            <button type="button" id="tb-convert" class="vb-btn" title="Bỏ cấp huyện, đổi tỉnh cũ sang tỉnh mới ở các cột địa chỉ"><i data-lucide="map-pin" class="w-4 h-4"></i> Địa chỉ sang 2 cấp</button>
+            <button type="button" id="tb-stats" class="vb-btn"><i data-lucide="chart-bar" class="w-4 h-4"></i> Thống kê</button>
+            <button type="button" id="tb-xlsx" class="vb-btn vb-btn-primary"><i data-lucide="file-down" class="w-4 h-4"></i> Xuất .xlsx tô màu</button>
+            <button type="button" id="tb-csv" class="vb-btn"><i data-lucide="file-text" class="w-4 h-4"></i> Xuất CSV</button>
+            <button type="button" id="tb-mask" class="vb-btn"><i data-lucide="eye-off" class="w-4 h-4"></i> Xuất bản ẩn danh</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào ô để sửa tay, bấm ra ngoài là kiểm tra lại; <kbd>Ctrl+Z</kbd> để hoàn tác. Ô đỏ: lỗi, ô vàng: cảnh báo; rê chuột lên ô để xem lý do. Tệp .xlsx giữ nguyên số 0 đầu và tô đúng các ô này.</p>
+          <div id="tb-statsbox" class="hidden"></div>
+          <div id="tb-changes" class="hidden"></div>
+          <div id="tb-tablewrap" class="vb-tablewrap"></div>
+          <p id="tb-more" class="text-xs text-slate-500 dark:text-slate-400"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. TRÙNG LẶP ===================================================== -->
+    <section id="panel-trung" role="tabpanel" aria-labelledby="tab-trung" class="space-y-4" hidden>
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 space-y-4">
+          <div class="flex flex-wrap items-center gap-2" role="radiogroup" aria-label="Chế độ rà trùng">
+            <label class="vb-seg"><input type="radio" name="dd-mode" value="single" checked /> <span>Một danh sách</span></label>
+            <label class="vb-seg"><input type="radio" name="dd-mode" value="compare" /> <span>So 2 danh sách A và B</span></label>
+            <label for="dd-op" class="sr-only">Phép so</label>
+            <select id="dd-op" class="vb-input w-auto hidden">
+              <option value="and">Có ở cả A và B</option><option value="a-b">Có ở A, không có ở B</option><option value="b-a">Có ở B, không có ở A</option><option value="or">Gộp A và B, bỏ trùng</option>
+            </select>
+          </div>
+          <div class="grid gap-3" id="dd-lists">
+            <div>
+              <label for="dd-a" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Danh sách <span id="dd-a-label">(mỗi dòng một mục)</span></label>
+              <textarea id="dd-a" class="vb-input vb-drop mt-1" rows="9" spellcheck="false" placeholder="Nguyễn Văn An&#10;nguyen van an&#10;Trần Thị Bình"></textarea>
+            </div>
+            <div id="dd-b-wrap" class="hidden">
+              <label for="dd-b" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Danh sách B</label>
+              <textarea id="dd-b" class="vb-input vb-drop mt-1" rows="9" spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-2 text-sm">
+            <label class="inline-flex items-center gap-2"><input id="dd-case" type="checkbox" checked class="vb-check" /> Không phân biệt hoa thường</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-accents" type="checkbox" class="vb-check" /> Không phân biệt dấu</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-trim" type="checkbox" checked class="vb-check" /> Bỏ khoảng trắng thừa</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-punct" type="checkbox" class="vb-check" /> Bỏ dấu câu ở đầu, cuối</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-phone" type="checkbox" checked class="vb-check" /> SĐT +84 = 0</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-skip" type="checkbox" checked class="vb-check" /> Bỏ dòng trống</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-sort" type="checkbox" class="vb-check" /> Sắp xếp A→Z tiếng Việt</label>
+            <label class="inline-flex items-center gap-2"><input id="dd-table" type="checkbox" class="vb-check" /> Bảng nhiều cột (dòng đầu là tiêu đề)</label>
+          </div>
+          <div id="dd-keysbox" class="hidden">
+            <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Coi là trùng khi giống nhau ở các cột:</p>
+            <div id="dd-keys" class="mt-2 flex flex-wrap gap-2"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-x-5 gap-y-3">
+            <label class="inline-flex items-center gap-2 text-sm">So gần đúng
+              <input id="dd-fuzzy" type="range" min="69" max="99" step="1" value="69" class="w-36 accent-teal-600" aria-describedby="dd-fuzzy-val" />
+              <output id="dd-fuzzy-val" class="font-mono text-xs w-24">Tắt</output>
+            </label>
+            <label class="inline-flex items-center gap-2 text-sm">Giữ lại
+              <select id="dd-keep" class="vb-input w-auto">
+                <option value="first">Bản đầu tiên của mỗi nhóm</option><option value="last">Bản cuối cùng</option><option value="dups">Chỉ các mục bị trùng</option><option value="unique">Chỉ mục không trùng với ai</option>
+              </select>
+            </label>
+            <button type="button" id="dd-run" class="vb-btn vb-btn-primary"><i data-lucide="scan-search" class="w-4 h-4"></i> Rà trùng</button>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">So gần đúng bắt được "Nguyễn Văn An" và "Nguyen Van Ann" (gõ thiếu dấu, gõ nhầm 1 chữ, đảo họ tên). Ngưỡng 85–90% hợp với họ tên; nên xem lại từng nhóm trước khi xóa.</p>
+        </div>
+      </div>
+      <div id="dd-resultbox" class="bento-card rounded-3xl p-5 sm:p-6 hidden">
+        <div class="relative z-10 space-y-4">
+          <div id="dd-kpi" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div>
+              <h3 class="text-sm font-semibold text-slate-700 dark:text-slate-200">Các nhóm trùng</h3>
+              <div id="dd-groups" class="mt-2 vb-tablewrap max-h-[28rem]"></div>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="dd-out" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Kết quả</label>
+                <div class="flex gap-1.5">
+                  <button type="button" data-copy="dd-out" class="vb-btn vb-btn-sm">Copy</button>
+                  <button type="button" data-save="dd-out" data-name="ket-qua-loc-trung.txt" class="vb-btn vb-btn-sm">.txt</button>
+                  <button type="button" id="dd-csv" class="vb-btn vb-btn-sm">.csv</button>
+                </div>
+              </div>
+              <textarea id="dd-out" class="vb-input mt-2" rows="14" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 space-y-3">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Đối chiếu 2 bảng theo cột khóa</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Như VLOOKUP hai chiều: tìm người chỉ có ở bảng A, chỉ có ở bảng B, và người có ở cả hai nhưng khác giá trị ở cột cùng tên (đổi số điện thoại, địa chỉ…). Cả hai bảng cần dòng tiêu đề.</p>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-3">
+            <div>
+              <div class="flex items-center justify-between gap-2"><label for="cp-a" class="text-sm font-semibold">Bảng A (cũ)</label>
+                <label class="vb-btn vb-btn-sm cursor-pointer"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Mở tệp<input id="cp-a-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label></div>
+              <textarea id="cp-a" class="vb-input vb-drop mt-1" rows="7" spellcheck="false" placeholder="Dán bảng A (cả dòng tiêu đề)"></textarea>
+            </div>
+            <div>
+              <div class="flex items-center justify-between gap-2"><label for="cp-b" class="text-sm font-semibold">Bảng B (mới)</label>
+                <label class="vb-btn vb-btn-sm cursor-pointer"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Mở tệp<input id="cp-b-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label></div>
+              <textarea id="cp-b" class="vb-input vb-drop mt-1" rows="7" spellcheck="false" placeholder="Dán bảng B (cả dòng tiêu đề)"></textarea>
+            </div>
+          </div>
+          <div class="text-sm"><span class="font-semibold">Cột khóa</span> <span class="text-xs text-slate-500 dark:text-slate-400">(cột có ở cả hai bảng; thường là số CCCD)</span>
+            <div id="cp-keys" class="mt-1 flex flex-wrap gap-1.5"><span class="text-xs">Dán hai bảng để chọn.</span></div></div>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="cp-run" class="vb-btn vb-btn-primary"><i data-lucide="git-compare" class="w-4 h-4"></i> Đối chiếu</button>
+            <button type="button" id="cp-xlsx" class="vb-btn"><i data-lucide="file-down" class="w-4 h-4"></i> Xuất .xlsx tô màu</button>
+          </div>
+          <div id="cp-resultbox" class="space-y-3 hidden">
+            <div id="cp-kpi" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            <label for="cp-filter" class="sr-only">Lọc kết quả</label>
+            <select id="cp-filter" class="vb-input w-auto">
+              <option value="diff">Mọi khác biệt</option><option value="changed">Có ở cả hai, khác giá trị</option><option value="onlyA">Chỉ có ở A</option><option value="onlyB">Chỉ có ở B</option><option value="all">Tất cả</option>
+            </select>
+            <div id="cp-table" class="vb-tablewrap max-h-[28rem]"></div>
+            <p id="cp-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. NGÀY THÁNG ==================================================== -->
+    <section id="panel-ngay" role="tabpanel" aria-labelledby="tab-ngay" class="space-y-4" hidden>
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 grid lg:grid-cols-2 gap-5">
+          <div>
+            <label for="dt-input" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Ngày tháng lộn xộn (mỗi dòng một ngày)</label>
+            <textarea id="dt-input" class="vb-input vb-drop mt-1" rows="10" spellcheck="false" placeholder="5/3/2026&#10;2026-03-05&#10;05.03.26&#10;ngày 5 tháng 3 năm 2026&#10;46086&#10;20260305&#10;Mar 5, 2026"></textarea>
+          </div>
+          <div class="space-y-3">
+            <div class="grid sm:grid-cols-2 gap-3 text-sm">
+              <label class="block">Định dạng xuất
+                <select id="dt-fmt" class="vb-input mt-1">
+                  <option value="DD/MM/YYYY">05/03/2026</option><option value="DD-MM-YYYY">05-03-2026</option><option value="YYYY-MM-DD">2026-03-05 (ISO)</option>
+                  <option value="ND30">ngày 05 tháng 3 năm 2026 (NĐ 30)</option><option value="FULL_PAD">ngày 05 tháng 03 năm 2026</option>
+                  <option value="FULL_DOW">thứ Năm, ngày 05 tháng 3 năm 2026</option><option value="DD/MM/YY">05/03/26</option>
+                </select>
+              </label>
+              <label class="block">Ngày như 03/05 nghĩa là
+                <select id="dt-amb" class="vb-input mt-1"><option value="DMY">Ngày trước tháng (VN)</option><option value="MDY">Tháng trước ngày (Mỹ)</option></select>
+              </label>
+              <label class="block">Năm 2 số: từ 00 đến
+                <input id="dt-pivot" type="number" min="0" max="99" value="35" class="vb-input mt-1" />
+                <span class="text-xs text-slate-500 dark:text-slate-400">là 20xx, lớn hơn là 19xx</span>
+              </label>
+              <label class="block">Dòng không đọc được
+                <select id="dt-onerr" class="vb-input mt-1"><option value="mark">Ghi [LỖI] + giá trị gốc</option><option value="keep">Giữ nguyên</option><option value="blank">Để trống</option></select>
+              </label>
+            </div>
+            <button type="button" id="dt-run" class="vb-btn vb-btn-primary"><i data-lucide="calendar-check" class="w-4 h-4"></i> Chuẩn hóa ngày</button>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Đọc được: số ngày kiểu Excel (46086), 20260305, 2026-03-05, 5/3/26, 5.3.2026, "ngày 5 tháng 3 năm 2026", "Mar 5, 2026". Báo lỗi ngày không có trên lịch như 30/02.</p>
+          </div>
+        </div>
+      </div>
+      <div id="dt-resultbox" class="bento-card rounded-3xl p-5 sm:p-6 hidden">
+        <div class="relative z-10 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="dt-kpi" class="text-sm"></div>
+            <div class="flex flex-wrap gap-1.5">
+              <label for="dt-filter" class="sr-only">Lọc</label>
+              <select id="dt-filter" class="vb-input w-auto"><option value="all">Mọi dòng</option><option value="ok">Đọc được</option><option value="err">Không đọc được</option></select>
+              <button type="button" data-copy="dt-out" class="vb-btn vb-btn-sm">Copy cột kết quả</button>
+              <button type="button" id="dt-csv" class="vb-btn vb-btn-sm">.csv</button>
+            </div>
+          </div>
+          <div id="dt-table" class="vb-tablewrap max-h-[28rem]"></div>
+          <label for="dt-out" class="sr-only">Cột kết quả</label>
+          <textarea id="dt-out" class="vb-input" rows="5" readonly spellcheck="false"></textarea>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. VĂN BẢN & VIẾT HOA ============================================ -->
+    <section id="panel-vanban" role="tabpanel" aria-labelledby="tab-vanban" class="space-y-4" hidden>
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 space-y-3">
+          <div class="flex flex-wrap items-end gap-3">
+            <label class="block text-sm">Việc cần làm
+              <select id="tx-mode" class="vb-input mt-1 w-auto">
+                <optgroup label="Viết hoa theo NĐ 30/2020">
+                  <option value="name">Họ tên người</option><option value="address">Địa chỉ (mở viết tắt, cảnh báo cấp huyện)</option><option value="convert">Đổi địa chỉ cũ sang 2 cấp (bỏ huyện, tỉnh mới)</option>
+                  <option value="org">Tên cơ quan, tổ chức</option><option value="citation">Viện dẫn văn bản (Nghị định số …)</option><option value="sentence">Viết hoa đầu câu</option>
+                </optgroup>
+                <optgroup label="Họ, đệm, tên">
+                  <option value="split">Tách Họ | Đệm | Tên (dán sang Excel thành 3 cột)</option><option value="join">Ghép các cột thành họ tên</option>
+                  <option value="sortname">Xếp theo tên rồi đệm, họ (A→Z tiếng Việt)</option><option value="sortplain">Xếp cả dòng A→Z tiếng Việt</option>
+                </optgroup>
+                <optgroup label="Bảng mã và kiểu chữ">
+                  <option value="legacy">Đổi TCVN3 (ABC), VNI sang Unicode</option><option value="upper">IN HOA</option><option value="lower">in thường</option>
+                  <option value="noaccent">Bỏ dấu tiếng Việt</option><option value="slug">Mã không dấu (NGUYEN_VAN_AN)</option>
+                </optgroup>
+              </select>
+            </label>
+            <label id="tx-legacy-wrap" class="block text-sm hidden">Bảng mã gốc
+              <select id="tx-legacy" class="vb-input mt-1 w-auto"><option value="auto">Tự nhận</option><option value="tcvn3">TCVN3 (.VnTime)</option><option value="vni">VNI-Windows</option></select>
+            </label>
+            <div id="tx-map-wrap" class="flex flex-wrap items-center gap-2 text-sm pb-1.5 hidden">
+              <label class="vb-btn vb-btn-sm cursor-pointer"><i data-lucide="folder-open" class="w-4 h-4"></i> Mở bảng chuyển đổi xã<input id="tx-map-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label>
+              <span id="tx-map-status" class="text-xs text-slate-500 dark:text-slate-400">Chưa có bảng chuyển đổi: chỉ bỏ huyện, đổi tỉnh.</span>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm pb-2.5"><input id="tx-abbr" type="checkbox" checked class="vb-check" /> Mở viết tắt (TP., P., X., Q.)</label>
+            <label class="inline-flex items-center gap-2 text-sm pb-2.5"><input id="tx-compound" type="checkbox" checked class="vb-check" /> Nhận họ kép (Tôn Nữ, Âu Dương)</label>
+          </div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div>
+              <label for="tx-input" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Đầu vào (mỗi dòng một mục)</label>
+              <textarea id="tx-input" class="vb-input vb-drop mt-1" rows="12" spellcheck="false" placeholder="nguyễn   văn an&#10;P. trần hưng đạo, Q. hoàn kiếm, TP. hà nội&#10;ủy ban nhân dân xã an lão&#10;nđ 30/2020/nđ-cp ngày 5/3/2020 của chính phủ về công tác văn thư&#10;Céng hoµ x· héi chñ nghÜa ViÖt Nam"></textarea>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="tx-output" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Kết quả</label>
+                <div class="flex gap-1.5">
+                  <button type="button" data-copy="tx-output" class="vb-btn vb-btn-sm">Copy</button>
+                  <button type="button" data-save="tx-output" data-name="ket-qua-chuan-hoa.txt" class="vb-btn vb-btn-sm">.txt</button>
+                  <button type="button" id="tx-apply" class="vb-btn vb-btn-sm" title="Đưa kết quả sang ô đầu vào để xử lý tiếp">Đưa sang đầu vào</button>
+                </div>
+              </div>
+              <textarea id="tx-output" class="vb-input mt-1" rows="12" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="tx-run" class="vb-btn vb-btn-primary"><i data-lucide="wand-sparkles" class="w-4 h-4"></i> Chuẩn hóa</button>
+            <span id="tx-stat" class="text-xs text-slate-500 dark:text-slate-400"></span>
+          </div>
+          <div id="tx-notes" class="hidden"></div>
+          <details id="tx-diffbox" class="hidden vb-details">
+            <summary>Xem trước/sau: chữ đỏ gạch là bỏ đi, chữ xanh là thêm vào</summary>
+            <div id="tx-diff" class="mt-2 vb-diff"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. QUY TRÌNH 1 CHẠM ============================================= -->
+    <section id="panel-quytrinh" role="tabpanel" aria-labelledby="tab-quytrinh" class="space-y-4" hidden>
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 space-y-4">
+          <div>
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Chọn sẵn một bộ, hoặc tự tick từng bước</h2>
+            <div id="pp-presets" class="mt-2 flex flex-wrap gap-2"></div>
+          </div>
+          <div id="pp-steps" class="grid sm:grid-cols-2 gap-2"></div>
+          <div class="grid lg:grid-cols-2 gap-4">
+            <div>
+              <label for="pp-input" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Danh sách (mỗi dòng một mục)</label>
+              <textarea id="pp-input" class="vb-input vb-drop mt-1" rows="12" spellcheck="false"></textarea>
+            </div>
+            <div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="pp-output" class="text-sm font-semibold text-slate-700 dark:text-slate-200">Kết quả</label>
+                <div class="flex gap-1.5">
+                  <button type="button" data-copy="pp-output" class="vb-btn vb-btn-sm">Copy</button>
+                  <button type="button" data-save="pp-output" data-name="ket-qua-quy-trinh.txt" class="vb-btn vb-btn-sm">.txt</button>
+                </div>
+              </div>
+              <textarea id="pp-output" class="vb-input mt-1" rows="12" readonly spellcheck="false"></textarea>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" id="pp-run" class="vb-btn vb-btn-primary"><i data-lucide="play" class="w-4 h-4"></i> Chạy quy trình</button>
+            <span id="pp-log" class="text-xs text-slate-500 dark:text-slate-400" role="status" aria-live="polite"></span>
+          </div>
+          <details id="pp-diffbox" class="hidden vb-details">
+            <summary>Xem trước/sau từng dòng</summary>
+            <div id="pp-diff" class="mt-2 vb-diff"></div>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. TIỀN, ÂM LỊCH & HẠN ========================================== -->
+    <section id="panel-tien" role="tabpanel" aria-labelledby="tab-tien" hidden>
+      <div class="grid lg:grid-cols-12 gap-4">
+      <div class="bento-card rounded-3xl p-5 sm:p-6 lg:col-span-7">
+        <div class="relative z-10 space-y-3">
+          <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Chuẩn hóa số tiền, đọc thành chữ</h2>
+          <label for="mn-input" class="text-sm text-slate-600 dark:text-slate-300">Mỗi dòng một số tiền, gõ kiểu nào cũng được</label>
+          <textarea id="mn-input" class="vb-input vb-drop" rows="6" spellcheck="false" placeholder="1.250.000đ&#10;2tr5&#10;1,5 triệu&#10;500k&#10;1 tỷ 200 triệu&#10;12.345.678 VNĐ"></textarea>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" id="mn-run" class="vb-btn vb-btn-primary"><i data-lucide="banknote" class="w-4 h-4"></i> Đọc số tiền</button>
+            <button type="button" id="mn-csv" class="vb-btn">.csv</button>
+            <button type="button" data-copy="mn-words" class="vb-btn">Copy cột bằng chữ</button>
+          </div>
+          <div id="mn-table" class="vb-tablewrap max-h-[24rem]"></div>
+          <textarea id="mn-words" class="sr-only" tabindex="-1" aria-hidden="true" readonly></textarea>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-5 sm:p-6 lg:col-span-5">
+        <div class="relative z-10 space-y-4">
+          <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Đổi âm lịch ↔ dương lịch</h2>
+          <div>
+            <label for="lu-solar" class="text-sm text-slate-600 dark:text-slate-300">Ngày dương lịch</label>
+            <input id="lu-solar" type="date" class="vb-input mt-1" />
+            <div id="lu-solar-out" class="mt-2 text-sm" role="status" aria-live="polite"></div>
+          </div>
+          <div>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Ngày âm lịch</p>
+            <div class="mt-1 grid grid-cols-3 gap-2">
+              <label class="text-xs">Ngày<input id="lu-d" type="number" min="1" max="30" class="vb-input mt-1" /></label>
+              <label class="text-xs">Tháng<input id="lu-m" type="number" min="1" max="12" class="vb-input mt-1" /></label>
+              <label class="text-xs">Năm<input id="lu-y" type="number" min="1900" max="2199" class="vb-input mt-1" /></label>
+            </div>
+            <label class="mt-2 inline-flex items-center gap-2 text-sm"><input id="lu-leap" type="checkbox" class="vb-check" /> Tháng nhuận</label>
+            <div id="lu-lunar-out" class="mt-2 text-sm" role="status" aria-live="polite"></div>
+          </div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Tính theo giờ Việt Nam (UTC+7), thuật toán của Hồ Ngọc Đức, dùng được cho năm 1900–2199.</p>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-5 sm:p-6 lg:col-span-12">
+        <div class="relative z-10 grid lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-7 space-y-3">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Tính hạn giải quyết theo ngày làm việc</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">Bỏ thứ Bảy, Chủ nhật, ngày lễ, Tết và ngày nghỉ bù. Thời hạn bắt đầu từ ngày hôm sau ngày nhận (Điều 147 Bộ luật Dân sự).</p>
+            <div class="grid sm:grid-cols-3 gap-2">
+              <label class="text-sm">Ngày nhận hồ sơ<input id="dl-start" type="date" class="vb-input mt-1" /></label>
+              <label class="text-sm">Số ngày<input id="dl-n" type="number" min="1" max="3650" value="15" class="vb-input mt-1" /></label>
+              <label class="text-sm">Cách tính<select id="dl-mode" class="vb-input mt-1"><option value="work">Ngày làm việc</option><option value="calendar">Ngày lịch (ngày cuối trùng ngày nghỉ thì lùi)</option></select></label>
+            </div>
+            <label class="inline-flex items-center gap-2 text-sm"><input id="dl-sat" type="checkbox" class="vb-check" /> Cơ quan làm việc cả thứ Bảy</label>
+            <div id="dl-out" class="text-sm" role="status" aria-live="polite"></div>
+            <div class="pt-2 border-t border-slate-200 dark:border-slate-700">
+              <p class="text-sm font-semibold">Đếm số ngày làm việc giữa hai ngày</p>
+              <div class="mt-1 grid sm:grid-cols-2 gap-2">
+                <label class="text-xs">Từ sau ngày<input id="dl-a" type="date" class="vb-input mt-1" /></label>
+                <label class="text-xs">Đến hết ngày<input id="dl-b" type="date" class="vb-input mt-1" /></label>
+              </div>
+              <div id="dl-count" class="mt-2 text-sm" role="status" aria-live="polite"></div>
+            </div>
+          </div>
+          <div class="lg:col-span-5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="dl-hol" class="text-sm font-semibold">Ngày nghỉ lễ, Tết</label>
+              <button type="button" id="dl-reset" class="vb-btn vb-btn-sm">Lập lại theo luật</button>
+            </div>
+            <textarea id="dl-hol" class="vb-input" rows="12" spellcheck="false"></textarea>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mỗi dòng một ngày (YYYY-MM-DD hoặc DD/MM/YYYY, sau đó ghi chú tùy ý). Lập sẵn theo Điều 112 Bộ luật Lao động 2019; Tết Âm lịch mặc định nghỉ 1 ngày cuối năm và 4 ngày đầu năm. Ngày nghỉ cụ thể từng năm do Thủ tướng thông báo: sửa danh sách cho khớp. Lễ rơi vào thứ Bảy, Chủ nhật thì tự nghỉ bù ngày làm việc kế tiếp.</p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </section>
+
+    <!-- 7. TRA CỨU ====================================================== -->
+    <section id="panel-tracuu" role="tabpanel" aria-labelledby="tab-tracuu" class="space-y-4" hidden>
+      <div class="grid lg:grid-cols-3 gap-4">
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10 space-y-2">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Biển số xe</h2>
+            <label for="lk-plate" class="text-sm text-slate-600 dark:text-slate-300">Biển số hoặc 2 số đầu</label>
+            <input id="lk-plate" type="text" autocomplete="off" class="vb-input" placeholder="34A-123.45" />
+            <div id="lk-plate-out" class="text-sm" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10 space-y-2">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Giải mã CCCD</h2>
+            <label for="lk-cccd" class="text-sm text-slate-600 dark:text-slate-300">Số định danh 12 số</label>
+            <input id="lk-cccd" type="text" inputmode="numeric" autocomplete="off" class="vb-input" placeholder="030095001234" />
+            <div id="lk-cccd-out" class="text-sm" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-5 sm:p-6">
+          <div class="relative z-10 space-y-2">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Tính chữ số kiểm tra MST</h2>
+            <label for="lk-mst" class="text-sm text-slate-600 dark:text-slate-300">9 số đầu của MST</label>
+            <input id="lk-mst" type="text" inputmode="numeric" autocomplete="off" class="vb-input" placeholder="010010910" />
+            <div id="lk-mst-out" class="text-sm" role="status" aria-live="polite"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10 space-y-3">
+          <div class="flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">34 đơn vị hành chính cấp tỉnh (từ 01/07/2025)</h2>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Theo Nghị quyết 202/2025/QH15; mã tỉnh theo Quyết định 19/2025/QĐ-TTg. Mã CCCD là mã tỉnh cũ nơi đăng ký khai sinh, không đổi khi sáp nhập.</p>
+            </div>
+            <label class="block text-sm">Tìm tỉnh, tỉnh cũ, mã, biển số
+              <input id="lk-q" type="search" autocomplete="off" class="vb-input mt-1" placeholder="Hải Dương, 030, 34…" />
+            </label>
+          </div>
+          <div id="lk-provinces" class="vb-tablewrap max-h-[32rem]"></div>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Biển số của tỉnh mới gộp từ ký hiệu các tỉnh cũ (Thông tư 51/2025/TT-BCA); diện tích, dân số là số liệu tham khảo của đề án sắp xếp. Hãy đối chiếu văn bản gốc khi dùng cho hồ sơ chính thức.</p>
+        </div>
+      </div>
+
+      <div class="grid lg:grid-cols-12 gap-4">
+        <div class="bento-card rounded-3xl p-5 sm:p-6 lg:col-span-8">
+          <div class="relative z-10 space-y-3">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Tra mã xã, phường, đặc khu (mã 5 số)</h2>
+            <p class="text-sm text-slate-600 dark:text-slate-300">
+              Cả nước có 3.321 đơn vị cấp xã (2.621 xã, 687 phường, 13 đặc khu). Trang không kèm sẵn danh mục này: bạn mở tệp danh mục đang dùng (.xlsx, .csv hoặc .json có cột mã 5 số và tên),
+              trang nhớ trên máy này để tra lần sau và dùng để soát tên xã trong cột địa chỉ ở tab Kiểm tra bảng. "Xóa phiên làm việc" sẽ xóa luôn.
+            </p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="vb-btn cursor-pointer"><i data-lucide="folder-open" class="w-4 h-4"></i> Mở tệp danh mục xã
+                <input id="lk-xa-file" type="file" accept=".xlsx,.csv,.tsv,.txt,.json" class="sr-only" /></label>
+              <span id="lk-xa-status" class="text-xs text-slate-500 dark:text-slate-400">Chưa có danh mục.</span>
+            </div>
+            <label for="lk-xa-q" class="sr-only">Tìm xã, phường</label>
+            <input id="lk-xa-q" type="search" autocomplete="off" class="vb-input" placeholder="Tên hoặc mã xã, phường…" disabled />
+            <div id="lk-xa-out" class="vb-tablewrap max-h-[24rem]"></div>
+          </div>
+        </div>
+        <div class="bento-card rounded-3xl p-5 sm:p-6 lg:col-span-4">
+          <div class="relative z-10 space-y-3">
+            <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">13 đặc khu</h2>
+            <ul id="lk-zones" class="text-sm space-y-1"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <div class="relative z-10">
+          <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Quy tắc trang này áp dụng</h2>
+          <div class="mt-3 grid sm:grid-cols-2 lg:grid-cols-3 gap-3 text-sm text-slate-600 dark:text-slate-300">
+            <div class="vb-rule"><b>Số định danh (CCCD) 12 số</b> 3 số đầu: tỉnh cũ nơi khai sinh. Số thứ 4: thế kỷ và giới tính (0 nam, 1 nữ thế kỷ 20; 2 nam, 3 nữ thế kỷ 21). Số 5–6: 2 số cuối năm sinh.</div>
+            <div class="vb-rule"><b>Mã số thuế</b> Tổ chức 10 số, số thứ 10 là chữ số kiểm tra (trọng số 31, 29, 23, 19, 17, 13, 7, 5, 3; chia 11). Đơn vị phụ thuộc thêm -001…-999. Từ 01/07/2025 cá nhân, hộ kinh doanh dùng số định danh 12 số (TT 86/2024/TT-BTC).</div>
+            <div class="vb-rule"><b>Mã BHXH</b> 10 số cũ vẫn được nhận; đang chuyển sang dùng số định danh cá nhân (KH 3115).</div>
+            <div class="vb-rule"><b>Địa chỉ 2 cấp</b> Từ 01/07/2025 không còn cấp huyện (Luật 72/2025/QH15): ghi số nhà, đường, thôn/tổ, xã/phường/đặc khu, tỉnh/thành phố. Trang cảnh báo khi còn quận, huyện, thị xã, thị trấn hoặc tên tỉnh đã sáp nhập.</div>
+            <div class="vb-rule"><b>Viết hoa (NĐ 30/2020)</b> Viết hoa tên riêng, không viết hoa danh từ chung chỉ cấp hành chính: "xã An Lão", "thành phố Hải Phòng"; riêng "Thành phố Hồ Chí Minh" viết hoa cả chữ Thành.</div>
+            <div class="vb-rule"><b>Ngày tháng (NĐ 30/2020)</b> Ngày dưới 10 và tháng 1, 2 thêm số 0: "ngày 05 tháng 01 năm 2026", "ngày 15 tháng 3 năm 2026".</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div id="site-footer" class="max-w-6xl mx-auto px-4 sm:px-6 pt-20 pb-16">
+      <!-- ===================================================================
+           6. CHÂN TRANG (FOOTER)
+      =================================================================== -->
+      <footer class="pt-2">
+        <div class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-200/70 dark:border-white/10">
+            <div>
+              <div class="flex items-center gap-2.5 mb-2">
+                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-display font-extrabold text-sm flex items-center justify-center">
+                  M
+                </div>
+                <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
+                  MạnhNT <span class="text-slate-400 font-normal text-sm">• Nguyễn Tiến Mạnh</span>
+                </span>
+              </div>
+              <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
+                Muốn trao đổi về việc văn phòng, bảng tính hay làm web, bạn liên hệ qua email hoặc các kênh bên dưới.
+              </p>
+            </div>
+
+            <!-- Các liên kết mạng xã hội & Liên hệ -->
+            <div class="flex flex-wrap items-center gap-2.5">
+              <a
+                href="mailto:contact@manh.info.vn"
+                class="inline-flex items-center gap-2 px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/5 dark:hover:bg-indigo-600 dark:text-slate-200 text-xs sm:text-sm font-semibold transition-all"
+              >
+                <i data-lucide="mail" class="w-4 h-4"></i>
+                <span>contact@manh.info.vn</span>
+              </a>
+
+              <a
+                href="https://manh.info.vn/home"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Website manh.info.vn"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="Website chính thức"
+              >
+                <i data-lucide="globe" class="w-4 h-4"></i>
+              </a>
+
+              <a
+                href="#top"
+                aria-label="GitHub MạnhNT"
+                data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="GitHub"
+              >
+                <i data-lucide="code-xml" class="w-4 h-4"></i>
+              </a>
+
+              <a
+                href="#top"
+                aria-label="Facebook MạnhNT"
+                data-action="info" data-arg="Liên hệ nhanh qua email: contact@manh.info.vn"
+                class="w-10 h-10 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-white/5 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-all"
+                title="Kết nối mạng xã hội"
+              >
+                <i data-lucide="share-2" class="w-4 h-4"></i>
+              </a>
+            </div>
+          </div>
+
+          <!-- Bản quyền & Nút cuộn lên đầu trang -->
+          <div class="relative z-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
+            <p>
+              © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong> (manh.info.vn). Làm tại Hải Phòng.
+            </p>
+
+            <button
+              type="button"
+              data-action="top"
+              class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-slate-100 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all"
+            >
+              <span>Lên đầu trang</span>
+              <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </footer>
+  </div>
+
+  <!-- =====================================================================
+       MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
+  ===================================================================== -->
+  <div
+    id="coffee-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-coffee-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 text-center">
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal"
+        aria-label="Đóng cửa sổ mời cà phê"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+        <span>☕</span>
+        <span>Quét mã VietQR ủng hộ</span>
+      </div>
+
+      <h3 id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+        Cảm ơn bạn đã mời cà phê!
+      </h3>
+      <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        (Tương đương 1 ly cà phê gửi MạnhNT)
+      </p>
+
+      <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
+      <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm quản lý văn bản đến VanBanDen cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
+      </p>
+
+      <!-- Chọn nhanh số ly ngay trong cửa sổ -->
+      <div class="mt-5 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
+          Khác
+          <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
+            data-coffee-custom
+            class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
+          ly
+        </label>
+      </div>
+
+      <!-- Khung mã VietQR phóng to rõ nét liên kết trực tiếp MB Bank - 0973032890 -->
+      <div class="my-5 mx-auto w-72 h-72 sm:w-80 sm:h-80 rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+        <img
+          id="vietqr-image"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
+          alt="Mã VietQR MB Bank - 0973032890"
+          class="w-full h-full object-contain rounded-2xl"
+          data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
+        />
+      </div>
+
+      <!-- Thông tin chuyển khoản -->
+      <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Số tiền:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-600 dark:text-amber-400">
+            30.000 VNĐ
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Ngân hàng:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">MB Bank (Quân Đội)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Chủ tài khoản:</span>
+          <span class="font-semibold text-slate-900 dark:text-white">NGUYEN TIEN MANH</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
+          <button
+            type="button"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
+            class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <span>0973032890</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
+            <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+              Mời MạnhNT 1 ly cà phê!
+            </span>
+            <button
+              type="button"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
+              class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
+        class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+      >
+        Hoàn tất & Đóng
+      </button>
+    </div>
+  </div>
+
+  <!-- Nút nổi Mời cà phê: luôn ở góc dưới bên phải khi cuộn trang (không có JS thì cuộn tới phần Mời cà phê) -->
+  <a id="coffee-fab" href="#" data-action="coffee" class="coffee-fab" title="Studio giúp ích cho bạn? Mời mình 1 ly nhé!" aria-label="Mời cà phê: ủng hộ MạnhNT qua mã VietQR">
+    <span class="coffee-fab-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><path d="M6 2v3"/><path d="M10 2v3"/><path d="M14 2v3"/></svg></span>
+    <span class="coffee-fab-text">Mời cà phê</span>
+  </a>
+
+  <!-- =====================================================================
+       THÔNG BÁO TOAST NỔI (TOAST NOTIFICATION)
+  ===================================================================== -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="fixed bottom-16 right-5 z-50 flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
+  ></div>
+
+</body>
+</html>
