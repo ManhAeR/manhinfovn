@@ -16,7 +16,8 @@
   ];
   // shared text often wraps the link in other words ("Xem video này https://vt.tiktok.com/...")
   function videoLinkIn(text) {
-    const url = (String(text).match(/https?:\/\/\S+/i) || [''])[0];
+    // "(https://youtu.be/abc)." in a chat: the closing marks are not part of the link (no video link of these sites ends in one)
+    const url = (String(text).match(/https?:\/\/\S+/i) || [''])[0].replace(/[.,;:!?)\]}'"»…]+$/u, '');
     const platform = VIDEO_PLATFORMS.find(p => p.re.test(url)) || null;
     return platform ? { url, platform } : null;
   }

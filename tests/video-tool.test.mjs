@@ -19,6 +19,13 @@ test('finds the platform, also inside shared text', () => {
   assert.equal(videoLinkIn('https://fb.watch/abc').platform.name, 'Facebook');
 });
 
+test('drops punctuation that chat text leaves after the link', () => {
+  assert.equal(videoLinkIn('Xem nè (https://youtu.be/abc).').url, 'https://youtu.be/abc');
+  assert.equal(videoLinkIn('Video hay: https://youtu.be/abc, xem đi').url, 'https://youtu.be/abc');
+  assert.equal(videoLinkIn('"https://www.youtube.com/watch?v=abc&t=5"…').url, 'https://www.youtube.com/watch?v=abc&t=5');
+  assert.equal(videoLinkIn('https://vt.tiktok.com/ZSsKsqSFj/!').url, 'https://vt.tiktok.com/ZSsKsqSFj/'); // the slash belongs to the link
+});
+
 test('rejects look-alike hosts and bare text', () => {
   for (const bad of ['', 'abc', 'youtube.com/watch?v=1', 'https://evilyoutube.com.example/x', 'https://example.com/youtube.com/x', 'https://tiktok.com.evil.io/x', 'javascript:alert(1)']) {
     assert.equal(videoLinkIn(bad), null, bad);

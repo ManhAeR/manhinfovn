@@ -160,6 +160,7 @@
     function filterProjects(category, activeBtn) {
       // Cập nhật trạng thái nút lọc
       document.querySelectorAll('.project-filter-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn === activeBtn)); // screen readers hear which filter is on
         btn.className = 'project-filter-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/10 transition-all';
       });
       if (activeBtn) {
@@ -341,10 +342,16 @@
       if (!sub) windowPushed = false;
     }
 
+    // keyboard focus goes into the window when it opens and back to the button that opened it when it closes
+    const openers = new Map();
     function placeModal(modal, open) {
+      const wasOpen = !modal.classList.contains('hidden');
       modal.classList.toggle('hidden', !open);
       modal.classList.toggle('flex', open);
       document.body.style.overflow = open ? 'hidden' : '';
+      if (open === wasOpen) return; // the coffee window re-opens on every key in its cups box: leave focus there
+      if (open) { openers.set(modal, document.activeElement); modal.querySelector('button, a[href], input')?.focus({ preventScroll: true }); }
+      else { openers.get(modal)?.focus?.({ preventScroll: true }); openers.delete(modal); }
     }
 
     // Đóng modal khi click ra ngoài vùng nội dung hoặc nhấn phím Escape
