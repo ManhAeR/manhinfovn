@@ -262,3 +262,22 @@ test('a project without a detail window has no detail button', () => {
   assert.ok(!html.includes('data-arg="moi"'), 'no button opening an empty window');
   assert.equal((html.match(/data-action="project"/g) || []).length, (DEFAULT.pages['du-an'].blocks.find((b) => b.type === 'projects').items.filter((x) => x.detail).length));
 });
+
+test('the home page carries the code redirects for js/main.js; other pages do not', () => {
+  const d = { ...structuredClone(DEFAULT), redirects: { 'pdf-cu': 'pdf-pro' } };
+  assert.deepEqual(siteData(routeFor('/home', 200), d).redirects, { 'pdf-cu': 'pdf-pro' });
+  assert.equal(siteData(routeFor('/src/du-an', 200), d).redirects, undefined);
+  assert.equal(siteData(routeFor('/home', 200), DEFAULT).redirects, undefined);
+});
+
+test('a hidden tool: its project card is not on the page; shown again, it is back', () => {
+  const r = routeFor('/src/du-an', 200);
+  const html = readFileSync(fileURLToPath(new URL('../public/src/du-an.html', import.meta.url)), 'utf8');
+  const d = structuredClone(DEFAULT);
+  d.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
+  const off = renderHtml(html, r, d);
+  assert.ok(!off.includes('data-arg="pdfpro"'));
+  assert.ok(off.includes('data-arg="studio"'));
+  d.site.tools.find((t) => t.key === 'pdf-pro').hidden = false;
+  assert.ok(renderHtml(html, r, d).includes('data-arg="pdfpro"'));
+});

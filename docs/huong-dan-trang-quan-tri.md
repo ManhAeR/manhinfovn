@@ -30,7 +30,7 @@ Theo giao diện Cloudflare One (tài liệu Cloudflare cập nhật 12/2026). T
   - `admin/*`
   - `api/admin/*`
 
-  (Theo tài liệu, `admin/*` không gồm chính `/admin`, nên cần cả hai dòng đầu.)
+  (Theo tài liệu, `admin/*` không gồm chính `/admin`, nên cần cả hai dòng đầu. `admin/*` cũng che luôn trang xem trước `/admin/xem-truoc/…`.)
 - **Access policies**: tạo policy mới, tên `Chỉ chủ trang`, Action **Allow**, quy tắc **Include** → **Emails** → điền email của bạn. Không thêm ai khác.
 - Đăng nhập: chỉ chọn **One-time PIN**. Bật **Apply instant authentication** để vào thẳng ô nhập email.
 - **Session Duration**: `24 hours` (hết hạn thì đăng nhập lại bằng mã mới).
@@ -75,11 +75,26 @@ Mỗi lần lưu, Telegram (bot của form liên hệ) báo một tin; đổi gi
 npx wrangler tail --format pretty
 ```
 
+## Các nút ở thanh dưới
+
+- **Lưu (Ctrl+S)**: mở hộp liệt kê từng thay đổi (chữ cũ gạch, chữ mới xanh, mục thêm/xóa/đổi chỗ; bấm một dòng để mở đúng ô) và ô ghi chú. Ghi chú nằm trong Lịch sử và tin Telegram.
+- **Xem trước**: xem bản đang sửa (chưa lưu) như trên web, chọn trang, cỡ Điện thoại / Máy tính bảng / Máy tính, Sáng / Tối. Sáng/Tối ở đây cũng đổi giao diện site trên chính máy bạn đến 6 giờ hoặc 18 giờ kế tiếp. Bản xem trước nằm ở `/admin/xem-truoc/…`, chỉ bạn mở được.
+- **Tìm & thay**: tìm một cụm chữ trên toàn site (trừ mã, biểu tượng, màu), thay từng ô hoặc thay tất cả. Thay xong vẫn phải bấm Lưu.
+- **Lịch sử**: 20 lần lưu gần nhất (giờ, ghi chú, số thay đổi). "Nạp bản này để sửa" đưa bản cũ vào ô sửa; xem lại rồi bấm Lưu là khôi phục. Bản đang dùng vẫn còn trong lịch sử.
+- **Tải bản sao lưu / Nạp bản sao lưu**: tải bản đang dùng trên web thành tệp `.json`; nạp lại tệp đó (hoặc `content/default.json`) thì nó thành bản đang sửa, bấm Lưu mới lên web. Tệp sai dạng bị từ chối, không đổi gì.
+
+## Đổi mã, ẩn, xóa, sửa công cụ
+
+- **Đổi mã** một công cụ, dự án hay bài viết đã có trên web: mã cũ tự ghi vào mục **Chuyển hướng mã**, link cũ đã chia sẻ (`/home#pdf-pro`, `/home#du-an/studio`) vẫn mở đúng mã mới. Xóa một dòng ở mục đó thì link cũ thôi chuyển.
+- **Ẩn công cụ** trong Menu Công cụ: trên web ẩn luôn mọi thẻ dự án, nút và mục trỏ tới công cụ đó (nút "Liên quan" liệt kê chúng). Hiện lại thì tất cả có lại. Trang của công cụ (`/tools/…`) vẫn mở được bằng link trực tiếp.
+- **Xóa công cụ**: hộp liệt kê mọi chỗ liên quan, chọn "Xóa cả các mục liên quan" hoặc "Chỉ gỡ nút liên kết" (thẻ dự án giữ lại, mất nút).
+- **Sửa công cụ** (nút Sửa): đổi đường dẫn hay mã thì mọi link trỏ tới công cụ đổi theo; đổi tên thì được hỏi có mở Tìm & thay để sửa các chỗ còn ghi tên cũ không.
+- Chữ nhắc tới công cụ trong các đoạn văn không tự đổi: sửa tay hoặc dùng Tìm & thay.
+
 ## Cần biết
 
 - **Từ lần Lưu đầu tiên, nội dung web nằm trong kho KV, không còn lấy từ `content/default.json`.** Sửa `default.json` rồi deploy sẽ không đổi gì trên web. Muốn đổi nội dung thì sửa ở `/admin`. Nếu cần sửa hàng loạt bằng code: tải bản trong kho về (`npx wrangler kv key get content --binding CONTENT --remote`), sửa, rồi ghi lại bằng `wrangler kv key put`, hoặc chép phần đã sửa vào `/admin`. `default.json` chỉ còn là bản dự phòng khi kho lỗi.
 - **Số tài khoản nhận tiền Mời cà phê sửa được ở trang này**, nên hộp thư dùng để đăng nhập Access là chìa khóa duy nhất: dùng hộp thư riêng của bạn và bật xác minh 2 bước cho hộp thư đó.
-- Lưu là lên web luôn (chưa có xem trước, đợt 3 sẽ có). Mọi bản lưu được giữ 20 bản gần nhất trong kho (`history:*`) để khôi phục ở đợt 3.
 - Hai tab cùng sửa: tab lưu sau được báo "đã đổi ở tab khác", không ghi đè. Bản đang sửa dở luôn được giữ trong trình duyệt; mở lại trang sẽ được hỏi khôi phục.
 - Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian sau khi đổi tiêu đề, mô tả.
 - Kho lỗi hoặc nội dung lưu bị hỏng thì web tự dùng nội dung mặc định trong `content/default.json`, không trắng trang.

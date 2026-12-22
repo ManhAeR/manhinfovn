@@ -4,6 +4,7 @@ import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } 
 import { ROUTES } from './routes.js';
 import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
 import { jsonScript } from './util.js';
+import { withoutHiddenTools } from '../../public/js/admin-lib.js';
 
 // Regions whose markers are missing, repeated or out of order are left as they are: a page edited by hand never gets cut in the wrong place.
 export function spliceRegions(html, renderers) {
@@ -23,6 +24,7 @@ export function spliceRegions(html, renderers) {
 
 // the regions every route may have; a file without a region's markers simply keeps that part as it is
 export function renderHtml(html, route, data) {
+  data = withoutHiddenTools(data); // a hidden tool's cards and buttons are not shown
   return spliceRegions(html, {
     meta: () => renderMeta(data, route),
     data: () => jsonScript('site-data', siteData(route, data)),
@@ -53,6 +55,7 @@ function renderModals(page) {
 // what js/main.js and js/home.js read from <script id="site-data">
 export function siteData(route, data) {
   const out = { homePages: homePages(data), coffee: data.site.coffee };
+  if (route.variant === 'home' && data.redirects && Object.keys(data.redirects).length) out.redirects = data.redirects; // renamed codes, js/main.js
   const page = route.variant === 'section' ? data.pages[route.page] : null;
   const projects = blocksOfType(page, 'projects').flatMap((b) => (b.items || []).filter((x) => !x.hidden));
   if (projects.length) out.projects = Object.fromEntries(projects.map((x) => [x.key, x.detail]));

@@ -1,0 +1,127 @@
+// Pure helpers of the admin page, shared with the Worker (public/js/admin-lib.js). Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DEFAULT } from '../src/content.js';
+import { diffContent, looksLikeContent, findText, replaceText } from '../public/js/admin-lib.js';
+
+test('a moved block is one move, not a change of every field', () => {
+  const a = { blocks: [{ id: 'x', t: 1 }, { id: 'y', t: 2 }] }, b = { blocks: [{ id: 'y', t: 2 }, { id: 'x', t: 1 }] };
+  assert.deepEqual(diffContent(a, b), [{ path: 'blocks', kind: 'move' }]);
+});
+
+test('an added and a removed item are named once each', () => {
+  const a = { items: [{ key: 'a', v: 1 }, { key: 'b', v: 2 }] }, b = { items: [{ key: 'c', v: 3 }, { key: 'a', v: 9 }] };
+  assert.deepEqual(diffContent(a, b).map((d) => [d.kind, d.path]), [['edit', 'items.1.v'], ['add', 'items.0'], ['remove', 'items.1']]);
+  assert.deepEqual(diffContent(a, b)[1].after, { key: 'c', v: 3 });
+  assert.deepEqual(diffContent(a, b)[2].before, { key: 'b', v: 2 });
+});
+
+test('lists without keys compare by place; same content gives nothing', () => {
+  assert.deepEqual(diffContent({ l: ['a', 'b'] }, { l: ['a', 'c'] }), [{ path: 'l.1', kind: 'edit', before: 'b', after: 'c' }]);
+  assert.deepEqual(diffContent({ l: [{ key: 'a' }, { key: 'a' }] }, { l: [{ key: 'a' }, { key: 'b' }] }).map((d) => d.path), ['l.1.key'], 'duplicate keys: by place');
+  assert.deepEqual(diffContent(DEFAULT, structuredClone(DEFAULT)), []);
+});
+
+test('a backup must have the parts of the content the site has', () => {
+  assert.equal(looksLikeContent(DEFAULT, DEFAULT), true);
+  assert.equal(looksLikeContent(structuredClone(DEFAULT), DEFAULT), true);
+  const noPage = structuredClone(DEFAULT); delete noPage.pages['du-an'];
+  const objBlocks = structuredClone(DEFAULT); objBlocks.pages['du-an'].blocks = {};
+  const noTools = structuredClone(DEFAULT); delete noTools.site.tools;
+  for (const x of [noPage, objBlocks, noTools, {}, null, 'text', [], { site: {}, pages: {} }]) assert.equal(looksLikeContent(x, DEFAULT), false, JSON.stringify(x).slice(0, 40));
+});
+
+test('find: every match in the text fields, with the words around it; machine fields skipped', () => {
+  const d = { version: 'đà', site: { a: 'Đà Nẵng và đà lạt' }, pages: { p: { blocks: [{ id: 'da', type: 'x', key: 'đà', title: 'Đà' }] } } };
+  const all = findText(d, 'đà', false);
+  assert.deepEqual(all.map((x) => x.path), ['site.a', 'site.a', 'pages.p.blocks.0.title']);
+  assert.deepEqual(all[1], { path: 'site.a', before: 'Đà Nẵng và ', match: 'đà', after: ' lạt' });
+  assert.equal(findText(d, 'đà', true).length, 1);
+  assert.deepEqual(findText(d, '', false), []);
+  assert.equal(findText({ site: { a: 'x'.repeat(50) + 'Y' + 'z'.repeat(50) }, pages: {} }, 'y', false)[0].before.length, 30);
+});
+
+test('replace: every match in one field, case as asked, $ kept as typed', () => {
+  const d = { site: { a: 'Đà Nẵng và đà lạt', b: 'đà' }, pages: {} };
+  assert.equal(replaceText(d, 'site.a', 'đà', '$&!', false), 2);
+  assert.equal(d.site.a, '$&! Nẵng và $&! lạt');
+  assert.equal(d.site.b, 'đà', 'other fields untouched');
+  assert.equal(replaceText(d, 'site.b', 'ĐÀ', 'x', true), 0);
+  assert.equal(replaceText(d, 'site.b', 'a.', 'x', false), 0, 'the text is not a pattern');
+});
+
+test('lists without keys: a button taken out is one remove, not every later button edited', () => {
+  const a = { b: [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }] };
+  const b = { b: [{ label: 'A' }, { label: 'C' }, { label: 'D!' }, { label: 'E' }] };
+  assert.deepEqual(diffContent(a, b), [
+    { path: 'b.1', kind: 'remove', before: { label: 'B' } },
+    { path: 'b.2.label', kind: 'edit', before: 'D', after: 'D!' },
+    { path: 'b.3', kind: 'add', after: { label: 'E' } },
+  ]);
+});
+
+test('a code renamed in place is an edit of the code, not a new item', () => {
+  const a = { items: [{ key: 'a', v: 1 }, { key: 'b', v: 2 }] }, b = { items: [{ key: 'z', v: 1 }, { key: 'b', v: 2 }] };
+  assert.deepEqual(diffContent(a, b), [{ path: 'items.0.key', kind: 'edit', before: 'a', after: 'z' }]);
+  const blocks = { blocks: [{ id: 'x', type: 'faq' }] }, other = { blocks: [{ id: 'y', type: 'hero' }] };
+  assert.deepEqual(diffContent(blocks, other).map((d) => d.kind), ['add', 'remove'], 'another type of block in the same place is a new block');
+});
+
+test('a new group or map shows its fields one by one', () => {
+  assert.deepEqual(diffContent({ s: 1 }, { s: 1, redirects: { 'du-an/a': 'du-an/b' } }), [{ path: 'redirects.du-an/a', kind: 'edit', before: undefined, after: 'du-an/b' }]);
+  assert.deepEqual(diffContent({ l: [{ k: 1 }] }, {}), [{ path: 'l.0', kind: 'remove', before: { k: 1 } }]);
+});
+
+test('a field added or removed is an edit of that field', () => {
+  assert.deepEqual(diffContent({ a: 1 }, { a: 1, b: 2 }), [{ path: 'b', kind: 'edit', before: undefined, after: 2 }]);
+});
+
+test('redirects: a chain of renames ends at the last code, a rename back drops the loop', async () => {
+  const { addRedirect } = await import('../public/js/admin-lib.js');
+  const m = {};
+  addRedirect(m, 'a', 'b');
+  addRedirect(m, 'b', 'c');
+  assert.deepEqual(m, { a: 'c', b: 'c' });
+  addRedirect(m, 'c', 'a');
+  assert.deepEqual(m, { b: 'a', c: 'a' });
+  assert.deepEqual(addRedirect({}, 'x', 'x'), {}, 'same code: nothing');
+});
+
+test('tools: what points at a tool — cards and buttons, link fields, words', async () => {
+  const { toolRefs, pointsToTool } = await import('../public/js/admin-lib.js');
+  const pdf = { key: 'pdf-pro', name: 'PDF Pro', href: '/tools/pdf-pro/' };
+  for (const href of ['/tools/pdf-pro/', '/tools/pdf-pro', '/tools/pdf-pro/index.html', '/home#pdf-pro', 'home#pdf-pro', '/home#pdf-pro/x']) assert.ok(pointsToTool(href, pdf), href);
+  for (const href of ['/tools/pdf-pro-2/', '/home#pdf-pro-2', '#pdf-pro', '', undefined]) assert.ok(!pointsToTool(href, pdf), String(href));
+  const refs = toolRefs(DEFAULT, DEFAULT.site.tools.find((t) => t.key === 'pdf-pro'));
+  const of = (kind) => refs.filter((r) => r.kind === kind).map((r) => r.path);
+  assert.deepEqual(of('item'), ['site.notFound.buttons.3', 'pages.du-an.blocks.0.items.1']);
+  assert.ok(of('text').length > 0 && of('text').every((p) => !p.startsWith('site.tools') && !p.endsWith('.href')));
+  assert.deepEqual(toolRefs({ site: { tools: [], x: { link: { href: '/home#pdf-pro' } } }, pages: {} }, pdf), [{ path: 'site.x.link', kind: 'link' }]);
+});
+
+test('tools: a hidden tool takes its cards and buttons off the pages, and only there', async () => {
+  const { withoutHiddenTools } = await import('../public/js/admin-lib.js');
+  assert.equal(withoutHiddenTools(DEFAULT), DEFAULT, 'nothing hidden: the same object');
+  const d = structuredClone(DEFAULT);
+  d.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
+  d.site.x = { link: { label: 'Mở', href: '/home#pdf-pro' } };
+  const shown = withoutHiddenTools(d);
+  assert.deepEqual(shown.pages['du-an'].blocks[0].items.map((x) => x.key), ['studio', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
+  assert.ok(!shown.site.notFound.buttons.some((b) => b.label === 'PDF Pro'));
+  assert.equal(shown.site.x.link, undefined);
+  assert.equal(d.pages['du-an'].blocks[0].items.length, 6, 'the saved content is untouched');
+  assert.ok(shown.site.tools.some((t) => t.key === 'pdf-pro'), 'the tool itself stays (the menu skips hidden tools)');
+});
+
+test('tools: a new code or path of a tool is followed by every link to it', async () => {
+  const { retargetTool } = await import('../public/js/admin-lib.js');
+  const d = structuredClone(DEFAULT);
+  const before = structuredClone(d.site.tools.find((t) => t.key === 'pdf-pro'));
+  const after = { ...before, key: 'pdf', href: '/tools/pdf/' };
+  d.site.x = { link: { href: '/home#pdf-pro/a' } };
+  assert.equal(retargetTool(d, before, after), 3);
+  assert.equal(d.pages['du-an'].blocks[0].items[1].link.href, '/tools/pdf/');
+  assert.equal(d.site.notFound.buttons[3].href, '/tools/pdf/');
+  assert.equal(d.site.x.link.href, '/home#pdf/a');
+  assert.equal(retargetTool(d, after, after), 0);
+});

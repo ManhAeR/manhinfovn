@@ -1,14 +1,18 @@
 // The admin page (/admin) and its API (/api/admin/content), for the owner only (src/admin/access.js).
 // KV CONTENT: "content" = { version, savedAt, data } is what the site shows; every save is also kept as
-// "history:<savedAt>" = { savedAt, email, data }, newest first in "history-index" (20 at most).
+// "history:<savedAt>" = { savedAt, email, note, changes, data }, listed newest first in "history-index" as
+// { savedAt, email, note, changes } (20 at most; an index from before notes holds bare savedAt strings).
 import { DEFAULT, isContent, SECTION_KEYS } from '../content.js';
 import { sendTelegram } from '../telegram.js';
 import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { validate, framePaths } from './validate.js';
+import { diffContent } from '../../public/js/admin-lib.js';
+import { renderHtml } from '../render/page.js';
+import { routeFor } from '../render/routes.js';
 
 const MAX_BODY = 512 * 1024;
-const KEEP = 20;
+const KEEP = 20, MAX_NOTE = 200;
 const HEADERS = { 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' };
 const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { ...HEADERS, 'Content-Type': 'application/json; charset=utf-8' } });
 const text = (status, body) => new Response(body, { status, headers: { ...HEADERS, 'Content-Type': 'text/plain; charset=utf-8' } });
@@ -22,21 +26,36 @@ export async function handleAdmin(request, env, ctx) {
   const who = await adminEmail(request, env);
   if (!who) return api ? json(403, { error: 'Không có quyền vào trang quản trị.' }) : text(403, 'Không có quyền vào trang quản trị.');
   if (page) {
+    if (path.startsWith(PREVIEW + '/') && (request.method === 'GET' || request.method === 'HEAD')) return preview(request, env, url);
     if ((path !== '/admin' && path !== '/admin/') || (request.method !== 'GET' && request.method !== 'HEAD')) return text(404, 'Không có trang này.');
     const res = await env.ASSETS.fetch(new Request(new URL('/admin/', url), { method: request.method }));
     const headers = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
     return new Response(res.body, { status: res.status, headers });
   }
-  if (path !== '/api/admin/content') return json(404, { error: 'Không có API này.' });
   if (!env.CONTENT) return json(500, { error: 'Chưa gắn kho KV CONTENT (xem docs/huong-dan-trang-quan-tri.md).' });
-  if (request.method === 'GET') {
-    const cur = await current(env);
-    return cur ? json(200, { ...cur, schema: schema() }) : json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
+  const get = request.method === 'GET';
+  if (path === '/api/admin/content') {
+    if (get) {
+      const cur = await current(env);
+      return cur ? json(200, { ...cur, schema: schema() }) : json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
+    }
+    return request.method === 'PUT' ? save(request, env, ctx, who, url) : json(405, { error: 'Không hỗ trợ.' });
   }
-  if (request.method === 'PUT') return save(request, env, ctx, who, url);
-  return json(405, { error: 'Không hỗ trợ.' });
+  if (path === '/api/admin/draft') return request.method === 'PUT' ? putDraft(request, env, url) : json(405, { error: 'Không hỗ trợ.' });
+  if (path === '/api/admin/history') return get ? json(200, { items: await historyIndex(env) }) : json(405, { error: 'Không hỗ trợ.' });
+  const copy = path.match(/^\/api\/admin\/history\/([^/]+)$/);
+  if (copy) {
+    if (!get) return json(405, { error: 'Không hỗ trợ.' });
+    let id = '';
+    try { id = decodeURIComponent(copy[1]); } catch { /* bad escape: not found */ }
+    const saved = SAVED_AT.test(id) ? await env.CONTENT.get('history:' + id, 'json').catch(() => null) : null;
+    return saved && isContent(saved.data) ? json(200, saved) : json(404, { error: 'Không còn bản lưu này.' });
+  }
+  return json(404, { error: 'Không có API này.' });
 }
+
+const SAVED_AT = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
 
 // the saved content, or default.json when nothing valid is saved; null when KV cannot be read (never save over it blind)
 async function current(env) {
@@ -50,7 +69,8 @@ async function current(env) {
   }
 }
 
-async function save(request, env, ctx, who, url) {
+// the JSON object a write sends, or the answer refusing it (another site, too big, not JSON)
+async function readJson(request, url) {
   if (request.headers.get('Origin') !== url.origin) return json(403, { error: 'Yêu cầu không đến từ trang quản trị.' });
   const tooBig = () => json(413, { error: 'Nội dung quá lớn (tối đa 512 KB).' });
   if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return tooBig();
@@ -59,6 +79,47 @@ async function save(request, env, ctx, who, url) {
   let body;
   try { body = JSON.parse(raw); } catch { return json(400, { error: 'Dữ liệu gửi lên không phải JSON.' }); }
   if (!body || typeof body !== 'object') return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' });
+  return { body };
+}
+
+// the copy being edited, kept for the preview only: any content the pages can be built from (they escape every text),
+// so a draft still holding mistakes can be looked at
+async function putDraft(request, env, url) {
+  const read = await readJson(request, url);
+  if (read instanceof Response) return read;
+  if (!isContent(read.body.data)) return json(400, { error: 'Bản nháp thiếu phần chính (thanh trên, menu, các trang).' });
+  const savedAt = new Date().toISOString();
+  await env.CONTENT.put('draft', JSON.stringify({ savedAt, data: read.body.data }));
+  return json(200, { savedAt });
+}
+
+// /admin/xem-truoc/<site path>: the site's page built from the draft (or the content in use); css, js and pictures as they are.
+// Relative links of the pages stay under this prefix, so the home frame shows the draft too.
+const PREVIEW = '/admin/xem-truoc';
+async function preview(request, env, url) {
+  const rest = url.pathname.slice(PREVIEW.length);
+  const asset = rest.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); // Cloudflare answers x.html with a redirect to x
+  const res = await env.ASSETS.fetch(new Request(new URL(asset + url.search, url), { method: request.method }));
+  const headers = new Headers(res.headers);
+  for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
+  const route = res.status === 200 || res.status === 404 ? routeFor(rest, res.status) : null;
+  if (!route || !(res.headers.get('content-type') || '').startsWith('text/html')) return new Response(res.body, { status: res.status, headers });
+  let data = null;
+  try { const d = env.CONTENT && (await env.CONTENT.get('draft', 'json')); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
+  if (!data) data = ((env.CONTENT && (await current(env))) || { data: DEFAULT }).data;
+  let html = await res.text();
+  try { html = renderHtml(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
+  headers.delete('etag');
+  headers.delete('content-length');
+  return new Response(request.method === 'HEAD' ? null : html, { status: res.status, headers });
+}
+
+async function save(request, env, ctx, who, url) {
+  const read = await readJson(request, url);
+  if (read instanceof Response) return read;
+  const { body } = read;
+  const note = String(body.note ?? '').trim();
+  if (Array.from(note).length > MAX_NOTE) return json(400, { error: `Ghi chú tối đa ${MAX_NOTE} ký tự.` });
 
   const cur = await current(env);
   if (!cur) return json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
@@ -80,16 +141,22 @@ async function save(request, env, ctx, who, url) {
 
   stampDates(cur.data, data);
   const savedAt = new Date().toISOString(), version = crypto.randomUUID();
-  let index = [];
-  try { index = (await env.CONTENT.get('history-index', 'json')) || []; } catch { /* a lost index only drops old copies from the list */ }
-  const next = [savedAt, ...index.filter((k) => k !== savedAt)];
-  await env.CONTENT.put('history:' + savedAt, JSON.stringify({ savedAt, email: who.email, data }));
+  const entry = { savedAt, email: who.email, note, changes: diffContent(cur.data, data).length };
+  const next = [entry, ...(await historyIndex(env)).filter((x) => x.savedAt !== savedAt)];
+  await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }));
   await env.CONTENT.put('history-index', JSON.stringify(next.slice(0, KEEP)));
   await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data }));
-  for (const old of next.slice(KEEP)) later(ctx, env.CONTENT.delete('history:' + old).catch(() => {}));
+  for (const old of next.slice(KEEP)) later(ctx, env.CONTENT.delete('history:' + old.savedAt).catch(() => {}));
 
-  if (!who.dev) later(ctx, notify(env, who.email, cur.data, data));
+  if (!who.dev) later(ctx, notify(env, who.email, cur.data, data, note));
   return json(200, { version, savedAt });
+}
+
+// the saved copies, newest first; a lost index only drops old copies from the list
+async function historyIndex(env) {
+  let index = [];
+  try { index = (await env.CONTENT.get('history-index', 'json')) || []; } catch { /* see above */ }
+  return (Array.isArray(index) ? index : []).map((x) => (typeof x === 'string' ? { savedAt: x } : x)).filter((x) => x && typeof x.savedAt === 'string');
 }
 
 const vnDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
@@ -106,21 +173,13 @@ function stampDates(old, data) {
   if (!['home', ...SECTION_KEYS].every((k) => same(without(old.pages[k], 'updatedAt'), without(data.pages[k], 'updatedAt')))) data.pages.home.updatedAt = day;
 }
 
-// the paths of the values that differ, e.g. "site.coffee.account"
-export function changedPaths(a, b, path = '') {
-  const obj = (v) => v && typeof v === 'object';
-  if (obj(a) && obj(b) && Array.isArray(a) === Array.isArray(b)) {
-    return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedPaths(a[k], b[k], path ? `${path}.${k}` : k));
-  }
-  return same(a, b) ? [] : [path];
-}
-
 const COFFEE = { price: 'Giá một ly', bankCode: 'Mã ngân hàng', account: 'Số tài khoản', holder: 'Chủ tài khoản' };
 
-async function notify(env, email, old, data) {
+async function notify(env, email, old, data, note) {
   const when = new Date(Date.now() + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$3/$2/$1 $4');
-  const n = changedPaths(old, data).length;
+  const n = diffContent(old, data).length;
   const lines = [`📝 ĐÃ LƯU NỘI DUNG MANH.INFO.VN`, `🕒 ${when} (giờ Việt Nam)`, `👤 ${email}`, `✏️ ${n} chỗ thay đổi`];
+  if (note) lines.push(`🗒️ ${note}`);
   for (const [k, label] of Object.entries(COFFEE)) {
     if (!same(old.site.coffee[k], data.site.coffee[k])) lines.push(`⚠️ Mời cà phê – ${label}: ${old.site.coffee[k]} → ${data.site.coffee[k]}`);
   }

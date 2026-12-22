@@ -73,3 +73,12 @@ test('framePaths lists the shown tools that open in the frame', () => {
   const d = structuredClone(DEFAULT); d.site.tools[0].hidden = true;
   assert.equal(framePaths(d).length, 3);
 });
+
+test('redirects: old → new codes of the home address, never to itself', () => {
+  assert.deepEqual(validate({ ...structuredClone(DEFAULT), redirects: { 'pdf-cu': 'pdf-pro', 'du-an/cu': 'du-an/studio' } }), []);
+  at(validate({ ...structuredClone(DEFAULT), redirects: { 'A b': 'x' } }), 'redirects.A b');
+  at(validate({ ...structuredClone(DEFAULT), redirects: { x: 'x' } }), 'redirects.x');
+  at(validate({ ...structuredClone(DEFAULT), redirects: { x: 'a/b/c' } }), 'redirects.x');
+  at(validate({ ...structuredClone(DEFAULT), redirects: ['x'] }), 'redirects');
+  at(validate({ ...structuredClone(DEFAULT), redirects: Object.fromEntries(Array.from({ length: 201 }, (_, i) => ['m' + i, 'n'])) }), 'redirects');
+});

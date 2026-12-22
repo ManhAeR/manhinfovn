@@ -26,7 +26,7 @@ const put = (e, body, { base = LOCAL, origin = base, headers = {} } = {}) =>
 const changed = (f) => { const d = structuredClone(DEFAULT); f(d); return d; };
 
 test('without a login: 403 everywhere, no admin HTML', async () => {
-  for (const path of ['/admin', '/admin/', '/api/admin/content', '/admin/x', '/ADMIN/', '/admin%2Findex.html', '/Api/Admin/content', '/admin.html']) {
+  for (const path of ['/admin', '/admin/', '/api/admin/content', '/api/admin/history', '/api/admin/draft', '/admin/xem-truoc/home', '/admin/x', '/ADMIN/', '/admin%2Findex.html', '/Api/Admin/content', '/admin.html']) {
     const res = await call(env(), path, {}, SITE);
     assert.equal(res.status, 403, path);
     assert.ok(!(await res.text()).includes('admin-app'), path);
@@ -59,7 +59,7 @@ test('a save goes live, keeps a history copy, and the next save needs the new ve
   const saved = JSON.parse(e.kv.get('content'));
   assert.equal(saved.version, version);
   assert.equal(saved.data.site.header.tagline, 'Dòng phụ mới');
-  assert.deepEqual(JSON.parse(e.kv.get('history-index')), [savedAt]);
+  assert.deepEqual(JSON.parse(e.kv.get('history-index')), [{ savedAt, email: 'dev@local', note: '', changes: 1 }]);
   assert.equal(JSON.parse(e.kv.get('history:' + savedAt)).email, 'dev@local');
   assert.equal(e.writes, 3);
   assert.ok((await (await call(e, '/home')).text()).includes('Dòng phụ mới'));
@@ -105,7 +105,93 @@ test('history keeps the 20 newest saves', async () => {
   const index = JSON.parse(e.kv.get('history-index'));
   assert.equal(index.length, 20);
   assert.equal([...e.kv.keys()].filter((k) => k.startsWith('history:')).length, 20);
-  assert.equal(JSON.parse(e.kv.get('history:' + index[0])).data.site.header.tagline, 'lần 20');
+  assert.equal(JSON.parse(e.kv.get('history:' + index[0].savedAt)).data.site.header.tagline, 'lần 20');
+});
+
+test('a save keeps its note and change count; a note over 200 characters is refused', async () => {
+  const e = env({}, DEV);
+  const data = changed((d) => { d.site.header.tagline += '.'; d.site.header.brand += '!'; });
+  assert.equal((await put(e, { version: 'default', data, note: 'a'.repeat(201) })).status, 400);
+  assert.equal(e.writes, 0);
+  const res = await put(e, { version: 'default', data, note: '  Sửa dòng phụ ' });
+  assert.equal(res.status, 200);
+  const { savedAt } = await res.json();
+  assert.deepEqual(JSON.parse(e.kv.get('history-index'))[0], { savedAt, email: 'dev@local', note: 'Sửa dòng phụ', changes: 2 });
+  assert.equal(JSON.parse(e.kv.get('history:' + savedAt)).note, 'Sửa dòng phụ');
+});
+
+test('an index written before notes (plain savedAt strings) still reads and keeps 20', async () => {
+  const e = env({}, DEV);
+  const old = Array.from({ length: 20 }, (_, i) => `2026-12-01T00:00:${String(i).padStart(2, '0')}.000Z`).reverse();
+  e.kv.set('history-index', JSON.stringify(old));
+  for (const k of old) e.kv.set('history:' + k, JSON.stringify({ savedAt: k, email: 'x', data: DEFAULT }));
+  await put(e, { version: 'default', data: changed((d) => { d.site.header.tagline = 'mới'; }) });
+  const index = JSON.parse(e.kv.get('history-index'));
+  assert.equal(index.length, 20);
+  assert.deepEqual(index[1], { savedAt: old[0] });
+  assert.ok(!e.kv.has('history:' + old[19]), 'the oldest copy is deleted');
+});
+
+test('the history lists the saves, newest first, and gives back each copy', async () => {
+  const e = env({}, DEV);
+  let version = 'default';
+  const times = [];
+  for (const line of ['một', 'hai']) {
+    const res = await put(e, { version, data: changed((d) => { d.site.header.tagline = line; }), note: 'lưu ' + line });
+    const b = await res.json();
+    version = b.version;
+    times.push(b.savedAt);
+    await new Promise((r) => setTimeout(r, 2));
+  }
+  const list = await call(e, '/api/admin/history');
+  assert.equal(list.status, 200);
+  assert.equal(list.headers.get('cache-control'), 'no-store');
+  assert.deepEqual((await list.json()).items.map((x) => [x.savedAt, x.note]), [[times[1], 'lưu hai'], [times[0], 'lưu một']]);
+  const one = await call(e, '/api/admin/history/' + encodeURIComponent(times[0]));
+  assert.equal(one.status, 200);
+  const body = await one.json();
+  assert.equal(body.data.site.header.tagline, 'một');
+  assert.equal(body.note, 'lưu một');
+  assert.equal((await call(e, '/api/admin/history/abc')).status, 404);
+  assert.equal((await call(e, '/api/admin/history/' + encodeURIComponent('2020-01-01T00:00:00.000Z'))).status, 404);
+  assert.equal((await call(e, '/api/admin/history', { method: 'POST' })).status, 405);
+});
+
+const putDraft = (e, body, origin = LOCAL) => call(e, '/api/admin/draft', { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json', Origin: origin } });
+
+test('preview: a draft is shown under /admin/xem-truoc/, never on the site', async () => {
+  const e = env({}, DEV);
+  const res = await putDraft(e, { data: changed((d) => { d.site.header.tagline = 'NHÁP-123'; d.pages['du-an'].meta.title = 'NHÁP-123 Dự án'; }) });
+  assert.equal(res.status, 200, await res.clone().text());
+  assert.ok((await res.json()).savedAt);
+  for (const path of ['/admin/xem-truoc/home', '/admin/xem-truoc/home.html', '/admin/xem-truoc/src/du-an.html', '/admin/xem-truoc/404.html']) {
+    const page = await call(e, path);
+    assert.equal(page.status, 200, path);
+    assert.match(page.headers.get('content-type'), /text\/html/, path);
+    assert.equal(page.headers.get('cache-control'), 'no-store', path);
+    assert.equal(page.headers.get('x-robots-tag'), 'noindex', path);
+    assert.ok((await page.text()).includes('NHÁP-123'), path);
+  }
+  assert.ok(!(await (await call(e, '/home')).text()).includes('NHÁP-123'), 'the site is untouched');
+  assert.equal(JSON.parse(e.kv.get('draft')).data.site.header.tagline, 'NHÁP-123');
+  const css = await call(e, '/admin/xem-truoc/css/tailwind.css');
+  assert.equal(css.status, 200);
+  assert.equal(await css.text(), await (await call(e, '/css/tailwind.css')).text());
+});
+
+test('preview with no draft yet shows the content in use', async () => {
+  const page = await call(env({}, DEV), '/admin/xem-truoc/home');
+  assert.equal(page.status, 200);
+  assert.ok((await page.text()).includes(DEFAULT.site.header.tagline));
+});
+
+test('a draft is refused from another site, without content, or too big', async () => {
+  const e = env({}, DEV);
+  assert.equal((await putDraft(e, { data: DEFAULT }, 'https://evil.com')).status, 403);
+  assert.equal((await putDraft(e, { data: {} })).status, 400);
+  assert.equal((await call(e, '/api/admin/draft', { method: 'PUT', body: 'x'.repeat(600 * 1024), headers: { Origin: LOCAL } })).status, 413);
+  assert.equal((await call(e, '/api/admin/draft')).status, 405);
+  assert.equal(e.writes, 0);
 });
 
 test('saving changes the updatedAt of the tools and home pages that changed', async () => {
@@ -121,11 +207,12 @@ test('saving changes the updatedAt of the tools and home pages that changed', as
 test('a real login sends Telegram, with old → new for the coffee account; Telegram failing does not fail the save', async () => {
   const e = env({}, { ...ACCESS_ENV, TELEGRAM_BOT_TOKEN: '123456:test-token', TELEGRAM_CHAT_ID: '42' });
   const headers = { 'Cf-Access-Jwt-Assertion': await jwt(KEY) };
-  const res = await put(e, { version: 'default', data: changed((d) => { d.site.coffee.account = '0123456789'; }) }, { base: SITE, headers });
+  const res = await put(e, { version: 'default', data: changed((d) => { d.site.coffee.account = '0123456789'; }), note: 'Đổi tài khoản' }, { base: SITE, headers });
   assert.equal(res.status, 200);
   await Promise.all(waits);
   assert.equal(telegram.length, 1);
   assert.ok(telegram[0].includes('owner@example.com') && telegram[0].includes('0973032890 → 0123456789'), telegram[0]);
+  assert.ok(telegram[0].includes('🗒️ Đổi tài khoản'), telegram[0]);
   globalThis.fetch = async (url) => { if (String(url) === CERTS_URL) return new Response(JSON.stringify({ keys: [KEY.jwk] })); throw new Error('Telegram down'); };
   const { version } = await res.json();
   assert.equal((await put(e, { version, data: DEFAULT }, { base: SITE, headers })).status, 200);

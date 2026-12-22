@@ -1,13 +1,15 @@
 // Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
+import { diffContent, looksLikeContent, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
+
 (() => {
   'use strict';
   const API = '/api/admin/content';
   const DRAFT = 'admin-draft';
   const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq'];
   const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
-  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), problems: [] };
+  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), problems: [], note: '' };
   const app = document.getElementById('admin-app');
 
   // ---------- small helpers ----------
@@ -27,13 +29,6 @@
   }
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-  function changedPaths(a, b, path = '') {
-    const obj = (v) => v && typeof v === 'object';
-    if (obj(a) && obj(b) && Array.isArray(a) === Array.isArray(b)) {
-      return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedPaths(a[k], b[k], path ? `${path}.${k}` : k));
-    }
-    return same(a, b) ? [] : [path];
-  }
   const label = (f) => f.label || S.schema.labels[f.name] || f.name;
   const BTN = 'px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40';
   const btn = (text, onclick, extra = {}) => h('button', { type: 'button', class: BTN, text, onclick, ...extra });
@@ -69,7 +64,7 @@
       try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now() })); } catch { /* full or blocked: only the draft is lost */ }
     }, 500);
   }
-  const dirty = () => changedPaths(S.base, S.data).length;
+  const dirty = () => diffContent(S.base, S.data).length;
 
   async function load(askDraft) {
     setStatus('Đang tải nội dung…');
@@ -99,6 +94,7 @@
     return [
       ['header', 'Thanh trên'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'], ['home', 'Trang chủ'],
       ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
+      ['redirects', 'Chuyển hướng mã'],
     ];
   }
 
@@ -129,6 +125,7 @@
     if (key === 'footer') return card('Chân trang', form(() => s.footer, F.footer, 'site.footer'));
     if (key === 'coffee') return card('Mời cà phê', h('p', { class: 'text-xs text-amber-700', text: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' }), form(() => s.coffee, F.coffee, 'site.coffee'));
     if (key === 'notFound') return [card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound')), card('Tiêu đề và mô tả trang 404', form(() => S.data.pages['404'].meta, F.meta, 'pages.404.meta'))];
+    if (key === 'redirects') return redirectsPanel();
     if (key === 'home') return card('Trang chủ: tiêu đề và mô tả', metaHint(), form(() => S.data.pages.home.meta, F.meta, 'pages.home.meta'));
     const page = S.data.pages[key];
     return [card('Tiêu đề và mô tả trang', metaHint(), form(() => page.meta, F.meta, `pages.${key}.meta`)), card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false))];
@@ -165,8 +162,10 @@
     else if (['icon', 'accent', 'illustration', 'choice'].includes(f.kind)) input = picker(f, v, common, set);
     else {
       const long = f.kind === 'rich' || String(v || '').length > 80;
+      let before = v ?? ''; // the value at the last commit (blur), for what follows a rename
       input = h(long ? 'textarea' : 'input', { ...common, ...(long ? { rows: Math.min(8, Math.max(2, Math.ceil(String(v || '').length / 90))) } : { type: 'text' }), value: v ?? '', maxlength: 5000,
-        placeholder: f.kind === 'href' ? 'https://… , mailto:… , #… hoặc /trang-trong-site' : undefined, oninput: (e) => set(e.target.value) });
+        placeholder: f.kind === 'href' ? 'https://… , mailto:… , #… hoặc /trang-trong-site' : undefined, oninput: (e) => set(e.target.value),
+        onchange: (e) => { const was = before; before = e.target.value; committed(path, was, before); } });
     }
     const hint = f.kind === 'rich' ? h('p', { class: 'text-[11px] text-slate-500 mt-1', text: 'Viết **chữ** để in đậm. Xuống dòng được giữ.' }) : null;
     return h('div', {}, lab, input, hint);
@@ -216,6 +215,55 @@
     function pick(o) { sel.value = o; set(o); paint(o); grid.replaceChildren(); }
     paint(v);
     return h('div', {}, h('div', { class: 'flex items-center gap-2' }, h('div', { class: 'flex-1 min-w-0' }, sel), box), grid);
+  }
+
+  // ---------- what follows a committed edit ----------
+  const valueAt = (root, seg) => seg.reduce((cur, k) => (cur == null ? cur : cur[k]), root);
+  // the items of the projects and articles blocks of a page (also inside a column group)
+  function keyedItems(blocks) {
+    return (blocks || []).flatMap((b) => (b && (b.type === 'projects' || b.type === 'articles') ? b.items || [] : []).concat(b && Array.isArray(b.blocks) ? keyedItems(b.blocks) : []));
+  }
+  function committed(path, was, now) {
+    if (was === now) return;
+    const seg = path.split('.');
+    const said = [];
+    // a tool's new code or page: the links to it follow; a new name: offer to rewrite the words that still say the old one
+    const tm = path.match(/^site\.tools\.(\d+)\.(key|href|name)$/);
+    if (tm && was) {
+      const t = S.data.site.tools[+tm[1]];
+      if (tm[2] === 'name') {
+        if (now && findText(S.data, was, false).length && confirm(`Đổi tên công cụ "${was}" thành "${now}". Mở Tìm & thay để sửa các chỗ còn ghi tên cũ?`)) openFind(was, now);
+      } else {
+        const n = retargetTool(S.data, { ...t, [tm[2]]: was }, t);
+        if (n) { changed(); said.push(`Đã đổi ${n} link trỏ tới công cụ này theo ${tm[2] === 'key' ? 'mã' : 'đường dẫn'} mới.`); }
+      }
+    }
+    const done = () => { if (said.length) setStatus(said.join(' ')); };
+    if (seg[seg.length - 1] !== 'key' || !was || !now) return done();
+    // a renamed code that is on the web: its old /home#… address keeps working
+    let from = null, to = null;
+    if (seg[0] === 'site' && seg[1] === 'tools' && S.base.site.tools.some((t) => t.key === was)) { from = was; to = now; }
+    if (seg[0] === 'pages' && seg[seg.length - 3] === 'items') {
+      const block = valueAt(S.data, seg.slice(0, -3));
+      const page = seg[1];
+      if (block && (block.type === 'projects' || block.type === 'articles') && keyedItems(S.base.pages[page] && S.base.pages[page].blocks).some((x) => x.key === was)) { from = `${page}/${was}`; to = `${page}/${now}`; }
+    }
+    if (!from) return done();
+    const map = addRedirect(S.data.redirects || {}, from, to);
+    if (Object.keys(map).length) S.data.redirects = map; else delete S.data.redirects;
+    changed();
+    said.push(`Đã ghi chuyển hướng #${from} → #${to}: link cũ vẫn mở đúng sau khi Lưu.`);
+    done();
+  }
+
+  function redirectsPanel() {
+    const map = S.data.redirects || {};
+    const rows = Object.entries(map).map(([from, to]) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-sm', 'data-path': `redirects.${from}` },
+      h('code', { class: 'flex-1 min-w-0 break-all', text: `/home#${from}  →  /home#${to}` }),
+      btn('Xóa', () => { delete map[from]; if (!Object.keys(map).length) delete S.data.redirects; changed(); render(); })));
+    return card('Chuyển hướng mã',
+      h('p', { class: 'text-xs text-slate-500', text: 'Đổi mã một công cụ, dự án hay bài viết đã có trên web thì mã cũ được ghi ở đây, để link cũ (đã chia sẻ) tự mở mã mới. Xóa một dòng thì link cũ đó không còn chuyển.' }),
+      rows.length ? h('div', { class: 'space-y-2' }, rows) : h('p', { class: 'text-sm text-slate-600', text: 'Chưa có chuyển hướng nào.' }));
   }
 
   // ---------- lists ----------
@@ -344,25 +392,53 @@
   // ---------- tools menu ----------
   function toolsEditor() {
     const f = { name: 'tools', kind: 'list', fields: S.schema.site.tool };
-    const linkedBy = (key) => {
-      const out = [];
-      for (const pg of Object.values(S.data.pages)) for (const b of pg.blocks || []) if (b.type === 'projects') for (const x of b.items || []) if (x.link && x.link.href === `/home#${key}`) out.push(x);
-      return out;
-    };
-    const ed = listEditor(() => S.data.site.tools, S.data.site.tools, { ...f, fixed: true }, 'site.tools', (t, i) => [
-      btn('Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }),
-      btn('Xóa', () => {
-        const used = linkedBy(t.key);
-        const msg = used.length ? `Công cụ "${t.name}" đang được ${used.length} dự án liên kết (${used.map((x) => plain(x.title)).join(', ')}). Xóa công cụ và gỡ nút "Mở công cụ" ở các dự án đó?` : `Xóa công cụ "${t.name}"?`;
-        if (!confirm(msg)) return;
-        for (const x of used) delete x.link;
-        S.data.site.tools.splice(i, 1); changed(); render();
-      }),
-    ]);
+    const ed = listEditor(() => S.data.site.tools, S.data.site.tools, { ...f, fixed: true }, 'site.tools', (t, i) => {
+      const refs = toolRefs(S.data, t), linked = refs.filter((r) => r.kind !== 'text').length;
+      return [
+        btn('Sửa', (e) => { const d = e.target.closest('details'); d.open = !d.open; }),
+        btn(t.hidden ? `Ẩn cùng ${linked} mục liên quan` : `Liên quan (${refs.length})`, () => showToolRefs(t)),
+        btn('Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }),
+        btn('Xóa', () => deleteTool(t, i)),
+      ];
+    });
     return h('div', { class: 'space-y-2' }, ed, btn('+ Thêm công cụ', () => {
       const t = { key: uniqueKey('cong-cu-moi', S.data.site.tools.map((x) => x.key)), name: 'Công cụ mới', desc: '', icon: 'sparkles', href: '/tools/', open: 'frame', hidden: false, updatedAt: '' };
       S.data.site.tools.push(t); S.opened.add(t); changed(); render();
     }));
+  }
+
+  const REF_KIND = { item: 'Thẻ / nút / mục menu', link: 'Link', text: 'Chữ nhắc tới (tự sửa)' };
+  const refRows = (refs) => h('div', { class: 'space-y-1.5 max-h-[45vh] overflow-y-auto pr-1' }, refs.map((r) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-xs' },
+    h('div', { class: 'flex-1 min-w-0' }, h('div', { class: 'font-semibold text-slate-700', text: where(r.path) }), h('div', { class: 'text-slate-500', text: REF_KIND[r.kind] })),
+    btn('Mở', () => { box.close(); goTo(r.path); }))));
+
+  // everything on the site that points at a tool: hidden with it on the web, removed with it on request
+  function showToolRefs(t) {
+    const refs = toolRefs(S.data, t), texts = refs.filter((r) => r.kind === 'text').length;
+    openBox(`Chỗ liên quan đến "${t.name}"`,
+      h('p', { class: 'text-xs text-slate-500', text: 'Thẻ, nút và link trỏ tới công cụ: khi công cụ bị ẩn thì trên web cũng ẩn theo, hiện lại thì có lại. Chữ nhắc tới công cụ thì phải tự sửa.' }),
+      refs.length ? refRows(refs) : h('p', { class: 'text-sm text-slate-600', text: 'Không có chỗ nào khác trỏ tới công cụ này.' }),
+      texts ? btn(`Tìm & thay "${t.name}"`, () => openFind(t.name)) : null);
+  }
+
+  function deleteTool(t, i) {
+    const refs = toolRefs(S.data, t), linked = refs.filter((r) => r.kind !== 'text'), texts = refs.length - linked.length;
+    const remove = (refsToDrop, what) => {
+      dropToolRefs(S.data, refsToDrop);
+      S.data.site.tools.splice(S.data.site.tools.indexOf(t), 1);
+      box.close(); changed(); render();
+      setStatus(`Đã xóa công cụ "${t.name}"${what}.${texts ? ` Còn ${texts} chỗ chữ nhắc tới, dùng Tìm & thay để sửa.` : ''} Bấm Lưu để đưa lên web.`);
+    };
+    if (!linked.length) { if (confirm(`Xóa công cụ "${t.name}"?`)) remove([], ''); return; }
+    // only the button: a card keeps its place and loses its link; a button or menu entry that is only that link goes
+    const onlyLinks = linked.map((r) => { const v = r.path.split('.').reduce((o, k) => o && o[k], S.data); return r.kind === 'item' && v && v.link ? { path: r.path + '.link', kind: 'link' } : r; });
+    openBox(`Xóa công cụ "${t.name}"?`,
+      h('p', { class: 'text-sm text-slate-600', text: `Có ${linked.length} mục trỏ tới công cụ này${texts ? ` và ${texts} chỗ chữ nhắc tới (phải tự sửa)` : ''}:` }),
+      refRows(refs),
+      h('div', { class: 'flex flex-wrap justify-end gap-2' },
+        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Hủy', onclick: () => box.close() }),
+        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Chỉ gỡ nút liên kết', onclick: () => remove(onlyLinks, ', gỡ các nút liên kết tới nó') }),
+        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700', text: `Xóa cả ${linked.length} mục liên quan`, onclick: () => remove(linked, ` và ${linked.length} mục liên quan`) })));
   }
 
   // ---------- save bar ----------
@@ -371,7 +447,7 @@
   const discardBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40', text: 'Hủy thay đổi', onclick: () => discard(true) });
   const problemsBox = h('div', { class: 'max-h-48 overflow-y-auto space-y-1' });
   const bar = h('div', { class: 'fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 space-y-2' },
-    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, status, discardBtn, saveBtn));
+    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, h('div', { class: 'flex flex-wrap gap-1.5 w-full sm:w-auto' }, btn('Xem trước', openPreview), btn('Tìm & thay', () => openFind()), btn('Lịch sử', showHistory), btn('Tải bản sao lưu', downloadBackup), btn('Nạp bản sao lưu', () => backupInput.click())), status, discardBtn, saveBtn));
   function setStatus(text, error) { status.textContent = text; status.className = `flex-1 min-w-0 text-xs ${error ? 'text-rose-700 font-semibold' : 'text-slate-600'}`; }
   function updateBar() {
     if (!S.data) return;
@@ -388,7 +464,7 @@
   function goTo(path) {
     if (!path) return;
     const seg = path.split('.');
-    S.section = seg[0] === 'site' ? (seg[1] === 'tools' ? 'tools' : seg[1]) : seg[1] === '404' ? 'notFound' : seg[1];
+    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? (seg[1] === 'tools' ? 'tools' : seg[1]) : seg[1] === '404' ? 'notFound' : seg[1];
     let cur = S.data;
     for (const k of seg) { if (cur && typeof cur === 'object') S.opened.add(cur); cur = cur == null ? cur : cur[k]; } // blocks and list items on the way
     if (cur && typeof cur === 'object') S.opened.add(cur);
@@ -404,11 +480,154 @@
     });
   }
 
+  // put another copy (a saved one, a backup) in the editor; it reaches the web only when saved
+  function useCopy(data, note, msg) {
+    const n = dirty();
+    if (n && !confirm(`Bỏ ${n} thay đổi chưa lưu để nạp bản này?`)) return false;
+    S.data = clone(data); S.note = note; S.opened = new WeakSet();
+    showProblems([]); changed(); render(); setStatus(msg);
+    return true;
+  }
+
+  const when = (t) => new Date(t).toLocaleString('vi-VN');
+
+  // preview: the copy being edited goes to KV "draft", the Worker builds the site's pages from it under /admin/xem-truoc/
+  const SIZES = [['Điện thoại', 375], ['Máy tính bảng', 768], ['Máy tính', 1280]];
+  async function sendDraft() {
+    try {
+      const res = await fetch(API.replace('content', 'draft'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: S.data }) });
+      if (res.ok) return true;
+      setStatus(`Chưa xem trước được: ${(await res.json().catch(() => ({}))).error || 'lỗi ' + res.status}`, true);
+    } catch { setStatus('Chưa xem trước được: mất mạng hoặc phiên đăng nhập đã hết hạn.', true); }
+    return false;
+  }
+  // the site's own light/dark pick (js/main.js reads these keys and follows them in every open page): it holds until 6:00 or 18:00
+  function siteTheme(t) {
+    const next = new Date(); next.setMinutes(0, 0, 0);
+    do next.setHours(next.getHours() + 1); while (next.getHours() !== 6 && next.getHours() !== 18);
+    try { localStorage.setItem('site-theme-until', String(next.getTime())); localStorage.setItem('site-theme', t); } catch { /* storage blocked */ }
+  }
+  async function openPreview() {
+    if (!(await sendDraft())) return;
+    const names = Object.fromEntries(sections());
+    const pages = [['home.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`home.html#${k}`, names[k]]), ['404.html', 'Trang 404']];
+    const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Trang' }, pages.map(([v, t]) => h('option', { value: v, text: t })));
+    sel.value = S.section === 'notFound' ? '404.html' : S.schema.choices.sections.includes(S.section) ? `home.html#${S.section}` : 'home.html';
+    let width = innerWidth < 640 ? 375 : 1280;
+    const frame = h('iframe', { title: 'Xem trước trang', class: 'absolute left-0 top-0 border-0 bg-white origin-top-left' });
+    const stage = h('div', { class: 'relative overflow-hidden rounded-lg border border-slate-300 h-[70vh] mx-auto max-w-full' }, frame);
+    const fit = () => {
+      const k = Math.min(1, (stage.parentElement.clientWidth - 2) / width); // the room around, not the stage itself (it takes the width set here)
+      frame.style.width = width + 'px';
+      frame.style.height = stage.clientHeight / k + 'px';
+      frame.style.transform = `scale(${k})`;
+      stage.style.width = k < 1 ? '' : width + 'px';
+    };
+    const go = () => { frame.src = '/admin/xem-truoc/' + sel.value; };
+    const sizeBtns = SIZES.map(([t, w]) => btn(`${t} ${w}`, () => { width = w; paint(); fit(); }));
+    const paint = () => sizeBtns.forEach((b, i) => b.classList.toggle('ring-2', SIZES[i][1] === width));
+    sel.addEventListener('change', go);
+    openBox('Xem trước (bản đang sửa, chưa lưu)',
+      h('div', { class: 'flex flex-wrap items-center gap-2' }, sel, ...sizeBtns,
+        btn('Sáng', () => siteTheme('light')), btn('Tối', () => siteTheme('dark')),
+        btn('Cập nhật', async () => { if (await sendDraft()) { try { frame.contentWindow.location.reload(); } catch { go(); } } }),
+        btn('Mở tab mới', () => window.open(frame.src, '_blank', 'noopener'))),
+      h('p', { class: 'text-[11px] text-slate-500', text: 'Sáng/Tối cũng đổi giao diện của site trên máy này đến 6 giờ hoặc 18 giờ kế tiếp, như nút đổi giao diện trên site.' }),
+      stage);
+    box.style.width = 'min(98vw, 90rem)';
+    paint(); go();
+    requestAnimationFrame(fit);
+    const watch = new ResizeObserver(fit);
+    watch.observe(stage.parentElement);
+    box.addEventListener('close', () => watch.disconnect(), { once: true });
+  }
+
+  // find & replace over the whole site; replacing only changes the copy being edited
+  function openFind(needle = '', replacement = '') {
+    const q = h('input', { class: INPUT, value: needle, placeholder: 'Tìm chữ…', 'aria-label': 'Tìm' });
+    const r = h('input', { class: INPUT, value: replacement, placeholder: 'Thay bằng…', 'aria-label': 'Thay bằng' });
+    const cs = h('input', { type: 'checkbox', class: 'mr-1' });
+    const list = h('div', { class: 'space-y-1.5 max-h-[50vh] overflow-y-auto pr-1' });
+    const done = (n) => { changed(); render(); run(); setStatus(`Đã thay ${n} chỗ. Bấm Lưu để đưa lên web.`); };
+    const allBtn = btn('Thay tất cả', () => {
+      const paths = [...new Set(findText(S.data, q.value, cs.checked).map((x) => x.path))];
+      if (!paths.length || !confirm(`Thay "${q.value}" bằng "${r.value}" ở ${paths.length} ô?`)) return;
+      done(paths.reduce((n, p) => n + replaceText(S.data, p, q.value, r.value, cs.checked), 0));
+    });
+    function run() {
+      const hits = q.value ? findText(S.data, q.value, cs.checked) : [];
+      allBtn.textContent = `Thay tất cả (${hits.length})`;
+      allBtn.disabled = !hits.length;
+      list.replaceChildren(...(q.value && !hits.length ? [h('p', { class: 'text-sm text-slate-600', text: 'Không thấy chỗ nào.' })] : []),
+        ...hits.slice(0, 300).map((hit) => h('div', { class: 'rounded-lg border border-slate-200 p-2 text-xs flex flex-wrap items-start gap-2' },
+          h('div', { class: 'flex-1 min-w-0' }, h('div', { class: 'font-semibold text-slate-700', text: where(hit.path) }),
+            h('div', { class: 'text-slate-600 break-words' }, '…' + hit.before, h('mark', { text: hit.match }), hit.after + '…')),
+          btn('Thay ô này', () => done(replaceText(S.data, hit.path, q.value, r.value, cs.checked))),
+          btn('Mở', () => { box.close(); goTo(hit.path); }))));
+    }
+    q.addEventListener('input', run);
+    cs.addEventListener('change', run);
+    openBox('Tìm & thay trên toàn website',
+      h('div', { class: 'grid sm:grid-cols-2 gap-2' }, q, r),
+      h('div', { class: 'flex flex-wrap items-center gap-3 text-xs' }, h('label', { class: 'flex items-center' }, cs, 'Phân biệt hoa/thường'), allBtn,
+        h('span', { class: 'text-slate-500', text: 'Thay xong vẫn là bản nháp, phải bấm Lưu.' })),
+      list);
+    run();
+    q.focus();
+  }
+
+  // backup: the copy on the web as a .json file, and loading such a file back into the editor
+  function downloadBackup() {
+    const stamp = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 16).replace('T', '-').replace(':', '');
+    const blob = new Blob([JSON.stringify({ kind: 'manh.info.vn content', savedAt: S.savedAt, data: S.base }, null, 2)], { type: 'application/json' });
+    const a = h('a', { href: URL.createObjectURL(blob), download: `manh-info-vn-noi-dung-${stamp}.json` });
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+    setStatus(dirty() ? 'Đã tải bản đang dùng trên web (chưa gồm các thay đổi chưa lưu).' : 'Đã tải bản sao lưu.');
+  }
+  const backupInput = h('input', { type: 'file', accept: '.json,application/json', class: 'hidden', onchange: async () => {
+    const file = backupInput.files[0];
+    backupInput.value = '';
+    if (!file) return;
+    const refuse = () => setStatus('Tệp không phải bản sao lưu nội dung của trang này.', true);
+    if (file.size > 512 * 1024) return refuse();
+    let x;
+    try { x = JSON.parse(await file.text()); } catch { return refuse(); }
+    if (x && x.data && !x.pages) x = x.data; // the wrapper downloadBackup writes
+    if (!looksLikeContent(x, S.base)) return refuse();
+    useCopy(x, `Nạp bản sao lưu ${file.name}`.slice(0, 200), `Đã nạp ${file.name}. Xem thay đổi rồi bấm Lưu để đưa lên web.`);
+  } });
+  app.after(backupInput);
+  async function showHistory() {
+    let items;
+    try {
+      const res = await fetch(API.replace('content', 'history'), { headers: { Accept: 'application/json' }, cache: 'no-store' });
+      items = (await res.json()).items;
+      if (!res.ok || !Array.isArray(items)) throw new Error();
+    } catch { return setStatus('Không tải được lịch sử lưu (mất mạng hoặc phiên đăng nhập đã hết hạn).', true); }
+    const take = async (x) => {
+      let body;
+      try { body = await (await fetch(`${API.replace('content', 'history')}/${encodeURIComponent(x.savedAt)}`, { cache: 'no-store' })).json(); } catch { /* below */ }
+      if (!body || !body.data) return setStatus((body && body.error) || 'Không tải được bản lưu này.', true);
+      if (useCopy(body.data, `Khôi phục bản lưu lúc ${when(x.savedAt)}`, `Đã nạp bản lưu lúc ${when(x.savedAt)}. Xem thay đổi rồi bấm Lưu để đưa lên web.`)) box.close();
+    };
+    openBox('Lịch sử lưu (20 lần gần nhất)',
+      h('p', { class: 'text-xs text-slate-500', text: 'Nạp một bản cũ vào ô sửa, xem lại thay đổi rồi bấm Lưu để đưa nó lên web. Bản đang dùng vẫn còn trong lịch sử.' }),
+      items.length
+        ? h('div', { class: 'space-y-2 max-h-[60vh] overflow-y-auto pr-1' }, items.map((x) => h('div', { class: 'rounded-lg border border-slate-200 p-2 text-xs flex flex-wrap items-center gap-2' },
+          h('div', { class: 'flex-1 min-w-0' },
+            h('div', { class: 'font-semibold', text: when(x.savedAt) + (x.savedAt === S.savedAt ? ' (đang dùng)' : '') }),
+            h('div', { class: 'text-slate-600 break-words', text: [x.email, x.changes != null ? `${x.changes} thay đổi` : '', x.note].filter(Boolean).join(' · ') })),
+          x.savedAt === S.savedAt ? null : btn('Nạp bản này để sửa', () => take(x)))))
+        : h('p', { class: 'text-sm text-slate-600', text: 'Chưa có lần lưu nào.' }));
+  }
+
   // back to the copy on the web: the server's latest one (another tab may have saved since)
   async function discard(ask) {
     const n = dirty();
     if (!n || (ask && !confirm(`Bỏ ${n} thay đổi chưa lưu? Không lấy lại được.`))) return false;
     localStorage.removeItem(DRAFT);
+    S.note = ''; // a note made for a restored or loaded copy goes with it
     showProblems([]);
     await load(false);
     if (dirty()) return false; // could not reach the server: the changes are still there
@@ -419,6 +638,75 @@
   // leaving a section with unsaved changes: save, drop them, or stay
   const dialog = h('dialog', { class: 'rounded-2xl p-0 w-[min(92vw,26rem)] shadow-2xl backdrop:bg-slate-900/50' });
   app.after(dialog);
+
+  // one window for the bigger tools (changes before saving, history, find & replace, preview)
+  const box = h('dialog', { class: 'rounded-2xl p-0 w-[min(96vw,48rem)] shadow-2xl backdrop:bg-slate-900/50' });
+  app.after(box);
+  function openBox(title, ...kids) {
+    box.onclose = null;
+    box.style.width = '';
+    box.replaceChildren(h('div', { class: 'p-5 space-y-4' },
+      h('div', { class: 'flex items-center gap-2' }, h('h2', { class: 'flex-1 font-extrabold text-base', text: title }), btn('Đóng', () => box.close())),
+      ...kids));
+    if (!box.open) box.showModal();
+  }
+
+  // "Dự án › Khối Dự án "Các dự án" › Studio › Tiêu đề": where a path of the content is, in the words of the page
+  function where(path, root = S.data) {
+    const seg = path.split('.'), out = [];
+    const names = Object.fromEntries(sections());
+    if (seg[0] === 'site') out.push(names[seg[1] === 'tools' ? 'tools' : seg[1]] || seg[1]);
+    else if (seg[0] === 'pages') out.push(seg[1] === '404' ? 'Trang 404' : names[seg[1]] || seg[1]);
+    else out.push(seg[0] === 'redirects' ? `Chuyển hướng mã › #${seg[1]}` : seg[0]);
+    let cur = root && root[seg[0]] && root[seg[0]][seg[1]];
+    // the fields of the part we are in, for their labels
+    let fields = seg[0] === 'pages' ? [{ name: 'meta', kind: 'group', label: 'Tiêu đề và mô tả trang', fields: S.schema.site.meta }] : seg[1] === 'tools' ? null : S.schema.site[seg[1]];
+    let itemFields = seg[1] === 'tools' ? S.schema.site.tool : null;
+    for (const k of seg.slice(2)) {
+      if (Array.isArray(cur) && /^\d+$/.test(k)) {
+        const it = cur[+k];
+        if (it && it.type && S.schema.blocks[it.type]) {
+          out.push(`Khối ${S.schema.blocks[it.type].label}${blockSummary(it) ? ' "' + blockSummary(it) + '"' : ''}`);
+          fields = S.schema.blocks[it.type].fields;
+        } else { out.push(cut(it == null ? '' : itemTitle(it), 60) || `Mục ${+k + 1}`); fields = itemFields; }
+      } else if (seg[0] !== 'redirects') {
+        const f = (fields || []).find((x) => x.name === k);
+        if (k !== 'blocks') out.push(f ? label(f) : k === 'hidden' ? 'Ẩn' : S.schema.labels[k] || k);
+        itemFields = f && f.fields && f.fields[0] && f.fields[0].name ? f.fields : null;
+        fields = f && f.kind === 'group' ? f.fields : null;
+      }
+      cur = cur == null ? cur : cur[k];
+    }
+    return out.join(' › ');
+  }
+  const shown = (v) => (v === undefined || v === '' ? '(trống)' : typeof v === 'boolean' ? (v ? 'Có' : 'Không') : typeof v === 'object' ? itemTitle(v) || 'một mục' : plain(String(v)));
+  const cut = (s, n = 160) => (Array.from(s).length > n ? Array.from(s).slice(0, n).join('') + '…' : s);
+
+  // the window shown by Save: every change, then a note; resolves to the note, or null to go back to editing
+  function reviewChanges(diffs) {
+    return new Promise((resolve) => {
+      let answered = false;
+      const done = (v) => { if (answered) return; answered = true; box.close(); resolve(v); };
+      const note = h('input', { class: INPUT, maxlength: '200', value: S.note, placeholder: 'Ghi chú (không bắt buộc), ví dụ: đổi giá cà phê', 'aria-label': 'Ghi chú' });
+      const rows = diffs.map((d) => {
+        const root = d.kind === 'remove' ? S.base : S.data;
+        const body = d.kind === 'edit'
+          ? [h('div', { class: 'line-through text-rose-700', text: cut(shown(d.before)) }), h('div', { class: 'text-emerald-700', text: cut(shown(d.after)) })]
+          : [h('div', { class: d.kind === 'add' ? 'text-emerald-700' : d.kind === 'remove' ? 'text-rose-700' : 'text-slate-600', text: d.kind === 'add' ? `Thêm: ${cut(shown(d.after))}` : d.kind === 'remove' ? `Xóa: ${cut(shown(d.before))}` : 'Đổi thứ tự' })];
+        const to = d.kind === 'remove' ? d.path.slice(0, d.path.lastIndexOf('.')) : d.path;
+        return h('button', { type: 'button', class: 'block w-full text-left rounded-lg border border-slate-200 p-2 text-xs space-y-0.5 hover:bg-slate-100', title: 'Mở chỗ này để sửa', onclick: () => { done(null); goTo(to); } },
+          h('div', { class: 'font-semibold text-slate-700', text: where(d.path, root) }), ...body);
+      });
+      openBox(`Xem trước khi lưu: ${diffs.length} thay đổi`,
+        h('div', { class: 'space-y-2 max-h-[50vh] overflow-y-auto pr-1' }, rows),
+        note,
+        h('div', { class: 'flex flex-wrap justify-end gap-2' },
+          h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Quay lại sửa', onclick: () => done(null) }),
+          h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700', text: 'Lưu lên web', onclick: () => done(note.value.trim()) })));
+      box.onclose = () => done(null); // Esc or Đóng
+      note.focus();
+    });
+  }
   function askLeave(n, to) {
     let done;
     const answer = new Promise((r) => { done = r; });
@@ -452,7 +740,11 @@
     if (!S.data || saveBtn.disabled) return false; // a save is on its way: a second one would only meet a 409
     const n = dirty();
     if (!n) { setStatus('Chưa có thay đổi nào để lưu.'); return true; }
-    if (ask && !confirm(`Lưu ${n} thay đổi lên web? Web đổi trong khoảng 1 phút.`)) return false;
+    if (ask) {
+      const note = await reviewChanges(diffContent(S.base, S.data));
+      if (note === null) return false;
+      S.note = note;
+    }
     const acc = S.data.site.coffee.account;
     if (acc !== S.base.site.coffee.account) {
       const again = prompt(`Bạn vừa đổi số tài khoản nhận tiền Mời cà phê thành ${acc}.\nGõ lại số tài khoản để xác nhận:`);
@@ -462,10 +754,11 @@
     saveBtn.disabled = true;
     setStatus('Đang lưu…');
     try {
-      const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: S.version, data: S.data }) });
+      const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: S.version, data: S.data, note: S.note }) });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
         localStorage.removeItem(DRAFT);
+        S.note = '';
         showProblems([]);
         await load(false);
         setStatus(`Đã lưu lúc ${new Date(body.savedAt).toLocaleTimeString('vi-VN')}. Web đổi trong khoảng 1 phút.`);

@@ -10,6 +10,7 @@ import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
 const ICONS = new Set(ICON_NAMES);
 const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scripts look for one of each on a page
 const ID = /^[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
+const HASH_CODE = /^[a-z0-9_-]{1,40}(\/[a-z0-9_-]{1,40})?$/, MAX_REDIRECTS = 200;
 const MAX_TEXT = 5000, MAX_TITLE = 70, MAX_DESC = 200;
 const len = (s) => Array.from(s).length;
 
@@ -105,6 +106,17 @@ export function validate(data) {
     ids = new Set(); count = {};
     (pg.blocks || []).forEach((b, i) => block(b, `${p}.blocks.${i}`));
     for (const t of ONE_A_PAGE) if (count[t] > 1) bad(`${p}.blocks`, `Mỗi trang chỉ có một khối "${BLOCK_TYPES[t].label}".`);
+  }
+  const r = data.redirects;
+  if (r !== undefined) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) bad('redirects', 'Danh sách chuyển hướng mã không hợp lệ.');
+    else {
+      const lines = Object.entries(r);
+      if (lines.length > MAX_REDIRECTS) bad('redirects', `Tối đa ${MAX_REDIRECTS} chuyển hướng mã.`);
+      for (const [from, to] of lines) {
+        if (!HASH_CODE.test(from) || typeof to !== 'string' || !HASH_CODE.test(to) || from === to) bad(`redirects.${from}`, `Chuyển hướng "${from}" → "${to}" không hợp lệ: chỉ a-z, 0-9, - và _, dạng mã hoặc trang/mã, và khác nhau.`);
+      }
+    }
   }
   return out;
 }

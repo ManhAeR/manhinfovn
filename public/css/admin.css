@@ -33,6 +33,7 @@
   --danger: #fda4af;
   --danger-soft: rgba(244, 63, 94, 0.14);
   --warn: #fcd34d;
+  --ok: #6ee7b7;
   --dialog-bg: rgba(10, 15, 28, 0.94);
   color-scheme: dark;
 }
@@ -66,6 +67,7 @@
   --danger: #be123c;
   --danger-soft: rgba(244, 63, 94, 0.08);
   --warn: #b45309;
+  --ok: #047857;
   --dialog-bg: rgba(255, 255, 255, 0.96);
   color-scheme: light;
 }
@@ -163,6 +165,8 @@ body.adm {
 .adm .hover\:border-indigo-400:hover { border-color: var(--accent-blue); }
 .adm .text-indigo-600, .adm .text-indigo-800 { color: var(--accent-text); }
 .adm .text-rose-700 { color: var(--danger); }
+.adm .text-emerald-700 { color: var(--ok); }
+.adm mark { background: rgba(250, 204, 21, 0.4); color: inherit; border-radius: 3px; }
 .adm .border-rose-300 { border-color: var(--danger); }
 .adm .hover\:bg-rose-50:hover { background-color: var(--danger-soft); }
 .adm .text-amber-700 { color: var(--warn); }

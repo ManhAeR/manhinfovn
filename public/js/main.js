@@ -69,9 +69,28 @@
   const homeKey = (hash) => { try { const k = decodeURIComponent(hash.slice(1)).split('/')[0]; return Object.prototype.hasOwnProperty.call(HOME_PAGES, k) ? k : null; } catch (_) { return null; } };
   const hashText = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
   const homeSub = (hash) => hashText(hash).split('/').slice(1).join('/'); // "#du-an/studio" → "studio"
+  // #region home-redirect (checked by tests/home-redirect.test.mjs)
+  // a code renamed in the admin page: "page/old" first, then the first part alone, keeping what follows it
+  function redirectedHash(text, map) {
+    if (!text || !map) return null;
+    const own = (k) => (Object.prototype.hasOwnProperty.call(map, k) ? map[k] : null);
+    const seg = text.split('/');
+    const two = seg.length > 1 && own(seg[0] + '/' + seg[1]);
+    if (two) return [two, ...seg.slice(2)].join('/');
+    const one = own(seg[0]);
+    return one ? [one, ...seg.slice(1)].join('/') : null;
+  }
+  // #endregion home-redirect
+  // home.html: an old #code becomes the new one before the frame picks its page (replaceState fires no hashchange)
+  const followRenamed = () => {
+    const to = document.getElementById('home-frame') && redirectedHash(hashText(location.hash), site.redirects);
+    if (to) history.replaceState(history.state, '', '#' + to);
+  };
+  window.addEventListener('hashchange', followRenamed);
   // home.html: the frame gets its page once the HTML is parsed, before the deferred scripts, so /home#pdf-pro never loads trang-chu first
   document.addEventListener('readystatechange', () => {
     const f = document.readyState === 'interactive' && document.getElementById('home-frame');
+    if (f) followRenamed();
     const sub = homeSub(location.hash);
     if (f && !f.getAttribute('src')) f.setAttribute('src', HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'] + (sub ? '#' + encodeURIComponent(sub) : ''));
   });
