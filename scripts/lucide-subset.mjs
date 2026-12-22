@@ -26,7 +26,11 @@ export function usedIconNames() {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const names = usedIconNames();
+  // icons offered once in the admin page stay offered: saved content may use them
+  const offered = join(root, 'src/render/icon-names.json');
+  let kept = [];
+  try { kept = JSON.parse(readFileSync(offered, 'utf8')); } catch { /* first run */ }
+  const names = [...new Set([...usedIconNames(), ...kept])].sort();
   const missing = names.filter(n => !icons[pascal(n)]);
   if (missing.length) { console.error('Không có trong lucide:', missing.join(', ')); process.exit(1); }
   const pick = Object.fromEntries(names.map(n => [pascal(n), icons[pascal(n)]]));
@@ -61,5 +65,6 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
 })();
 `;
   writeFileSync(join(pub, 'js/vendor/lucide.min.js'), out);
+  writeFileSync(offered, JSON.stringify(names, null, 1) + '\n'); // the icon list of the admin page (src/admin/schema.js)
   console.log(`${names.length} icons, ${(out.length / 1024).toFixed(1)} KB`);
 }

@@ -1,0 +1,264 @@
+// Pages built from content/default.json (src/render/*). The files in public/ are the output for default.json:
+// after changing default.json or a template, run `node scripts/sync-static.mjs`. Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { spliceRegions, renderHtml, siteData, homePages } from '../src/render/page.js';
+import { ROUTES, routeFor } from '../src/render/routes.js';
+import { DEFAULT } from '../src/content.js';
+import { BLOCK_TYPES, renderBlocks } from '../src/render/blocks.js';
+import { shapeProblems } from '../src/admin/schema.js';
+import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } from '../src/render/chrome.js';
+
+const pub = fileURLToPath(new URL('../public/', import.meta.url));
+const readPage = (f) => readFileSync(pub + f, 'utf8').replace(/\r/g, '');
+
+test('spliceRegions replaces only marked regions', () => {
+  const html = 'a<!--c:x-->old<!--/c:x-->b<!--c:y-->keep<!--/c:y-->';
+  assert.equal(spliceRegions(html, { x: () => 'NEW' }), 'a<!--c:x-->NEW<!--/c:x-->b<!--c:y-->keep<!--/c:y-->');
+});
+
+test('broken markers leave the page untouched', () => {
+  const errors = console.error; console.error = () => {};
+  try {
+    for (const html of ['<!--c:x-->a', 'a<!--/c:x-->', '<!--c:x-->1<!--/c:x--><!--c:x-->2<!--/c:x-->', '<!--/c:x-->a<!--c:x-->'])
+      assert.equal(spliceRegions(html, { x: () => 'NEW' }), html);
+  } finally { console.error = errors; }
+});
+
+test('routeFor maps served paths and 404s', () => {
+  assert.equal(routeFor('/home', 200).file, 'home.html');
+  assert.equal(routeFor('/home.html', 200).file, 'home.html');
+  assert.equal(routeFor('/src/du-an.html', 200).page, 'du-an');
+  assert.equal(routeFor('/src/goc-chia-se', 200).page, 'ghi-chu');
+  assert.equal(routeFor('/tools/pdf-pro/', 200).self, 'tools/pdf-pro/');
+  assert.equal(routeFor('/khong-co', 404).file, '404.html');
+  assert.equal(routeFor('/', 200), null);
+  assert.equal(routeFor('/js/main.js', 200), null);
+});
+
+test('every public page is in sync with default.json', () => {
+  for (const r of ROUTES) {
+    const html = readPage(r.file);
+    assert.equal(renderHtml(html, r, DEFAULT), html, `${r.file}: chạy node scripts/sync-static.mjs`);
+  }
+});
+
+test('header follows nav order, hides hidden items and an empty tools menu', () => {
+  const d = structuredClone(DEFAULT);
+  d.site.header.nav.reverse(); d.site.header.nav[0].hidden = true;
+  const h = renderHeader(d, routeFor('/home', 200));
+  const order = [...h.matchAll(/href="#([a-z-]+)"/g)].map(m => m[1]);
+  assert.ok(!order.includes(d.site.header.nav[0].key));
+  assert.ok(order.indexOf(d.site.header.nav[1].key) < order.indexOf(d.site.header.nav[2].key));
+  assert.ok(h.includes('nav-tools-btn'));
+  d.site.tools.forEach(t => t.hidden = true);
+  const empty = renderHeader(d, routeFor('/home', 200));
+  assert.ok(!empty.includes('nav-tools-btn') && !empty.includes('tools/pdf-pro/'));
+});
+
+test('tool pages link to themselves with ./ and to home with their base', () => {
+  const h = renderHeader(DEFAULT, routeFor('/tools/pdf-pro/', 200));
+  assert.ok(h.includes('href="../../home#du-an"') && h.includes('href="./"') && h.includes('href="../studio-xu-ly-anh-pro/"'));
+  assert.ok(renderHeader(DEFAULT, routeFor('/x', 404)).includes('href="/tools/pdf-pro/"'));
+});
+
+test('a tool opened in a new tab gets target=_blank rel=noopener, a bad link gets #', () => {
+  const d = structuredClone(DEFAULT);
+  d.site.tools.push({ key: 'ngoai', name: 'N <b>', desc: 'D', icon: 'link', href: 'https://example.com/', open: 'tab', hidden: false },
+                    { key: 'xau', name: 'X', desc: '', icon: 'link', href: 'javascript:alert(1)', open: 'tab', hidden: false });
+  const h = renderHeader(d, routeFor('/home', 200));
+  assert.match(h, /href="https:\/\/example\.com\/" target="_blank" rel="noopener"/);
+  assert.ok(!h.includes('javascript:') && h.includes('N &lt;b&gt;'));
+});
+
+test('coffee window and QR follow the data', () => {
+  const d = structuredClone(DEFAULT);
+  Object.assign(d.site.coffee, { price: 25000, account: '0123456789', holder: 'TEN MOI', bankCode: 'VCB' });
+  for (const p of ['/home', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/']) {
+    const c = renderCoffee(d, routeFor(p, 200));
+    assert.ok(c.includes('25.000 VNĐ') && c.includes('0123456789') && c.includes('TEN MOI'), p);
+    assert.ok(!c.includes('0973032890'), p);
+  }
+  assert.ok(renderCoffee(d, routeFor('/home', 200)).includes('VCB-0123456789'));
+  assert.deepEqual(siteData(routeFor('/home', 200), d).coffee, d.site.coffee);
+});
+
+test('empty github link hides the button', () => {
+  const d = structuredClone(DEFAULT); d.site.footer.github = '';
+  for (const p of ['/home', '/tools/pdf-pro/']) assert.ok(!renderFooter(d, routeFor(p, 200)).includes('GitHub'), p);
+});
+
+test('main.js keeps no account number of its own', () => {
+  const js = readFileSync(pub + 'js/main.js', 'utf8');
+  assert.ok(!js.includes('0973032890') && !/COFFEE_PRICE\s*=\s*\d/.test(js));
+});
+
+test('homePages is today\'s list, and follows the tools', () => {
+  assert.deepEqual(homePages(DEFAULT), {
+    'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
+    'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
+    'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/', 'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/',
+  });
+  const d = structuredClone(DEFAULT);
+  d.site.tools.push({ key: 'moi', name: 'M', desc: '', icon: 'link', href: '/tools/moi/', open: 'frame', hidden: false },
+                    { key: 'ngoai', name: 'N', desc: '', icon: 'link', href: 'https://x.vn/', open: 'tab', hidden: false });
+  d.site.tools[0].hidden = true;
+  const p = homePages(d);
+  assert.equal(p.moi, 'tools/moi/'); assert.ok(!('ngoai' in p)); assert.ok(!('studio' in p));
+});
+
+test('meta follows the page data and stays escaped', () => {
+  const d = structuredClone(DEFAULT);
+  d.pages['du-an'].meta = { title: 'Dự án "mới" <b>', description: 'Mô tả & thêm' };
+  const m = renderMeta(d, routeFor('/src/du-an', 200));
+  assert.ok(m.includes('<title>Dự án &quot;mới&quot; &lt;b&gt;</title>'));
+  assert.ok(m.includes('property="og:title" content="Dự án &quot;mới&quot; &lt;b&gt;"'));
+  assert.ok(m.includes('property="og:description" content="Mô tả &amp; thêm"'));
+  assert.ok(!m.includes('name="description"'), 'a section page has no meta description (noindex), only og:description');
+  d.pages.home.meta.description = 'Trang & chủ';
+  assert.ok(renderMeta(d, routeFor('/home', 200)).includes('name="description" content="Trang &amp; chủ"'));
+});
+
+test('404 page text and buttons follow the data', () => {
+  const d = structuredClone(DEFAULT);
+  d.site.notFound.title = 'Lạc <đường>';
+  d.site.notFound.buttons = [{ label: 'Về nhà', icon: 'house', href: '/home', primary: true }, { label: 'Xấu', icon: 'x', href: 'javascript:x' }];
+  const h = renderNotFound(d, routeFor('/x', 404));
+  assert.ok(h.includes('Lạc &lt;đường&gt;') && h.includes('href="/home"') && h.includes('Về nhà'));
+  assert.ok(!h.includes('javascript:') && !h.includes('Studio ảnh'));
+});
+
+const blocksOf = (html) => [...html.matchAll(/data-block="([^"]+)"/g)].map(m => m[1]);
+test('blocks follow order, width, hidden; unknown types are skipped', () => {
+  const page = { grid: { bp: 'md', gap: '5' }, blocks: [
+    { id: 'a', type: 'text', width: 7, hidden: false, title: 'A', paragraphs: ['x'] },
+    { id: 'b', type: 'khong-co', width: 12, hidden: false },
+    { id: 'c', type: 'text', width: 5, hidden: true, title: 'C', paragraphs: [] },
+    { id: 'd', type: 'stack', width: 4, hidden: false, blocks: [{ id: 'e', type: 'text', width: 12, hidden: false, title: 'E', paragraphs: [] }] },
+  ] };
+  const html = renderBlocks(page, { route: routeFor('/src/trang-chu', 200), data: DEFAULT, page });
+  assert.deepEqual(blocksOf(html), ['a', 'd', 'e']);
+  assert.match(html, /data-block="a"[^>]*md:col-span-7|md:col-span-7[^>]*data-block="a"/);
+});
+
+test('every block type declares its fields', () => {
+  for (const [type, t] of Object.entries(BLOCK_TYPES)) {
+    assert.ok(t.label && Array.isArray(t.fields), type);
+    for (const f of t.fields) assert.ok(['text', 'rich', 'href', 'icon', 'accent', 'illustration', 'number', 'bool', 'list', 'group', 'blocks'].includes(f.kind), `${type}.${f.name}`);
+  }
+});
+
+test('timeline and skills render items in data order', () => {
+  const d = structuredClone(DEFAULT);
+  const tl = d.pages['hanh-trinh'].blocks.find(b => b.type === 'timeline');
+  tl.items.reverse();
+  const html = renderHtml(readPage('src/hanh-trinh.html'), routeFor('/src/hanh-trinh', 200), d);
+  const years = [...html.matchAll(/data-year="(\d{4})"/g)].map(m => m[1]);
+  assert.deepEqual(years, tl.items.map(i => i.year));
+  const sk = d.pages['nang-luc'].blocks.find(b => b.type === 'skills');
+  sk.groups[0].items.reverse();
+  const nl = renderHtml(readPage('src/nang-luc.html'), routeFor('/src/nang-luc', 200), d);
+  const labels = sk.groups[0].items.map(i => nl.indexOf(i.label.replace(/&/g, '&amp;')));
+  assert.ok(labels.every((x, i) => x > 0 && (i === 0 || x > labels[i - 1])));
+});
+
+test('projects page: filters, cards and modal data come from one block', () => {
+  const r = routeFor('/src/du-an', 200);
+  const sd = siteData(r, DEFAULT);
+  assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
+  const d = structuredClone(DEFAULT);
+  const pb = d.pages['du-an'].blocks.find(b => b.type === 'projects');
+  pb.items[0].detail.features = ['<img src=x onerror=alert(1)>'];
+  const html = renderHtml(readPage('src/du-an.html'), r, d);
+  assert.ok(!html.includes('<img src=x'));
+  assert.ok(html.includes('\\u003cimg src=x'));
+  assert.equal([...html.matchAll(/data-action="project"/g)].length, pb.items.filter(i => !i.hidden).length);
+  pb.items[1].hidden = true;
+  const h2 = renderHtml(readPage('src/du-an.html'), r, d);
+  assert.ok(h2.includes('Tất cả (5)') && !h2.includes('data-arg="pdfpro"') && !('pdfpro' in siteData(r, d).projects));
+});
+
+test('home.js holds no project or article text', () => {
+  const js = readFileSync(pub + 'js/home.js', 'utf8');
+  assert.ok(!js.includes('PROJECTS_DATA = {') && !js.includes('ARTICLES_DATA = {') && !js.includes('Studio Xử Lý Ảnh Toàn Diện'));
+});
+
+test('contact topics and resource prefill come from the data', () => {
+  const d = structuredClone(DEFAULT);
+  const form = d.pages['lien-he'].blocks.find(b => b.type === 'contactForm');
+  form.topics = ['Chủ đề A', 'Chủ đề <B>'];
+  const html = renderHtml(readPage('src/lien-he.html'), routeFor('/src/lien-he', 200), d);
+  assert.deepEqual([...html.matchAll(/<option[^>]*>([^<]*)<\/option>/g)].map(m => m[1]).filter(Boolean), ['Chủ đề A', 'Chủ đề &lt;B&gt;']);
+  for (const id of ['quick-contact-form', 'contact-name', 'contact-email', 'contact-topic', 'contact-message', 'contact-turnstile', 'contact-success-box', 'faq-accordion'])
+    assert.ok(html.includes(`id="${id}"`), id);
+  // every "Nhận mẫu" button names a topic the contact form offers
+  const topics = DEFAULT.pages['lien-he'].blocks.find(b => b.type === 'contactForm').topics;
+  const dv = renderHtml(readPage('src/dich-vu.html'), routeFor('/src/dich-vu', 200), DEFAULT);
+  const asked = [...dv.matchAll(/data-action="resource"[^>]*data-topic="([^"]*)"/g)].map(m => m[1].replace(/&amp;/g, '&'));
+  assert.equal(asked.length, 3);
+  for (const t of asked) assert.ok(topics.includes(t), t);
+});
+
+test('articles: one card and one modal entry per visible article', () => {
+  const sd = siteData(routeFor('/src/goc-chia-se', 200), DEFAULT);
+  assert.deepEqual(Object.keys(sd.articles), ['theo_doi_van_ban_den', 'cloudflare_pages', 'excel_automation']);
+  assert.equal(sd.articles.cloudflare_pages.meta, '28/11/2026 • 3 phút đọc');
+  const html = renderHtml(readPage('src/goc-chia-se.html'), routeFor('/src/goc-chia-se', 200), DEFAULT);
+  assert.equal([...html.matchAll(/data-action="article"/g)].length, 3);
+  assert.ok(html.includes('id="article-modal"'));
+});
+
+test('names from the data that are object built-ins are not block types, colours or pictures', () => {
+  const page = { grid: { bp: 'lg' }, blocks: [
+    { id: 'a', type: 'constructor', width: 12 },
+    { id: 'b', type: 'pageTitle', width: 12, accent: 'constructor', eyebrow: 'E', icon: 'svg:__proto__', title: 'T', desc: 'D' },
+  ] };
+  const html = renderBlocks(page, { route: routeFor('/src/nang-luc', 200), data: DEFAULT, page });
+  assert.ok(!html.includes('data-block="a"'));
+  assert.ok(html.includes('bg-indigo-500/10') && !html.includes('undefined'));
+  const d = structuredClone(DEFAULT); d.pages['du-an'].blocks[0].items[0].illustration = 'constructor';
+  assert.ok(!renderHtml(readPage('src/du-an.html'), routeFor('/src/du-an', 200), d).includes('undefined'));
+});
+
+// the admin page builds its forms from the fields (src/admin/schema.js): every value of the default content must have a field of the right kind
+test('block fields describe the default content exactly', () => {
+  assert.deepEqual(shapeProblems(DEFAULT), []);
+});
+
+test('a tool whose key is a section name never takes over that section', () => {
+  const d = structuredClone(DEFAULT); d.site.tools[0].key = 'du-an';
+  assert.equal(homePages(d)['du-an'], 'src/du-an.html');
+});
+
+test('keys in the default content are unique', () => {
+  const dup = (arr, what) => { const seen = new Set(); for (const k of arr) { assert.ok(!seen.has(k), `${what}: ${k} twice`); seen.add(k); } };
+  dup([...DEFAULT.site.header.nav.map((n) => n.key), ...DEFAULT.site.tools.map((t) => t.key)], 'menu and tool keys');
+  for (const [p, pg] of Object.entries(DEFAULT.pages)) {
+    dup((pg.blocks || []).flatMap((b) => [b.id, ...(b.blocks || []).map((x) => x.id)]), `${p} block ids`);
+    for (const b of pg.blocks || []) if (b.type === 'projects' || b.type === 'articles') dup(b.items.map((x) => x.key), `${p}.${b.id} keys`);
+  }
+});
+
+test('a hidden item of any list is not shown', () => {
+  const d = structuredClone(DEFAULT);
+  const page = d.pages['gioi-thieu'];
+  const btn = page.blocks[0].buttons[1], card = page.blocks.find((b) => b.type === 'cards').items[0];
+  btn.hidden = true; card.hidden = true;
+  const html = renderBlocks(page, { route: routeFor('/src/trang-chu', 200), data: d, page });
+  assert.ok(!html.includes(`>${btn.label}<`) && !html.includes(card.title), 'hidden button and card left out');
+  btn.hidden = false; card.hidden = false;
+  const shown = renderBlocks(page, { route: routeFor('/src/trang-chu', 200), data: d, page });
+  assert.ok(shown.includes(card.title));
+});
+
+test('a project without a detail window has no detail button', () => {
+  const d = structuredClone(DEFAULT);
+  const page = d.pages['du-an'], items = page.blocks.find((b) => b.type === 'projects').items;
+  items.push({ key: 'moi', category: 'webapp', title: 'Dự án mới', desc: 'x', featured: false, imageRight: false });
+  const html = renderBlocks(page, { route: routeFor('/src/du-an', 200), data: d, page });
+  assert.ok(html.includes('Dự án mới'));
+  assert.ok(!html.includes('data-arg="moi"'), 'no button opening an empty window');
+  assert.equal((html.match(/data-action="project"/g) || []).length, (DEFAULT.pages['du-an'].blocks.find((b) => b.type === 'projects').items.filter((x) => x.detail).length));
+});

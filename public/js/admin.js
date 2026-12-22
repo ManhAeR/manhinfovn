@@ -1,0 +1,512 @@
+// Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
+// lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
+// .value / textContent, không bao giờ qua innerHTML.
+(() => {
+  'use strict';
+  const API = '/api/admin/content';
+  const DRAFT = 'admin-draft';
+  const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq'];
+  const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
+  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), problems: [] };
+  const app = document.getElementById('admin-app');
+
+  // ---------- small helpers ----------
+  function h(tag, attrs = {}, ...kids) {
+    const el = document.createElement(tag);
+    for (const [k, v] of Object.entries(attrs)) {
+      if (v === undefined || v === null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (k === 'value') el.value = v;
+      else if (k === 'checked') el.checked = !!v;
+      else el.setAttribute(k, v === true ? '' : v);
+    }
+    for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) el.append(c);
+    return el;
+  }
+  const clone = (v) => JSON.parse(JSON.stringify(v));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  function changedPaths(a, b, path = '') {
+    const obj = (v) => v && typeof v === 'object';
+    if (obj(a) && obj(b) && Array.isArray(a) === Array.isArray(b)) {
+      return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => changedPaths(a[k], b[k], path ? `${path}.${k}` : k));
+    }
+    return same(a, b) ? [] : [path];
+  }
+  const label = (f) => f.label || S.schema.labels[f.name] || f.name;
+  const BTN = 'px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40';
+  const btn = (text, onclick, extra = {}) => h('button', { type: 'button', class: BTN, text, onclick, ...extra });
+  const INPUT = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  const plain = (s) => String(s || '').replace(/\*\*/g, '');
+
+  // a blank value for each field kind, so a new block or item has the shape the Worker expects
+  function blank(f) {
+    switch (f.kind) {
+      case 'list': case 'blocks': return [];
+      case 'group': return Object.fromEntries(f.fields.map((x) => [x.name, blank(x)]));
+      case 'bool': return false;
+      case 'number': return 0;
+      case 'choice': return f.options[0];
+      default: return '';
+    }
+  }
+  // groups (a project's link or detail window) stay absent until something is typed in them: an empty one would show an empty button
+  const blankItem = (fields) => (fields[0] && fields[0].name ? Object.fromEntries(fields.filter((f) => !f.readonly && f.kind !== 'group').map((f) => [f.name, blank(f)])) : blank(fields[0]));
+  const empty = (v) => v === '' || v === false || v === 0 || v == null || (Array.isArray(v) ? v.length === 0 : typeof v === 'object' && Object.values(v).every(empty));
+  function uniqueKey(base, taken) {
+    const root = String(base || 'moi').replace(/-\d+$/, '') || 'moi';
+    for (let i = 2; ; i++) if (!taken.includes(`${root}-${i}`)) return `${root}-${i}`;
+  }
+  const pageIds = (page) => (page.blocks || []).flatMap((b) => [b.id, ...(b.blocks || []).map((x) => x.id)]);
+
+  // ---------- state ----------
+  let draftTimer = 0;
+  function changed() {
+    updateBar();
+    clearTimeout(draftTimer);
+    draftTimer = setTimeout(() => {
+      try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now() })); } catch { /* full or blocked: only the draft is lost */ }
+    }, 500);
+  }
+  const dirty = () => changedPaths(S.base, S.data).length;
+
+  async function load(askDraft) {
+    setStatus('Đang tải nội dung…');
+    let res;
+    try { res = await fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' }); } catch { return setStatus('Không tải được nội dung: mất mạng hoặc phiên đăng nhập đã hết hạn. Tải lại trang.', true); }
+    if (res.status === 403) return setStatus('Bạn chưa đăng nhập hoặc phiên đã hết hạn. Tải lại trang để đăng nhập.', true);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok) return setStatus(body.error || `Lỗi ${res.status} khi tải nội dung.`, true);
+    S.schema = body.schema; S.version = body.version; S.data = body.data; S.base = clone(body.data); S.savedAt = body.savedAt;
+    if (askDraft) {
+      let draft = null;
+      try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch { /* broken draft: ignore */ }
+      if (draft && draft.data && !same(draft.data, S.data)) {
+        const when = new Date(draft.at).toLocaleString('vi-VN');
+        const newer = draft.version !== S.version ? '\n\nLưu ý: trên web đã có bản lưu mới hơn từ lúc đó. Khôi phục thì khi Lưu sẽ được báo "đã đổi ở tab khác".' : '';
+        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = draft.data; S.version = draft.version; }
+        else localStorage.removeItem(DRAFT);
+      }
+    }
+    render();
+    setStatus(S.savedAt ? `Bản đang dùng lưu lúc ${new Date(S.savedAt).toLocaleString('vi-VN')}.` : 'Đang dùng nội dung mặc định (chưa lưu lần nào).');
+  }
+
+  // ---------- sections ----------
+  function sections() {
+    const navLabel = (k) => (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
+    return [
+      ['header', 'Thanh trên'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'], ['home', 'Trang chủ'],
+      ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
+    ];
+  }
+
+  function render() {
+    const nav = h('nav', { class: 'flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0 md:w-52 shrink-0', 'aria-label': 'Các phần' },
+      sections().map(([key, text]) => h('button', {
+        type: 'button', text,
+        class: `whitespace-nowrap text-left px-3 py-2 rounded-lg text-sm font-semibold ${key === S.section ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-slate-200'}`,
+        onclick: () => switchTo(key),
+      })));
+    const panel = h('main', { class: 'flex-1 min-w-0 space-y-4' }, sectionPanel(S.section));
+    app.replaceChildren(
+      h('div', { class: 'flex flex-col md:flex-row gap-4' }, nav, panel),
+      bar,
+    );
+    updateBar();
+    drawIcons();
+  }
+
+  function card(title, ...kids) {
+    return h('section', { class: 'rounded-2xl bg-white border border-slate-200 p-4 space-y-3' }, title ? h('h2', { class: 'font-bold text-base', text: title }) : null, ...kids);
+  }
+
+  function sectionPanel(key) {
+    const s = S.data.site, F = S.schema.site;
+    if (key === 'header') return card('Thanh trên', form(() => s.header, F.header, 'site.header'));
+    if (key === 'tools') return card('Menu Công cụ', h('p', { class: 'text-xs text-slate-500', text: '"Trong khung trang chủ": chỉ trang trong site, mở ở /home#mã. "Tab mới": cho link ngoài (https://…).' }), toolsEditor());
+    if (key === 'footer') return card('Chân trang', form(() => s.footer, F.footer, 'site.footer'));
+    if (key === 'coffee') return card('Mời cà phê', h('p', { class: 'text-xs text-amber-700', text: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' }), form(() => s.coffee, F.coffee, 'site.coffee'));
+    if (key === 'notFound') return [card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound')), card('Tiêu đề và mô tả trang 404', form(() => S.data.pages['404'].meta, F.meta, 'pages.404.meta'))];
+    if (key === 'home') return card('Trang chủ: tiêu đề và mô tả', metaHint(), form(() => S.data.pages.home.meta, F.meta, 'pages.home.meta'));
+    const page = S.data.pages[key];
+    return [card('Tiêu đề và mô tả trang', metaHint(), form(() => page.meta, F.meta, `pages.${key}.meta`)), card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false))];
+  }
+  const metaHint = () => h('p', { class: 'text-xs text-slate-500', text: 'Tiêu đề tối đa 70 ký tự, mô tả tối đa 200 (nên dưới 160). Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian.' });
+
+  // ---------- generic form ----------
+  // get(create) returns the object being edited; with create = true it makes a missing group first
+  function form(get, fields, path) {
+    return h('div', { class: 'space-y-3' }, fields.map((f) => fieldRow(get, f, `${path}.${f.name}`)));
+  }
+
+  function fieldRow(get, f, path) {
+    const obj = get(false) || {};
+    const v = obj[f.name];
+    const set = (val) => { get(true)[f.name] = val; changed(); };
+    const id = 'f-' + path.replace(/[^\w-]/g, '_');
+    const lab = h('label', { for: id, class: 'block text-xs font-bold text-slate-600 mb-1', text: label(f) });
+    if (f.kind === 'group') {
+      const sub = (create) => { const o = get(create); return o ? (create ? (o[f.name] ??= blank(f)) : o[f.name]) : undefined; };
+      // a group emptied completely is removed again, like one never filled
+      const drop = () => { const o = get(false); if (o && o[f.name] && empty(o[f.name])) { delete o[f.name]; changed(); } };
+      return h('fieldset', { class: 'rounded-xl border border-slate-200 p-3 space-y-3', 'data-path': path, onchange: drop }, h('legend', { class: 'px-1 text-xs font-bold text-slate-600', text: `${label(f)} (để trống hết thì bỏ)` }), form(sub, f.fields, path));
+    }
+    if (f.kind === 'list') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), listEditor(() => (get(true)[f.name] ??= []), Array.isArray(v) ? v : [], f, path));
+    if (f.kind === 'blocks') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), blockList(null, (get(true)[f.name] ??= []), path, true));
+    let input;
+    const common = { id, 'data-path': path, class: INPUT, disabled: f.readonly };
+    if (f.kind === 'bool') {
+      input = h('input', { ...common, type: 'checkbox', class: 'h-4 w-4', checked: v === true, onchange: (e) => set(e.target.checked) });
+      return h('div', { class: 'flex items-center gap-2' }, input, h('label', { for: id, class: 'text-sm', text: label(f) }));
+    }
+    if (f.kind === 'number') input = h('input', { ...common, type: 'number', value: v ?? '', oninput: (e) => set(e.target.value === '' ? 0 : Number(e.target.value)) });
+    else if (['icon', 'accent', 'illustration', 'choice'].includes(f.kind)) input = picker(f, v, common, set);
+    else {
+      const long = f.kind === 'rich' || String(v || '').length > 80;
+      input = h(long ? 'textarea' : 'input', { ...common, ...(long ? { rows: Math.min(8, Math.max(2, Math.ceil(String(v || '').length / 90))) } : { type: 'text' }), value: v ?? '', maxlength: 5000,
+        placeholder: f.kind === 'href' ? 'https://… , mailto:… , #… hoặc /trang-trong-site' : undefined, oninput: (e) => set(e.target.value) });
+    }
+    const hint = f.kind === 'rich' ? h('p', { class: 'text-[11px] text-slate-500 mt-1', text: 'Viết **chữ** để in đậm. Xuống dòng được giữ.' }) : null;
+    return h('div', {}, lab, input, hint);
+  }
+
+  const CHOICE_TEXT = { frame: 'Trong khung trang chủ', tab: 'Tab mới' };
+  // the site's own drawings sent by the Worker (schema().previews): code constants, never text someone typed
+  const fromMarkup = (markup) => { const t = document.createElement('template'); t.innerHTML = markup || ''; return t.content; };
+  const drawIcons = () => { if (window.lucide) window.lucide.createIcons(); };
+  const PIC_BOX = 'shrink-0 w-28 h-16 rounded-lg overflow-hidden flex items-center justify-center p-1 border border-slate-200';
+  function preview(kind, v) {
+    const p = S.schema.previews;
+    if (!v) return h('span', { class: 'text-slate-400 text-xs', text: '—' });
+    if (kind === 'accent') {
+      const a = p.accents[v] || { bullet: 'bg-slate-300', pale: 'bg-slate-100 text-slate-500' };
+      return h('span', { class: 'flex items-center gap-1.5' }, h('span', { class: `w-4 h-4 rounded-full ${a.bullet}` }), h('span', { class: `px-1.5 py-0.5 rounded-md text-[11px] font-bold ${a.pale}`, text: 'Aa' }));
+    }
+    if (kind === 'illustration') { const pic = p.illustrations[v]; return pic ? fromMarkup(pic.svg) : h('span', { class: 'text-[10px]', text: v }); }
+    if (v.startsWith('svg:')) return fromMarkup(p.svgIcons[v]);
+    return h('i', { 'data-lucide': v, class: 'w-full h-full' });
+  }
+  const picBg = (v) => `bg-gradient-to-br ${(S.schema.previews.illustrations[v] || {}).bg || 'from-slate-100 to-slate-200'}`;
+
+  function picker(f, v, common, set) {
+    const c = S.schema.choices;
+    let opts = f.kind === 'icon' ? ['', ...c.svgIcons, ...c.icons] : f.kind === 'accent' ? ['', ...c.accents] : f.kind === 'illustration' ? ['', ...c.illustrations] : f.options;
+    if (v && !opts.includes(v)) opts = [v, ...opts]; // keep a value the list does not know, the Worker reports it
+    const sel = h('select', { ...common, onchange: (e) => pick(e.target.value) },
+      opts.map((o) => h('option', { value: o, text: o === '' ? '(không có)' : CHOICE_TEXT[o] || o, selected: o === (v ?? '') })));
+    if (!['icon', 'illustration', 'accent'].includes(f.kind)) return sel;
+    const pic = f.kind === 'illustration', acc = f.kind === 'accent';
+    const box = h('button', { type: 'button', title: 'Chọn bằng hình', 'aria-label': `${label(f)}: chọn bằng hình`, 'aria-expanded': 'false',
+      onclick: () => { if (!grid.childElementCount) fill(); show(grid.classList.contains('hidden')); drawIcons(); } });
+    // the class, not the hidden attribute: Tailwind's display:grid would win over [hidden]
+    const show = (on) => { grid.classList.toggle('hidden', !on); box.setAttribute('aria-expanded', String(on)); };
+    const paint = (val) => {
+      box.className = pic ? `${PIC_BOX} ${picBg(val)}` : `shrink-0 ${acc ? 'w-20' : 'w-10'} h-10 rounded-lg border border-slate-200 bg-white text-slate-700 hover:border-indigo-400 flex items-center justify-center p-2`;
+      box.replaceChildren(preview(f.kind, val)); drawIcons();
+    };
+    const grid = h('div', { class: `hidden mt-2 grid ${pic ? 'grid-cols-2 sm:grid-cols-4' : 'grid-cols-4 sm:grid-cols-8'} gap-1.5 max-h-72 overflow-y-auto p-2 rounded-xl border border-slate-200 bg-white` });
+    // built on first open: 128 icons per picker would slow a page with many icon fields
+    const fill = () => grid.append(...opts.filter(Boolean).map((o) => h('button', {
+      type: 'button', title: o, onclick: () => { pick(o); show(false); },
+      class: `flex flex-col items-center gap-1 rounded-lg p-1.5 text-slate-700 hover:bg-indigo-50 ${o === sel.value ? 'ring-2 ring-indigo-500' : ''}`,
+    }, h('span', { class: pic ? `w-full h-14 rounded-md overflow-hidden flex items-center justify-center p-1 ${picBg(o)}` : acc ? 'h-6 flex items-center justify-center' : 'w-6 h-6 flex items-center justify-center' }, preview(f.kind, o)),
+    h('span', { class: 'w-full truncate text-center text-[10px]', text: o }))));
+    function pick(o) { sel.value = o; set(o); paint(o); grid.replaceChildren(); }
+    paint(v);
+    return h('div', {}, h('div', { class: 'flex items-center gap-2' }, h('div', { class: 'flex-1 min-w-0' }, sel), box), grid);
+  }
+
+  // ---------- lists ----------
+  function itemTitle(it) {
+    if (it === null || typeof it !== 'object') return String(it);
+    return plain(it.title || it.name || it.label || it.q || it.key || it.value || '');
+  }
+
+  function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed(); render(); }
+
+  function listEditor(getArr, arr, f, path, extra) {
+    const named = f.fields[0] && f.fields[0].name;
+    const fixed = f.fixed;
+    const rows = arr.map((it, i) => {
+      const p = `${path}.${i}`;
+      const tools = h('div', { class: 'flex flex-wrap gap-1' },
+        btn('↑', () => moveIn(getArr(), i, -1), { disabled: i === 0, 'aria-label': 'Lên' }),
+        btn('↓', () => moveIn(getArr(), i, 1), { disabled: i === arr.length - 1, 'aria-label': 'Xuống' }),
+        named ? btn(it.hidden ? 'Hiện' : 'Ẩn', () => { it.hidden = !it.hidden; changed(); render(); }) : null,
+        fixed ? null : btn('Nhân bản', () => {
+          const copy = clone(it);
+          if (named && 'key' in it) copy.key = uniqueKey(it.key, arr.map((x) => x.key));
+          getArr().splice(i + 1, 0, copy); changed(); render();
+        }),
+        fixed ? null : btn('Xóa', () => { if (confirm(`Xóa mục "${itemTitle(it) || i + 1}"?`)) { getArr().splice(i, 1); changed(); render(); } }),
+        extra ? extra(it, i) : null);
+      if (!named) {
+        const k = f.fields[0].kind;
+        const input = h('input', { type: k === 'number' ? 'number' : 'text', class: INPUT, value: it ?? '', 'data-path': p, maxlength: 5000,
+          oninput: (e) => { getArr()[i] = k === 'number' ? Number(e.target.value) : e.target.value; changed(); } });
+        return h('div', { class: 'flex flex-col sm:flex-row gap-2 sm:items-center' }, input, tools);
+      }
+      return h('details', { class: `rounded-xl border ${it.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50`, 'data-path': p, open: S.opened.has(it) },
+        h('summary', { class: 'cursor-pointer px-3 py-2 text-sm font-semibold flex flex-wrap items-center gap-2' },
+          h('span', { class: 'w-full sm:w-auto sm:flex-1 min-w-0 truncate', text: `${i + 1}. ${itemTitle(it) || '(chưa có tên)'}${it.hidden ? ' — đang ẩn' : ''}` }), tools),
+        h('div', { class: 'p-3 pt-1' }, form(() => it, f.fields, p)));
+    });
+    const add = fixed ? null : btn('+ Thêm mục', () => {
+      const it = blankItem(f.fields);
+      if (it && typeof it === 'object' && 'key' in it) it.key = uniqueKey('moi', getArr().map((x) => x && x.key)); // a key the save accepts
+      getArr().push(it); if (it && typeof it === 'object') S.opened.add(it); changed(); render(); });
+    const list = h('div', { class: 'space-y-2' }, rows, add);
+    list.addEventListener('toggle', (e) => { const d = e.target; if (d.tagName !== 'DETAILS') return; const i = +d.dataset.path.split('.').pop(); const it = arr[i]; if (it && typeof it === 'object') d.open ? S.opened.add(it) : S.opened.delete(it); }, true);
+    return list;
+  }
+
+  // ---------- blocks ----------
+  function blockSummary(b) {
+    return plain(b.title || b.heading || b.name || (b.items && b.items[0] && (b.items[0].title || b.items[0].q)) || '');
+  }
+
+  function countTypes(page) {
+    const n = {};
+    for (const b of page.blocks || []) for (const x of [b, ...(b.blocks || [])]) n[x.type] = (n[x.type] || 0) + 1;
+    return n;
+  }
+
+  // page: the section page (for ids and the one-a-page limit; null inside a stack, then the stack's page is found from S.section)
+  function blockList(page, blocks, path, inner) {
+    const pg = page || S.data.pages[S.section];
+    const types = S.schema.blocks;
+    const rows = blocks.map((b, i) => {
+      const p = `${path}.${i}`;
+      const t = types[b.type];
+      const head = h('div', { class: 'flex flex-wrap items-center gap-2' },
+        h('button', { type: 'button', class: 'w-full sm:w-auto sm:flex-1 min-w-0 text-left text-sm font-semibold truncate', 'aria-expanded': String(S.opened.has(b)),
+          text: `${i + 1}. ${t ? t.label : b.type}${blockSummary(b) ? ' — ' + blockSummary(b) : ''}${b.hidden ? ' (đang ẩn)' : ''}`,
+          onclick: () => { S.opened.has(b) ? S.opened.delete(b) : S.opened.add(b); render(); } }),
+        inner ? null : h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs', 'aria-label': 'Độ rộng trên máy tính', 'data-path': `${p}.width`,
+          onchange: (e) => { b.width = Number(e.target.value); changed(); } },
+          S.schema.choices.widths.slice().sort((a, c) => c - a).map((w) => h('option', { value: w, text: WIDTHS[w] || `${w} cột`, selected: Number(b.width ?? 12) === w }))),
+        btn(S.opened.has(b) ? 'Đóng' : 'Sửa', () => { S.opened.has(b) ? S.opened.delete(b) : S.opened.add(b); render(); }),
+        btn(b.hidden ? 'Hiện' : 'Ẩn', () => { b.hidden = !b.hidden; changed(); render(); }),
+        btn('↑', () => moveIn(blocks, i, -1), { disabled: i === 0, 'aria-label': 'Lên' }),
+        btn('↓', () => moveIn(blocks, i, 1), { disabled: i === blocks.length - 1, 'aria-label': 'Xuống' }),
+        btn('Nhân bản', () => {
+          if (ONE_A_PAGE.includes(b.type)) return alert(`Mỗi trang chỉ có một khối "${t.label}".`);
+          const copy = clone(b);
+          const ids = pageIds(pg);
+          copy.id = uniqueKey(b.id, ids);
+          for (const x of copy.blocks || []) { x.id = uniqueKey(x.id, [...ids, copy.id]); ids.push(x.id); }
+          blocks.splice(i + 1, 0, copy); S.opened.add(copy); changed(); render();
+        }),
+        btn('Xóa', () => { if (confirm(`Xóa khối "${t ? t.label : b.type}${blockSummary(b) ? ' — ' + blockSummary(b) : ''}"?`)) { blocks.splice(i, 1); changed(); render(); } }));
+      const body = S.opened.has(b) && t ? h('div', { class: 'pt-3 space-y-3' },
+        h('p', { class: 'text-[11px] text-slate-500', text: `Mã khối: ${b.id}` }),
+        form(() => b, t.fields, p),
+        b.type === 'projects' ? projectTools(b, p) : null) : null;
+      return h('div', { class: `rounded-xl border ${b.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50 p-3`, 'data-path': p }, head, body);
+    });
+    const n = countTypes(pg);
+    const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Loại khối mới' },
+      Object.entries(types).filter(([k]) => !(inner && k === 'stack')).map(([k, v]) => h('option', { value: k, text: v.label + (ONE_A_PAGE.includes(k) && n[k] ? ' (trang đã có)' : ''), disabled: ONE_A_PAGE.includes(k) && n[k] > 0 })));
+    const add = btn('+ Thêm khối', () => {
+      const type = sel.value, t = types[type];
+      const b = { id: uniqueKey(type.toLowerCase(), pageIds(pg)), type, ...(inner ? {} : { width: 12 }), hidden: false, ...blankItem(t.fields) };
+      const at = blocks.findIndex((x) => S.opened.has(x));
+      blocks.splice(at < 0 ? blocks.length : at + 1, 0, b); S.opened.add(b); changed(); render();
+    });
+    return h('div', { class: 'space-y-2' }, rows, h('div', { class: 'flex flex-wrap items-center gap-2 pt-1' }, sel, add,
+      h('span', { class: 'text-[11px] text-slate-500', text: inner ? '' : 'Khối mới đặt dưới khối đang mở, không có thì cuối trang.' })));
+  }
+
+  // projects: put a project in the Tools menu, so /home#<key> opens its page in the home frame
+  function projectTools(b, p) {
+    const items = Array.isArray(b.items) ? b.items : [];
+    if (!items.length) return null;
+    const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Dự án' }, items.map((x, i) => h('option', { value: i, text: plain(x.title) || x.key })));
+    return h('div', { class: 'rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2' },
+      h('p', { class: 'text-xs font-bold text-indigo-800', text: 'Đưa một dự án vào menu Công cụ' }),
+      h('p', { class: 'text-[11px] text-indigo-800', text: 'Tạo mục mới cuối menu Công cụ (mở trong khung trang chủ) và gắn nút "Mở công cụ" trên thẻ dự án.' }),
+      h('div', { class: 'flex flex-wrap gap-2' }, sel, btn('Đưa vào menu Công cụ', () => {
+        const x = items[+sel.value];
+        const tools = S.data.site.tools;
+        const key = String(x.key || '').toLowerCase().replace(/[^a-z0-9-]/g, '-');
+        if (tools.some((t) => t.key === key)) return alert(`Menu Công cụ đã có mục mã "${key}".`);
+        const href = prompt('Đường dẫn trang của công cụ (trang phải có sẵn trên web):', `/tools/${key}/`);
+        if (!href) return;
+        tools.push({ key, name: plain(x.title), desc: plain(x.desc), icon: x.detailIcon || 'sparkles', href: href.trim(), open: 'frame', hidden: false, updatedAt: '' });
+        x.link = { label: 'Mở công cụ', href: `/home#${key}` };
+        changed(); render();
+        setStatus(`Đã thêm "${plain(x.title)}" vào menu Công cụ. Bấm Lưu để đưa lên web.`);
+      })));
+  }
+
+  // ---------- tools menu ----------
+  function toolsEditor() {
+    const f = { name: 'tools', kind: 'list', fields: S.schema.site.tool };
+    const linkedBy = (key) => {
+      const out = [];
+      for (const pg of Object.values(S.data.pages)) for (const b of pg.blocks || []) if (b.type === 'projects') for (const x of b.items || []) if (x.link && x.link.href === `/home#${key}`) out.push(x);
+      return out;
+    };
+    const ed = listEditor(() => S.data.site.tools, S.data.site.tools, { ...f, fixed: true }, 'site.tools', (t, i) => [
+      btn('Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }),
+      btn('Xóa', () => {
+        const used = linkedBy(t.key);
+        const msg = used.length ? `Công cụ "${t.name}" đang được ${used.length} dự án liên kết (${used.map((x) => plain(x.title)).join(', ')}). Xóa công cụ và gỡ nút "Mở công cụ" ở các dự án đó?` : `Xóa công cụ "${t.name}"?`;
+        if (!confirm(msg)) return;
+        for (const x of used) delete x.link;
+        S.data.site.tools.splice(i, 1); changed(); render();
+      }),
+    ]);
+    return h('div', { class: 'space-y-2' }, ed, btn('+ Thêm công cụ', () => {
+      const t = { key: uniqueKey('cong-cu-moi', S.data.site.tools.map((x) => x.key)), name: 'Công cụ mới', desc: '', icon: 'sparkles', href: '/tools/', open: 'frame', hidden: false, updatedAt: '' };
+      S.data.site.tools.push(t); S.opened.add(t); changed(); render();
+    }));
+  }
+
+  // ---------- save bar ----------
+  const status = h('p', { class: 'flex-1 min-w-0 text-xs text-slate-600', role: 'status' });
+  const saveBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50', text: 'Lưu (Ctrl+S)', onclick: () => save() });
+  const discardBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40', text: 'Hủy thay đổi', onclick: () => discard(true) });
+  const problemsBox = h('div', { class: 'max-h-48 overflow-y-auto space-y-1' });
+  const bar = h('div', { class: 'fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 space-y-2' },
+    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, status, discardBtn, saveBtn));
+  function setStatus(text, error) { status.textContent = text; status.className = `flex-1 min-w-0 text-xs ${error ? 'text-rose-700 font-semibold' : 'text-slate-600'}`; }
+  function updateBar() {
+    if (!S.data) return;
+    const n = dirty();
+    saveBtn.textContent = n ? `Lưu ${n} thay đổi (Ctrl+S)` : 'Lưu (Ctrl+S)';
+    discardBtn.disabled = !n;
+  }
+
+  function showProblems(list) {
+    problemsBox.replaceChildren(...list.map((pb) => h('button', { type: 'button', class: 'block w-full text-left text-xs text-rose-700 hover:underline', text: `• ${pb.msg}${pb.path ? '  (' + pb.path + ')' : ''}`, onclick: () => goTo(pb.path) })));
+  }
+
+  // open the section and blocks on the way to a field, then focus it
+  function goTo(path) {
+    if (!path) return;
+    const seg = path.split('.');
+    S.section = seg[0] === 'site' ? (seg[1] === 'tools' ? 'tools' : seg[1]) : seg[1] === '404' ? 'notFound' : seg[1];
+    let cur = S.data;
+    for (const k of seg) { if (cur && typeof cur === 'object') S.opened.add(cur); cur = cur == null ? cur : cur[k]; } // blocks and list items on the way
+    if (cur && typeof cur === 'object') S.opened.add(cur);
+    render();
+    requestAnimationFrame(() => {
+      let el = null;
+      for (let p = path; p && !el; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') el = app.querySelector(`[data-path="${CSS.escape(p)}"]`);
+      if (!el) return;
+      el.scrollIntoView({ block: 'center' });
+      const target = el.matches('input,select,textarea') ? el : el.querySelector('input,select,textarea');
+      if (target) target.focus();
+      el.classList.add('ring-2', 'ring-rose-500');
+    });
+  }
+
+  // back to the copy on the web: the server's latest one (another tab may have saved since)
+  async function discard(ask) {
+    const n = dirty();
+    if (!n || (ask && !confirm(`Bỏ ${n} thay đổi chưa lưu? Không lấy lại được.`))) return false;
+    localStorage.removeItem(DRAFT);
+    showProblems([]);
+    await load(false);
+    if (dirty()) return false; // could not reach the server: the changes are still there
+    setStatus(`Đã hủy ${n} thay đổi.`);
+    return true;
+  }
+
+  // leaving a section with unsaved changes: save, drop them, or stay
+  const dialog = h('dialog', { class: 'rounded-2xl p-0 w-[min(92vw,26rem)] shadow-2xl backdrop:bg-slate-900/50' });
+  app.after(dialog);
+  function askLeave(n, to) {
+    let done;
+    const answer = new Promise((r) => { done = r; });
+    const choice = (text, value, cls) => h('button', { type: 'button', value, class: `px-3 py-2 rounded-xl text-sm font-bold ${cls}`, text, onclick: () => { dialog.close(); done(value); } });
+    dialog.oncancel = () => done('stay'); // Esc
+    dialog.replaceChildren(h('div', { class: 'p-5 space-y-4' },
+      h('h2', { class: 'font-extrabold text-base', text: 'Lưu thay đổi?' }),
+      h('p', { class: 'text-sm text-slate-600', text: `Bạn có ${n} thay đổi chưa lưu. Lưu lên web trước khi sang "${to}"?` }),
+      h('div', { class: 'flex flex-wrap justify-end gap-2' },
+        choice('Ở lại', 'stay', 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'),
+        choice('Không lưu', 'discard', 'border border-rose-300 bg-white text-rose-700 hover:bg-rose-50'),
+        choice('Có, lưu', 'save', 'bg-indigo-600 text-white hover:bg-indigo-700'))));
+    dialog.showModal();
+    dialog.querySelector('[value="save"]').focus();
+    return answer;
+  }
+
+  async function switchTo(key) {
+    if (key === S.section) return;
+    const n = dirty();
+    if (n) {
+      const to = (sections().find(([k]) => k === key) || [])[1] || key;
+      const pick = await askLeave(n, to);
+      if (pick === 'stay' || !(await (pick === 'save' ? save(false) : discard(false)))) return;
+    }
+    S.section = key; render(); window.scrollTo(0, 0);
+  }
+
+  // true when saved; ask: false when the leave dialog already asked
+  async function save(ask = true) {
+    if (!S.data || saveBtn.disabled) return false; // a save is on its way: a second one would only meet a 409
+    const n = dirty();
+    if (!n) { setStatus('Chưa có thay đổi nào để lưu.'); return true; }
+    if (ask && !confirm(`Lưu ${n} thay đổi lên web? Web đổi trong khoảng 1 phút.`)) return false;
+    const acc = S.data.site.coffee.account;
+    if (acc !== S.base.site.coffee.account) {
+      const again = prompt(`Bạn vừa đổi số tài khoản nhận tiền Mời cà phê thành ${acc}.\nGõ lại số tài khoản để xác nhận:`);
+      if (again === null) return false;
+      if (again.trim() !== acc) { setStatus('Số tài khoản gõ lại không khớp, chưa lưu.', true); return false; }
+    }
+    saveBtn.disabled = true;
+    setStatus('Đang lưu…');
+    try {
+      const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: S.version, data: S.data }) });
+      const body = await res.json().catch(() => ({}));
+      if (res.ok) {
+        localStorage.removeItem(DRAFT);
+        showProblems([]);
+        await load(false);
+        setStatus(`Đã lưu lúc ${new Date(body.savedAt).toLocaleTimeString('vi-VN')}. Web đổi trong khoảng 1 phút.`);
+        return true;
+      }
+      if (res.status === 400 && body.problems) { showProblems(body.problems); return setStatus(body.error || 'Còn lỗi, chưa lưu.', true); }
+      if (res.status === 409) {
+        setStatus(body.error, true);
+        problemsBox.replaceChildren(h('div', { class: 'flex flex-wrap items-center gap-2 text-xs text-rose-700' }, 'Bản đang sửa vẫn được giữ trong máy này.',
+          btn('Tải bản mới nhất (bỏ thay đổi của tab này)', () => { localStorage.removeItem(DRAFT); problemsBox.replaceChildren(); load(false); }),
+          btn('Ghi đè bản trên web bằng bản này', overwrite)));
+        return;
+      }
+      if (res.status === 403) return setStatus('Phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập (bản đang sửa vẫn được giữ trong máy).', true);
+      setStatus(body.error || `Lỗi ${res.status}, chưa lưu.`, true);
+    } catch {
+      // an expired Access login answers with a redirect to its sign-in page, which fetch cannot follow: it lands here too
+      setStatus('Chưa lưu: mất mạng hoặc phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại; bản đang sửa vẫn được giữ trong máy này.', true);
+    } finally {
+      saveBtn.disabled = false;
+    }
+    return false;
+  }
+
+  // after a 409: save this tab's copy over the newer one on the web (that one stays in the history)
+  async function overwrite() {
+    if (!confirm('Bản trên web (vừa lưu ở tab hoặc máy khác) sẽ bị thay bằng bản đang sửa ở đây. Bản kia vẫn còn trong lịch sử lưu. Ghi đè?')) return;
+    let body;
+    try { body = await (await fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })).json(); } catch { return setStatus('Không đọc được bản trên web, chưa ghi đè.', true); }
+    if (!body.version) return setStatus(body.error || 'Không đọc được bản trên web, chưa ghi đè.', true);
+    S.version = body.version;
+    problemsBox.replaceChildren();
+    save(false);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+  });
+  window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+  app.className = 'max-w-6xl mx-auto px-4 pb-40'; // the title bar is in admin/index.html
+  app.append(bar);
+  load(true);
+})();

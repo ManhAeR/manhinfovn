@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!--c:meta-->
   <title>Giới thiệu — MạnhNT</title>
+  <!--/c:meta-->
   <!-- trang mục "Giới thiệu", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
   <meta name="robots" content="noindex, indexifembedded" />
   <!-- mở trực tiếp file này (không nằm trong iframe) thì chuyển về trang chủ đầy đủ (home.html; "./" giờ là trang tạm) -->
@@ -18,6 +20,7 @@
   <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"}}</script><!--/c:data-->
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
 
@@ -30,12 +33,9 @@
          2. KHU VỰC HERO & GIỚI THIỆU MỞ RỘNG (BENTO GRID LAYOUT)
     =================================================================== -->
     <section id="gioi-thieu" class="scroll-mt-28">
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-5">
-
-        <!-- Thẻ 1: Profile Chính với hiệu ứng nghiêng 3D & Spotlight (8 cột) -->
-        <div id="hero-tilt-card" class="bento-card tilt-card md:col-span-8 rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-5"><!--c:blocks-->
+        <div data-block="hero" id="hero-tilt-card" class="bento-card tilt-card md:col-span-8 rounded-3xl p-6 sm:p-8 lg:p-10 flex flex-col justify-between">
           <div class="relative z-10">
-            <!-- Hàng trạng thái sẵn sàng kết nối -->
             <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
               <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/10 dark:bg-emerald-400/10 border border-emerald-500/25 text-emerald-700 dark:text-emerald-300 text-xs font-semibold">
                 <span class="relative flex h-2.5 w-2.5">
@@ -44,20 +44,15 @@
                 </span>
                 Nhận góp ý và hợp tác ngoài giờ
               </div>
-
               <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-white/5 px-3 py-1 rounded-full border border-slate-200/70 dark:border-white/10">
                 @MạnhNT • Portfolio 2026
               </span>
             </div>
-
-            <!-- Avatar & Tiêu đề chính -->
             <div class="flex flex-col sm:flex-row sm:items-center gap-5 mb-6">
               <div class="relative shrink-0 group/avatar">
-                <!-- Vòng hào quang phát sáng sau Avatar -->
                 <div class="absolute -inset-1.5 rounded-[28px] bg-gradient-to-tr from-indigo-600 via-sky-400 to-amber-400 opacity-45 blur-md group-hover/avatar:opacity-75 transition-opacity"></div>
                 <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-0.5 shadow-xl shadow-indigo-500/25">
                   <div class="w-full h-full rounded-[22px] bg-slate-900 flex items-center justify-center overflow-hidden relative">
-                    <!-- Avatar minh họa vector hiện đại -->
                     <svg viewBox="0 0 120 120" class="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
                       <rect width="120" height="120" fill="url(#avatarGrad)" />
                       <circle cx="60" cy="46" r="21" fill="#F8FAFC" fill-opacity="0.95" />
@@ -76,7 +71,6 @@
                   🚀
                 </div>
               </div>
-
               <div>
                 <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tracking-wide uppercase mb-1">
                   Xin chào, mình là
@@ -92,25 +86,19 @@
                 </p>
               </div>
             </div>
-
-            <!-- Mô tả định hướng giá trị -->
             <p class="text-slate-600 dark:text-slate-300/90 text-sm sm:text-base leading-relaxed max-w-2xl">
               Mình làm hành chính – tổng hợp và tự viết công cụ cho chính công việc đó: <strong class="font-semibold text-slate-900 dark:text-white">theo dõi văn bản đến, soát danh sách, xử lý ảnh và PDF hồ sơ</strong>. Việc gì tuần nào cũng phải làm tay, mình tìm cách để máy làm thay.
             </p>
           </div>
-
-          <!-- Cụm nút hành động chính -->
           <div class="relative z-10 mt-8 pt-6 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center gap-3">
             <a href="#du-an" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-lg shadow-indigo-600/25 transition-all hover:-translate-y-0.5">
               <span>Xem dự án</span>
               <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
             </a>
-
             <a href="../tools/studio-xu-ly-anh-pro/" target="_top" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all hover:-translate-y-0.5">
               <i data-lucide="image" class="w-4 h-4"></i>
               <span>Studio xử lý ảnh Pro</span>
             </a>
-
             <button
               type="button"
               data-action="copy" data-arg="contact@manh.info.vn" data-toast="Đã sao chép email: contact@manh.info.vn"
@@ -121,24 +109,18 @@
             </button>
           </div>
         </div>
-
-        <!-- Cột phải của Bento Hero (4 cột): Gồm 2 thẻ xếp dọc -->
-        <div class="md:col-span-4 flex flex-col gap-5">
-
-          <!-- Thẻ 2: Vị trí & Kết nối nhanh -->
-          <div class="bento-card rounded-3xl p-6 flex-1 flex flex-col justify-between">
+        <div data-block="side" class="md:col-span-4 flex flex-col gap-5">
+          <div data-block="contact" class="bento-card rounded-3xl p-6 flex-1 flex flex-col justify-between">
             <div class="relative z-10">
               <div class="flex items-center justify-between mb-4">
                 <span class="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                   <i data-lucide="map-pin" class="w-3.5 h-3.5 text-rose-500"></i>
-                  Vị trí & Liên hệ
+                  Vị trí &amp; Liên hệ
                 </span>
                 <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 font-medium">
                   GMT+7
                 </span>
               </div>
-
-              <!-- Đồ họa bản đồ Hải Phòng cách điệu -->
               <div class="relative rounded-2xl bg-gradient-to-br from-sky-500/10 via-indigo-500/10 to-slate-500/5 border border-slate-200/70 dark:border-white/10 p-4 mb-4 overflow-hidden">
                 <div class="flex items-center justify-between">
                   <div>
@@ -155,8 +137,6 @@
                 </div>
               </div>
             </div>
-
-            <!-- Hộp Email sao chép nhanh -->
             <div class="relative z-10">
               <p class="text-xs text-slate-500 dark:text-slate-400 mb-2">Email công việc:</p>
               <button
@@ -177,9 +157,7 @@
               </button>
             </div>
           </div>
-
-          <!-- Thẻ 3: Thống kê / Triết lý làm việc nhanh -->
-          <div class="bento-card rounded-3xl p-6">
+          <div data-block="stats" class="bento-card rounded-3xl p-6">
             <div class="relative z-10 grid grid-cols-2 gap-3">
               <div class="rounded-2xl bg-slate-100/80 dark:bg-white/5 p-3.5 border border-slate-200/60 dark:border-white/5">
                 <div class="text-2xl font-display font-extrabold text-indigo-600 dark:text-indigo-400">6</div>
@@ -191,11 +169,8 @@
               </div>
             </div>
           </div>
-
         </div>
-
-        <!-- Thẻ 4: Giới thiệu mở rộng & Triết lý làm việc (Bento 2 khối 7/5) -->
-        <div class="bento-card md:col-span-7 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+        <div data-block="why" class="bento-card md:col-span-7 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div class="relative z-10">
             <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 mb-2">
               <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -211,7 +186,6 @@
               Mình nghĩ một công cụ tốt không cần to. Nó cần <strong class="font-semibold text-slate-900 dark:text-white">mở ra là dùng được, chạy nhanh và khó bấm nhầm</strong>.
             </p>
           </div>
-
           <div class="relative z-10 mt-6 pt-5 border-t border-slate-200/70 dark:border-white/10 grid grid-cols-3 gap-3">
             <div>
               <div class="text-xs font-bold text-indigo-600 dark:text-indigo-400">01. Chuẩn xác</div>
@@ -227,15 +201,12 @@
             </div>
           </div>
         </div>
-
-        <!-- Thẻ 5: 3 Nguyên tắc cốt lõi (5 cột) -->
-        <div class="bento-card md:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
+        <div data-block="values" class="bento-card md:col-span-5 rounded-3xl p-6 sm:p-8 flex flex-col justify-between">
           <div class="relative z-10 space-y-4">
             <div class="inline-flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-sky-600 dark:text-sky-400">
               <i data-lucide="target" class="w-4 h-4"></i>
               Giá trị theo đuổi
             </div>
-
             <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
               <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span class="w-6 h-6 rounded-lg bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs">⚡</span>
@@ -245,7 +216,6 @@
                 Công cụ nào cũng bắt đầu từ một việc mình hoặc đồng nghiệp đang phải làm tay.
               </p>
             </div>
-
             <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
               <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span class="w-6 h-6 rounded-lg bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xs">🛡️</span>
@@ -255,7 +225,6 @@
                 Ảnh, file PDF và bảng tính được xử lý ngay trên trình duyệt, không gửi lên máy chủ, nên dùng được cho giấy tờ nội bộ.
               </p>
             </div>
-
             <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
               <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span class="w-6 h-6 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xs">🤝</span>
@@ -267,8 +236,7 @@
             </div>
           </div>
         </div>
-
-      </div>
+      <!--/c:blocks--></div>
     </section>
   </main>
 </body>

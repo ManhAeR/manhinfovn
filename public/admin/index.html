@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Quản trị nội dung — MạnhNT</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tailwind.css">
+  <link rel="stylesheet" href="/css/admin.css">
+  <script src="/js/admin-theme.js"></script>
+  <script src="/js/vendor/lucide.min.js" defer></script>
+  <script src="/js/admin.js" defer></script>
+</head>
+<body class="adm">
+  <!-- nền giống trang index: aurora + lưới chấm + hạt -->
+  <div class="aurora-layer" aria-hidden="true"><div class="aurora-orb aurora-1"></div><div class="aurora-orb aurora-2"></div><div class="aurora-orb aurora-3"></div></div>
+  <div class="dot-grid" aria-hidden="true"></div>
+  <div class="grain-overlay" aria-hidden="true"></div>
+
+  <header class="adm-top">
+    <nav class="pill-navbar glass-surface" aria-label="Trang quản trị">
+      <a href="/admin" class="nav-brand">
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display">M</span></span>
+        <span class="brand-text">
+          <span class="brand-name font-display">Quản trị<span class="long"> nội dung</span></span>
+          <span class="brand-domain font-mono">manh.info.vn</span>
+        </span>
+      </a>
+      <div class="nav-right">
+        <a href="/home" target="_blank" rel="noopener" class="pill-link">Xem trang<span class="long"> (tab mới)</span> ↗</a>
+        <button id="themeToggle" class="theme-btn" type="button" aria-label="Chuyển đổi giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" /></svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" /></svg>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <div id="admin-app"></div>
+</body>
+</html>

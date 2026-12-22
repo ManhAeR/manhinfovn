@@ -1,0 +1,62 @@
+// Builds a page: every <!--c:name-->…<!--/c:name--> region of the file is replaced with HTML made from the content.
+// One function for the Worker (each request) and scripts/sync-static.mjs (the files in public/).
+import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } from './chrome.js';
+import { ROUTES } from './routes.js';
+import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
+import { jsonScript } from './util.js';
+
+// Regions whose markers are missing, repeated or out of order are left as they are: a page edited by hand never gets cut in the wrong place.
+export function spliceRegions(html, renderers) {
+  let out = html;
+  for (const [name, render] of Object.entries(renderers)) {
+    const open = `<!--c:${name}-->`, close = `<!--/c:${name}-->`;
+    const a = out.indexOf(open), b = out.indexOf(close);
+    if (a < 0 && b < 0) continue;
+    if (a < 0 || b < a || out.indexOf(open, a + 1) >= 0 || out.indexOf(close, b + 1) >= 0) {
+      console.error(`render: markers of region "${name}" are broken, region left as is`);
+      continue;
+    }
+    out = out.slice(0, a + open.length) + render() + out.slice(b);
+  }
+  return out;
+}
+
+// the regions every route may have; a file without a region's markers simply keeps that part as it is
+export function renderHtml(html, route, data) {
+  return spliceRegions(html, {
+    meta: () => renderMeta(data, route),
+    data: () => jsonScript('site-data', siteData(route, data)),
+    header: () => renderHeader(data, route),
+    footer: () => renderFooter(data, route),
+    coffee: () => renderCoffee(data, route),
+    notfound: () => renderNotFound(data, route),
+    blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
+    modals: () => renderModals(data.pages[route.page]),
+  });
+}
+
+// #<key> of home.html → the page its frame loads: every section page (hidden from the menu too, so old links still open)
+// and every tool shown in the frame (a tool named like a section never replaces it)
+export function homePages(data) {
+  const pages = {};
+  for (const r of ROUTES) if (r.variant === 'section') pages[r.page] = r.file;
+  for (const t of data.site.tools) if (!t.hidden && t.open === 'frame' && /^\/(?![/\\])/.test(t.href) && !Object.hasOwn(pages, t.key)) pages[t.key] = t.href.slice(1);
+  return pages;
+}
+
+// the detail windows of a section page: one per projects or articles block
+const blocksOfType = (page, type) => (page?.blocks || []).filter((b) => b && !b.hidden && b.type === type);
+function renderModals(page) {
+  return blocksOfType(page, 'projects').map(renderProjectModal).join('') + blocksOfType(page, 'articles').map(renderArticleModal).join('');
+}
+
+// what js/main.js and js/home.js read from <script id="site-data">
+export function siteData(route, data) {
+  const out = { homePages: homePages(data), coffee: data.site.coffee };
+  const page = route.variant === 'section' ? data.pages[route.page] : null;
+  const projects = blocksOfType(page, 'projects').flatMap((b) => (b.items || []).filter((x) => !x.hidden));
+  if (projects.length) out.projects = Object.fromEntries(projects.map((x) => [x.key, x.detail]));
+  const articles = blocksOfType(page, 'articles').flatMap((b) => (b.items || []).filter((x) => !x.hidden));
+  if (articles.length) out.articles = Object.fromEntries(articles.map((x) => [x.key, { category: x.category, meta: [x.date, x.readTime].filter(Boolean).join(' • '), title: x.title, paragraphs: x.paragraphs || [] }]));
+  return out;
+}

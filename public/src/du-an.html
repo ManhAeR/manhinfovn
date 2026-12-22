@@ -3,7 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!--c:meta-->
   <title>Dự án — MạnhNT</title>
+  <meta property="og:title" content="Dự án — MạnhNT" />
+  <meta property="og:description" content="Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng." />
+  <!--/c:meta-->
   <!-- trang mục "Dự án", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
   <meta name="robots" content="noindex, indexifembedded" />
   <!-- xem trước khi chia sẻ link mục này (nút Chia sẻ ở chân trang gửi đúng link này) -->
@@ -11,8 +15,6 @@
   <meta property="og:site_name" content="MạnhNT" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:url" content="https://manh.info.vn/src/du-an" />
-  <meta property="og:title" content="Dự án — MạnhNT" />
-  <meta property="og:description" content="Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng." />
   <meta property="og:image" content="https://manh.info.vn/og/og-du-an.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -29,6 +31,7 @@
   <script defer src="../js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"projects":{"studio":{"badge":"Image Tool • Xử lý ngay trên trình duyệt","title":"Studio Xử Lý Ảnh Toàn Diện — Pro","desc":"Bộ công cụ ảnh cho việc văn phòng. Ảnh được xử lý ngay trên trình duyệt, không tải lên máy chủ nào, nên dùng được cho giấy tờ và hồ sơ nội bộ.","features":["Đổi cỡ, nén theo dung lượng mục tiêu (dưới 500 KB / 1 MB), đổi tên và đóng dấu hàng loạt; tự xóa EXIF/GPS khi xuất.","Scan tài liệu chụp bằng điện thoại và 16 hiệu ứng ảnh, xem so sánh trước/sau.","Tách chữ ký, con dấu, logo khỏi nền giấy để dán vào Word; che mờ khuôn mặt, biển số, số CCCD.","Ghép lưới ảnh, xuất PDF A4 và làm ảnh thẻ 3×4, 4×6 chuẩn 300 DPI kèm tờ in 10×15 cm."],"tags":["HTML5 Canvas","JavaScript thuần","Xử lý trên máy","Không cần cài đặt"]},"pdfpro":{"badge":"Web App • Xử lý PDF ngay trên trình duyệt","title":"PDF Pro — ghép, tách, ký và soạn hồ sơ PDF","desc":"Công cụ PDF cho việc soạn hồ sơ: gom nhiều file PDF và ảnh thành một tập, sắp lại trang, ký, đóng dấu rồi xuất. File được xử lý ngay trên trình duyệt, không tải lên máy chủ nào.","features":["Ghép PDF và ảnh (cả HEIC từ iPhone), kéo thả đổi thứ tự, xoay, nhân bản, xóa trang; cắt đôi trang A3/sách mở; ghép xen kẽ 2 mặt scan; hoàn tác 30 bước.","Chụp tài liệu bằng camera, làm sạch bản scan, tạo bản giả scan; ký tên, chèn chữ, đánh dấu, che thông tin nhạy cảm.","Đánh số trang, chữ chìm, dấu giáp lai, mục lục và dấu trang (bookmark) theo từng file; chuẩn hóa khổ A4, gộp 2 hoặc 4 trang vào 1 tờ.","Xuất PDF, tách thành nhiều file trong .zip, xuất ảnh; tìm từ khóa, đọc chữ trên bản scan (OCR tiếng Việt) và lưu ra .md hoặc Word."],"tags":["pdf.js","pdf-lib","Tesseract OCR","Xử lý trên máy"]},"quan-ly-van-ban-den":{"badge":"Web \u0026 Desktop App • Đang hoàn thiện","title":"Quản lý văn bản đến","desc":"Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện.","features":["Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.","Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.","Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.","Xuất bảng thống kê tình hình giải quyết văn bản theo tuần, theo tháng."],"tags":["HTML / Tailwind CSS","JavaScript","Lưu dữ liệu trên máy","Giao diện văn phòng"]},"videodl":{"badge":"Trang web + phần mềm Windows • YouTube, Facebook, TikTok","title":"Hỗ trợ tải video YouTube, Facebook, TikTok","desc":"Gồm hai phần. Trang web manh.info.vn/tools/ho-tro-tai/ kiểm tra link, xem trước video và hướng dẫn tải. Phần mềm nhỏ cho Windows 10/11 làm việc tải: máy chủ Flask chỉ chạy trên máy bạn, video tải thẳng từ nền tảng về máy.","features":["Trang web: dán link (kể cả đoạn chia sẻ có lẫn chữ) để biết nền tảng, xem trước tiêu đề và ảnh bìa, lưu lịch sử link trên máy, báo link lỗi bằng một nút.","Cài trang web như ứng dụng trên điện thoại, rồi chia sẻ link từ YouTube/TikTok/Facebook thẳng vào đó.","YouTube đến 4K, thấy trước dung lượng; lấy riêng âm thanh MP3.","TikTok luôn tải bản không logo; Facebook bản SD/HD, cả video riêng tư bạn xem được (dán mã nguồn trang, xử lý ngay trên máy).","Tự chuyển sang H.264 khi máy không mở được bản 2K/4K hoặc TikTok 1080p.","Lần chạy đầu tự tải Python, yt-dlp, ffmpeg; gỡ cài đặt ngay từ biểu tượng ở khay hệ thống."],"tags":["Python","yt-dlp","ffmpeg","PWA"]},"portfolio":{"badge":"Website cá nhân • manh.info.vn","title":"Website Cá nhân MạnhNT (manh.info.vn)","desc":"Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.","features":["Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.","Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/home#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.","Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.","Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.","Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt."],"tags":["Tailwind CSS","Cloudflare Workers","VietQR","Telegram"]},"datacleaner":{"badge":"Web Utility • Xử lý trên máy","title":"Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính","desc":"Trang manh.info.vn/tools/tien-ich-tra-cuu-vbhc/ làm sạch danh sách trước khi tổng hợp, theo các quy định mới: bỏ cấp huyện (Luật 72/2025), MST cá nhân và mã BHXH dùng số định danh (TT 86/2024, KH 3115), biển số theo 34 tỉnh (TT 51/2025). Dữ liệu xử lý ngay trên trình duyệt, không gửi lên máy chủ.","features":["Kiểm tra cả bảng: CCCD, MST, BHXH, SĐT, email, ngày sinh, địa chỉ; đối chiếu CCCD với năm sinh và giới tính; chấm điểm chất lượng, sửa theo gợi ý ngay trong bảng.","Đọc và xuất thẳng .xlsx (tô đỏ, vàng ô lỗi, giữ số 0 đầu); bảng 50.000 dòng vẫn chạy mượt nhờ Web Worker.","Lọc trùng nhiều cột, so gần đúng (\"Nguyễn Văn An\" ≈ \"Nguyen Van Ann\"); tách, ghép họ đệm tên và xếp theo tên tiếng Việt.","Viết hoa tên, địa chỉ, cơ quan, viện dẫn văn bản theo NĐ 30/2020; đổi TCVN3, VNI sang Unicode; xem trước/sau từng chữ.","Quy trình 1 chạm có bộ chọn sẵn, ẩn danh CCCD/SĐT trước khi chia sẻ; đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch.","Đối chiếu 2 danh sách theo CCCD hoặc mã (thêm, bớt, đổi giá trị); quét QR trên CCCD gắn chip thành dòng mới; tính hạn giải quyết theo ngày làm việc, trừ lễ Tết.","Đổi địa chỉ 3 cấp cũ sang 2 cấp bằng bảng chuyển đổi bạn mở; lưu mẫu kiểm tra theo tên cột; hoàn tác Ctrl+Z; dùng được cả khi mất mạng.","Tra 34 tỉnh, mã CCCD tỉnh cũ, biển số, 13 đặc khu và mã xã 5 số từ tệp danh mục bạn có."],"tags":["JavaScript","Web Worker","Đọc/ghi .xlsx","Xử lý trên máy"]}}}</script><!--/c:data-->
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
 
@@ -41,18 +44,18 @@
          3. MỤC DỰ ÁN NỔI BẬT (FEATURED PROJECTS - BENTO GRID + FILTER)
     =================================================================== -->
     <section id="du-an" class="scroll-mt-28 reveal-on-scroll">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8"><!--c:blocks-->
+      <div data-block="projects" class="lg:col-span-12">
       <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
         <div>
-          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
-            <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
-            Dự án
-          </div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 text-xs font-semibold mb-2">
+              <i data-lucide="folder-kanban" class="w-3.5 h-3.5"></i>
+              Dự án
+            </div>
           <h1 class="font-display text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
             Những thứ mình đã làm
           </h1>
         </div>
-
-        <!-- Bộ lọc danh mục dự án tương tác -->
         <div class="flex flex-wrap items-center gap-1.5 p-1.5 rounded-2xl bg-white/80 dark:bg-slate-900/70 backdrop-blur-xl border border-slate-200/80 dark:border-white/10 shadow-sm self-start md:self-auto">
           <button
             type="button"
@@ -88,11 +91,7 @@
           </button>
         </div>
       </div>
-
-      <!-- Lưới Bento: 2 dự án nổi bật chiếm 2 cột + 4 dự án 2x2 cân đối trên Desktop -->
       <div id="projects-grid" class="grid grid-cols-1 md:grid-cols-2 gap-6">
-
-        <!-- DỰ ÁN NỔI BẬT: Studio Xử Lý Ảnh Pro — thẻ ngang chiếm trọn 2 cột, lưới 2x2 bên dưới giữ nguyên -->
         <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300 md:col-span-2">
           <div class="relative z-10 md:grid md:grid-cols-2 md:gap-8 md:items-center">
             <div class="relative h-48 md:h-56 rounded-2xl bg-gradient-to-br from-cyan-500 via-sky-600 to-indigo-700 p-4 mb-5 md:mb-0 overflow-hidden flex items-center justify-center">
@@ -120,7 +119,6 @@
                 <rect x="194" y="108" width="50" height="12" rx="6" fill="#10B981" fill-opacity="0.35" />
               </svg>
             </div>
-
             <div>
               <div class="flex flex-wrap gap-1.5 mb-3">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
@@ -133,7 +131,6 @@
                   Mới
                 </span>
               </div>
-
               <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-sky-600 dark:group-hover:text-sky-400 transition-colors">
                 Studio Xử Lý Ảnh Toàn Diện — Pro
               </h2>
@@ -148,7 +145,6 @@
               </ul>
             </div>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí • Không cần cài đặt</span>
             <div class="flex items-center gap-2">
@@ -170,8 +166,6 @@
             </div>
           </div>
         </article>
-
-        <!-- DỰ ÁN NỔI BẬT: PDF Pro (tools/pdf-pro/) — thẻ ngang 2 cột, ảnh minh họa bên phải -->
         <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300 md:col-span-2">
           <div class="relative z-10 md:grid md:grid-cols-2 md:gap-8 md:items-center">
             <div class="relative h-48 md:h-56 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-600 to-blue-600 p-4 mb-5 md:mb-0 md:order-2 overflow-hidden flex items-center justify-center">
@@ -206,7 +200,6 @@
                 <text x="196" y="121" fill="#D1FAE5" font-size="8" font-weight="bold" font-family="sans-serif">Xuất PDF</text>
               </svg>
             </div>
-
             <div class="md:order-1">
               <div class="flex flex-wrap gap-1.5 mb-3">
                 <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
@@ -219,7 +212,6 @@
                   Mới
                 </span>
               </div>
-
               <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
                 PDF Pro — ghép, tách, ký và soạn hồ sơ PDF
               </h2>
@@ -234,7 +226,6 @@
               </ul>
             </div>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Miễn phí • Không cần cài đặt</span>
             <div class="flex items-center gap-2">
@@ -256,11 +247,8 @@
             </div>
           </div>
         </article>
-
-        <!-- DỰ ÁN 1: Quản lý văn bản đến -->
         <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
-            <!-- Minh họa SVG sắc nét cho Phần mềm Quản lý Văn bản đến -->
             <div class="relative h-48 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-4 mb-5 overflow-hidden flex items-center justify-center">
               <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
               <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
@@ -288,38 +276,33 @@
                 <circle cx="205" cy="115" r="2.5" fill="#34D399" />
               </svg>
             </div>
-
-            <div class="flex flex-wrap gap-1.5 mb-3">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
-                Web & Desktop App
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
-                Văn thư
-              </span>
-            </div>
-
-            <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-              Quản lý văn bản đến
-            </h2>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Hiện tại phần mềm đang được hoàn thiện.
-            </p>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                  Web &amp; Desktop App
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20">
+                  Văn thư
+                </span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
+                Quản lý văn bản đến
+              </h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Hiện tại phần mềm đang được hoàn thiện.
+              </p>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phiên bản 2.4 • Đang hoàn thiện</span>
-            <button
-              type="button"
-              data-action="project" data-arg="quan-ly-van-ban-den"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
-            >
-              <span>Xem chi tiết</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
+              <button
+                type="button"
+                data-action="project" data-arg="quan-ly-van-ban-den"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
           </div>
         </article>
-
-        <!-- DỰ ÁN 2: Hỗ trợ tải video YouTube, Facebook, TikTok (trang: tools/ho-tro-tai/) -->
         <article data-category="webapp" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
             <div class="relative h-48 rounded-2xl bg-gradient-to-br from-rose-500 via-red-600 to-orange-500 p-4 mb-5 overflow-hidden flex items-center justify-center">
@@ -343,37 +326,33 @@
                 <text x="172" y="119" fill="#CBD5E1" font-size="8" font-family="sans-serif">MP3 · Âm thanh</text>
               </svg>
             </div>
-
-            <div class="flex flex-wrap gap-1.5 mb-3">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
-                Video Tool
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-300 border border-orange-500/20">
-                Web + Windows
-              </span>
-            </div>
-            <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
-              Hỗ trợ tải video YouTube, Facebook, TikTok
-            </h2>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Trang web kiểm tra link, xem trước video và lưu lịch sử; cài được như ứng dụng trên điện thoại. Phần mềm Windows tải về máy: YouTube đến 4K, TikTok bản không logo, Facebook SD/HD.
-            </p>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20">
+                  Video Tool
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-orange-500/10 text-orange-600 dark:text-orange-300 border border-orange-500/20">
+                  Web + Windows
+                </span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-rose-600 dark:group-hover:text-rose-400 transition-colors">
+                Hỗ trợ tải video YouTube, Facebook, TikTok
+              </h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Trang web kiểm tra link, xem trước video và lưu lịch sử; cài được như ứng dụng trên điện thoại. Phần mềm Windows tải về máy: YouTube đến 4K, TikTok bản không logo, Facebook SD/HD.
+              </p>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
             <a href="../tools/ho-tro-tai/" target="_top" class="inline-flex items-center gap-1 text-xs font-semibold text-rose-600 dark:text-rose-400 hover:underline">Mở trang tải <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-            <button
-              type="button"
-              data-action="project" data-arg="videodl"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-rose-600 dark:hover:bg-rose-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
-            >
-              <span>Xem chi tiết</span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
-            </button>
+              <button
+                type="button"
+                data-action="project" data-arg="videodl"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-rose-600 dark:hover:bg-rose-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5"></i>
+              </button>
           </div>
         </article>
-
-        <!-- DỰ ÁN 3: Website Cá nhân MạnhNT (manh.info.vn) -->
         <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
             <div class="relative h-48 rounded-2xl bg-gradient-to-br from-violet-600 via-purple-600 to-indigo-600 p-4 mb-5 overflow-hidden flex items-center justify-center">
@@ -394,38 +373,33 @@
                 <rect x="184" y="88" width="68" height="36" rx="8" fill="#38BDF8" fill-opacity="0.25" />
               </svg>
             </div>
-
-            <div class="flex flex-wrap gap-1.5 mb-3">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
-                Bento Grid UI
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300 border border-fuchsia-500/20">
-                Glassmorphism
-              </span>
-            </div>
-
-            <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
-              Website Cá nhân MạnhNT (manh.info.vn)
-            </h2>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.
-            </p>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20">
+                  Bento Grid UI
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300 border border-fuchsia-500/20">
+                  Glassmorphism
+                </span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-violet-600 dark:group-hover:text-violet-400 transition-colors">
+                Website Cá nhân MạnhNT (manh.info.vn)
+              </h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.
+              </p>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
             <span class="text-xs font-medium text-slate-500 dark:text-slate-400">manh.info.vn • Cloudflare</span>
-            <button
-              type="button"
-              data-action="project" data-arg="portfolio"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-violet-600 dark:hover:bg-violet-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
-            >
-              <span>Xem chi tiết</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
+              <button
+                type="button"
+                data-action="project" data-arg="portfolio"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-violet-600 dark:hover:bg-violet-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
           </div>
         </article>
-
-        <!-- DỰ ÁN 4: Bộ tiện ích chuẩn hóa & tra cứu dữ liệu hành chính (trang: tools/tien-ich-tra-cuu-vbhc/) -->
         <article data-category="webapp automation" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
             <div class="relative h-48 rounded-2xl bg-gradient-to-br from-amber-500 via-orange-600 to-rose-600 p-4 mb-5 overflow-hidden flex items-center justify-center">
@@ -450,47 +424,46 @@
                 <rect x="154" y="108" width="44" height="8" rx="4" fill="#6366F1" fill-opacity="0.35" />
               </svg>
             </div>
-
-            <div class="flex flex-wrap gap-1.5 mb-3">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20">
-                Data Cleaning
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
-                100% Cục bộ
-              </span>
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
-                Mới
-              </span>
-            </div>
-
-            <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-              Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính
-            </h2>
-            <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Dán bảng từ Excel hoặc mở tệp .xlsx: kiểm tra CCCD, MST, mã BHXH, số điện thoại, ngày sinh; lọc trùng (cả gần đúng); viết hoa tên, địa chỉ theo Nghị định 30; tra 34 tỉnh và biển số.
-            </p>
+              <div class="flex flex-wrap gap-1.5 mb-3">
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20">
+                  Data Cleaning
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20">
+                  100% Cục bộ
+                </span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20">
+                  Mới
+                </span>
+              </div>
+              <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
+                Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính
+              </h2>
+              <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
+                Dán bảng từ Excel hoặc mở tệp .xlsx: kiểm tra CCCD, MST, mã BHXH, số điện thoại, ngày sinh; lọc trùng (cả gần đúng); viết hoa tên, địa chỉ theo Nghị định 30; tra 34 tỉnh và biển số.
+              </p>
           </div>
-
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
             <a href="../tools/tien-ich-tra-cuu-vbhc/" target="_top" class="inline-flex items-center gap-1 text-xs font-semibold text-amber-700 dark:text-amber-400 hover:underline">Mở công cụ <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i></a>
-            <button
-              type="button"
-              data-action="project" data-arg="datacleaner"
-              class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-amber-600 dark:hover:bg-amber-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
-            >
-              <span>Xem chi tiết</span>
-              <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-            </button>
+              <button
+                type="button"
+                data-action="project" data-arg="datacleaner"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-amber-600 dark:hover:bg-amber-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
+              >
+                <span>Xem chi tiết</span>
+                <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+              </button>
           </div>
         </article>
-
       </div>
+      </div>
+      <!--/c:blocks--></div>
     </section>
   </main>
 
   <!-- =====================================================================
        MODAL 1: XEM CHI TIẾT DỰ ÁN
   ===================================================================== -->
+<!--c:modals-->
   <div
     id="project-modal"
     role="dialog"
@@ -499,7 +472,6 @@
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity"
   >
     <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8 overflow-hidden duration-200">
-      <!-- Nút đóng -->
       <button
         type="button"
         data-action="close" data-arg="project-modal"
@@ -508,35 +480,25 @@
       >
         <i data-lucide="x" class="w-4 h-4"></i>
       </button>
-
       <div id="modal-project-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 text-xs font-bold mb-3">
         Chi tiết dự án
       </div>
-
       <h2 id="modal-project-title" class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white pr-8">
         Tên dự án
       </h2>
-
       <p id="modal-project-desc" class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
         Mô tả chi tiết dự án...
       </p>
-
-      <!-- Danh sách tính năng nổi bật -->
       <div class="mt-5">
         <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-          Tính năng & Giá trị nổi bật
+          Tính năng &amp; Giá trị nổi bật
         </h3>
         <ul id="modal-project-features" class="space-y-2.5 text-sm text-slate-700 dark:text-slate-200">
-          <!-- Render bằng JS -->
         </ul>
       </div>
-
-      <!-- Công nghệ sử dụng -->
       <div class="mt-5 pt-4 border-t border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3">
         <div id="modal-project-tags" class="flex flex-wrap gap-1.5">
-          <!-- Render bằng JS -->
         </div>
-
         <button
           type="button"
           data-action="close" data-arg="project-modal"
@@ -547,5 +509,6 @@
       </div>
     </div>
   </div>
+  <!--/c:modals-->
 </body>
 </html>

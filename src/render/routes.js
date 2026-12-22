@@ -1,0 +1,40 @@
+// Which file of public/ is built how. paths: the addresses the Worker sees for it (Cloudflare serves /x and /x.html,
+// /tools/a/ and /tools/a/index.html). base: prefix that turns a site path ("home", "tools/pdf-pro/") into the link the file
+// uses today, so the static files keep working on a plain local server. self: the tool's own folder, linked as "./".
+// metaTags: the head tags of the page that carry its text (a page without a tag keeps going without it)
+const section = (file, page, metaTags = ['title', 'og']) => ({ file: `src/${file}.html`, paths: [`/src/${file}`, `/src/${file}.html`], page, variant: 'section', base: '../', metaTags });
+const tool = (dir, extra = {}) => ({ file: `tools/${dir}/index.html`, paths: [`/tools/${dir}/`, `/tools/${dir}/index.html`], page: null, variant: 'page', base: '../../', self: `tools/${dir}/`, ...extra });
+
+export const ROUTES = [
+  { file: 'home.html', paths: ['/home', '/home.html'], page: 'home', variant: 'home', base: '', metaTags: ['title', 'description', 'og', 'imageAlt'] },
+  { file: '404.html', paths: ['/404.html'], page: '404', variant: 'page', base: '/', coffeeH: 'h2', metaTags: ['title'] },
+  section('trang-chu', 'gioi-thieu', ['title']),
+  section('nang-luc', 'nang-luc'),
+  section('hanh-trinh', 'hanh-trinh'),
+  section('du-an', 'du-an'),
+  section('dich-vu', 'dich-vu'),
+  section('goc-chia-se', 'ghi-chu'),
+  section('lien-he', 'lien-he'),
+  tool('ho-tro-tai'),
+  tool('pdf-pro'),
+  tool('tien-ich-tra-cuu-vbhc'),
+  tool('studio-xu-ly-anh-pro', { variant: 'studio', coffeeH: 'h2' }),
+  { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: null, variant: 'studio', base: '../' },
+];
+
+const BY_PATH = new Map(ROUTES.flatMap((r) => r.paths.map((p) => [p, r])));
+const NOT_FOUND = ROUTES[1];
+
+// the route of a served page; any 404 answer is the 404 page
+export function routeFor(pathname, status) {
+  if (status === 404) return NOT_FOUND;
+  return BY_PATH.get(pathname) || null;
+}
+
+// link from this file to a site path without the leading "/" ("home#du-an", "tools/pdf-pro/")
+// a tool page links its sibling tools as ../<dir>/, like the files always did
+export function link(route, target) {
+  if (!route.self) return route.base + target;
+  if (target === route.self) return './';
+  return target.startsWith('tools/') ? '../' + target.slice(6) : route.base + target;
+}

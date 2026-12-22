@@ -3,3 +3,5 @@
 # wrangler's local cache and build output
 .wrangler/
 node_modules/
+# bản chạy thử chép từ thư mục gốc (chạy ở cổng 8788), không đưa lên git
+qt/

@@ -6,6 +6,9 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { join, relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { homePages } from '../src/render/page.js';
+import { DEFAULT } from '../src/content.js';
+import { sitemapXml } from '../src/render/sitemap.js';
 
 const pub = fileURLToPath(new URL('../public/', import.meta.url));
 const SITE = 'https://manh.info.vn';
@@ -39,15 +42,12 @@ test('internal links and assets in every page resolve to a file', () => {
 });
 
 test('every #section of the home frame loads an existing page', () => {
-  const js = readFileSync(join(pub, 'js/main.js'), 'utf8');
-  const block = js.match(/const HOME_PAGES = \{([\s\S]*?)\};/);
-  assert.ok(block, 'HOME_PAGES not found in js/main.js');
-  const targets = [...block[1].matchAll(/'([a-z-]+)': '([^']+)'/g)];
+  const targets = Object.entries(homePages(DEFAULT)).map(([key, path]) => [null, key, path]);
   assert.ok(targets.length >= 10);
   for (const [, key, path] of targets) assert.ok(fileFor('/' + path), `#${key} → ${path} is missing`);
 });
 
 test('the sitemap lists only addresses that exist', () => {
-  const xml = readFileSync(join(pub, 'sitemap.xml'), 'utf8');
+  const xml = sitemapXml(DEFAULT); // served by the Worker (src/render/sitemap.js)
   for (const [, loc] of xml.matchAll(/<loc>([^<]+)<\/loc>/g)) assert.ok(fileFor(new URL(loc).pathname), loc);
 });

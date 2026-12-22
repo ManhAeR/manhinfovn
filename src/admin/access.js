@@ -1,0 +1,52 @@
+// Who may use /admin and /api/admin/*: Cloudflare Access lets only the owner through and adds a signed token (JWT) to each
+// request; the Worker checks that token again, so a request that reaches the Worker another way is still refused.
+// Settings (npx wrangler secret put …): ACCESS_TEAM_DOMAIN (e.g. manh.cloudflareaccess.com), ACCESS_AUD (the application's
+// AUD tag), ADMIN_EMAIL. Local test only: wrangler dev --var ADMIN_DEV_EMAIL:dev@local, honoured on 127.0.0.1/localhost.
+const ALG = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
+const KEEP_MS = 10 * 60 * 1000;
+let keys = null; // { team, at, byKid: Map(kid → CryptoKey) }, kept for this Worker instance
+
+export const _resetKeys = () => { keys = null; }; // tests only
+
+async function loadKeys(team) {
+  const res = await fetch(`https://${team}/cdn-cgi/access/certs`, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`certs ${res.status}`);
+  const byKid = new Map();
+  for (const jwk of (await res.json()).keys || []) {
+    if (jwk.kty === 'RSA' && jwk.kid) byKid.set(jwk.kid, await crypto.subtle.importKey('jwk', { kty: 'RSA', n: jwk.n, e: jwk.e, alg: 'RS256', ext: true }, ALG, false, ['verify']));
+  }
+  keys = { team, at: Date.now(), byKid };
+}
+
+async function keyFor(team, kid) {
+  if (!keys || keys.team !== team || Date.now() - keys.at > KEEP_MS) await loadKeys(team);
+  if (!keys.byKid.has(kid)) await loadKeys(team); // keys are rotated: fetch the list once more before refusing
+  return keys.byKid.get(kid) || null;
+}
+
+const bytes = (s) => Uint8Array.from(atob(s.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)); // base64url
+const part = (s) => JSON.parse(new TextDecoder().decode(bytes(s)));
+
+export async function adminEmail(request, env) {
+  const host = new URL(request.url).hostname;
+  if (env.ADMIN_DEV_EMAIL && (host === '127.0.0.1' || host === 'localhost')) return { email: String(env.ADMIN_DEV_EMAIL), dev: true };
+  const team = String(env.ACCESS_TEAM_DOMAIN || '').trim(), aud = String(env.ACCESS_AUD || '').trim();
+  const owner = String(env.ADMIN_EMAIL || '').trim().toLowerCase();
+  const token = request.headers.get('Cf-Access-Jwt-Assertion') || '';
+  if (!team || !aud || !owner || !token) return null;
+  try {
+    const [h, p, sig] = token.split('.');
+    const header = part(h), claims = part(p);
+    if (header.alg !== 'RS256' || !sig) return null;
+    const key = await keyFor(team, header.kid);
+    if (!key || !(await crypto.subtle.verify(ALG, key, bytes(sig), new TextEncoder().encode(`${h}.${p}`)))) return null;
+    const now = Date.now() / 1000;
+    const auds = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+    if (!auds.includes(aud) || claims.iss !== `https://${team}` || !(claims.exp > now) || (claims.nbf && claims.nbf > now + 60)) return null;
+    const email = String(claims.email || '').toLowerCase();
+    return email === owner ? { email, dev: false } : null;
+  } catch (err) {
+    console.error('admin: Access token not checked', String(err));
+    return null;
+  }
+}

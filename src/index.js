@@ -1,27 +1,36 @@
-﻿// Worker manh.info.vn: phục vụ file tĩnh trong public/ và nhận form liên hệ ở POST /api/contact, gửi về Telegram.
+﻿// Worker manh.info.vn: phục vụ file tĩnh trong public/, dựng lại mọi trang HTML theo nội dung (KV CONTENT, không có thì content/default.json),
+// trả /sitemap.xml, nhận form liên hệ ở POST /api/contact (gửi về Telegram), và phục vụ trang quản trị /admin + /api/admin/* (src/admin/).
 // Cần 2 biến bí mật:
 //   - Trên Cloudflare: npx wrangler secret put TELEGRAM_BOT_TOKEN  và  npx wrangler secret put TELEGRAM_CHAT_ID
 //     (dùng "secret" chứ không dùng biến dạng Text trong dashboard: wrangler deploy sẽ xóa biến Text không có trong wrangler.jsonc)
 //   - Chạy thử trên máy (wrangler dev): tạo file .dev.vars cạnh wrangler.jsonc, mỗi dòng TEN=giatri (file này không được đưa lên git)
 // Token dán nguyên dạng 123456789:AA... (không thêm chữ "bot" ở đầu). Thiếu token hoặc sai dạng thì Telegram trả "Not Found".
+// Trang quản trị cần thêm 3 secret ACCESS_TEAM_DOMAIN, ACCESS_AUD, ADMIN_EMAIL và kho KV CONTENT: xem docs/huong-dan-trang-quan-tri.md.
 // Tùy chọn chống spam Cloudflare Turnstile: điền site key vào TURNSTILE_SITEKEY trong public/js/home.js (dùng cho form liên hệ và nút Báo link lỗi)
 // và đặt secret key bằng npx wrangler secret put TURNSTILE_SECRET. Có secret thì mọi tin gửi phải qua được ô xác minh.
+
+import { renderHtml } from './render/page.js';
+import { routeFor } from './render/routes.js';
+import { sitemapXml } from './render/sitemap.js';
+import { loadContent } from './content.js';
+import { telegramConfig, sendTelegram } from './telegram.js';
+import { handleAdmin } from './admin/api.js';
 
 // public/src/*.html: các trang mục của trang chủ (nạp trong iframe của home.html) và trang hướng dẫn
 const isHtmlAsIs = (p) => p.startsWith('/src/') && p.endsWith('.html');
 
 export default {
-  async fetch(request, env) {
+  async fetch(request, env, ctx) {
     const url = new URL(request.url);
+    const admin = await handleAdmin(request, env, ctx);
+    if (admin) return admin;
     if (url.pathname === '/api/contact' && request.method === 'POST') {
       return handleContactForm(request, env);
     }
     // Pages linked by their .html name (so they also open on a plain local server): serve them as is,
     // instead of the asset layer's 307 to the extensionless URL (the home iframe loads one of its section pages on every visit).
     // Needs /src/* in run_worker_first (wrangler.jsonc).
-    if (isHtmlAsIs(url.pathname) && (request.method === 'GET' || request.method === 'HEAD')) {
-      return env.ASSETS.fetch(new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request));
-    }
+    const asIs = isHtmlAsIs(url.pathname) && (request.method === 'GET' || request.method === 'HEAD');
     // Studio moved to /tools/studio-xu-ly-anh-pro/: links shared before the move keep working
     if (url.pathname === '/studio-xu-ly-anh-pro' || url.pathname === '/studio-xu-ly-anh-pro.html') {
       return Response.redirect(new URL('/tools/studio-xu-ly-anh-pro/' + url.search, url), 301);
@@ -30,9 +39,39 @@ export default {
     if (url.pathname === '/huong-dan-su-dung' || url.pathname === '/huong-dan-su-dung.html') {
       return Response.redirect(new URL('/src/huong-dan-su-dung' + url.search, url), 301);
     }
-    return env.ASSETS.fetch(request);
+    if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
+      const xml = sitemapXml(await loadContent(env));
+      return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
+    }
+    return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env);
   },
 };
+
+// the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
+async function servePage(request, pathname, env) {
+  if (request.method !== 'GET') return env.ASSETS.fetch(request);
+  let assetReq = request;
+  if (routeFor(pathname, 200) && request.headers.has('If-None-Match')) {
+    // a page built from KV differs from the asset, so the asset's 304 would keep an old copy in the browser
+    const headers = new Headers(request.headers);
+    headers.delete('If-None-Match');
+    assetReq = new Request(request, { headers });
+  }
+  const res = await env.ASSETS.fetch(assetReq);
+  const route = res.status === 200 || res.status === 404 ? routeFor(pathname, res.status) : null;
+  if (!route || !(res.headers.get('content-type') || '').startsWith('text/html')) return res;
+  let html = await res.text();
+  try {
+    html = renderHtml(html, route, await loadContent(env));
+  } catch (err) {
+    // content that a template cannot read: the static page (built from default.json) instead of an error page
+    console.error('render failed, static page served:', pathname, String(err));
+  }
+  const headers = new Headers(res.headers);
+  headers.delete('etag');
+  headers.delete('content-length');
+  return new Response(html, { status: res.status, headers });
+}
 
 const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' },
@@ -82,29 +121,15 @@ async function handleContactForm(request, env) {
     return json(403, { error: 'Chưa xác minh được ô chống spam. Bạn tải lại trang rồi gửi lại nhé.' });
   }
 
-  // tolerate the usual paste mistakes: spaces/newlines around the value, or a leading "bot"
-  const token = String(env.TELEGRAM_BOT_TOKEN || '').trim().replace(/^bot/i, '');
-  const chatId = String(env.TELEGRAM_CHAT_ID || '').trim();
-  if (!/^\d+:[\w-]+$/.test(token) || !chatId) {
-    console.error(`contact: ${token ? 'TELEGRAM_BOT_TOKEN sai dạng (cần 123456789:AA...)' : 'thiếu TELEGRAM_BOT_TOKEN'}${chatId ? '' : ', thiếu TELEGRAM_CHAT_ID'}`);
+  if (!telegramConfig(env)) {
+    console.error('contact: TELEGRAM_BOT_TOKEN thiếu hoặc sai dạng (cần 123456789:AA...), hoặc thiếu TELEGRAM_CHAT_ID');
     return json(500, { error: 'Form liên hệ chưa được cấu hình xong. Bạn vui lòng gửi email tới contact@manh.info.vn.' });
   }
 
   // plain text, no parse_mode: what the visitor typed is sent as is and never grows past the cut above
   const text = `📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN\n\n👤 Họ tên: ${name}\n📞 Liên hệ: ${contact}\n📌 Chủ đề: ${topic}\n💬 Nội dung:\n${message}`;
 
-  let result;
-  try {
-    const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: chatId, text }),
-      signal: AbortSignal.timeout(8000), // Telegram hanging: answer the visitor instead of spinning until the Worker times out
-    });
-    result = await res.json();
-  } catch (err) {
-    result = { ok: false, error_code: 0, description: String(err) };
-  }
+  const result = await sendTelegram(env, text);
   if (!result.ok) {
     // 401: wrong token · 400 "chat not found": wrong TELEGRAM_CHAT_ID, or nobody pressed Start in the bot yet
     console.error('contact: Telegram error', result.error_code, result.description);

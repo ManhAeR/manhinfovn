@@ -1,7 +1,7 @@
 /* JS riêng của trang chủ home.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, coffeeQr } = window.MNT;
+  const { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, coffeeQr } = window.MNT;
 
   /* ======================================================================
      TRANG CHỦ — home.html (địa chỉ /home; "/" là trang tạm index.html)
@@ -183,87 +183,8 @@
     /* ---------------------------------------------------------------------
        5. MODAL CHI TIẾT DỰ ÁN (PROJECT DETAILS MODAL)
     --------------------------------------------------------------------- */
-    const PROJECTS_DATA = {
-      studio: {
-        badge: 'Image Tool • Xử lý ngay trên trình duyệt',
-        title: 'Studio Xử Lý Ảnh Toàn Diện — Pro',
-        desc: 'Bộ công cụ ảnh cho việc văn phòng. Ảnh được xử lý ngay trên trình duyệt, không tải lên máy chủ nào, nên dùng được cho giấy tờ và hồ sơ nội bộ.',
-        features: [
-          'Đổi cỡ, nén theo dung lượng mục tiêu (dưới 500 KB / 1 MB), đổi tên và đóng dấu hàng loạt; tự xóa EXIF/GPS khi xuất.',
-          'Scan tài liệu chụp bằng điện thoại và 16 hiệu ứng ảnh, xem so sánh trước/sau.',
-          'Tách chữ ký, con dấu, logo khỏi nền giấy để dán vào Word; che mờ khuôn mặt, biển số, số CCCD.',
-          'Ghép lưới ảnh, xuất PDF A4 và làm ảnh thẻ 3×4, 4×6 chuẩn 300 DPI kèm tờ in 10×15 cm.'
-        ],
-        tags: ['HTML5 Canvas', 'JavaScript thuần', 'Xử lý trên máy', 'Không cần cài đặt']
-      },
-      'quan-ly-van-ban-den': {
-        badge: 'Web & Desktop App • Đang hoàn thiện',
-        title: 'Quản lý văn bản đến',
-        desc: 'Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện.',
-        features: [
-          'Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.',
-          'Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.',
-          'Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.',
-          'Xuất bảng thống kê tình hình giải quyết văn bản theo tuần, theo tháng.'
-        ],
-        tags: ['HTML / Tailwind CSS', 'JavaScript', 'Lưu dữ liệu trên máy', 'Giao diện văn phòng']
-      },
-      videodl: {
-        badge: 'Trang web + phần mềm Windows • YouTube, Facebook, TikTok',
-        title: 'Hỗ trợ tải video YouTube, Facebook, TikTok',
-        desc: 'Gồm hai phần. Trang web manh.info.vn/tools/ho-tro-tai/ kiểm tra link, xem trước video và hướng dẫn tải. Phần mềm nhỏ cho Windows 10/11 làm việc tải: máy chủ Flask chỉ chạy trên máy bạn, video tải thẳng từ nền tảng về máy.',
-        features: [
-          'Trang web: dán link (kể cả đoạn chia sẻ có lẫn chữ) để biết nền tảng, xem trước tiêu đề và ảnh bìa, lưu lịch sử link trên máy, báo link lỗi bằng một nút.',
-          'Cài trang web như ứng dụng trên điện thoại, rồi chia sẻ link từ YouTube/TikTok/Facebook thẳng vào đó.',
-          'YouTube đến 4K, thấy trước dung lượng; lấy riêng âm thanh MP3.',
-          'TikTok luôn tải bản không logo; Facebook bản SD/HD, cả video riêng tư bạn xem được (dán mã nguồn trang, xử lý ngay trên máy).',
-          'Tự chuyển sang H.264 khi máy không mở được bản 2K/4K hoặc TikTok 1080p.',
-          'Lần chạy đầu tự tải Python, yt-dlp, ffmpeg; gỡ cài đặt ngay từ biểu tượng ở khay hệ thống.'
-        ],
-        tags: ['Python', 'yt-dlp', 'ffmpeg', 'PWA']
-      },
-      pdfpro: {
-        badge: 'Web App • Xử lý PDF ngay trên trình duyệt',
-        title: 'PDF Pro — ghép, tách, ký và soạn hồ sơ PDF',
-        desc: 'Công cụ PDF cho việc soạn hồ sơ: gom nhiều file PDF và ảnh thành một tập, sắp lại trang, ký, đóng dấu rồi xuất. File được xử lý ngay trên trình duyệt, không tải lên máy chủ nào.',
-        features: [
-          'Ghép PDF và ảnh (cả HEIC từ iPhone), kéo thả đổi thứ tự, xoay, nhân bản, xóa trang; cắt đôi trang A3/sách mở; ghép xen kẽ 2 mặt scan; hoàn tác 30 bước.',
-          'Chụp tài liệu bằng camera, làm sạch bản scan, tạo bản giả scan; ký tên, chèn chữ, đánh dấu, che thông tin nhạy cảm.',
-          'Đánh số trang, chữ chìm, dấu giáp lai, mục lục và dấu trang (bookmark) theo từng file; chuẩn hóa khổ A4, gộp 2 hoặc 4 trang vào 1 tờ.',
-          'Xuất PDF, tách thành nhiều file trong .zip, xuất ảnh; tìm từ khóa, đọc chữ trên bản scan (OCR tiếng Việt) và lưu ra .md hoặc Word.'
-        ],
-        tags: ['pdf.js', 'pdf-lib', 'Tesseract OCR', 'Xử lý trên máy']
-      },
-      portfolio: {
-        badge: 'Website cá nhân • manh.info.vn',
-        title: 'Website Cá nhân MạnhNT (manh.info.vn)',
-        desc: 'Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.',
-        features: [
-          'Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.',
-          'Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/home#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.',
-          'Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.',
-          'Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.',
-          'Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt.'
-        ],
-        tags: ['Tailwind CSS', 'Cloudflare Workers', 'VietQR', 'Telegram']
-      },
-      datacleaner: {
-        badge: 'Web Utility • Xử lý trên máy',
-        title: 'Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính',
-        desc: 'Trang manh.info.vn/tools/tien-ich-tra-cuu-vbhc/ làm sạch danh sách trước khi tổng hợp, theo các quy định mới: bỏ cấp huyện (Luật 72/2025), MST cá nhân và mã BHXH dùng số định danh (TT 86/2024, KH 3115), biển số theo 34 tỉnh (TT 51/2025). Dữ liệu xử lý ngay trên trình duyệt, không gửi lên máy chủ.',
-        features: [
-          'Kiểm tra cả bảng: CCCD, MST, BHXH, SĐT, email, ngày sinh, địa chỉ; đối chiếu CCCD với năm sinh và giới tính; chấm điểm chất lượng, sửa theo gợi ý ngay trong bảng.',
-          'Đọc và xuất thẳng .xlsx (tô đỏ, vàng ô lỗi, giữ số 0 đầu); bảng 50.000 dòng vẫn chạy mượt nhờ Web Worker.',
-          'Lọc trùng nhiều cột, so gần đúng ("Nguyễn Văn An" ≈ "Nguyen Van Ann"); tách, ghép họ đệm tên và xếp theo tên tiếng Việt.',
-          'Viết hoa tên, địa chỉ, cơ quan, viện dẫn văn bản theo NĐ 30/2020; đổi TCVN3, VNI sang Unicode; xem trước/sau từng chữ.',
-          'Quy trình 1 chạm có bộ chọn sẵn, ẩn danh CCCD/SĐT trước khi chia sẻ; đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch.',
-          'Đối chiếu 2 danh sách theo CCCD hoặc mã (thêm, bớt, đổi giá trị); quét QR trên CCCD gắn chip thành dòng mới; tính hạn giải quyết theo ngày làm việc, trừ lễ Tết.',
-          'Đổi địa chỉ 3 cấp cũ sang 2 cấp bằng bảng chuyển đổi bạn mở; lưu mẫu kiểm tra theo tên cột; hoàn tác Ctrl+Z; dùng được cả khi mất mạng.',
-          'Tra 34 tỉnh, mã CCCD tỉnh cũ, biển số, 13 đặc khu và mã xã 5 số từ tệp danh mục bạn có.'
-        ],
-        tags: ['JavaScript', 'Web Worker', 'Đọc/ghi .xlsx', 'Xử lý trên máy']
-      }
-    };
+    // badge, title, desc, features[], tags[] of each project: written by the Worker from content (src/render/page.js siteData)
+    const PROJECTS_DATA = site.projects || {};
 
     function openProjectModal(projectKey, fromAddress) {
       const project = Object.hasOwn(PROJECTS_DATA, projectKey) && PROJECTS_DATA[projectKey]; // own keys only: "#constructor" is not a project
@@ -274,24 +195,21 @@
       document.getElementById('modal-project-title').textContent = project.title;
       document.getElementById('modal-project-desc').textContent = project.desc;
 
-      const featuresEl = document.getElementById('modal-project-features');
-      featuresEl.innerHTML = project.features.map(item => `
-        <li class="flex items-start gap-2.5">
-          <span class="w-5 h-5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5">✓</span>
-          <span>${item}</span>
-        </li>
-      `).join('');
-
-      const tagsEl = document.getElementById('modal-project-tags');
-      tagsEl.innerHTML = project.tags.map(tag => `
-        <span class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium">${tag}</span>
-      `).join('');
+      // text from the data goes in with textContent only, never as HTML
+      const el = (tag, className, text) => { const e = document.createElement(tag); e.className = className; e.textContent = text; return e; };
+      document.getElementById('modal-project-features').replaceChildren(...(project.features || []).map(item => {
+        const li = el('li', 'flex items-start gap-2.5', '');
+        li.append(el('span', 'w-5 h-5 rounded-full bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center text-xs font-bold shrink-0 mt-0.5', '✓'), el('span', '', item));
+        return li;
+      }));
+      document.getElementById('modal-project-tags').replaceChildren(...(project.tags || []).map(tag =>
+        el('span', 'px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-white/10 text-slate-700 dark:text-slate-200 text-xs font-medium', tag)));
 
       placeModal(document.getElementById('project-modal'), true);
     }
 
     /* ---------------------------------------------------------------------
-       6. LOGIC MỤC MỜI CÀ PHÊ & TẠO MÃ VIETQR ĐỘNG (MB BANK - 0973032890)
+       6. LOGIC MỤC MỜI CÀ PHÊ & TẠO MÃ VIETQR ĐỘNG (giá, tài khoản, lời nhắn: site.coffee từ #site-data)
     --------------------------------------------------------------------- */
     let selectedCups = 1;
 
@@ -300,7 +218,7 @@
       selectedCups = parsed;
       document.querySelectorAll('.coffee-modal-cup').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cups === selectedCups)));
       const modalCustom = document.getElementById('coffee-modal-custom');
-      if (modalCustom && document.activeElement !== modalCustom) modalCustom.value = [1, 2, 3, 5].includes(selectedCups) ? '' : selectedCups;
+      if (modalCustom && document.activeElement !== modalCustom) modalCustom.value = (site.coffee?.cups || []).includes(selectedCups) ? '' : selectedCups;
     }
 
     const selectedCoffeeCups = () => selectedCups;
@@ -313,7 +231,7 @@
       const { amount: totalAmount, note: finalNote, src } = coffeeQr(selectedCups);
 
       document.getElementById('qr-amount-display').textContent = `${totalAmount.toLocaleString('vi-VN')} VNĐ`;
-      document.getElementById('qr-cups-display').textContent = `(Tương đương ${selectedCups} ly cà phê gửi MạnhNT)`;
+      document.getElementById('qr-cups-display').textContent = site.coffee.cupsText.replace('{cups}', selectedCups);
       document.getElementById('qr-note-text').textContent = finalNote;
 
       const qrImg = document.getElementById('vietqr-image');
@@ -378,38 +296,8 @@
     /* ---------------------------------------------------------------------
        8. DỮ LIỆU & MODAL ĐỌC BÀI VIẾT (NOTES & INSIGHTS)
     --------------------------------------------------------------------- */
-    const ARTICLES_DATA = {
-      theo_doi_van_ban_den: {
-        category: 'Quy trình văn thư',
-        meta: '12/11/2026 • 3 phút đọc',
-        title: 'Theo dõi văn bản đến bằng màu trạng thái thay cho sổ giấy',
-        paragraphs: [
-          'Bộ phận văn thư mỗi ngày nhận hàng chục văn bản, mỗi văn bản có độ khẩn và hạn trả lời khác nhau. Theo dõi bằng sổ giấy hoặc một file Excel thì muốn biết văn bản nào sắp trễ hạn phải dò lại từng dòng.',
-          'Trong phần mềm Quản lý văn bản đến, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.',
-          'Mở phần mềm ra, những dòng màu đỏ là việc cần làm trước trong ngày. Nếu bộ phận bạn chưa dùng phần mềm, cách tô màu này làm được ngay trong Excel bằng Conditional Formatting: so cột hạn xử lý với hàm TODAY() và đặt màu cho từng khoảng thời gian.'
-        ]
-      },
-      cloudflare_pages: {
-        category: 'Website & Cloudflare',
-        meta: '28/11/2026 • 3 phút đọc',
-        title: 'Đưa website tĩnh lên Cloudflare Workers với tên miền .info.vn',
-        paragraphs: [
-          'Trang cá nhân hay trang giới thiệu dự án phần lớn chỉ là HTML, CSS và JavaScript. Thuê VPS cho loại trang này vừa tốn phí hằng tháng vừa phải tự lo cập nhật bảo mật. Cloudflare Workers phục vụ được file tĩnh, và gói miễn phí là đủ cho một trang cá nhân.',
-          'Với manh.info.vn, mọi file web nằm trong thư mục public. File wrangler.jsonc khai báo thư mục đó ở mục assets, còn một Worker nhỏ chỉ xử lý đường dẫn /api/contact để chuyển lời nhắn sang Telegram. Sửa xong, chạy npx wrangler deploy là bản mới lên mạng.',
-          'Khóa bot Telegram không bao giờ viết vào mã nguồn. Mình lưu nó bằng lệnh npx wrangler secret put TELEGRAM_BOT_TOKEN; khi chạy thử trên máy thì để trong file .dev.vars và cho file này vào .gitignore. Tên miền .info.vn chuyển nameserver về Cloudflare, rồi gắn vào Worker làm Custom Domain, chứng chỉ HTTPS được cấp tự động.'
-        ]
-      },
-      excel_automation: {
-        category: 'Excel',
-        meta: '09/12/2026 • 3 phút đọc',
-        title: 'Gộp báo cáo từ nhiều file Excel bằng Power Query',
-        paragraphs: [
-          'Nhiều báo cáo tuần, báo cáo tháng có cấu trúc giống hệt nhau, chỉ khác số liệu. Vậy mà lần nào cũng phải mở từng file của từng bộ phận rồi chép sang file tổng.',
-          'Cách mình làm: để tất cả file cùng mẫu vào một thư mục. Trong file tổng, vào Data > Get Data > From File > From Folder, chọn thư mục đó rồi bấm Combine & Transform Data. Power Query ghép các file thành một bảng, kèm cột tên file để biết dòng nào của bộ phận nào. Bỏ dòng trống và chỉnh kiểu dữ liệu một lần là xong.',
-          'Kỳ sau chỉ cần chép file mới vào thư mục và bấm Data > Refresh All. Ở phần tính toán, mình dùng XLOOKUP thay cho VLOOKUP để không bị lệch khi chèn cột, FILTER và UNIQUE để lọc danh sách, LET để đặt tên cho các bước trung gian cho công thức dễ đọc.'
-        ]
-      }
-    };
+    // category, meta, title, paragraphs[] of each article: written by the Worker from content (src/render/page.js siteData)
+    const ARTICLES_DATA = site.articles || {};
 
     function openArticleModal(articleKey, fromAddress) {
       const article = Object.hasOwn(ARTICLES_DATA, articleKey) && ARTICLES_DATA[articleKey];
@@ -421,7 +309,7 @@
       document.getElementById('modal-article-title').textContent = article.title;
 
       const bodyEl = document.getElementById('modal-article-body');
-      bodyEl.innerHTML = article.paragraphs.map(p => `<p>${p}</p>`).join('');
+      bodyEl.replaceChildren(...(article.paragraphs || []).map(text => { const p = document.createElement('p'); p.textContent = text; return p; }));
 
       placeModal(document.getElementById('article-modal'), true);
     }
@@ -458,7 +346,8 @@
     let prefill = null;
     try { prefill = JSON.parse(sessionStorage.getItem('contact-prefill')); sessionStorage.removeItem('contact-prefill'); } catch (_) {}
     if (prefill && contactForm) {
-      document.getElementById('contact-topic').value = prefill.topic;
+      const topicBox = document.getElementById('contact-topic');
+      if ([...topicBox.options].some(o => o.value === prefill.topic)) topicBox.value = prefill.topic; // a topic no longer offered keeps the first one
       document.getElementById('contact-message').value = prefill.message;
       document.getElementById('contact-name')?.focus({ preventScroll: true });
     }
@@ -527,14 +416,13 @@
     /* ---------------------------------------------------------------------
        10. YÊU CẦU NHẬN TÀI NGUYÊN / BIỂU MẪU MIỄN PHÍ
     --------------------------------------------------------------------- */
-    function requestResource(resourceName) {
+    // topic, message and toast come with the button (src/render/blocks.js resources)
+    function requestResource(resourceName, el) {
+      const { topic = '', message = resourceName, toast = resourceName } = el?.dataset || {};
       try {
-        sessionStorage.setItem('contact-prefill', JSON.stringify({
-          topic: /website/i.test(resourceName) ? 'Hợp tác dự án & Thiết kế Web' : 'Tự động hóa Excel & Báo cáo',
-          message: `Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên "${resourceName}". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!`,
-        }));
+        sessionStorage.setItem('contact-prefill', JSON.stringify({ topic, message }));
       } catch (_) { /* private mode: the contact page just opens empty */ }
-      showToast(`Đã điền sẵn yêu cầu nhận "${resourceName}" ở form liên hệ!`);
+      showToast(toast);
       (host || window).location.hash = '#lien-he';
     }
 
@@ -598,7 +486,7 @@
       close: (id, el) => { closeModal(id); if (el.dataset.toast) showToast(el.dataset.toast); },
       copy: (text, el) => copyToClipboard(el.dataset.copyFrom ? document.getElementById(el.dataset.copyFrom).textContent.trim() : text, el.dataset.toast),
       top: () => window.scrollTo({ top: 0, behavior: 'smooth' }),
-      resource: (name) => requestResource(name),
+      resource: (name, el) => requestResource(name, el),
       filter: (category, el) => filterProjects(category, el),
       project: (key) => openProjectModal(key),
       article: (key) => openArticleModal(key),

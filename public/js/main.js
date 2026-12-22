@@ -60,12 +60,9 @@
      /home#du-an → src/du-an.html, /home#pdf-pro → tools/pdf-pro/. Link tới các trang này (kể cả link về home#…
      trong công cụ) chỉ đổi #mục của khung ngoài, không chuyển cả trang.
      ====================================================================== */
-  const HOME_PAGES = {
-    'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
-    'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
-    'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/',
-    'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/',
-  };
+  // site-data: the page's content for the scripts, written by the Worker (src/render/page.js siteData) just before this file
+  const site = (() => { try { return JSON.parse(document.getElementById('site-data').textContent); } catch (_) { return { homePages: {}, coffee: null }; } })();
+  const HOME_PAGES = site.homePages || {};
   let homeHost = null; // window của home.html khi trang này đang nằm trong iframe của nó
   try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) homeHost = window.parent; } catch (_) { /* file://: the documents can't reach each other */ }
   if (homeHost) document.documentElement.classList.add('in-home-frame'); // css: hide the tool's own header/footer, the frame has them
@@ -133,14 +130,13 @@
      (cùng tài khoản và giá với trang chủ; link home trên nút chỉ là dự phòng khi không có JS)
      ====================================================================== */
   // Mời cà phê: giá, tài khoản và nội dung chuyển khoản ở một chỗ cho mọi trang (home.js, Studio, Hướng dẫn)
-  const COFFEE_PRICE = 30000;
+  // same as coffeeTransfer() in src/render/chrome.js; the note has no diacritics: many banks strip or reject them
   const coffeeQr = (cups) => {
-    const amount = cups * COFFEE_PRICE;
-    const note = `Moi ManhNT ${cups} ly ca phe`; // no diacritics: many banks strip or reject them in the transfer note
-    return { amount, note, src: `https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent('NGUYEN TIEN MANH')}` };
+    const c = site.coffee, amount = cups * c.price, note = String(c.note).replace('{cups}', cups);
+    return { amount, note, src: `https://img.vietqr.io/image/${encodeURIComponent(c.bankCode)}-${encodeURIComponent(c.account)}-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(c.holder)}` };
   };
   function initCoffee(toast) {
-    if (!document.getElementById('coffeeModal')) return;
+    if (!site.coffee || !document.getElementById('coffeeModal')) return;
     const $ = (s) => document.querySelector(s);
     const $$ = (s) => Array.from(document.querySelectorAll(s));
     let coffeeCups = 1;
@@ -168,7 +164,7 @@
     $('#coffeeCustom').addEventListener('input', (e) => { if (e.target.value !== '') setCoffee(e.target.value); });
     $('#coffeeCustom').addEventListener('change', (e) => { if (e.target.value !== '') e.target.value = coffeeCups; });
     $('#coffeeQr').addEventListener('error', () => { $('#coffeeQr').alt = 'Không tải được mã QR, hãy chuyển khoản theo thông tin bên dưới.'; });
-    $('#coffeeCopyAcc').addEventListener('click', () => copyCoffee('0973032890', 'Đã sao chép số tài khoản MB Bank'));
+    $('#coffeeCopyAcc').addEventListener('click', () => copyCoffee(site.coffee.account, `Đã sao chép số tài khoản ${site.coffee.bankShort}`));
     $('#coffeeCopyNote').addEventListener('click', () => copyCoffee($('#coffeeNote').textContent, 'Đã sao chép nội dung chuyển khoản'));
     $('#coffeeCloseBtn').addEventListener('click', closeCoffee);
     $('#coffeeDoneBtn').addEventListener('click', () => { closeCoffee(); toast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️'); });
@@ -176,5 +172,5 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { page, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, initCoffee, coffeeQr };
+  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, initCoffee, coffeeQr };
 })();

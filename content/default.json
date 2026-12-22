@@ -1,0 +1,1197 @@
+{
+  "version": 1,
+  "site": {
+    "header": {
+      "logo": "M",
+      "brand": "Mạnh",
+      "brandAccent": "NT",
+      "tagline": "manh.info.vn",
+      "navLabel": "Điều hướng chính",
+      "themeTitle": "Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)",
+      "menuTitle": "Mở menu điều hướng",
+      "nav": [
+        {
+          "key": "gioi-thieu",
+          "label": "Giới thiệu",
+          "icon": "svg:gioi-thieu",
+          "hidden": false
+        },
+        {
+          "key": "nang-luc",
+          "label": "Năng lực",
+          "icon": "svg:nang-luc",
+          "hidden": false
+        },
+        {
+          "key": "hanh-trinh",
+          "label": "Hành trình",
+          "icon": "svg:hanh-trinh",
+          "hidden": false
+        },
+        {
+          "key": "du-an",
+          "label": "Dự án",
+          "icon": "svg:du-an",
+          "hidden": false
+        },
+        {
+          "key": "dich-vu",
+          "label": "Dịch vụ",
+          "icon": "svg:dich-vu",
+          "hidden": false
+        },
+        {
+          "key": "ghi-chu",
+          "label": "Góc chia sẻ",
+          "icon": "svg:ghi-chu",
+          "hidden": false
+        },
+        {
+          "key": "lien-he",
+          "label": "Liên hệ",
+          "icon": "svg:lien-he",
+          "hidden": false
+        }
+      ],
+      "toolsMenu": {
+        "label": "Công cụ",
+        "icon": "svg:tools",
+        "after": "ghi-chu"
+      }
+    },
+    "tools": [
+      {
+        "key": "studio",
+        "name": "Studio ảnh",
+        "desc": "Nén, scan, tách chữ ký, ảnh thẻ",
+        "icon": "svg:studio",
+        "href": "/tools/studio-xu-ly-anh-pro/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2026-12-21"
+      },
+      {
+        "key": "ho-tro-tai",
+        "name": "Tải video",
+        "desc": "YouTube, Facebook, TikTok",
+        "icon": "svg:ho-tro-tai",
+        "href": "/tools/ho-tro-tai/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2026-12-21"
+      },
+      {
+        "key": "pdf-pro",
+        "name": "PDF Pro",
+        "desc": "Ghép, tách, ký hồ sơ PDF",
+        "icon": "svg:pdf-pro",
+        "href": "/tools/pdf-pro/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2026-12-21"
+      },
+      {
+        "key": "tien-ich-vbhc",
+        "name": "Dữ liệu hành chính",
+        "desc": "Kiểm tra CCCD, MST, lọc trùng",
+        "icon": "svg:tien-ich-vbhc",
+        "href": "/tools/tien-ich-tra-cuu-vbhc/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2026-12-22"
+      }
+    ],
+    "footer": {
+      "coffeeButton": "Mời cà phê",
+      "coffeeHint": "Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!",
+      "year": "2026",
+      "owner": "MạnhNT",
+      "fullName": "Nguyễn Tiến Mạnh",
+      "place": "(manh.info.vn). Làm tại Hải Phòng.",
+      "intro": "Muốn trao đổi về việc văn phòng, bảng tính hay làm web, bạn liên hệ qua email hoặc các kênh bên dưới.",
+      "email": "contact@manh.info.vn",
+      "website": "https://manh.info.vn/home",
+      "websiteTitle": "Website chính thức",
+      "github": "#top",
+      "githubInfo": "Đang cập nhật liên kết GitHub cá nhân của MạnhNT",
+      "social": "#top",
+      "socialLabel": "Facebook MạnhNT",
+      "socialTitle": "Kết nối mạng xã hội",
+      "socialInfo": "Liên hệ nhanh qua email: contact@manh.info.vn",
+      "shareLabel": "Chia sẻ trang này",
+      "topLabel": "Lên đầu trang"
+    },
+    "coffee": {
+      "price": 30000,
+      "bankCode": "MB",
+      "bankShort": "MB Bank",
+      "bankName": "MB Bank (Quân Đội)",
+      "account": "0973032890",
+      "holder": "NGUYEN TIEN MANH",
+      "note": "Moi ManhNT {cups} ly ca phe",
+      "cups": [
+        1,
+        2,
+        3,
+        5
+      ],
+      "badge": "Quét mã VietQR ủng hộ",
+      "title": "Cảm ơn bạn đã mời cà phê!",
+      "studioTitle": "☕ Mời MạnhNT một ly cà phê",
+      "cupsText": "(Tương đương {cups} ly cà phê gửi MạnhNT)",
+      "invite": "**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.",
+      "thanks": "Cảm ơn bạn rất nhiều! ☕",
+      "labels": {
+        "amount": "Số tiền",
+        "bank": "Ngân hàng",
+        "holder": "Chủ tài khoản",
+        "account": "Số tài khoản",
+        "note": "Nội dung chuyển khoản",
+        "noteShort": "Nội dung",
+        "other": "Khác",
+        "cup": "ly",
+        "copy": "Copy",
+        "done": "Hoàn tất & Đóng",
+        "close": "Đóng"
+      },
+      "doneToast": "Cảm ơn tấm lòng của bạn rất nhiều! ❤️",
+      "noteToast": "Đã sao chép lời nhắn!"
+    },
+    "notFound": {
+      "code": "404",
+      "title": "Không tìm thấy trang này",
+      "message": "Địa chỉ có thể đã đổi hoặc gõ nhầm. Bạn thử một trong các trang dưới đây nhé.",
+      "buttons": [
+        {
+          "label": "Trang chủ",
+          "icon": "house",
+          "href": "/home",
+          "primary": true
+        },
+        {
+          "label": "Studio ảnh",
+          "icon": "image",
+          "href": "/tools/studio-xu-ly-anh-pro/"
+        },
+        {
+          "label": "Tải video",
+          "icon": "download",
+          "href": "/tools/ho-tro-tai/"
+        },
+        {
+          "label": "PDF Pro",
+          "icon": "file-text",
+          "href": "/tools/pdf-pro/"
+        },
+        {
+          "label": "Dữ liệu hành chính",
+          "icon": "table",
+          "href": "/tools/tien-ich-tra-cuu-vbhc/"
+        }
+      ]
+    }
+  },
+  "pages": {
+    "404": {
+      "meta": {
+        "title": "Không tìm thấy trang — MạnhNT"
+      }
+    },
+    "home": {
+      "updatedAt": "2026-12-21",
+      "meta": {
+        "title": "MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web",
+        "description": "Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng.",
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+      }
+    },
+    "gioi-thieu": {
+      "meta": {
+        "title": "Giới thiệu — MạnhNT"
+      },
+      "grid": {
+        "bp": "md"
+      },
+      "blocks": [
+        {
+          "id": "hero",
+          "type": "profile",
+          "width": 8,
+          "hidden": false,
+          "status": "Nhận góp ý và hợp tác ngoài giờ",
+          "tag": "@MạnhNT • Portfolio 2026",
+          "avatar": "avatar",
+          "badge": "🚀",
+          "badgeTitle": "Đam mê công nghệ",
+          "greeting": "Xin chào, mình là",
+          "name": "Nguyễn Tiến Mạnh",
+          "nickname": "(MạnhNT)",
+          "role": "Chuyên viên Hành chính – Tổng hợp • Tự viết công cụ web cho việc văn phòng",
+          "intro": "Mình làm hành chính – tổng hợp và tự viết công cụ cho chính công việc đó: **theo dõi văn bản đến, soát danh sách, xử lý ảnh và PDF hồ sơ**. Việc gì tuần nào cũng phải làm tay, mình tìm cách để máy làm thay.",
+          "buttons": [
+            {
+              "label": "Xem dự án",
+              "href": "#du-an",
+              "icon": "arrow-up-right"
+            },
+            {
+              "label": "Studio xử lý ảnh Pro",
+              "href": "/tools/studio-xu-ly-anh-pro/",
+              "icon": "image",
+              "target": "top"
+            }
+          ],
+          "email": "contact@manh.info.vn",
+          "copyLabel": "Sao chép Email",
+          "copyToast": "Đã sao chép email: contact@manh.info.vn"
+        },
+        {
+          "id": "side",
+          "type": "stack",
+          "width": 4,
+          "hidden": false,
+          "blocks": [
+            {
+              "id": "contact",
+              "type": "contactCard",
+              "width": 12,
+              "hidden": false,
+              "label": "Vị trí & Liên hệ",
+              "icon": "map-pin",
+              "badge": "GMT+7",
+              "place": "Hải Phòng, Việt Nam",
+              "placeNote": "Làm việc trực tiếp hoặc online",
+              "placeIcon": "compass",
+              "emailLabel": "Email công việc:",
+              "email": "contact@manh.info.vn",
+              "copyLabel": "Copy",
+              "copyToast": "Đã sao chép địa chỉ email vào bộ nhớ tạm!"
+            },
+            {
+              "id": "stats",
+              "type": "metrics",
+              "width": 12,
+              "hidden": false,
+              "items": [
+                {
+                  "value": "6",
+                  "label": "Dự án cá nhân đã làm",
+                  "accent": "indigo"
+                },
+                {
+                  "value": "0 đ",
+                  "label": "Mọi công cụ ở đây: không mất phí",
+                  "accent": "sky"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "why",
+          "type": "text",
+          "width": 7,
+          "hidden": false,
+          "eyebrow": "Vì sao mình viết code",
+          "icon": "sparkles",
+          "accent": "indigo",
+          "title": "Từ việc giấy tờ đến những công cụ nhỏ",
+          "paragraphs": [
+            "Việc hằng ngày của mình là văn bản, số liệu và báo cáo phải nộp đúng hạn. Có những thao tác tuần nào cũng lặp lại: chép số liệu từ file này sang file khác, dò xem văn bản nào sắp đến hạn, nén ảnh cho vừa dung lượng nộp hồ sơ. Mình tự học lập trình web để làm công cụ cho chính những việc đó.",
+            "Mình nghĩ một công cụ tốt không cần to. Nó cần **mở ra là dùng được, chạy nhanh và khó bấm nhầm**."
+          ],
+          "pillars": [
+            {
+              "title": "01. Chuẩn xác",
+              "desc": "Số liệu đúng, đối chiếu được",
+              "accent": "indigo"
+            },
+            {
+              "title": "02. Tự động",
+              "desc": "Việc lặp lại thì để máy làm",
+              "accent": "sky"
+            },
+            {
+              "title": "03. Tinh gọn",
+              "desc": "Mở là dùng, không cần cài",
+              "accent": "emerald"
+            }
+          ]
+        },
+        {
+          "id": "values",
+          "type": "cards",
+          "width": 5,
+          "hidden": false,
+          "eyebrow": "Giá trị theo đuổi",
+          "icon": "target",
+          "accent": "sky",
+          "items": [
+            {
+              "emoji": "⚡",
+              "title": "Làm cho việc có thật",
+              "desc": "Công cụ nào cũng bắt đầu từ một việc mình hoặc đồng nghiệp đang phải làm tay.",
+              "accent": "indigo"
+            },
+            {
+              "emoji": "🛡️",
+              "title": "Dữ liệu ở lại trên máy",
+              "desc": "Ảnh, file PDF và bảng tính được xử lý ngay trên trình duyệt, không gửi lên máy chủ, nên dùng được cho giấy tờ nội bộ.",
+              "accent": "emerald"
+            },
+            {
+              "emoji": "🤝",
+              "title": "Chia sẻ cách làm",
+              "desc": "Mẫu biểu, công thức Excel hay cách đưa web lên mạng, ai cần mình gửi và chỉ cách dùng.",
+              "accent": "amber"
+            }
+          ],
+          "layout": "list"
+        }
+      ]
+    },
+    "nang-luc": {
+      "meta": {
+        "title": "Năng lực — MạnhNT",
+        "description": "Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "title",
+          "type": "pageTitle",
+          "width": 12,
+          "hidden": false,
+          "eyebrow": "Kỹ năng",
+          "icon": "gauge",
+          "accent": "emerald",
+          "title": "Mình làm được những gì",
+          "desc": "Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc."
+        },
+        {
+          "id": "metrics",
+          "type": "metrics",
+          "layout": "cards",
+          "width": 12,
+          "hidden": false,
+          "items": [
+            {
+              "icon": "zap",
+              "value": "4 tab",
+              "label": "Studio xử lý ảnh",
+              "desc": "Nén ảnh, scan, tách chữ ký, ảnh thẻ",
+              "accent": "indigo"
+            },
+            {
+              "icon": "file-check-2",
+              "value": "v2.4",
+              "label": "Quản lý văn bản đến: đang hoàn thiện",
+              "desc": "Vào sổ, giao việc, nhắc hạn văn bản đến",
+              "accent": "emerald"
+            },
+            {
+              "icon": "rocket",
+              "value": "100%",
+              "label": "File xử lý trên máy bạn",
+              "desc": "Studio, PDF Pro, Dữ liệu hành chính không tải lên máy chủ",
+              "accent": "sky"
+            },
+            {
+              "icon": "layers",
+              "value": "3",
+              "label": "Mẫu biểu tặng miễn phí",
+              "desc": "Theo dõi văn bản đến, KPI, checklist Cloudflare",
+              "accent": "amber"
+            }
+          ]
+        },
+        {
+          "id": "skills",
+          "type": "skills",
+          "width": 12,
+          "hidden": false,
+          "groups": [
+            {
+              "title": "Làm web",
+              "accent": "indigo",
+              "items": [
+                {
+                  "label": "HTML5 / Tailwind CSS / Responsive UI",
+                  "level": 95
+                },
+                {
+                  "label": "JavaScript & web app",
+                  "level": 88
+                },
+                {
+                  "label": "Cloudflare Workers, DNS & HTTPS",
+                  "level": 90
+                }
+              ]
+            },
+            {
+              "title": "Hành chính & bảng tính",
+              "accent": "emerald",
+              "items": [
+                {
+                  "label": "Excel Nâng cao, Power Query & Apps Script",
+                  "level": 96
+                },
+                {
+                  "label": "Văn bản, hồ sơ & tham mưu tổng hợp",
+                  "level": 95
+                },
+                {
+                  "label": "Dùng AI (Claude, Gemini) khi viết code và soạn thảo",
+                  "level": 92
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    "hanh-trinh": {
+      "meta": {
+        "title": "Hành trình — MạnhNT",
+        "description": "Những việc mình đã làm từ 2024 đến 2026: website manh.info.vn, phần mềm theo dõi văn bản đến, số hóa hồ sơ và mẫu bảng tính dùng chung."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "timeline",
+          "type": "timeline",
+          "width": 6,
+          "hidden": false,
+          "eyebrow": "Các mốc",
+          "icon": "milestone",
+          "accent": "indigo",
+          "title": "Mình đã làm gì (2024 – 2026)",
+          "items": [
+            {
+              "year": "2026",
+              "yearNote": "Hiện tại",
+              "accent": "indigo",
+              "tag": "Website & công cụ",
+              "tagAccent": "emerald",
+              "title": "Đưa manh.info.vn lên mạng, làm Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, trang tải video và hoàn thiện phần mềm Quản lý văn bản đến",
+              "desc": "Website **manh.info.vn** chạy trên Cloudflare Workers, form liên hệ gửi lời nhắn thẳng về Telegram. Mình cũng dùng AI để hỗ trợ phân tích và tóm tắt dữ liệu hành chính."
+            },
+            {
+              "year": "2025",
+              "yearNote": "",
+              "accent": "sky",
+              "tag": "Phần mềm",
+              "tagAccent": "sky",
+              "title": "Viết phần mềm Quản lý văn bản đến",
+              "desc": "Phần mềm để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện."
+            },
+            {
+              "year": "2024",
+              "yearNote": "",
+              "accent": "amber",
+              "tag": "Chuyển đổi số & Đề án 06",
+              "tagAccent": "amber",
+              "title": "Tham gia Đề án 06, chuẩn hóa dữ liệu hành chính – tổng hợp",
+              "desc": "Số hóa hồ sơ, chuẩn hóa dữ liệu phục vụ chuyển đổi số hành chính và dựng các mẫu bảng tính dùng chung."
+            }
+          ]
+        },
+        {
+          "id": "tools",
+          "type": "cards",
+          "layout": "grid",
+          "width": 6,
+          "hidden": false,
+          "eyebrow": "Tech Stack & Workflow",
+          "icon": "cpu",
+          "accent": "sky",
+          "title": "Công cụ mình dùng hằng ngày",
+          "desc": "Từ xử lý số liệu đến đưa web lên mạng.",
+          "items": [
+            {
+              "icon": "terminal-square",
+              "title": "VS Code & Claude Code",
+              "tag": "AI-Assisted Coding",
+              "desc": "Viết code trong VS Code, nhờ Claude Code đọc lỗi, gợi ý cách sửa và viết thử từng phần.",
+              "accent": "indigo"
+            },
+            {
+              "icon": "code-2",
+              "title": "HTML / CSS / Tailwind / JS",
+              "tag": "Frontend Core",
+              "desc": "Giao diện chạy tốt trên điện thoại lẫn máy tính, viết thuần, không dùng framework nặng.",
+              "accent": "sky"
+            },
+            {
+              "icon": "file-spreadsheet",
+              "title": "Excel & Google Sheets",
+              "tag": "Data & Reporting",
+              "desc": "Hàm mảng động, Power Query và Apps Script để gộp số liệu và làm báo cáo định kỳ.",
+              "accent": "emerald"
+            },
+            {
+              "icon": "cloud",
+              "title": "Cloudflare Workers & DNS",
+              "tag": "Edge Deployment",
+              "desc": "Đưa manh.info.vn lên mạng bằng Wrangler, quản lý DNS, HTTPS và khóa bí mật cho form liên hệ.",
+              "accent": "orange"
+            },
+            {
+              "icon": "palette",
+              "title": "Lucide Icons & Glassmorphism UI",
+              "tag": "Visual System",
+              "desc": "Biểu tượng vector và giao diện kính mờ, dùng thống nhất cho trang chủ, Studio và trang hướng dẫn.",
+              "accent": "violet"
+            },
+            {
+              "icon": "server",
+              "title": "Linux / Debian Terminal",
+              "tag": "System & CLI",
+              "desc": "Làm việc với dòng lệnh: chạy script, sao lưu dữ liệu và quản lý vài dịch vụ mạng nhỏ.",
+              "accent": "rose"
+            }
+          ]
+        }
+      ]
+    },
+    "du-an": {
+      "meta": {
+        "title": "Dự án — MạnhNT",
+        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "projects",
+          "type": "projects",
+          "width": 12,
+          "hidden": false,
+          "eyebrow": "Dự án",
+          "icon": "folder-kanban",
+          "accent": "indigo",
+          "title": "Những thứ mình đã làm",
+          "filters": [
+            {
+              "key": "all",
+              "label": "Tất cả"
+            },
+            {
+              "key": "webapp",
+              "label": "Web App"
+            },
+            {
+              "key": "automation",
+              "label": "Tự động hóa"
+            },
+            {
+              "key": "uiux",
+              "label": "UI/UX Design"
+            }
+          ],
+          "featuresTitle": "Tính năng & Giá trị nổi bật",
+          "closeLabel": "Đóng lại",
+          "items": [
+            {
+              "key": "studio",
+              "hidden": false,
+              "featured": true,
+              "imageRight": false,
+              "category": "webapp automation",
+              "illustration": "studio",
+              "accent": "sky",
+              "tags": [
+                {
+                  "label": "Image Tool",
+                  "accent": "sky"
+                },
+                {
+                  "label": "100% Cục bộ",
+                  "accent": "emerald"
+                },
+                {
+                  "label": "Mới",
+                  "accent": "indigo"
+                }
+              ],
+              "title": "Studio Xử Lý Ảnh Toàn Diện — Pro",
+              "desc": "Bộ công cụ ảnh chạy ngay trên trình duyệt cho công việc văn phòng: đổi cỡ và nén hàng loạt, xóa EXIF/GPS, scan tài liệu, tách chữ ký & con dấu, che thông tin nhạy cảm, ghép ảnh xuất PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không rời khỏi máy của bạn.",
+              "features": [
+                {
+                  "icon": "scaling",
+                  "label": "Đổi cỡ & nén hàng loạt"
+                },
+                {
+                  "icon": "scan-line",
+                  "label": "16 hiệu ứng & Scan"
+                },
+                {
+                  "icon": "signature",
+                  "label": "Tách chữ ký, con dấu"
+                },
+                {
+                  "icon": "id-card",
+                  "label": "Ảnh thẻ & PDF A4"
+                }
+              ],
+              "note": "Miễn phí • Không cần cài đặt",
+              "link": {
+                "label": "Mở Studio",
+                "href": "/tools/studio-xu-ly-anh-pro/"
+              },
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "",
+              "detail": {
+                "badge": "Image Tool • Xử lý ngay trên trình duyệt",
+                "title": "Studio Xử Lý Ảnh Toàn Diện — Pro",
+                "desc": "Bộ công cụ ảnh cho việc văn phòng. Ảnh được xử lý ngay trên trình duyệt, không tải lên máy chủ nào, nên dùng được cho giấy tờ và hồ sơ nội bộ.",
+                "features": [
+                  "Đổi cỡ, nén theo dung lượng mục tiêu (dưới 500 KB / 1 MB), đổi tên và đóng dấu hàng loạt; tự xóa EXIF/GPS khi xuất.",
+                  "Scan tài liệu chụp bằng điện thoại và 16 hiệu ứng ảnh, xem so sánh trước/sau.",
+                  "Tách chữ ký, con dấu, logo khỏi nền giấy để dán vào Word; che mờ khuôn mặt, biển số, số CCCD.",
+                  "Ghép lưới ảnh, xuất PDF A4 và làm ảnh thẻ 3×4, 4×6 chuẩn 300 DPI kèm tờ in 10×15 cm."
+                ],
+                "tags": [
+                  "HTML5 Canvas",
+                  "JavaScript thuần",
+                  "Xử lý trên máy",
+                  "Không cần cài đặt"
+                ]
+              }
+            },
+            {
+              "key": "pdfpro",
+              "hidden": false,
+              "featured": true,
+              "imageRight": true,
+              "category": "webapp automation",
+              "illustration": "pdfpro",
+              "accent": "violet",
+              "tags": [
+                {
+                  "label": "PDF Tool",
+                  "accent": "violet"
+                },
+                {
+                  "label": "100% Cục bộ",
+                  "accent": "emerald"
+                },
+                {
+                  "label": "Mới",
+                  "accent": "indigo"
+                }
+              ],
+              "title": "PDF Pro — ghép, tách, ký và soạn hồ sơ PDF",
+              "desc": "Gom nhiều file PDF và ảnh chụp thành một bộ hồ sơ: sắp lại trang, xoay, cắt đôi trang A3, ký tên, che thông tin, đánh số trang, đóng dấu giáp lai rồi xuất PDF hoặc tách nhỏ. File không rời khỏi máy của bạn.",
+              "features": [
+                {
+                  "icon": "layers",
+                  "label": "Ghép, tách, sắp trang"
+                },
+                {
+                  "icon": "pen-line",
+                  "label": "Ký tên & che thông tin"
+                },
+                {
+                  "icon": "stamp",
+                  "label": "Số trang, giáp lai, mục lục"
+                },
+                {
+                  "icon": "scan-text",
+                  "label": "Đọc chữ bản scan (OCR)"
+                }
+              ],
+              "note": "Miễn phí • Không cần cài đặt",
+              "link": {
+                "label": "Mở PDF Pro",
+                "href": "/tools/pdf-pro/"
+              },
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "",
+              "detail": {
+                "badge": "Web App • Xử lý PDF ngay trên trình duyệt",
+                "title": "PDF Pro — ghép, tách, ký và soạn hồ sơ PDF",
+                "desc": "Công cụ PDF cho việc soạn hồ sơ: gom nhiều file PDF và ảnh thành một tập, sắp lại trang, ký, đóng dấu rồi xuất. File được xử lý ngay trên trình duyệt, không tải lên máy chủ nào.",
+                "features": [
+                  "Ghép PDF và ảnh (cả HEIC từ iPhone), kéo thả đổi thứ tự, xoay, nhân bản, xóa trang; cắt đôi trang A3/sách mở; ghép xen kẽ 2 mặt scan; hoàn tác 30 bước.",
+                  "Chụp tài liệu bằng camera, làm sạch bản scan, tạo bản giả scan; ký tên, chèn chữ, đánh dấu, che thông tin nhạy cảm.",
+                  "Đánh số trang, chữ chìm, dấu giáp lai, mục lục và dấu trang (bookmark) theo từng file; chuẩn hóa khổ A4, gộp 2 hoặc 4 trang vào 1 tờ.",
+                  "Xuất PDF, tách thành nhiều file trong .zip, xuất ảnh; tìm từ khóa, đọc chữ trên bản scan (OCR tiếng Việt) và lưu ra .md hoặc Word."
+                ],
+                "tags": [
+                  "pdf.js",
+                  "pdf-lib",
+                  "Tesseract OCR",
+                  "Xử lý trên máy"
+                ]
+              }
+            },
+            {
+              "key": "quan-ly-van-ban-den",
+              "hidden": false,
+              "featured": false,
+              "imageRight": false,
+              "category": "webapp uiux",
+              "illustration": "quan-ly-van-ban-den",
+              "accent": "indigo",
+              "tags": [
+                {
+                  "label": "Web & Desktop App",
+                  "accent": "indigo"
+                },
+                {
+                  "label": "Văn thư",
+                  "accent": "sky"
+                }
+              ],
+              "title": "Quản lý văn bản đến",
+              "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Hiện tại phần mềm đang được hoàn thiện.",
+              "features": [],
+              "note": "Phiên bản 2.4 • Đang hoàn thiện",
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "arrow-right",
+              "detail": {
+                "badge": "Web & Desktop App • Đang hoàn thiện",
+                "title": "Quản lý văn bản đến",
+                "desc": "Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện.",
+                "features": [
+                  "Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.",
+                  "Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.",
+                  "Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.",
+                  "Xuất bảng thống kê tình hình giải quyết văn bản theo tuần, theo tháng."
+                ],
+                "tags": [
+                  "HTML / Tailwind CSS",
+                  "JavaScript",
+                  "Lưu dữ liệu trên máy",
+                  "Giao diện văn phòng"
+                ]
+              }
+            },
+            {
+              "key": "videodl",
+              "hidden": false,
+              "featured": false,
+              "imageRight": false,
+              "category": "webapp",
+              "illustration": "videodl",
+              "accent": "rose",
+              "tags": [
+                {
+                  "label": "Video Tool",
+                  "accent": "rose"
+                },
+                {
+                  "label": "Web + Windows",
+                  "accent": "orange"
+                }
+              ],
+              "title": "Hỗ trợ tải video YouTube, Facebook, TikTok",
+              "desc": "Trang web kiểm tra link, xem trước video và lưu lịch sử; cài được như ứng dụng trên điện thoại. Phần mềm Windows tải về máy: YouTube đến 4K, TikTok bản không logo, Facebook SD/HD.",
+              "features": [],
+              "note": "",
+              "link": {
+                "label": "Mở trang tải",
+                "href": "/tools/ho-tro-tai/"
+              },
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "arrow-up-right",
+              "detail": {
+                "badge": "Trang web + phần mềm Windows • YouTube, Facebook, TikTok",
+                "title": "Hỗ trợ tải video YouTube, Facebook, TikTok",
+                "desc": "Gồm hai phần. Trang web manh.info.vn/tools/ho-tro-tai/ kiểm tra link, xem trước video và hướng dẫn tải. Phần mềm nhỏ cho Windows 10/11 làm việc tải: máy chủ Flask chỉ chạy trên máy bạn, video tải thẳng từ nền tảng về máy.",
+                "features": [
+                  "Trang web: dán link (kể cả đoạn chia sẻ có lẫn chữ) để biết nền tảng, xem trước tiêu đề và ảnh bìa, lưu lịch sử link trên máy, báo link lỗi bằng một nút.",
+                  "Cài trang web như ứng dụng trên điện thoại, rồi chia sẻ link từ YouTube/TikTok/Facebook thẳng vào đó.",
+                  "YouTube đến 4K, thấy trước dung lượng; lấy riêng âm thanh MP3.",
+                  "TikTok luôn tải bản không logo; Facebook bản SD/HD, cả video riêng tư bạn xem được (dán mã nguồn trang, xử lý ngay trên máy).",
+                  "Tự chuyển sang H.264 khi máy không mở được bản 2K/4K hoặc TikTok 1080p.",
+                  "Lần chạy đầu tự tải Python, yt-dlp, ffmpeg; gỡ cài đặt ngay từ biểu tượng ở khay hệ thống."
+                ],
+                "tags": [
+                  "Python",
+                  "yt-dlp",
+                  "ffmpeg",
+                  "PWA"
+                ]
+              }
+            },
+            {
+              "key": "portfolio",
+              "hidden": false,
+              "featured": false,
+              "imageRight": false,
+              "category": "webapp uiux",
+              "illustration": "portfolio",
+              "accent": "violet",
+              "tags": [
+                {
+                  "label": "Bento Grid UI",
+                  "accent": "violet"
+                },
+                {
+                  "label": "Glassmorphism",
+                  "accent": "fuchsia"
+                }
+              ],
+              "title": "Website Cá nhân MạnhNT (manh.info.vn)",
+              "desc": "Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
+              "features": [],
+              "note": "manh.info.vn • Cloudflare",
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "arrow-right",
+              "detail": {
+                "badge": "Website cá nhân • manh.info.vn",
+                "title": "Website Cá nhân MạnhNT (manh.info.vn)",
+                "desc": "Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
+                "features": [
+                  "Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.",
+                  "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/home#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
+                  "Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.",
+                  "Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.",
+                  "Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt."
+                ],
+                "tags": [
+                  "Tailwind CSS",
+                  "Cloudflare Workers",
+                  "VietQR",
+                  "Telegram"
+                ]
+              }
+            },
+            {
+              "key": "datacleaner",
+              "hidden": false,
+              "featured": false,
+              "imageRight": false,
+              "category": "webapp automation",
+              "illustration": "datacleaner",
+              "accent": "amber",
+              "tags": [
+                {
+                  "label": "Data Cleaning",
+                  "accent": "amber"
+                },
+                {
+                  "label": "100% Cục bộ",
+                  "accent": "emerald"
+                },
+                {
+                  "label": "Mới",
+                  "accent": "indigo"
+                }
+              ],
+              "title": "Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính",
+              "desc": "Dán bảng từ Excel hoặc mở tệp .xlsx: kiểm tra CCCD, MST, mã BHXH, số điện thoại, ngày sinh; lọc trùng (cả gần đúng); viết hoa tên, địa chỉ theo Nghị định 30; tra 34 tỉnh và biển số.",
+              "features": [],
+              "note": "",
+              "link": {
+                "label": "Mở công cụ",
+                "href": "/tools/tien-ich-tra-cuu-vbhc/"
+              },
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "arrow-right",
+              "detail": {
+                "badge": "Web Utility • Xử lý trên máy",
+                "title": "Bộ tiện ích chuẩn hóa và tra cứu dữ liệu hành chính",
+                "desc": "Trang manh.info.vn/tools/tien-ich-tra-cuu-vbhc/ làm sạch danh sách trước khi tổng hợp, theo các quy định mới: bỏ cấp huyện (Luật 72/2025), MST cá nhân và mã BHXH dùng số định danh (TT 86/2024, KH 3115), biển số theo 34 tỉnh (TT 51/2025). Dữ liệu xử lý ngay trên trình duyệt, không gửi lên máy chủ.",
+                "features": [
+                  "Kiểm tra cả bảng: CCCD, MST, BHXH, SĐT, email, ngày sinh, địa chỉ; đối chiếu CCCD với năm sinh và giới tính; chấm điểm chất lượng, sửa theo gợi ý ngay trong bảng.",
+                  "Đọc và xuất thẳng .xlsx (tô đỏ, vàng ô lỗi, giữ số 0 đầu); bảng 50.000 dòng vẫn chạy mượt nhờ Web Worker.",
+                  "Lọc trùng nhiều cột, so gần đúng (\"Nguyễn Văn An\" ≈ \"Nguyen Van Ann\"); tách, ghép họ đệm tên và xếp theo tên tiếng Việt.",
+                  "Viết hoa tên, địa chỉ, cơ quan, viện dẫn văn bản theo NĐ 30/2020; đổi TCVN3, VNI sang Unicode; xem trước/sau từng chữ.",
+                  "Quy trình 1 chạm có bộ chọn sẵn, ẩn danh CCCD/SĐT trước khi chia sẻ; đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch.",
+                  "Đối chiếu 2 danh sách theo CCCD hoặc mã (thêm, bớt, đổi giá trị); quét QR trên CCCD gắn chip thành dòng mới; tính hạn giải quyết theo ngày làm việc, trừ lễ Tết.",
+                  "Đổi địa chỉ 3 cấp cũ sang 2 cấp bằng bảng chuyển đổi bạn mở; lưu mẫu kiểm tra theo tên cột; hoàn tác Ctrl+Z; dùng được cả khi mất mạng.",
+                  "Tra 34 tỉnh, mã CCCD tỉnh cũ, biển số, 13 đặc khu và mã xã 5 số từ tệp danh mục bạn có."
+                ],
+                "tags": [
+                  "JavaScript",
+                  "Web Worker",
+                  "Đọc/ghi .xlsx",
+                  "Xử lý trên máy"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    "dich-vu": {
+      "meta": {
+        "title": "Dịch vụ — MạnhNT",
+        "description": "Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "title",
+          "type": "pageTitle",
+          "width": 12,
+          "hidden": false,
+          "eyebrow": "Hợp tác",
+          "icon": "briefcase",
+          "accent": "indigo",
+          "title": "Mình có thể giúp gì",
+          "desc": "Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân."
+        },
+        {
+          "id": "offers",
+          "type": "cards",
+          "width": 12,
+          "hidden": false,
+          "layout": "offers",
+          "items": [
+            {
+              "icon": "table-properties",
+              "accent": "emerald",
+              "title": "Tự động hóa Excel & Sheets",
+              "desc": "Bảng tính gộp số liệu từ nhiều file; Power Query và Apps Script để báo cáo định kỳ tự cập nhật.",
+              "tag": "Bớt việc chép tay",
+              "link": {
+                "label": "Trao đổi →",
+                "href": "#lien-he"
+              }
+            },
+            {
+              "icon": "layout-dashboard",
+              "accent": "indigo",
+              "title": "Web app nội bộ",
+              "desc": "Phần mềm nhỏ để theo dõi văn bản, đầu việc, tra cứu hồ sơ và nhắc hạn. Mở bằng trình duyệt là dùng.",
+              "tag": "Làm theo quy trình của bạn",
+              "link": {
+                "label": "Trao đổi →",
+                "href": "#lien-he"
+              }
+            },
+            {
+              "icon": "sparkles",
+              "accent": "violet",
+              "title": "Trang giới thiệu cá nhân",
+              "desc": "Trang giống trang này: hồ sơ, dự án, form liên hệ, mã QR nhận chuyển khoản và chế độ tối.",
+              "tag": "Làm riêng cho bạn",
+              "link": {
+                "label": "Trao đổi →",
+                "href": "#lien-he"
+              }
+            },
+            {
+              "icon": "shield-check",
+              "accent": "orange",
+              "title": "Cloudflare & tên miền",
+              "desc": "Hướng dẫn đưa website lên Cloudflare, trỏ tên miền .vn / .info.vn và bật HTTPS miễn phí.",
+              "tag": "Không tốn phí hosting",
+              "link": {
+                "label": "Trao đổi →",
+                "href": "#lien-he"
+              }
+            }
+          ]
+        },
+        {
+          "id": "resources",
+          "type": "resources",
+          "width": 12,
+          "hidden": false,
+          "eyebrow": "Chia sẻ cộng đồng",
+          "icon": "gift",
+          "accent": "amber",
+          "note": "Cập nhật Q4/2026",
+          "title": "Mẫu biểu miễn phí",
+          "desc": "Mẫu do mình tự soạn cho việc văn phòng. Bấm Nhận mẫu, form liên hệ bên dưới sẽ điền sẵn yêu cầu và mình gửi lại cho bạn.",
+          "buttonLabel": "Nhận mẫu",
+          "message": "Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên \"{name}\". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!",
+          "toast": "Đã điền sẵn yêu cầu nhận \"{name}\" ở form liên hệ!",
+          "items": [
+            {
+              "icon": "file-spreadsheet",
+              "accent": "emerald",
+              "title": "Mẫu Excel theo dõi văn bản đến, tự tô màu khi sắp đến hạn (.xlsx)",
+              "desc": "Dòng nào còn dưới 24 giờ đến hạn sẽ tự đổi màu; có sẵn bảng thống kê theo tháng.",
+              "name": "Mẫu Excel theo dõi văn bản đến (.xlsx)",
+              "topic": "Tự động hóa Excel & Báo cáo"
+            },
+            {
+              "icon": "bar-chart-3",
+              "accent": "indigo",
+              "title": "Mẫu đánh giá KPI cá nhân và phòng ban",
+              "desc": "Nhập kết quả từng việc, bảng tự tính tỷ lệ hoàn thành và xếp loại thi đua, có biểu đồ đi kèm.",
+              "name": "Mẫu đánh giá KPI",
+              "topic": "Tự động hóa Excel & Báo cáo"
+            },
+            {
+              "icon": "book-marked",
+              "accent": "sky",
+              "title": "Checklist đưa website tĩnh lên Cloudflare từ A đến Z",
+              "desc": "Từng bước trỏ tên miền, bật HTTPS và kiểm tra tốc độ tải trang.",
+              "name": "Checklist đưa website lên Cloudflare",
+              "topic": "Hợp tác dự án & Thiết kế Web"
+            }
+          ]
+        }
+      ]
+    },
+    "ghi-chu": {
+      "meta": {
+        "title": "Góc chia sẻ — MạnhNT",
+        "description": "Mỗi bài là một việc cụ thể mình đã làm, có các bước để bạn làm theo."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "title",
+          "type": "pageTitle",
+          "width": 12,
+          "hidden": false,
+          "eyebrow": "Notes & Insights",
+          "icon": "book-open-text",
+          "accent": "sky",
+          "title": "Ghi chú kỹ thuật",
+          "desc": "Mỗi bài là một việc cụ thể mình đã làm, có các bước để bạn làm theo."
+        },
+        {
+          "id": "articles",
+          "type": "articles",
+          "width": 12,
+          "hidden": false,
+          "readLabel": "Đọc toàn văn",
+          "authorLabel": "Tác giả:",
+          "author": "Nguyễn Tiến Mạnh (MạnhNT)",
+          "closeLabel": "Đóng bài viết",
+          "items": [
+            {
+              "key": "theo_doi_van_ban_den",
+              "accent": "indigo",
+              "category": "Quy trình văn thư",
+              "readTime": "3 phút đọc",
+              "date": "12/11/2026",
+              "title": "Theo dõi văn bản đến bằng màu trạng thái thay cho sổ giấy",
+              "summary": "Ba màu cho ba trạng thái và một ô tìm kiếm chung, để mở ra là biết văn bản nào cần xử lý trước.",
+              "paragraphs": [
+                "Bộ phận văn thư mỗi ngày nhận hàng chục văn bản, mỗi văn bản có độ khẩn và hạn trả lời khác nhau. Theo dõi bằng sổ giấy hoặc một file Excel thì muốn biết văn bản nào sắp trễ hạn phải dò lại từng dòng.",
+                "Trong phần mềm Quản lý văn bản đến, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.",
+                "Mở phần mềm ra, những dòng màu đỏ là việc cần làm trước trong ngày. Nếu bộ phận bạn chưa dùng phần mềm, cách tô màu này làm được ngay trong Excel bằng Conditional Formatting: so cột hạn xử lý với hàm TODAY() và đặt màu cho từng khoảng thời gian."
+              ],
+              "hidden": false
+            },
+            {
+              "key": "cloudflare_pages",
+              "accent": "orange",
+              "category": "Website & Cloudflare",
+              "readTime": "3 phút đọc",
+              "date": "28/11/2026",
+              "title": "Đưa website tĩnh lên Cloudflare Workers với tên miền .info.vn",
+              "summary": "Các bước mình dùng cho manh.info.vn: khai báo thư mục web, cất khóa bí mật của form liên hệ, gắn tên miền và deploy bằng một lệnh.",
+              "paragraphs": [
+                "Trang cá nhân hay trang giới thiệu dự án phần lớn chỉ là HTML, CSS và JavaScript. Thuê VPS cho loại trang này vừa tốn phí hằng tháng vừa phải tự lo cập nhật bảo mật. Cloudflare Workers phục vụ được file tĩnh, và gói miễn phí là đủ cho một trang cá nhân.",
+                "Với manh.info.vn, mọi file web nằm trong thư mục public. File wrangler.jsonc khai báo thư mục đó ở mục assets, còn một Worker nhỏ chỉ xử lý đường dẫn /api/contact để chuyển lời nhắn sang Telegram. Sửa xong, chạy npx wrangler deploy là bản mới lên mạng.",
+                "Khóa bot Telegram không bao giờ viết vào mã nguồn. Mình lưu nó bằng lệnh npx wrangler secret put TELEGRAM_BOT_TOKEN; khi chạy thử trên máy thì để trong file .dev.vars và cho file này vào .gitignore. Tên miền .info.vn chuyển nameserver về Cloudflare, rồi gắn vào Worker làm Custom Domain, chứng chỉ HTTPS được cấp tự động."
+              ],
+              "hidden": false
+            },
+            {
+              "key": "excel_automation",
+              "accent": "emerald",
+              "category": "Excel",
+              "readTime": "3 phút đọc",
+              "date": "09/12/2026",
+              "title": "Gộp báo cáo từ nhiều file Excel bằng Power Query",
+              "summary": "Mỗi bộ phận gửi một file cùng mẫu: để chung một thư mục, Power Query gộp lại, tháng sau chỉ cần bấm Refresh All.",
+              "paragraphs": [
+                "Nhiều báo cáo tuần, báo cáo tháng có cấu trúc giống hệt nhau, chỉ khác số liệu. Vậy mà lần nào cũng phải mở từng file của từng bộ phận rồi chép sang file tổng.",
+                "Cách mình làm: để tất cả file cùng mẫu vào một thư mục. Trong file tổng, vào Data > Get Data > From File > From Folder, chọn thư mục đó rồi bấm Combine & Transform Data. Power Query ghép các file thành một bảng, kèm cột tên file để biết dòng nào của bộ phận nào. Bỏ dòng trống và chỉnh kiểu dữ liệu một lần là xong.",
+                "Kỳ sau chỉ cần chép file mới vào thư mục và bấm Data > Refresh All. Ở phần tính toán, mình dùng XLOOKUP thay cho VLOOKUP để không bị lệch khi chèn cột, FILTER và UNIQUE để lọc danh sách, LET để đặt tên cho các bước trung gian cho công thức dễ đọc."
+              ],
+              "hidden": false
+            }
+          ]
+        }
+      ]
+    },
+    "lien-he": {
+      "meta": {
+        "title": "Liên hệ — MạnhNT",
+        "description": "Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây."
+      },
+      "grid": {
+        "bp": "lg"
+      },
+      "blocks": [
+        {
+          "id": "faq",
+          "type": "faq",
+          "width": 6,
+          "hidden": false,
+          "eyebrow": "Giải đáp nhanh",
+          "icon": "help-circle",
+          "accent": "indigo",
+          "title": "Câu hỏi thường gặp (FAQ)",
+          "desc": "Những câu mình hay được hỏi.",
+          "items": [
+            {
+              "q": "Mình có thể xin mẫu biểu Excel tự động hóa hoặc trao đổi về phần mềm Quản lý văn bản đến không?",
+              "a": "Được. Mình gửi mẫu biểu, công thức Excel hoặc trao đổi cách làm luồng quản lý văn bản đến cho anh chị em làm hành chính – văn phòng. Bạn để lại lời nhắn ở form bên cạnh hoặc gửi email cho mình.",
+              "open": true
+            },
+            {
+              "q": "MạnhNT có nhận thiết kế website cá nhân hoặc công cụ web nội bộ nhỏ không?",
+              "a": "Có, ngoài giờ hành chính. Mình nhận làm trang giới thiệu cá nhân và công cụ web nội bộ nhỏ: theo dõi công việc, tra cứu dữ liệu, nhập liệu theo mẫu.",
+              "open": false
+            },
+            {
+              "q": "Chi phí vận hành các ứng dụng web như manh.info.vn có tốn kém không?",
+              "a": "Không nhiều. Website tĩnh như manh.info.vn chạy được trên gói miễn phí của Cloudflare, nên thường chỉ tốn tiền gia hạn tên miền mỗi năm. Chứng chỉ HTTPS cũng được cấp miễn phí.",
+              "open": false
+            },
+            {
+              "q": "Thời gian phản hồi khi gửi liên hệ trực tiếp qua website là bao lâu?",
+              "a": "Lời nhắn gửi qua form đến thẳng Telegram của mình, còn hộp thư **contact@manh.info.vn** mình đọc mỗi ngày. Thường mình trả lời trong 2 – 12 giờ làm việc. Việc gấp thì bạn ghi rõ ở chủ đề để mình xem trước.",
+              "open": false
+            }
+          ]
+        },
+        {
+          "id": "contact",
+          "type": "contactForm",
+          "width": 6,
+          "hidden": false,
+          "eyebrow": "Kết nối trực tiếp",
+          "icon": "send",
+          "accent": "emerald",
+          "title": "Gửi lời nhắn cho MạnhNT",
+          "desc": "Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây.",
+          "labels": {
+            "name": "Họ và tên của bạn *",
+            "contact": "Email hoặc Số điện thoại *",
+            "topic": "Chủ đề trao đổi",
+            "message": "Nội dung lời nhắn *"
+          },
+          "placeholders": {
+            "name": "Nguyễn Văn A",
+            "contact": "ban@domain.vn",
+            "message": "Nhập nội dung bạn muốn trao đổi với MạnhNT..."
+          },
+          "topics": [
+            "Hợp tác dự án & Thiết kế Web",
+            "Trao đổi về phần mềm Quản lý văn bản đến & Quản trị văn phòng",
+            "Tự động hóa Excel & Báo cáo",
+            "Góp ý, báo lỗi công cụ (Studio, PDF Pro, Dữ liệu hành chính, Tải video)",
+            "Kết nối giao lưu & Góp ý"
+          ],
+          "submitLabel": "Gửi lời nhắn",
+          "successTitle": "Đã gửi lời nhắn!"
+        }
+      ]
+    }
+  }
+}

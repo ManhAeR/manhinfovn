@@ -11,7 +11,7 @@ const PUB = new URL('../public/', import.meta.url).pathname.replace(/^\/([A-Za-z
 const htmlFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
   e.isDirectory() ? htmlFiles(path.join(dir, e.name)) : e.name.endsWith('.html') ? [path.join(dir, e.name)] : []);
 const inlineScripts = (html) => [...html.matchAll(/<script(\s[^>]*)?>([\s\S]*?)<\/script>/g)]
-  .filter(m => !/\ssrc=|type="application\/ld\+json"/.test(m[1] || '')).map(m => m[2]);
+  .filter(m => !/\ssrc=|type="application\/(ld\+)?json"/.test(m[1] || '')).map(m => m[2]);
 const headers = fs.readFileSync(path.join(PUB, '_headers'), 'utf8');
 
 test('no inline handlers or inline scripts in site pages', () => {

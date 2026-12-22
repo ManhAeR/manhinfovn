@@ -1,0 +1,84 @@
+// The Worker rebuilds every page from content (KV "content", else content/default.json) and serves /sitemap.xml.
+// Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import worker from '../src/index.js';
+import { DEFAULT } from '../src/content.js';
+import { sitemapXml } from '../src/render/sitemap.js';
+import { env } from './fixtures/fake-env.mjs';
+
+test('pages are rebuilt from KV content', async () => {
+  const d = structuredClone(DEFAULT); d.site.header.brand = 'Tên Mới';
+  const res = await worker.fetch(new Request('https://manh.info.vn/home'), env({ content: { version: 2, data: d } }));
+  assert.equal(res.status, 200);
+  assert.ok((await res.text()).includes('Tên Mới'));
+  assert.equal(res.headers.get('etag'), null);
+  assert.equal(res.headers.get('content-length'), null);
+  assert.equal(res.headers.get('x-test-asset'), '1'); // the other headers of the asset answer are kept
+  // a section page asked for by its .html name is rebuilt too
+  const d2 = structuredClone(DEFAULT); d2.pages['du-an'].blocks[0].title = 'Dự án mới';
+  const r2 = await worker.fetch(new Request('https://manh.info.vn/src/du-an.html'), env({ content: { version: 2, data: d2 } }));
+  assert.ok((await r2.text()).includes('Dự án mới'));
+});
+
+test('non-html, redirects, 304 and HEAD pass through untouched', async () => {
+  for (const [path, init] of [['/js/main.js', {}], ['/tools/pdf-pro', {}], ['/home', { method: 'HEAD' }]]) {
+    const e = env(), res = await worker.fetch(new Request('https://manh.info.vn' + path, init), e);
+    assert.equal(res, e.last, path); // the very answer of ASSETS, not rebuilt
+  }
+  // If-None-Match is dropped before asking ASSETS: a page built from KV must not get the asset's 304
+  const res = await worker.fetch(new Request('https://manh.info.vn/home', { headers: { 'If-None-Match': '"x"' } }), env());
+  assert.equal(res.status, 200);
+});
+
+test('unknown path gets the rebuilt 404 page with status 404', async () => {
+  const d = structuredClone(DEFAULT); d.site.notFound.title = 'Lạc rồi';
+  const res = await worker.fetch(new Request('https://manh.info.vn/khong-co'), env({ content: { version: 2, data: d } }));
+  assert.equal(res.status, 404);
+  assert.ok((await res.text()).includes('Lạc rồi'));
+});
+
+test('sitemap lists home, visible in-site tools and the guide', async () => {
+  const xml = sitemapXml(DEFAULT);
+  assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [
+    'https://manh.info.vn/home', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/', 'https://manh.info.vn/tools/ho-tro-tai/',
+    'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/src/huong-dan-su-dung']);
+  assert.ok(xml.includes('<lastmod>2026-12-22</lastmod>'));
+  const d = structuredClone(DEFAULT);
+  d.site.tools[1].hidden = true; d.site.tools[2].href = 'https://example.com/x'; d.site.tools[3].updatedAt = 'hôm qua';
+  const x2 = sitemapXml(d);
+  assert.ok(!x2.includes('ho-tro-tai') && !x2.includes('example.com') && !x2.includes('hôm qua'));
+  const d3 = structuredClone(DEFAULT); d3.site.tools.push({ ...d3.site.tools[2], key: 'pdf-2' });
+  assert.equal(sitemapXml(d3).split('/tools/pdf-pro/<').length, 2, 'two tools on one page: one <url>');
+  const res = await worker.fetch(new Request('https://manh.info.vn/sitemap.xml'), env());
+  assert.equal(res.headers.get('content-type'), 'application/xml; charset=utf-8');
+  assert.equal(await res.text(), xml);
+});
+
+test('contact form and old addresses work as before', async () => {
+  const e = env();
+  for (const [path, to] of [['/studio-xu-ly-anh-pro', '/tools/studio-xu-ly-anh-pro/'], ['/huong-dan-su-dung.html', '/src/huong-dan-su-dung']]) {
+    const res = await worker.fetch(new Request('https://manh.info.vn' + path), e);
+    assert.equal(res.status, 301);
+    assert.equal(new URL(res.headers.get('location')).pathname, to);
+  }
+  const res = await worker.fetch(new Request('https://manh.info.vn/api/contact', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' }), e);
+  assert.equal(res.status, 403);
+});
+
+test('GET / (the index.html page) is served as is', async () => {
+  const e = env(), res = await worker.fetch(new Request('https://manh.info.vn/'), e);
+  assert.equal(res, e.last);
+});
+
+test('content that breaks a template falls back to the static page, never an error', async () => {
+  const d = structuredClone(DEFAULT); delete d.site.footer; d.site.header.nav.push(null);
+  const logged = [], err = console.error; console.error = (...a) => logged.push(a.join(' '));
+  try {
+    const res = await worker.fetch(new Request('https://manh.info.vn/home'), env({ content: { version: 2, data: d } }));
+    assert.equal(res.status, 200);
+    assert.ok((await res.text()).includes('id="main-footer"')); // the static page, footer included
+    assert.equal(res.headers.get('etag'), null);
+    assert.ok(logged.some((l) => l.includes('render')));
+  } finally { console.error = err; }
+});

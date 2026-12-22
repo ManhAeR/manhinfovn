@@ -11,6 +11,9 @@ module.exports = {
     './public/tools/ho-tro-tai/index.html',
     './public/tools/tien-ich-tra-cuu-vbhc/index.html',
     './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc}.js',
+    './public/admin/index.html',
+    './public/js/admin.js',
+    './src/render/*.js', // block widths and accent colours an editor can pick (blocks.js SPAN, ACCENTS)
   ],
   darkMode: 'class',
   theme: {

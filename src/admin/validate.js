@@ -1,0 +1,110 @@
+// The rules a save must pass, checked by the Worker before it writes (src/admin/api.js). Each problem names the field by its
+// path in the content (e.g. "pages.du-an.blocks.0.items.2.title"), so the admin page can open that field.
+import { isContent, SECTION_KEYS } from '../content.js';
+import { safeHref, own } from '../render/util.js';
+import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
+import { SVGS, PICTURES, ILLUSTRATIONS } from '../render/svgs.js';
+import { SITE_FIELDS, shapeProblems } from './schema.js';
+import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
+
+const ICONS = new Set(ICON_NAMES);
+const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scripts look for one of each on a page
+const ID = /^[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
+const MAX_TEXT = 5000, MAX_TITLE = 70, MAX_DESC = 200;
+const len = (s) => Array.from(s).length;
+
+// the shown tools that open in the home frame: their page must exist (the Worker asks ASSETS before saving)
+export function framePaths(data) {
+  return data.site.tools.flatMap((t, i) => (!t.hidden && t.open === 'frame' ? [{ path: `site.tools.${i}.href`, href: t.href }] : []));
+}
+
+export function validate(data) {
+  if (!isContent(data)) return [{ path: '', msg: 'Nội dung thiếu phần chính (thanh trên, menu, các trang).' }];
+  const shape = shapeProblems(data);
+  if (shape.length) return shape.map((s) => ({ path: '', msg: `Sai cấu trúc: ${s}` }));
+  const out = [];
+  const bad = (path, msg) => out.push({ path, msg });
+
+  const field = (f, v, p) => {
+    if ((f.kind === 'text' || f.kind === 'rich') && len(v) > MAX_TEXT) bad(p, `Dài quá ${MAX_TEXT} ký tự.`);
+    if (f.kind === 'href' && v !== '' && safeHref(v) !== v) bad(p, 'Liên kết phải bắt đầu bằng https://, mailto:, # hoặc / (trang trong site).');
+    if (f.kind === 'icon' && v !== '' && !(v.startsWith('svg:') ? own(SVGS, v.slice(4)) : ICONS.has(v))) bad(p, `Không có biểu tượng "${v}".`);
+    if (f.kind === 'accent' && v !== '' && !own(ACCENTS, v)) bad(p, `Không có màu "${v}".`);
+    if (f.kind === 'illustration' && v !== '' && !own(PICTURES, v) && !own(ILLUSTRATIONS, v)) bad(p, `Không có hình "${v}".`);
+    if (f.kind === 'choice' && !f.options.includes(v)) bad(p, `Chỉ chọn một trong: ${f.options.join(', ')}.`);
+  };
+  const visit = (obj, fields, path) => {
+    for (const f of fields) {
+      const v = obj[f.name], p = `${path}.${f.name}`;
+      if (v === undefined) continue;
+      field(f, v, p);
+      if (f.kind === 'group') visit(v, f.fields, p);
+      if (f.kind === 'list' && f.fields[0].name) {
+        v.forEach((it, i) => visit(it, f.fields, `${p}.${i}`));
+        if (f.fields.some((x) => x.name === 'key')) keys(v, p, ID);
+      }
+      if (f.kind === 'blocks') v.forEach((b, i) => block(b, `${p}.${i}`));
+    }
+  };
+  const keys = (items, p, rule) => {
+    const seen = new Set();
+    items.forEach((it, i) => {
+      if (!rule.test(it.key)) bad(`${p}.${i}.key`, 'Mã chỉ gồm chữ thường không dấu, số, gạch nối (tối đa 40 ký tự).');
+      else if (seen.has(it.key)) bad(`${p}.${i}.key`, `Mã "${it.key}" bị trùng.`);
+      seen.add(it.key);
+    });
+  };
+  let ids, count;
+  const block = (b, p) => {
+    if (!ID.test(String(b.id))) bad(`${p}.id`, 'Mã khối chỉ gồm chữ thường không dấu, số, gạch nối.');
+    else if (ids.has(b.id)) bad(`${p}.id`, `Mã khối "${b.id}" bị trùng trong trang.`);
+    ids.add(b.id);
+    if (b.width !== undefined && !own(SPAN.md, b.width)) bad(`${p}.width`, 'Độ rộng chỉ được 4, 5, 6, 7, 8 hoặc 12 cột.');
+    count[b.type] = (count[b.type] || 0) + 1;
+    visit(b, BLOCK_TYPES[b.type].fields, p);
+    // a project shows under the filters named in its group (words split by spaces): an unknown one hides it from every filter
+    if (b.type === 'projects') {
+      const keys = new Set((b.filters || []).map((f) => f.key));
+      (b.items || []).forEach((x, i) => {
+        const miss = String(x.category || '').split(/\s+/).filter((w) => w && !keys.has(w));
+        if (miss.length) bad(`${p}.items.${i}.category`, `Nhóm "${miss.join(' ')}" không có trong Bộ lọc của khối (mã bộ lọc: ${[...keys].filter((k) => k !== 'all').join(', ')}).`);
+      });
+    }
+  };
+
+  const s = data.site;
+  visit(s.header, SITE_FIELDS.header, 'site.header');
+  const navKeys = s.header.nav.map((n) => n.key);
+  if (navKeys.length !== SECTION_KEYS.length || !SECTION_KEYS.every((k) => navKeys.includes(k))) bad('site.header.nav', 'Thanh trên phải có đủ 7 trang mục, mỗi trang một lần.');
+  const toolKeys = new Set();
+  s.tools.forEach((t, i) => {
+    const p = `site.tools.${i}`;
+    visit(t, SITE_FIELDS.tool, p);
+    if (!TOOL_KEY.test(t.key)) bad(`${p}.key`, 'Mã chỉ gồm chữ thường không dấu, số, gạch nối (tối đa 40 ký tự).');
+    else if (SECTION_KEYS.includes(t.key) || t.key === 'top') bad(`${p}.key`, `Mã "${t.key}" trùng tên một trang mục hoặc từ dành riêng.`);
+    else if (toolKeys.has(t.key)) bad(`${p}.key`, `Mã "${t.key}" bị trùng.`);
+    toolKeys.add(t.key);
+    if (t.open === 'frame' && !IN_SITE.test(t.href)) bad(`${p}.href`, 'Mở trong khung trang chủ chỉ nhận trang trong site (bắt đầu bằng /). Link ngoài thì chọn mở tab mới.');
+    if (t.open === 'tab' && !IN_SITE.test(t.href) && !t.href.startsWith('https://')) bad(`${p}.href`, 'Đường dẫn phải bắt đầu bằng https:// hoặc /.');
+  });
+  visit(s.footer, SITE_FIELDS.footer, 'site.footer');
+  visit(s.coffee, SITE_FIELDS.coffee, 'site.coffee');
+  const c = s.coffee;
+  if (!Number.isInteger(c.price) || c.price < 1000 || c.price > 10_000_000) bad('site.coffee.price', 'Giá là số nguyên từ 1.000 đến 10.000.000 đồng.');
+  if (!/^\d{6,20}$/.test(c.account)) bad('site.coffee.account', 'Số tài khoản chỉ gồm 6–20 chữ số.');
+  if (!/^[A-Z0-9]{2,12}$/.test(c.bankCode)) bad('site.coffee.bankCode', 'Mã ngân hàng viết hoa, không dấu (ví dụ MB, VCB).');
+  if (!(c.cups.length >= 1 && c.cups.length <= 6 && c.cups.every((n) => Number.isInteger(n) && n >= 1 && n <= 99))) bad('site.coffee.cups', 'Từ 1 đến 6 mốc, mỗi mốc là số nguyên 1–99.');
+  visit(s.notFound, SITE_FIELDS.notFound, 'site.notFound');
+
+  for (const [key, pg] of Object.entries(data.pages)) {
+    const p = `pages.${key}`;
+    visit(pg.meta, SITE_FIELDS.meta, `${p}.meta`);
+    const title = String(pg.meta.title || '').trim();
+    if (!title || len(title) > MAX_TITLE) bad(`${p}.meta.title`, `Tiêu đề trang cần có, tối đa ${MAX_TITLE} ký tự.`);
+    if (len(pg.meta.description || '') > MAX_DESC) bad(`${p}.meta.description`, `Mô tả trang tối đa ${MAX_DESC} ký tự.`);
+    ids = new Set(); count = {};
+    (pg.blocks || []).forEach((b, i) => block(b, `${p}.blocks.${i}`));
+    for (const t of ONE_A_PAGE) if (count[t] > 1) bad(`${p}.blocks`, `Mỗi trang chỉ có một khối "${BLOCK_TYPES[t].label}".`);
+  }
+  return out;
+}

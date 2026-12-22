@@ -3,20 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web</title>
-  <meta name="description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng." />
+<!--c:meta-->
+  <title>MạnhNT — Chuyên viên Hành chính &amp; Phát triển Ứng dụng Web</title>
+  <meta name="description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ &amp; Phát triển ứng dụng Web tại Hải Phòng." />
+  <meta property="og:title" content="MạnhNT — Chuyên viên Hành chính &amp; Phát triển Ứng dụng Web" />
+  <meta property="og:description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ &amp; Phát triển ứng dụng Web tại Hải Phòng." />
+  <meta property="og:image:alt" content="MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web" />
+  <!--/c:meta-->
   <link rel="canonical" href="https://manh.info.vn/home" />
   <!-- ảnh & mô tả khi dán link lên Facebook, Zalo, Messenger... (đường dẫn tuyệt đối theo tên miền chính) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MạnhNT" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:url" content="https://manh.info.vn/home" />
-  <meta property="og:title" content="MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web" />
-  <meta property="og:description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng." />
   <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#0b1120" />
 
@@ -30,6 +32,7 @@
   <script defer src="js/vendor/lucide.min.js"></script>
 
   <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"}}</script><!--/c:data-->
   <script src="js/main.js"></script>
   <script src="js/home.js" defer></script>
 
@@ -48,9 +51,9 @@
   <!-- =====================================================================
        1. THANH ĐIỀU HƯỚNG NỔI (APPLE LIQUID GLASS TOP BAR)
   ===================================================================== -->
+<!--c:header-->
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
     <nav id="main-navbar" aria-label="Điều hướng chính" style="--delay: 0.05s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
-      <!-- Logo Thương hiệu -->
       <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
         <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">M</span></span>
         <div class="flex flex-col">
@@ -63,7 +66,6 @@
         </div>
       </a>
 
-      <!-- Liên kết điều hướng đồng bộ icon SVG tối giản (Desktop & Tablet) -->
       <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
         <a href="#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
@@ -89,7 +91,6 @@
           <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
           <span>Góc chia sẻ</span>
         </a>
-        <!-- Công cụ: mở khi rê chuột / focus (css/style.css .nav-tools), bấm để bật tắt trên màn cảm ứng (js/home.js) -->
         <div class="nav-tools relative">
           <button type="button" id="nav-tools-btn" aria-haspopup="true" aria-expanded="false" aria-controls="nav-tools-menu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
             <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
@@ -123,10 +124,7 @@
         </a>
       </div>
 
-      <!-- Hành động bên phải: Nút Đổi Giao diện + Menu Mobile -->
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-
-        <!-- Nút chuyển đổi Sáng / Tối -->
         <button
           id="theme-toggle"
           type="button"
@@ -136,8 +134,6 @@
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
           <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
         </button>
-
-        <!-- Nút Menu Mobile -->
         <button
           id="mobile-menu-btn"
           type="button"
@@ -149,7 +145,6 @@
       </div>
     </nav>
 
-    <!-- Dropdown Menu trên Mobile -->
     <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
       <div class="grid sm:grid-cols-2 gap-1">
         <a href="#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
@@ -202,6 +197,7 @@
       </div>
     </div>
   </header>
+  <!--/c:header-->
 
   <!-- =====================================================================
        NỘI DUNG CHÍNH
@@ -216,6 +212,7 @@
   <!-- =====================================================================
        CHÂN TRANG: viên bo tròn cố định ở cuối màn hình, cùng kiểu với thanh trên
   ===================================================================== -->
+<!--c:footer-->
   <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
     <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
       <button type="button" data-action="coffee" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
@@ -237,10 +234,12 @@
       </div>
     </div>
   </footer>
+  <!--/c:footer-->
 
   <!-- =====================================================================
        MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
   ===================================================================== -->
+<!--c:coffee-->
   <div
     id="coffee-modal"
     role="dialog"
@@ -273,13 +272,11 @@
       </p>
       </div>
 
-      <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
       <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
         <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
         <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
       </p>
 
-      <!-- Chọn nhanh số ly ngay trong cửa sổ -->
       <div class="mt-4 mb-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
         <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
         <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
@@ -294,18 +291,16 @@
         </label>
       </div>
 
-      <!-- Khung mã VietQR phóng to rõ nét liên kết trực tiếp MB Bank - 0973032890 -->
       <div class="mb-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
         <img
           id="vietqr-image"
-          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&accountName=NGUYEN%20TIEN%20MANH"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&amp;addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&amp;accountName=NGUYEN%20TIEN%20MANH"
           alt="Mã VietQR MB Bank - 0973032890"
           class="w-full h-full object-contain rounded-2xl"
           data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
         />
       </div>
 
-      <!-- Thông tin chuyển khoản -->
       <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
         <div class="flex items-center justify-between">
           <span class="text-slate-500 dark:text-slate-400">Số tiền:</span>
@@ -336,7 +331,7 @@
           <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
             <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
-              Mời MạnhNT 1 ly cà phê!
+              Moi ManhNT 1 ly ca phe
             </span>
             <button
               type="button"
@@ -354,11 +349,12 @@
         data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
         class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
       >
-        Hoàn tất & Đóng
+        Hoàn tất &amp; Đóng
       </button>
       </div>
     </div>
   </div>
+  <!--/c:coffee-->
 
   <!-- =====================================================================
        THÔNG BÁO TOAST NỔI (TOAST NOTIFICATION)
