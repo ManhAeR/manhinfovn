@@ -60,16 +60,18 @@
         const match = (txt) => { const n = stripVN(txt); return terms.every(t => n.includes(t)); };
         let hits = 0;
         scenarios.forEach(c => c.classList.toggle('hidden', !match(c.textContent + ' ' + (c.dataset.keywords || ''))));
-        sections.forEach(sec => {
-          const ok = match(sec.textContent);
-          sec.classList.toggle('hidden', !ok);
-          if (ok) hits++;
-        });
+        // questions first: one that matches by its keywords keeps its section on screen
         faqs.forEach(f => {
           const ok = match(f.textContent + ' ' + (f.dataset.keywords || ''));
           f.classList.toggle('hidden', !ok);
           if (ok) f.classList.add('open');
         });
+        sections.forEach(sec => {
+          const ok = match(sec.textContent) || !!sec.querySelector('.faq-item:not(.hidden)');
+          sec.classList.toggle('hidden', !ok);
+          if (ok) hits++;
+        });
+        hits += scenarios.filter(c => !c.classList.contains('hidden')).length; // a matching scenario card is a result too
         searchCount.textContent = `${hits} mục`;
         searchCount.classList.remove('hidden');
         $('#noSearchResult').classList.toggle('hidden', hits > 0);

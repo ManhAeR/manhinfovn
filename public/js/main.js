@@ -108,12 +108,14 @@
       $('#coffeeQr').src = src;
       $$('.coffee-cup').forEach(b => b.classList.toggle('btn-primary', +b.dataset.cups === coffeeCups));
     };
-    const closeCoffee = () => $('#coffeeModal').classList.add('hidden');
+    let coffeeOpener = null; // keyboard focus goes back to the button that opened the window
+    const closeCoffee = () => { $('#coffeeModal').classList.add('hidden'); coffeeOpener?.focus(); coffeeOpener = null; };
     const copyCoffee = async (text, msg) => {
       try { await navigator.clipboard.writeText(text); toast(msg); } catch (_) { toast(`Không sao chép tự động được, hãy chép tay: ${text}`, true); }
     };
     $('#btn-coffee').addEventListener('click', (e) => {
       e.preventDefault();
+      coffeeOpener = e.currentTarget;
       setCoffee(coffeeCups);
       $('#coffeeModal').classList.remove('hidden');
       $('#coffeeCloseBtn').focus();
