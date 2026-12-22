@@ -385,7 +385,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
   display: flex; align-items: center; justify-content: center;
   box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.6);
 }
-:where(html[data-page="studio"]) .brand-name { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
+:where(html[data-page="studio"]) .brand-name { margin: 0; font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
 :where(html[data-page="studio"]) .brand-pill {
   font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
   background: var(--success-soft); color: var(--success); border: 1px solid rgba(16, 185, 129, 0.22);
@@ -987,7 +987,8 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   background: var(--glass-strong); border: 1px solid var(--border-hairline);
   border-radius: var(--radius-md); padding: 14px 15px;
 }
-:where(html[data-page="guide"]) .sub-card h4 { margin: 0 0 6px; font-size: 13.8px; font-weight: 700; }
+:where(html[data-page="guide"]) h3.h4 { font-size: 1em; margin-block: 1.33em; } /* was an h4: same look, right heading level */
+:where(html[data-page="guide"]) .sub-card :is(h3, h4) { margin: 0 0 6px; font-size: 13.8px; font-weight: 700; }
 :where(html[data-page="guide"]) .sub-card p { margin: 0; font-size: 12.8px; color: var(--text-muted); }
 
 :where(html[data-page="guide"]) .doc-content { display: flex; flex-direction: column; gap: 18px; }

@@ -25,8 +25,9 @@
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script defer src="../../js/vendor/lucide.min.js"></script>
   <!-- pdf.js đọc và vẽ trang, pdf-lib ghi file PDF; JSZip, heic2any, Tesseract (OCR) chỉ nạp khi cần -->
-  <script defer src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
-  <script defer src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+  <!-- pdf.js 3.11.174 và pdf-lib 1.17.1 lưu ngay trên site (SHA-256 giống nhau trên jsdelivr và unpkg): code đọc PDF của khách không phụ thuộc CDN -->
+  <script defer src="../../js/vendor/pdf.min.js"></script>
+  <script defer src="../../js/vendor/pdf-lib.min.js"></script>
   <!-- dùng chung cấu hình Tailwind, theme và giao diện với trang chủ -->
   <script src="../../js/main.js"></script>
   <script src="../../js/home.js" defer></script>

@@ -190,16 +190,16 @@
 
           <div class="grid-2 mb-3">
             <div class="sub-card">
-              <h4>Ảnh không rời khỏi máy</h4>
+              <h3 class="h4">Ảnh không rời khỏi máy</h3>
               <p>Mọi thao tác chạy ngay trong trình duyệt (HTML5 Canvas), không có bước tải ảnh lên đâu cả. Khi xuất ảnh, Studio <strong>bỏ luôn thông tin EXIF/GPS</strong> (máy chụp, vị trí chụp) đi kèm trong file.</p>
             </div>
             <div class="sub-card">
-              <h4>7 vùng kéo thả &amp; Dán Ctrl+V</h4>
+              <h3 class="h4">7 vùng kéo thả &amp; Dán Ctrl+V</h3>
               <p>Hỗ trợ kéo thả trực tiếp ở cả <strong>7 vùng</strong> (Tab 1 chính, Logo đóng dấu, Tab 2, Tab 3, Tab 4A, 4B, 4C), dán <kbd>Ctrl+V</kbd> từ clipboard và tự chặn mở ảnh ngoài trình duyệt khi thả lệch. Muốn đổi ảnh khác, bấm <strong>Xóa ảnh</strong> (Tab 2, 3, 4A, 4C), <strong>Xóa logo</strong> hoặc nút <strong>✕</strong> ở danh sách (Tab 1, 4B).</p>
             </div>
           </div>
 
-          <h4 style="margin:0 0 8px; font-size:14px;">Nên dùng ảnh nặng tối đa bao nhiêu</h4>
+          <h3 class="h4" style="margin:0 0 8px; font-size:14px;">Nên dùng ảnh nặng tối đa bao nhiêu</h3>
           <div class="table-wrap mb-3">
             <table>
               <thead><tr><th>Khu vực / Vùng kéo thả</th><th>Dung lượng nên dùng</th><th>Ghi chú</th></tr></thead>
@@ -325,19 +325,19 @@
           </div>
           <div class="sub-card mb-3">
             <div id="m-sig" class="ptab-panel active">
-              <h4>1. Chữ ký, con dấu (Tách mực khỏi giấy)</h4>
+              <h3 class="h4">1. Chữ ký, con dấu (Tách mực khỏi giấy)</h3>
               <p>Giữ nét chữ mềm mượt trên nền trong suốt. Bật <strong>Chỉ giữ một màu mực</strong> rồi bấm trực tiếp vào nét mực đỏ để tách riêng con dấu đỏ khỏi chữ đánh máy đen. Thông số gợi ý: Độ rộng màu nền <code>35–55</code>, Viền mềm <code>10–18</code>, Xóa đốm bụi <code>10–30 px</code>.</p>
             </div>
             <div id="m-logo" class="ptab-panel">
-              <h4>2. Logo, chữ trên nền trơn</h4>
+              <h3 class="h4">2. Logo, chữ trên nền trơn</h3>
               <p>Xóa toàn bộ điểm ảnh cùng màu nền trên khắp ảnh, kể cả khoảng nền bên trong các chữ kín (O, A, B, P...). Tăng nhẹ <strong>Khử viền màu nền</strong> (25–45) để viền logo sạch khi đặt lên nền tối.</p>
             </div>
             <div id="m-prod" class="ptab-panel">
-              <h4>3. Sản phẩm nền trắng (Flood Fill 4 mép)</h4>
+              <h3 class="h4">3. Sản phẩm nền trắng (Flood Fill 4 mép)</h3>
               <p>Dùng thuật toán <em>Flood Fill</em> chỉ lan từ 4 mép ngoài vào trong, nên <strong>phần màu trắng nằm bên trong vật thể vẫn được giữ lại</strong> (nhãn mác, cổ áo, chỗ phản sáng).</p>
             </div>
             <div id="m-chroma" class="ptab-panel">
-              <h4>4. Phông xanh lá / xanh dương (Chroma Key)</h4>
+              <h3 class="h4">4. Phông xanh lá / xanh dương (Chroma Key)</h3>
               <p>Tách chủ thể khỏi phông màu studio. Dùng công cụ <em>Chọn màu nền</em> chấm trực tiếp lên phông xanh và điều chỉnh thanh <em>Độ rộng màu nền</em> + <em>Khử viền màu nền</em>.</p>
             </div>
           </div>
@@ -347,7 +347,7 @@
           </ul>
 
           <div class="callout-box">
-            <h4 style="margin:0 0 8px; font-size:14px; color:var(--accent);">Quy trình chèn chữ ký &amp; con dấu chuẩn kích thước (cm) vào Microsoft Word</h4>
+            <h3 class="h4" style="margin:0 0 8px; font-size:14px; color:var(--accent);">Quy trình chèn chữ ký &amp; con dấu chuẩn kích thước (cm) vào Microsoft Word</h3>
             <ol class="clean-list" style="margin:0;">
               <li>Nhập chiều rộng thực tế mong muốn ở ô <strong>Rộng khi chèn Word (cm)</strong> (VD: <code>3.6 cm</code> cho dấu tròn, <code>4.5–5.5 cm</code> cho chữ ký) — công cụ tự nhúng thông số mật độ điểm ảnh vào chunk nhị phân <code>pHYs</code> của file PNG.</li>
               <li>Bấm <strong>Sao chép dán Word</strong> (cần mở công cụ qua <code>http://localhost</code> để trình duyệt cấp quyền Clipboard) hoặc bấm <em>Tải PNG nền trong</em> rồi chèn bằng Insert → Pictures.</li>
@@ -369,15 +369,15 @@
           </div>
           <div class="grid-3">
             <div class="sub-card">
-              <h4>4A. Che mờ thông tin nhạy cảm</h4>
+              <h3 class="h4">4A. Che mờ thông tin nhạy cảm</h3>
               <p>Kéo chuột khoanh vùng trực tiếp trên ảnh để ẩn khuôn mặt, biển số xe, CCCD, SĐT với 3 kiểu: <strong>Làm mờ (Blur)</strong>, <strong>Ô vuông (Pixelate)</strong> và <strong>Khối đen đặc</strong>. Hỗ trợ Undo từng vùng (<kbd>Ctrl+Z</kbd>) và tải nhanh PNG/JPG.</p>
             </div>
             <div class="sub-card">
-              <h4>4B. Ghép lưới &amp; Xuất PDF A4</h4>
+              <h3 class="h4">4B. Ghép lưới &amp; Xuất PDF A4</h3>
               <p>Kéo thả nhiều ảnh, chọn bố cục lưới (2 ảnh ngang, 2 ảnh dọc, 2×2, 3×1, tự động) kèm viền/bo góc để xuất 1 ảnh gộp; hoặc chọn <strong>Xuất file PDF A4</strong> (1, 2 hoặc 4 ảnh/trang). Phần xuất PDF này không cần mạng.</p>
             </div>
             <div class="sub-card">
-              <h4>4C. Tạo nhanh ảnh thẻ 300 DPI</h4>
+              <h3 class="h4">4C. Tạo nhanh ảnh thẻ 300 DPI</h3>
               <p>Cắt đúng tỷ lệ chuẩn <strong>3×4, 4×6, 2×3 cm</strong>, kéo phóng to/dịch chuyển căn mặt, tùy chọn tách nền trắng đổ nền xanh dương/trắng và tự động dàn nhiều ảnh lên <strong>trang in 10×15 cm</strong> (1181×1772 px).</p>
             </div>
           </div>
@@ -410,7 +410,7 @@
 
             <!-- Localhost Commands -->
             <div class="sub-card">
-              <h4>Chạy Localhost trên Windows (bật đầy đủ Clipboard)</h4>
+              <h3 class="h4">Chạy Localhost trên Windows (bật đầy đủ Clipboard)</h3>
               <p class="mb-2">Mở PowerShell tại thư mục gốc của web, nơi có <code>index.html</code> và thư mục <code>tools</code> (trong mã nguồn là thư mục <code>public</code>). Máy có Python hoặc Node.js thì chạy một trong hai lệnh; <strong>máy không có Python</strong> làm theo hướng dẫn ngay bên dưới.</p>
               <div class="code-box">
                 <code>python -m http.server 8080</code>
@@ -429,7 +429,7 @@
 
           <!-- Localhost without Python: PowerShell only (HttpListener has shipped with every Windows 10/11) -->
           <div class="sub-card mb-3">
-            <h4>Máy không có Python: chạy Localhost chỉ bằng PowerShell có sẵn trên Windows</h4>
+            <h3 class="h4">Máy không có Python: chạy Localhost chỉ bằng PowerShell có sẵn trên Windows</h3>
             <p class="mb-2">Không cần cài gì thêm và không cần quyền Administrator. Đoạn lệnh dưới tạo một máy chủ nhỏ chỉ chạy trên máy bạn (<code>localhost</code>), không mở ra mạng ngoài. Mở qua <code>http://localhost</code> thì trình duyệt cho phép nút <em>Sao chép để dán vào Word</em> và dán ảnh <kbd>Ctrl+V</kbd> hoạt động đầy đủ, điều mà đường dẫn <code>file:///</code> bị chặn.</p>
             <ol class="clean-list">
               <li><strong>Mở đúng thư mục:</strong> Trong File Explorer, mở thư mục gốc của web: thư mục có <code>index.html</code>, cùng chỗ với các thư mục <code>css</code>, <code>js</code> và <code>tools</code>.</li>
@@ -543,16 +543,16 @@ try {
 
           <div class="grid-2 mb-3">
             <div class="sub-card">
-              <h4>PDF Pro dùng để làm gì?</h4>
+              <h3 class="h4">PDF Pro dùng để làm gì?</h3>
               <p>Gom nhiều file PDF và ảnh chụp thành một bộ hồ sơ, sắp lại trang, ký, đóng dấu rồi xuất ra một file PDF. Mở tại <a href="../tools/pdf-pro/"><code>manh.info.vn/tools/pdf-pro/</code></a>. File chỉ được đọc trong trình duyệt của bạn, không tải lên máy chủ nào. Mạng chỉ cần để tải thư viện ở lần đầu và cho tính năng đọc chữ (OCR).</p>
             </div>
             <div class="sub-card">
-              <h4>Thêm file</h4>
+              <h3 class="h4">Thêm file</h3>
               <p>Bấm <strong>Thêm PDF / Ảnh</strong> hoặc kéo thả file vào vùng làm việc. Nhận PDF, JPG, PNG, WEBP và ảnh HEIC của iPhone; chọn nhiều file một lúc thì file được xếp theo tên. PDF có mật khẩu sẽ hiện ô nhập mật khẩu; bấm <em>Bỏ qua file này</em> để không mở file đó. Nút <strong>Chụp bằng camera</strong> mở camera, chụp liên tiếp từng trang theo khung A4 dọc hoặc ngang, có lọc làm rõ chữ.</p>
             </div>
           </div>
 
-          <h4 style="margin:0 0 8px; font-size:14px;">Chọn trang</h4>
+          <h3 class="h4" style="margin:0 0 8px; font-size:14px;">Chọn trang</h3>
           <ul class="clean-list mb-3">
             <li><strong>Bấm vào một trang</strong> để chọn hoặc bỏ chọn; giữ <kbd>Shift</kbd> rồi bấm trang khác để chọn cả đoạn ở giữa. Bấm đúp hoặc nút kính lúp để xem lớn.</li>
             <li>Tab <strong>Trang</strong> có các nút chọn nhanh: Tất cả, Bỏ chọn, Đảo chọn, Trang lẻ, Trang chẵn và <strong>Trang trắng</strong> (tự chọn những trang gần như không có mực, tiện để xóa).</li>
@@ -590,15 +590,15 @@ try {
 
           <div class="grid-3 mb-3">
             <div class="sub-card">
-              <h4>Tab Scan</h4>
+              <h3 class="h4">Tab Scan</h3>
               <p>Bộ lọc <em>Tăng nét, tẩy nền</em>, <em>Đen trắng</em>, <em>Thang xám</em>; chỉnh sáng, tương phản, cắt mép, chỉnh nghiêng. <strong>Giả lập bản scan</strong> tạo nền giấy, hạt nhiễu và độ nghiêng nhẹ khác nhau ở từng trang. Ô bố cục cuối tab đặt 2 trang (A4 ngang) hoặc 4 trang (A4 dọc) lên một tờ.</p>
             </div>
             <div class="sub-card">
-              <h4>Ký tên &amp; đánh dấu</h4>
+              <h3 class="h4">Ký tên &amp; đánh dấu</h3>
               <p>Bấm <strong>Ký tên, con dấu, chữ &amp; đánh dấu</strong>: thêm ảnh chữ ký hoặc con dấu (tự xóa nền trắng), chèn chữ, tô vàng, khung đỏ, mũi tên. Công cụ <em>Chọn / kéo</em> để di chuyển, thanh <em>Kích thước</em> để đổi cỡ. Đánh dấu <em>Dùng lớp ký / dấu này cho MỌI trang</em> khi cần ký nháy cả tập.</p>
             </div>
             <div class="sub-card">
-              <h4>Che thông tin</h4>
+              <h3 class="h4">Che thông tin</h3>
               <p>Bấm <strong>Che thông tin nhạy cảm</strong> rồi kéo khung lên số CCCD, số tài khoản… (khung đen hoặc khung trắng). Trang có khung che được xuất dạng ảnh, nên chữ bên dưới bị xóa hẳn, không chỉ bị phủ lên.</p>
             </div>
           </div>
@@ -630,7 +630,7 @@ try {
 
           <div class="grid-2 mb-3">
             <div class="sub-card">
-              <h4>Xuất PDF</h4>
+              <h3 class="h4">Xuất PDF</h3>
               <ul class="clean-list">
                 <li><strong>Tải PDF (tất cả trang)</strong> hoặc <strong>Tách trang đang chọn thành 1 PDF</strong>. Đặt tên file ở ô đầu tab Xuất.</li>
                 <li><strong>Đưa mọi trang về khổ A4</strong>, căn giữa. <strong>Mục lục</strong> thêm trang đầu liệt kê từng file gốc kèm số trang; <strong>Bookmark</strong> tạo dấu trang để bấm nhảy tới từng file trong trình đọc PDF.</li>
@@ -639,7 +639,7 @@ try {
               </ul>
             </div>
             <div class="sub-card">
-              <h4>Tách nhiều file, xuất ảnh, lấy chữ</h4>
+              <h3 class="h4">Tách nhiều file, xuất ảnh, lấy chữ</h3>
               <ul class="clean-list">
                 <li><strong>Tách và tải .zip:</strong> mỗi trang 1 file, mỗi N trang 1 file, hoặc theo khoảng như <code>1-3, 4-6, 7-</code> (<code>7-</code> là từ trang 7 đến hết).</li>
                 <li><strong>Xuất ảnh:</strong> JPG hoặc PNG ở 96, 150 hoặc 300 DPI, gói trong .zip. Chưa chọn trang thì xuất cả tập.</li>
@@ -650,7 +650,7 @@ try {
 
           <div class="grid-2 mb-3">
             <div class="sub-card">
-              <h4>Tìm từ khóa &amp; đọc chữ bản scan</h4>
+              <h3 class="h4">Tìm từ khóa &amp; đọc chữ bản scan</h3>
               <p>Nút <strong>OCR &amp; Tìm</strong>: ô <em>Tìm trong hồ sơ</em> tìm trong chữ của PDF, gõ không dấu cũng được (<em>quyet dinh</em> khớp với <em>Quyết định</em>). Bản scan không có chữ thì chọn trang, chọn ngôn ngữ (Việt + Anh) rồi bấm <strong>Đọc chữ trang này</strong>; lần đầu tải bộ đọc chữ khoảng vài chục MB. Kết quả sao chép được hoặc lưu .txt.</p>
             </div>
             <div class="table-wrap">

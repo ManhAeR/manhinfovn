@@ -1484,8 +1484,22 @@
       $('#idDownloadSingleBtn').addEventListener('click', async () => downloadBlob(await jpegWithDpi(await canvasToBlob($('#idCanvas'), 'image/jpeg', 0.95), 300), `anh-the-${$('#idSize').value}.jpg`));
       $('#idDownloadSheetBtn').addEventListener('click', async () => downloadBlob(await jpegWithDpi(await canvasToBlob($('#idSheetCanvas'), 'image/jpeg', 0.95), 300), `trang-in-10x15-${$('#idSize').value}.jpg`));
 
+      // edit, compare and self-test windows: focus goes to their Đóng button and back to the opener on close, however they close
+      [['#editModal', '#editCloseBtn'], ['#compareModal', '#cmpCloseBtn'], ['#selfTestModal', '#selfTestCloseBtn']].forEach(([m, b]) => {
+        const modal = $(m); let opener = null;
+        new MutationObserver(() => {
+          const open = !modal.classList.contains('hidden');
+          if (open && !opener) { opener = document.activeElement; $(b).focus(); }
+          else if (!open && opener) { if (opener.isConnected) opener.focus(); opener = null; }
+        }).observe(modal, { attributes: true, attributeFilter: ['class'] });
+      });
+
       /* Global Keyboard Shortcuts */
       window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') { // compare closes below; these two close with their own button
+          if (!$('#editModal').classList.contains('hidden')) $('#editCloseBtn').click();
+          else if (!$('#selfTestModal').classList.contains('hidden')) $('#selfTestCloseBtn').click();
+        }
         if (!$('#compareModal').classList.contains('hidden')) {
           if (e.key === 'ArrowLeft') { rState.cmpIdx--; renderCompareModal(); }
           if (e.key === 'ArrowRight') { rState.cmpIdx++; renderCompareModal(); }

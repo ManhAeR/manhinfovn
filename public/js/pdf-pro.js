@@ -60,7 +60,7 @@
       toast('Không tải được thư viện PDF. Kiểm tra kết nối mạng rồi tải lại trang.', 'err');
       return;
     }
-    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + 'build/pdf.worker.min.js';
+    pdfjsLib.GlobalWorkerOptions.workerSrc = new URL('../../js/vendor/pdf.worker.min.js', location.href).href; // same copy as pdf.min.js; cmaps and fonts (data, not code) still come from PDFJS
     const openPdf = (bytes, password) => pdfjsLib.getDocument({
       data: bytes.slice(), password,
       cMapUrl: PDFJS + 'cmaps/', cMapPacked: true, standardFontDataUrl: PDFJS + 'standard_fonts/',
