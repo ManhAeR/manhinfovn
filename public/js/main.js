@@ -74,10 +74,18 @@
   });
 
   // nạp thư viện ngoài khi cần (HEIC, ZIP, OCR...), dùng chung cho Studio và PDF Pro
+  // mã băm (SRI) của thư viện tải từ CDN: file bị sửa trên CDN thì trình duyệt không chạy. Đổi phiên bản thì tính lại:
+  //   curl -s <url> | openssl dgst -sha384 -binary | openssl base64 -A   (tests/csp.test.mjs bắt URL thiếu mã)
+  const SRI = {
+    'https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js': 'sha384-OTofQ0MEeiSgh62havBcemCIK0gqj809wX6UA0uPISNMRnR6NZyCdGzX3SbLrgwL',
+    'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js': 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',
+    'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F',
+  };
   function loadScriptOnce(src, globalName) {
     return new Promise((resolve, reject) => {
       if (window[globalName]) return resolve(window[globalName]);
       const s = document.createElement('script'); s.src = src; s.async = true;
+      if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; }
       s.onload = () => (window[globalName] ? resolve(window[globalName]) : reject(new Error('Không thể tải ' + globalName + '.')));
       s.onerror = () => { s.remove(); reject(new Error('Không thể tải ' + globalName + ' (cần kết nối mạng).')); };
       document.head.appendChild(s);

@@ -440,18 +440,21 @@
   }
   $('qr-input').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.target.value.trim()) addQrRow(e.target.value); e.target.value = ''; });
   let cam = null;
-  function stopCam() { if (cam) { clearInterval(cam.timer); cam.stream.getTracks().forEach(t => t.stop()); cam = null; } $('qr-camwrap').classList.add('hidden'); }
+  function stopCam() { if (cam) { clearInterval(cam.timer); cam.stream.getTracks().forEach(t => t.stop()); cam = null; $('qr-video').srcObject = null; } $('qr-camwrap').classList.add('hidden'); }
   if ('BarcodeDetector' in window) $('qr-cam').classList.remove('hidden'); // Chrome Android, Safari 17+; Chrome máy tính Windows chưa có
   $('qr-cam').addEventListener('click', () => busy(null, async () => {
     if (cam) return;
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
     catch (err) { throw new Error(err.name === 'NotAllowedError' ? 'Chưa cho phép dùng camera: bấm biểu tượng ổ khóa cạnh địa chỉ trang để cho phép' : `Không mở được camera: ${err.message}`); }
-    const video = $('qr-video'), det = new window.BarcodeDetector({ formats: ['qr_code'] });
-    video.srcObject = stream; await video.play();
+    const video = $('qr-video');
+    let det;
+    try { det = new window.BarcodeDetector({ formats: ['qr_code'] }); video.srcObject = stream; await video.play(); }
+    catch (err) { stream.getTracks().forEach(t => t.stop()); video.srcObject = null; throw new Error(`Không mở được camera: ${err.message}`); } // không để camera bật mà không có nút Dừng
     $('qr-camwrap').classList.remove('hidden');
     let last = '', lastAt = 0, running = false;
     cam = { stream, timer: setInterval(async () => {
+      if ($('panel-bang').hidden || document.hidden) return stopCam(); // rời tab hoặc ẩn trang: tắt camera, không thêm dòng ngầm
       if (running || video.readyState < 2) return;
       running = true;
       try { const codes = await det.detect(video); const v = codes[0] && codes[0].rawValue; if (v && (v !== last || Date.now() - lastAt > 4000)) { last = v; lastAt = Date.now(); if (addQrRow(v) && navigator.vibrate) navigator.vibrate(80); } }

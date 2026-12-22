@@ -634,7 +634,7 @@
           pos: rState.wmPos, tile: $('#rWmTile').checked, color: $('#rWmColor').value,
           size: +$('#rWmSize').value || 5, opacity: +$('#rWmOpacity').value || 55, margin: +$('#rWmMargin').value || 3
         };
-        const tpl = $('#rRenameTpl').value, start = +$('#rRenameStart').value || 1, pad = +$('#rRenamePad').value || 2;
+        const sv = $('#rRenameStart').value, tpl = $('#rRenameTpl').value, start = sv === '' ? 1 : Math.max(0, parseInt(sv, 10) || 0), pad = +$('#rRenamePad').value || 2; // 0 is a valid start (min="0")
         const names = parseNameList($('#rNameList').value), usedNames = new Set(), dpi300 = $('#rDpi300').checked;
         let ok = 0, failed = 0, capped = false;
         try {
@@ -1243,7 +1243,8 @@
           if (b.mode === 'black') { ctx.fillStyle = '#0f172a'; ctx.fillRect(x, y, w, h); return; }
           // strength is in px: on a 4000 px photo 18 px left an ID number readable, so never go below a quarter of the box
           const k = Math.max(4, b.strength, Math.min(w, h) / 4);
-          if (b.mode === 'blur') { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = `blur(${k}px)`; ctx.drawImage(src, 0, 0); ctx.restore(); }
+          // Safari before 18 has no ctx.filter: a "blur" there would leave the box readable, so it pixelates instead
+          if (b.mode === 'blur' && 'filter' in CanvasRenderingContext2D.prototype) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = `blur(${k}px)`; ctx.drawImage(src, 0, 0); ctx.restore(); }
           else {
             const sw = Math.max(1, Math.round(w / k)), sh = Math.max(1, Math.round(h / k));
             const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh; tmp.getContext('2d').drawImage(src, x, y, w, h, 0, 0, sw, sh);

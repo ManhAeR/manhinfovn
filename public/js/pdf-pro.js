@@ -161,7 +161,8 @@
     };
     const PRESET_KEY = 'pdf-pro-presets';
     function loadSavedPresets() {
-      try { const v = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); return v && typeof v === 'object' ? v : {}; } catch (_) { return {}; }
+      // no prototype: a preset named "__proto__" is saved as a key instead of being silently dropped
+      try { const v = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); return Object.assign(Object.create(null), v && typeof v === 'object' ? v : {}); } catch (_) { return Object.create(null); }
     }
     function storePresets(v) {
       try { localStorage.setItem(PRESET_KEY, JSON.stringify(v)); return true; } catch (_) { toast('Trình duyệt không cho lưu (chế độ ẩn danh?)', 'err'); return false; }
@@ -1405,17 +1406,21 @@
       let finalDoc = outDoc;
       if (nup > 1) {
         finalDoc = await PDFDocument.create({ updateMetadata: false });
-        const embedded = await finalDoc.embedPages(outDoc.getPages());
+        const outPages = outDoc.getPages(), embedded = await finalDoc.embedPages(outPages);
         const rows = nup === 2 ? 1 : 2, cols = 2;
         const [pw, ph] = nup === 2 ? [A4[1], A4[0]] : A4;
         const cellW = pw / cols, cellH = ph / rows;
         for (let i = 0; i < embedded.length; i += nup) {
           const pg = finalDoc.addPage([pw, ph]);
           for (let k = 0; k < nup && i + k < embedded.length; k++) {
-            const ep = embedded[i + k];
+            const ep = embedded[i + k], rot = ((outPages[i + k].getRotation().angle % 360) + 360) % 360;
+            const [vw, vh] = rot % 180 ? [ep.height, ep.width] : [ep.width, ep.height];
             const col = k % cols, row = Math.floor(k / cols);
-            const s = Math.min((cellW - 16) / ep.width, (cellH - 16) / ep.height);
-            pg.drawPage(ep, { x: col * cellW + (cellW - ep.width * s) / 2, y: ph - (row + 1) * cellH + (cellH - ep.height * s) / 2, width: ep.width * s, height: ep.height * s });
+            const s = Math.min((cellW - 16) / vw, (cellH - 16) / vh);
+            const bx = col * cellW + (cellW - vw * s) / 2, by = ph - (row + 1) * cellH + (cellH - vh * s) / 2;
+            // an embedded page drops its /Rotate (clockwise): turn it back here; drawPage rotates counter-clockwise around (x, y)
+            const [ox, oy] = { 90: [0, vh * s], 180: [vw * s, vh * s], 270: [vw * s, 0] }[rot] || [0, 0];
+            pg.drawPage(ep, { x: bx + ox, y: by + oy, width: ep.width * s, height: ep.height * s, rotate: degrees(-rot) });
           }
         }
       }

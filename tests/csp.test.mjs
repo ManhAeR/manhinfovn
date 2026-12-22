@@ -31,3 +31,31 @@ test('CSP has no inline script, and allows index.html\'s own script by hash', ()
     assert.ok(headers.includes(hash), `index.html script changed: put ${hash} in script-src of /* in public/_headers`);
   }
 });
+
+// _headers: path → its header lines, in file order. Cloudflare applies every rule that matches: a second value of the same
+// header is joined to the first with a comma, unless a "! Name" line drops the earlier one first.
+const rules = [...headers.replace(/^#.*$/gm, '').split(/\n(?=\/)/)].map(b => b.trim()).filter(b => b.startsWith('/'))
+  .map(b => { const [path, ...lines] = b.split('\n').map(l => l.trim()).filter(Boolean); return { path, lines }; });
+const finalHeader = (path, name) => { // value a request for this exact rule path ends up with
+  let v = null;
+  for (const r of rules) {
+    const hit = r.path === path || r.path === '/*' || (r.path.endsWith('/*') && path.startsWith(r.path.slice(0, -1)));
+    if (!hit) continue;
+    for (const l of r.lines) { if (l === '! ' + name) v = null; else if (l.startsWith(name + ':')) { const x = l.slice(name.length + 1).trim(); v = v ? v + ', ' + x : x; } }
+  }
+  return v;
+};
+
+test('camera is allowed only where a page needs it (home frame, PDF Pro, data tool)', () => {
+  for (const p of ['/home', '/home.html', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=(self)', p);
+  for (const p of ['/', '/src/trang-chu.html', '/tools/studio-xu-ly-anh-pro/', '/tools/ho-tro-tai/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=()', p);
+  for (const p of ['/home', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/', '/tools/tien-ich-tra-cuu-vbhc/']) assert.equal((finalHeader(p, 'Content-Security-Policy') || '').match(/default-src/g)?.length, 1, `${p}: exactly one CSP`);
+});
+
+test('every script loaded from the CDN has an SRI hash in js/main.js', () => {
+  const main = fs.readFileSync(path.join(PUB, 'js/main.js'), 'utf8');
+  const urls = fs.readdirSync(path.join(PUB, 'js')).filter(f => f.endsWith('.js')).flatMap(f =>
+    [...fs.readFileSync(path.join(PUB, 'js', f), 'utf8').matchAll(/loadScriptOnce\((?:CDN \+ )?'([^']+)'/g)].map(m => (m[1].startsWith('http') ? m[1] : 'https://cdn.jsdelivr.net/npm/' + m[1])));
+  assert.ok(urls.length >= 6);
+  for (const u of new Set(urls)) assert.match(main, new RegExp(`'${u.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}': 'sha384-`), u);
+});

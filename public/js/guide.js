@@ -118,7 +118,7 @@
       function updateRenamePreview() {
         const base = slugifyVN(wOrig.value.replace(/\.[^/.]+$/, '')) || 'anh';
         const pat = wPat.value.trim() || '{ten}';
-        const stt = String(Math.max(0, parseInt(wStart.value, 10) || 1)).padStart(parseInt(wPad.value, 10) || 2, '0');
+        const stt = String(wStart.value === '' ? 1 : Math.max(0, parseInt(wStart.value, 10) || 0)).padStart(parseInt(wPad.value, 10) || 2, '0');
         const d = new Date();
         const ngay = `${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
         const out = pat
