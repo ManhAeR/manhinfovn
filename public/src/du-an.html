@@ -6,14 +6,13 @@
   <title>Dự án — MạnhNT</title>
   <!-- trang mục "Dự án", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
   <meta name="robots" content="noindex, indexifembedded" />
-  <link rel="canonical" href="https://manh.info.vn/home" />
   <!-- xem trước khi chia sẻ link mục này (nút Chia sẻ ở chân trang gửi đúng link này) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MạnhNT" />
   <meta property="og:locale" content="vi_VN" />
   <meta property="og:url" content="https://manh.info.vn/src/du-an" />
   <meta property="og:title" content="Dự án — MạnhNT" />
-  <meta property="og:description" content="Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và VanBanDen cho việc văn phòng." />
+  <meta property="og:description" content="Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng." />
   <meta property="og:image" content="https://manh.info.vn/og/og-du-an.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
@@ -26,13 +25,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
-
   <!-- Lucide Icons -->
   <script defer src="../js/vendor/lucide.min.js"></script>
 
-  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
 
@@ -261,7 +257,7 @@
           </div>
         </article>
 
-        <!-- DỰ ÁN 1: VanBanDen -->
+        <!-- DỰ ÁN 1: Quản lý văn bản đến -->
         <article data-category="webapp uiux" class="project-card bento-card rounded-3xl p-6 flex flex-col justify-between group transition-all duration-300">
           <div class="relative z-10">
             <!-- Minh họa SVG sắc nét cho Phần mềm Quản lý Văn bản đến -->
@@ -303,18 +299,18 @@
             </div>
 
             <h2 class="font-display text-lg sm:text-xl font-bold text-slate-900 dark:text-white group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
-              Phần mềm Quản lý văn bản đến (VanBanDen)
+              Quản lý văn bản đến
             </h2>
             <p class="mt-2 text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-              Vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót.
+              Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Hiện tại phần mềm đang được hoàn thiện.
             </p>
           </div>
 
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
-            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phiên bản 2.4 • Đang sử dụng</span>
+            <span class="text-xs font-medium text-slate-500 dark:text-slate-400">Phiên bản 2.4 • Đang hoàn thiện</span>
             <button
               type="button"
-              data-action="project" data-arg="vanbanden"
+              data-action="project" data-arg="quan-ly-van-ban-den"
               class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 hover:bg-indigo-600 dark:hover:bg-indigo-400 dark:hover:text-slate-950 text-xs font-semibold transition-all"
             >
               <span>Xem chi tiết</span>

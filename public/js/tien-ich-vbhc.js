@@ -149,7 +149,7 @@
     return best ? best[0] : 'skip';
   }
   function loadTable(all, source, fileName) {
-    const width = Math.max(0, ...all.map(r => r.length));
+    const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
     all = all.map(r => r.concat(Array(width - r.length).fill('')));
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
@@ -594,7 +594,7 @@
   function tableOf(text) {
     const rows = V.parseDelimited(text).filter(r => r.some(x => String(x).trim()));
     if (!rows.length) return null;
-    const w = Math.max(...rows.map(r => r.length));
+    const w = rows.reduce((m, r) => Math.max(m, r.length), 0);
     const all = rows.map(r => r.concat(Array(w - r.length).fill('')));
     return { headers: all[0].map((h, i) => String(h).trim() || `Cột ${i + 1}`), rows: all.slice(1) };
   }
@@ -939,7 +939,7 @@
   function searchXa() {
     const q = $('lk-xa-q').value;
     const found = communes.length ? V.searchCommunes(communes, q, 200) : [];
-    $('lk-xa-out').innerHTML = found.length ? `<table class="vb-table"><thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Tỉnh, thành phố</th></tr></thead><tbody>${found.map(c => `<tr><td class="font-mono">${c.code}</td><td>${esc(c.name)}</td><td class="text-xs">${c.kind}</td><td>${esc(c.province)}</td></tr>`).join('')}</tbody></table>` : (communes.length && q ? '<p class="p-4 text-sm">Không tìm thấy.</p>' : '');
+    $('lk-xa-out').innerHTML = found.length ? `<table class="vb-table"><thead><tr><th>Mã</th><th>Tên</th><th>Loại</th><th>Tỉnh, thành phố</th></tr></thead><tbody>${found.map(c => `<tr><td class="font-mono">${esc(c.code)}</td><td>${esc(c.name)}</td><td class="text-xs">${esc(c.kind)}</td><td>${esc(c.province)}</td></tr>`).join('')}</tbody></table>` : (communes.length && q ? '<p class="p-4 text-sm">Không tìm thấy.</p>' : '');
   }
   $('lk-xa-q').addEventListener('input', searchXa);
   $('lk-xa-file').addEventListener('change', (e) => {

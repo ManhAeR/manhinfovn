@@ -38,7 +38,7 @@ test('picks the newest published Windows app release, with its checksum', () => 
   const rel = pickVideoRelease([
     { draft: true, assets: [asset('ManhNT-Video-Downloader-v9.0.0.zip')] },
     { prerelease: true, assets: [asset('ManhNT-Video-Downloader-v8.0.0.zip')] },
-    { assets: [asset('VanBanDen-v2.zip')] }, // another project in the same repo
+    { assets: [asset('Quan-ly-van-ban-den-v2.zip')] }, // another project in the same repo
     { published_at: '2026-12-01T00:00:00Z', assets: [asset('ManhNT-Video-Downloader-v1.1.0.zip'), asset('ManhNT-Video-Downloader-v1.1.0.zip.sha256')] },
   ]);
   assert.equal(rel.version, '1.1.0');

@@ -144,3 +144,11 @@ test('with TURNSTILE_SECRET set, a message needs a token Cloudflare accepts', as
   res = await post({ ...good, token: 'good' }, env);
   assert.equal(res.status, 403);
 });
+
+test('an oversized body is refused before it is parsed, and Telegram is never called', async () => {
+  const res = await post({ ...good, message: 'x'.repeat(70 * 1024) });
+  assert.equal(res.status, 413);
+  assert.equal(res.headers.get('X-Content-Type-Options'), 'nosniff');
+  assert.equal(calls.length, 0);
+  assert.equal((await post({ ...good, message: 'x'.repeat(10000) })).status, 200); // long paste still goes through, cut to 3500
+});

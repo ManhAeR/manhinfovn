@@ -6,7 +6,6 @@
   <title>Liên hệ — MạnhNT</title>
   <!-- trang mục "Liên hệ", chỉ hiển thị trong iframe của home.html: không đứng riêng trên kết quả tìm kiếm -->
   <meta name="robots" content="noindex, indexifembedded" />
-  <link rel="canonical" href="https://manh.info.vn/home" />
   <!-- xem trước khi chia sẻ link mục này (nút Chia sẻ ở chân trang gửi đúng link này) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="MạnhNT" />
@@ -26,13 +25,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
-
   <!-- Lucide Icons -->
   <script defer src="../js/vendor/lucide.min.js"></script>
 
-  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
 
@@ -71,7 +67,7 @@
                   aria-expanded="true"
                   class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white"
                 >
-                  <span>1. Mình có thể xin mẫu biểu Excel tự động hóa hoặc trao đổi về phần mềm VanBanDen không?</span>
+                  <span>1. Mình có thể xin mẫu biểu Excel tự động hóa hoặc trao đổi về phần mềm Quản lý văn bản đến không?</span>
                   <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
                 </button>
                 <div class="faq-content px-4 pb-4 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
@@ -145,8 +141,8 @@
               Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây.
             </p>
 
-            <!-- data-turnstile-sitekey: điền site key Cloudflare Turnstile để bật ô chống spam (để trống = tắt); nhớ đặt cả secret TURNSTILE_SECRET cho Worker (xem src/index.js) -->
-            <form id="quick-contact-form" data-turnstile-sitekey="" class="space-y-4">
+            <!-- ô chống spam Turnstile: bật bằng TURNSTILE_SITEKEY trong js/home.js (xem src/index.js) -->
+            <form id="quick-contact-form" class="space-y-4">
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label for="contact-name" class="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1.5">
@@ -188,7 +184,7 @@
                   class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-slate-900 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 >
                   <option value="Hợp tác dự án & Thiết kế Web">Hợp tác dự án & Thiết kế Web</option>
-                  <option value="Trao đổi về VanBanDen & Quản trị văn phòng">Trao đổi về VanBanDen & Quản trị văn phòng</option>
+                  <option value="Trao đổi về phần mềm Quản lý văn bản đến & Quản trị văn phòng">Trao đổi về phần mềm Quản lý văn bản đến & Quản trị văn phòng</option>
                   <option value="Tự động hóa Excel & Báo cáo">Tự động hóa Excel & Báo cáo</option>
                   <option value="Góp ý, báo lỗi công cụ (Studio, PDF Pro, Dữ liệu hành chính, Tải video)">Góp ý, báo lỗi công cụ (Studio, PDF Pro, Dữ liệu hành chính, Tải video)</option>
                   <option value="Kết nối giao lưu & Góp ý">Kết nối giao lưu & Góp ý</option>

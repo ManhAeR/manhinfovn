@@ -1039,7 +1039,7 @@
       rows[r] = Array.from(row, x => x ?? '');
     }
     const out = Array.from(rows, x => x || []);
-    const width = Math.max(0, ...out.map(r => r.length));
+    const width = out.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
     return out.map(r => r.concat(Array(width - r.length).fill(''))).filter(r => r.some(c => String(c).trim() !== ''));
   }
   // CRC-32 cho ZIP
@@ -1071,7 +1071,7 @@
   // Ghi .xlsx: mọi ô là chữ (giữ số 0 đầu của CCCD, SĐT); marks[r][c] = 'err' | 'warn' tô nền đỏ / vàng; dòng 1 là tiêu đề
   function writeXlsx(rows, marks = [], sheetName = 'Ket qua') {
     const STYLE = { err: 1, warn: 2, head: 3 };
-    const width = Math.max(1, ...rows.map(r => r.length));
+    const width = rows.reduce((m, r) => Math.max(m, r.length), 1);
     const colW = Array.from({ length: width }, (_, c) => Math.min(60, Math.max(8, ...rows.slice(0, 500).map(r => String(r[c] ?? '').length + 2))));
     const sheetRows = rows.map((r, ri) => `<row r="${ri + 1}">` + r.map((v, ci) => {
       const st = ri === 0 ? STYLE.head : STYLE[(marks[ri] || [])[ci]] || 0;

@@ -4,7 +4,7 @@
 //     (dùng "secret" chứ không dùng biến dạng Text trong dashboard: wrangler deploy sẽ xóa biến Text không có trong wrangler.jsonc)
 //   - Chạy thử trên máy (wrangler dev): tạo file .dev.vars cạnh wrangler.jsonc, mỗi dòng TEN=giatri (file này không được đưa lên git)
 // Token dán nguyên dạng 123456789:AA... (không thêm chữ "bot" ở đầu). Thiếu token hoặc sai dạng thì Telegram trả "Not Found".
-// Tùy chọn chống spam Cloudflare Turnstile: điền site key vào data-turnstile-sitekey trong public/src/lien-he.html
+// Tùy chọn chống spam Cloudflare Turnstile: điền site key vào TURNSTILE_SITEKEY trong public/js/home.js (dùng cho form liên hệ và nút Báo link lỗi)
 // và đặt secret key bằng npx wrangler secret put TURNSTILE_SECRET. Có secret thì mọi tin gửi phải qua được ô xác minh.
 
 // public/src/*.html: các trang mục của trang chủ (nạp trong iframe của home.html) và trang hướng dẫn
@@ -34,7 +34,10 @@ export default {
   },
 };
 
-const json = (status, data) => new Response(JSON.stringify(data), { status, headers: { 'Content-Type': 'application/json; charset=utf-8' } });
+const json = (status, data) => new Response(JSON.stringify(data), {
+  status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' },
+});
+const MAX_BODY = 64 * 1024; // a real message is a few KB even when the visitor pastes far past the 3500-character cut
 
 // asks Cloudflare whether the Turnstile token from the form is genuine; no answer counts as "no"
 async function turnstileOk(token, secret, ip) {
@@ -58,7 +61,12 @@ async function handleContactForm(request, env) {
   }
 
   let body;
-  try { body = await request.json(); } catch { return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' }); }
+  const tooBig = () => json(413, { error: 'Lời nhắn quá dài, bạn rút gọn rồi gửi lại nhé.' });
+  if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return tooBig();
+  let raw;
+  try { raw = await request.text(); } catch { return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' }); }
+  if (raw.length > MAX_BODY) return tooBig(); // no Content-Length (chunked): checked after reading
+  try { body = JSON.parse(raw); } catch { return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' }); }
   if (!body || typeof body !== 'object') return json(400, { error: 'Dữ liệu gửi lên không hợp lệ.' });
   if (body.website) return json(200, { success: true }); // hidden honeypot field was filled: a bot, drop it quietly
 

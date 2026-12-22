@@ -196,10 +196,10 @@
         ],
         tags: ['HTML5 Canvas', 'JavaScript thuần', 'Xử lý trên máy', 'Không cần cài đặt']
       },
-      vanbanden: {
-        badge: 'Web & Desktop App • Phiên bản 2.4',
-        title: 'Phần mềm Quản lý văn bản đến (VanBanDen)',
-        desc: 'Phần mềm cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Mình viết nó để thay cuốn sổ theo dõi và các file Excel rời bằng một danh sách chung.',
+      'quan-ly-van-ban-den': {
+        badge: 'Web & Desktop App • Đang hoàn thiện',
+        title: 'Quản lý văn bản đến',
+        desc: 'Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện.',
         features: [
           'Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.',
           'Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.',
@@ -379,13 +379,13 @@
        8. DỮ LIỆU & MODAL ĐỌC BÀI VIẾT (NOTES & INSIGHTS)
     --------------------------------------------------------------------- */
     const ARTICLES_DATA = {
-      vanbanden_ui: {
+      theo_doi_van_ban_den: {
         category: 'Quy trình văn thư',
         meta: '12/11/2026 • 3 phút đọc',
         title: 'Theo dõi văn bản đến bằng màu trạng thái thay cho sổ giấy',
         paragraphs: [
           'Bộ phận văn thư mỗi ngày nhận hàng chục văn bản, mỗi văn bản có độ khẩn và hạn trả lời khác nhau. Theo dõi bằng sổ giấy hoặc một file Excel thì muốn biết văn bản nào sắp trễ hạn phải dò lại từng dòng.',
-          'Trong VanBanDen, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.',
+          'Trong phần mềm Quản lý văn bản đến, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.',
           'Mở phần mềm ra, những dòng màu đỏ là việc cần làm trước trong ngày. Nếu bộ phận bạn chưa dùng phần mềm, cách tô màu này làm được ngay trong Excel bằng Conditional Formatting: so cột hạn xử lý với hàm TODAY() và đặt màu cho từng khoảng thời gian.'
         ]
       },
@@ -441,12 +441,13 @@
     }
 
     const CONTACT_EMAIL = 'contact@manh.info.vn';
-    // Turnstile anti-spam widget, only when a site key is set on the form
+    // Turnstile anti-spam: put the Cloudflare site key here to turn it on (empty = off), and set the Worker secret
+    // TURNSTILE_SECRET too (see src/index.js). Covers the contact form and "Báo link lỗi" on the video page.
+    const TURNSTILE_SITEKEY = '';
     const contactForm = document.getElementById('quick-contact-form');
-    if (contactForm?.dataset.turnstileSitekey) {
-      const box = document.getElementById('contact-turnstile');
-      box.className = 'cf-turnstile';
-      box.dataset.sitekey = contactForm.dataset.turnstileSitekey;
+    const tsBoxes = ['contact-turnstile', 'vd-turnstile'].map(id => document.getElementById(id)).filter(Boolean);
+    if (TURNSTILE_SITEKEY && tsBoxes.length) {
+      tsBoxes.forEach(box => { box.className = 'cf-turnstile mt-3'; box.dataset.sitekey = TURNSTILE_SITEKEY; });
       const s = document.createElement('script');
       s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
       s.async = true;
@@ -529,7 +530,7 @@
     function requestResource(resourceName) {
       try {
         sessionStorage.setItem('contact-prefill', JSON.stringify({
-          topic: 'Tự động hóa Excel & Báo cáo',
+          topic: /website/i.test(resourceName) ? 'Hợp tác dự án & Thiết kế Web' : 'Tự động hóa Excel & Báo cáo',
           message: `Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên "${resourceName}". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!`,
         }));
       } catch (_) { /* private mode: the contact page just opens empty */ }
@@ -540,7 +541,7 @@
     // khung ngoài: nạp vào iframe trang của #mục hiện tại; trang cũ mờ đi rồi trang mới trồi lên (css: is-leaving / is-entering)
     if (frame) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      let shown = frame.getAttribute('src');
+      let shown = (frame.getAttribute('src') || '').split('#')[0]; // set by main.js from the #section
       let leaveTimer = 0;
       const load = (url) => { try { frame.contentWindow.location.replace(url); } catch (_) { frame.src = url; } }; // replace: the hash change is the only history entry
       const show = (animate) => {
@@ -549,7 +550,7 @@
         const url = new URL(page, location.href).href + (sub ? '#' + encodeURIComponent(sub) : '');
         if (page === shown) {
           const w = frame.contentWindow;
-          if (hashText(w.location.hash) !== sub) w.location.replace(url.split('#')[0] + '#' + encodeURIComponent(sub)); // absolute: a relative URL would resolve against this page
+          if (w.location.href !== 'about:blank' && hashText(w.location.hash) !== sub) w.location.replace(url.split('#')[0] + '#' + encodeURIComponent(sub)); // absolute: a relative URL would resolve against this page
           return;
         }
         shown = page;

@@ -816,14 +816,19 @@
       const targets = new Set(targetIdx());
       pushHistory();
       const next = [];
+      let cut = 0, kept = 0;
       state.pages.forEach((p, idx) => {
         if (!targets.has(idx)) return next.push(p);
-        const base = { ...p, splitRatio: ratio, selected: false, annotations: [], redactions: [] }; // marks were placed on the whole page
+        // marks were placed on the whole page: dropping them would show again what was covered
+        if (p.redactions?.length || p.annotations?.length) { kept++; return next.push(p); }
+        cut++;
+        const base = { ...p, splitRatio: ratio, selected: false, annotations: [], redactions: [] };
         next.push({ ...base, uid: nextUid(), splitPart: dir === 'vertical' ? 'left' : 'top' }, { ...base, uid: nextUid(), splitPart: dir === 'vertical' ? 'right' : 'bottom' });
       });
       state.pages = next;
       renderGrid();
-      toast(`Đã cắt đôi ${targets.size} trang thành ${targets.size * 2} trang`);
+      if (kept) toast(`${kept} trang có khung che hoặc chữ ký nên chưa cắt đôi. Hãy cắt đôi trước rồi mới che, ký.`, 'info');
+      if (cut) toast(`Đã cắt đôi ${cut} trang thành ${cut * 2} trang`);
     });
     $('btn-duplex-merge').addEventListener('click', async () => {
       const f1 = $('duplex-front').files[0], f2 = $('duplex-back').files[0];
@@ -832,7 +837,9 @@
       try {
         showProgress('Đang ghép xen kẽ 2 mặt...', 30);
         const s1 = await readPdfFile(f1);
-        const s2 = s1 && await readPdfFile(f2);
+        let s2 = null;
+        // the back file was skipped or broken: free the front one, no page will ever use it
+        try { s2 = s1 && await readPdfFile(f2); } finally { if (s1 && !s2) { s1.used = true; pruneSources(); } }
         if (!s1 || !s2) return;
         const n1 = s1.pdfDoc.numPages, n2 = s2.pdfDoc.numPages;
         const rev = $('duplex-rev-back').checked;
@@ -904,7 +911,7 @@
       $('zoom-prev').disabled = idx === 0; $('zoom-move-up').disabled = idx === 0;
       $('zoom-next').disabled = $('zoom-move-down').disabled = idx === state.pages.length - 1;
       const c = document.createElement('canvas');
-      await renderPageToCanvas(state.pages[idx], c, 900, true);
+      try { await renderPageToCanvas(state.pages[idx], c, 900, true); } catch (err) { if (my === zoomSeq) toast('Không hiển thị được trang này: ' + err.message, 'err'); return; }
       if (my !== zoomSeq) return; // the reader already moved on to another page
       const zc = $('zoom-canvas');
       zc.width = c.width; zc.height = c.height;
@@ -1278,7 +1285,8 @@
     async function pageTextLayer(p) {
       const src = state.sources.get(p.sourceId);
       if (src?.type === 'divider') return [src.title, src.sub].filter(Boolean).join('\n');
-      if (src?.type !== 'pdf' || p.splitPart || p.redactions?.length) return null; // covered or cut text must not leak into the result
+      // covered, cut or cropped-away text must not leak into the result (those pages are read by OCR instead)
+      if (src?.type !== 'pdf' || p.splitPart || p.redactions?.length || +$('scan-crop').value > 0) return null;
       const tc = await (await src.pdfDoc.getPage(p.pageIndex + 1)).getTextContent();
       return tc.items.map(it => it.str + (it.hasEOL ? '\n' : ' ')).join('').replace(/[ \t]+/g, ' ').trim();
     }

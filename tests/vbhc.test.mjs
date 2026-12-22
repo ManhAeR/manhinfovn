@@ -183,3 +183,11 @@ test('CSV export: formula cells stay text, numbers stay numbers, tabs split colu
   assert.deepEqual([...bytes.slice(0, 4)], [0xFF, 0xFE, 0x54, 0x00]); // BOM, then "T"
   assert.deepEqual(V.parseDelimited(new TextDecoder('utf-16le').decode(bytes)), [['Tên', 'Ghi chú'], ...rows]);
 });
+
+test('a 200,000-row table writes and reads back without overflowing the call stack', async () => {
+  const rows = Array.from({ length: 200000 }, (_, i) => [String(i)]);
+  rows[5] = ['a', 'b']; // one wider row: every row is padded to 2 columns
+  const back = await V.readXlsx(V.writeXlsx(rows).buffer);
+  assert.equal(back.length, 200000);
+  assert.deepEqual(back[0], ['0', '']);
+});

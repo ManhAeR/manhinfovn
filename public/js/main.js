@@ -72,6 +72,12 @@
   const homeKey = (hash) => { try { const k = decodeURIComponent(hash.slice(1)).split('/')[0]; return Object.prototype.hasOwnProperty.call(HOME_PAGES, k) ? k : null; } catch (_) { return null; } };
   const hashText = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
   const homeSub = (hash) => hashText(hash).split('/').slice(1).join('/'); // "#du-an/studio" → "studio"
+  // home.html: the frame gets its page once the HTML is parsed, before the deferred scripts, so /home#pdf-pro never loads trang-chu first
+  document.addEventListener('readystatechange', () => {
+    const f = document.readyState === 'interactive' && document.getElementById('home-frame');
+    const sub = homeSub(location.hash);
+    if (f && !f.getAttribute('src')) f.setAttribute('src', HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'] + (sub ? '#' + encodeURIComponent(sub) : ''));
+  });
   const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /home.html = /home, /tools/pdf-pro/index.html = /tools/pdf-pro/
   function homeKeyOfLink(a, hw) {
     const raw = a.getAttribute('href');
@@ -106,15 +112,19 @@
     'https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js': 'sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG',
     'https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js': 'sha384-GJqSu7vueQ9qN0E9yLPb3Wtpd7OrgK8KmYzC8T1IysG1bcvxvIO4qtYR/D3A991F',
   };
+  const scriptLoads = new Map(); // src → pending load, so two clicks at once add the script only once
   function loadScriptOnce(src, globalName) {
-    return new Promise((resolve, reject) => {
-      if (window[globalName]) return resolve(window[globalName]);
+    if (window[globalName]) return Promise.resolve(window[globalName]);
+    if (scriptLoads.has(src)) return scriptLoads.get(src);
+    const load = new Promise((resolve, reject) => {
       const s = document.createElement('script'); s.src = src; s.async = true;
       if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; }
       s.onload = () => (window[globalName] ? resolve(window[globalName]) : reject(new Error('Không thể tải ' + globalName + '.')));
       s.onerror = () => { s.remove(); reject(new Error('Không thể tải ' + globalName + ' (kiểm tra kết nối mạng hoặc tải lại trang).')); };
       document.head.appendChild(s);
-    });
+    }).finally(() => scriptLoads.delete(src)); // a failed load can be tried again
+    scriptLoads.set(src, load);
+    return load;
   }
 
 

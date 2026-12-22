@@ -26,13 +26,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Tailwind CSS CDN -->
-  <!-- phiên bản cố định: bản "mới nhất" có thể đổi bất ngờ và làm hỏng giao diện -->
-
   <!-- Lucide Icons -->
   <script defer src="js/vendor/lucide.min.js"></script>
 
-  <!-- JS chung: cấu hình Tailwind & theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
   <script src="js/main.js"></script>
   <script src="js/home.js" defer></script>
 
@@ -214,7 +211,7 @@
        Trang được nạp theo #mục trên địa chỉ (HOME_PAGES trong js/main.js): các mục trong src/ (src/trang-chu.html…)
        và 3 công cụ trong tools/. Khung này giữ thanh trên, chân trang, toast và cửa sổ mời cà phê.
   ===================================================================== -->
-  <iframe id="home-frame" allow="camera" src="src/trang-chu.html" title="Nội dung trang chủ MạnhNT" class="fixed inset-0 w-full h-full border-0"></iframe>
+  <iframe id="home-frame" allow="camera" title="Nội dung trang chủ MạnhNT" class="fixed inset-0 w-full h-full border-0"></iframe>
 
   <!-- =====================================================================
        CHÂN TRANG: viên bo tròn cố định ở cuối màn hình, cùng kiểu với thanh trên
@@ -231,7 +228,7 @@
         <a href="mailto:contact@manh.info.vn" aria-label="Email contact@manh.info.vn" title="contact@manh.info.vn" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
           <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
         </a>
-        <a href="https://manh.info.vn/home" target="_blank" rel="noopener noreferrer" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
+        <a href="https://manh.info.vn/home" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
         <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
         <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" data-action="share" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
         <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
@@ -278,7 +275,7 @@
 
       <!-- Lời giới thiệu nổi bật (giống cửa sổ mời cà phê bên Studio) -->
       <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
-        <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm quản lý văn bản đến VanBanDen cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
         <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
       </p>
 

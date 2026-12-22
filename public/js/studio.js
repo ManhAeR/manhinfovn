@@ -549,7 +549,8 @@
         if (wm.tile) {
           const step = Math.max(120, Math.round(Math.min(w, h) * 0.28));
           ctx.translate(w / 2, h / 2); ctx.rotate(-Math.PI / 6);
-          for (let y = -h; y < h; y += step) for (let x = -w; x < w; x += step) drawAt(x, y, 'center', 'middle');
+          const R = Math.hypot(w, h) / 2 + step; // the turned grid must still reach every corner of a very wide or tall image
+          for (let y = -R; y < R; y += step) for (let x = -R; x < R; x += step) drawAt(x, y, 'center', 'middle');
         } else {
           const map = {
             tl: [m, m, 'left', 'top'], tc: [w / 2, m, 'center', 'top'], tr: [w - m, m, 'right', 'top'],
@@ -818,8 +819,9 @@
       const eState = { orig: null, base: null, pOrig: null, pBase: null, pOut: null, pScale: 1, fx: 'docscan', view: 'after', stack: 0, debounceId: null };
       bindDropZone('#eDropZone', '#eFileInput', { multiple: false, maxMB: 20, maxCount: 1, label: 'Tab 2', onFiles: async ([f]) => loadEffectFile(f) });
 
-      // pxScale keeps pixel-sized effects (blur radius) looking the same on a downscaled preview
-      function applyEffectCanvas(src, fxId, intensity, pxScale = 1) {
+      // pxScale keeps pixel-sized effects (blur radius) looking the same on a downscaled preview;
+      // kStep spreads the 3×3 kernels on the full-size image so sharpen/emboss/sketch look as strong as in the preview
+      function applyEffectCanvas(src, fxId, intensity, pxScale = 1, kStep = 1) {
         const t = Math.max(0, Math.min(1, intensity / 100));
         const c = cloneCanvas(src), w = c.width, h = c.height, ctx = c.getContext('2d');
         if (t <= 0 || fxId === 'none') return c;
@@ -842,10 +844,10 @@
           }
         } else if (fxId === 'emboss' || fxId === 'sharpen' || fxId === 'sketch') {
           const k = fxId === 'emboss' ? [-2, -1, 0, -1, 1, 1, 0, 1, 2] : (fxId === 'sharpen' ? [0, -1, 0, -1, 5, -1, 0, -1, 0] : [-1, -1, -1, -1, 8, -1, -1, -1, -1]);
-          for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+          for (let y = kStep; y < h - kStep; y++) for (let x = kStep; x < w - kStep; x++) {
             let r = 0, g = 0, b = 0, ki = 0;
             for (let ky = -1; ky <= 1; ky++) for (let kx = -1; kx <= 1; kx++) {
-              const p = ((y + ky) * w + (x + kx)) * 4, wv = k[ki++];
+              const p = ((y + ky * kStep) * w + (x + kx * kStep)) * 4, wv = k[ki++];
               r += orig[p] * wv; g += orig[p + 1] * wv; b += orig[p + 2] * wv;
             }
             const idx = (y * w + x) * 4;
@@ -918,7 +920,7 @@
         renderEffectGridThumbs(); renderEffectPreview();
       }
       // full-resolution result, computed only when the user downloads / sends / stacks
-      function effectFullOutput() { return applyEffectCanvas(eState.base, eState.fx, +$('#eIntensity').value); }
+      function effectFullOutput() { return applyEffectCanvas(eState.base, eState.fx, +$('#eIntensity').value, 1, Math.max(1, Math.round(1 / eState.pScale))); }
       async function loadEffectFile(file) {
         const { img, url } = await loadImageFromFile(file);
         const c = drawSafeCanvas(img); freeObjUrl(url);
@@ -1091,6 +1093,13 @@
         const chunk = new Uint8Array(21), dv = new DataView(chunk.buffer);
         dv.setUint32(0, 9); chunk.set([112, 72, 89, 115], 4); dv.setUint32(8, ppm); dv.setUint32(12, ppm); chunk[16] = 1;
         dv.setUint32(17, crc32(chunk.subarray(4, 17)));
+        // a pHYs the browser already wrote is overwritten (always 21 bytes), never doubled: two make the PNG invalid
+        for (let p = 8, bv = new DataView(buf.buffer); p + 12 <= buf.length;) {
+          const type = String.fromCharCode(...buf.subarray(p + 4, p + 8));
+          if (type === 'pHYs') { buf.set(chunk, p); return new Blob([buf], { type: 'image/png' }); }
+          if (type === 'IDAT' || type === 'IEND') break;
+          p += 12 + bv.getUint32(p);
+        }
         const res = new Uint8Array(buf.length + chunk.length);
         res.set(buf.subarray(0, 33), 0); res.set(chunk, 33); res.set(buf.subarray(33), 33 + chunk.length);
         return new Blob([res], { type: 'image/png' });
@@ -1390,7 +1399,15 @@
         const has = cState.items.length > 0;
         $('#cDownloadPngBtn').disabled = !has; $('#cDownloadJpgBtn').disabled = !has; $('#cExportPdfBtn').disabled = !has;
         if (!has) { $('#cEmpty').classList.remove('hidden'); return; }
-        const out = renderCollageCanvas(cState.items, $('#cLayout').value, +$('#cGap').value, $('#cBgColor').value, +$('#cRad').value);
+        const layout = $('#cLayout').value;
+        const cells = layout === 'auto' ? Infinity : layout.split('x').reduce((a, b) => a * b, 1);
+        if (cState.items.length > cells) { // say which photos the PNG/JPG grid leaves out
+          [...thumbs.children].slice(cells).forEach(b => { b.style.opacity = '0.45'; b.title = 'Không vừa lưới này'; });
+          const note = document.createElement('span'); note.className = 'text-xs';
+          note.textContent = `Ảnh #${cells + 1}${cState.items.length > cells + 1 ? '–#' + cState.items.length : ''} không vừa bố cục "${$('#cLayout').selectedOptions[0].textContent}" nên không có trong PNG/JPG: chọn bố cục Tự động hoặc lưới lớn hơn (PDF vẫn đủ ảnh).`;
+          thumbs.appendChild(note);
+        }
+        const out = renderCollageCanvas(cState.items, layout, +$('#cGap').value, $('#cBgColor').value, +$('#cRad').value);
         const c = $('#cCanvas'); c.width = out.width; c.height = out.height; c.getContext('2d').drawImage(out, 0, 0);
         $('#cEmpty').classList.add('hidden');
       }
@@ -1512,11 +1529,12 @@
           if (e.key === 'ArrowRight') { rState.cmpIdx++; renderCompareModal(); }
           if (e.key === 'Escape') closeCompare();
         }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+        const typing = e.target.closest?.('input, textarea, select, [contenteditable]'); // there Ctrl+Z / Ctrl+Y undo the typing
+        if (!typing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
           if (activeTab === 'tab3') { e.preventDefault(); $('#bUndoBtn').click(); }
           else if (activeTab === 'tab4' && !$('#t4a').classList.contains('hidden')) { e.preventDefault(); $('#mUndoBtn').click(); }
         }
-        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && activeTab === 'tab3') { e.preventDefault(); $('#bRedoBtn').click(); }
+        if (!typing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y' && activeTab === 'tab3') { e.preventDefault(); $('#bRedoBtn').click(); }
       });
 
       /* =====================================================================

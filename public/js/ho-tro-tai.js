@@ -75,11 +75,13 @@
       try {
         const res = await fetch('/api/contact', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name: 'Báo lỗi trang tải video', contact: '(không để lại)', topic: 'Báo lỗi tải video', message: `Nền tảng: ${link.platform.name}\nLink: ${link.url}`, website: '' }),
+          body: JSON.stringify({ name: 'Báo lỗi trang tải video', contact: '(không để lại)', topic: 'Báo lỗi tải video', message: `Nền tảng: ${link.platform.name}\nLink: ${link.url}`, website: '',
+            token: document.querySelector('#vd-turnstile [name="cf-turnstile-response"]')?.value || '' }),
         });
         ok = res.ok;
         if (!ok) msg = (await res.json().catch(() => ({}))).error || '';
       } catch (_) { /* offline or no Worker (local test server) */ }
+      window.turnstile?.reset(); // a token is good for one send only
       if (ok) { reported.add(link.url); btn.textContent = 'Đã báo lỗi, cảm ơn bạn!'; showToast('Đã gửi link lỗi cho MạnhNT, cảm ơn bạn!'); }
       else { btn.disabled = false; showToast(msg || 'Chưa gửi được. Bạn gửi link qua email contact@manh.info.vn giúp mình nhé.', 'error'); }
     }
