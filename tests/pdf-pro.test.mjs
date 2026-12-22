@@ -6,8 +6,8 @@ import { readFileSync } from 'node:fs';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -49,4 +49,34 @@ test('image page size: A4 by orientation, or the picture size plus margins', () 
   assert.deepEqual(pdfImagePageSize('a4-v', 2000, 100, 0), [595.28, 841.89]);
   assert.deepEqual(pdfImagePageSize('a4-h', 100, 2000, 0), [841.89, 595.28]);
   assert.deepEqual(pdfImagePageSize('orig', 800, 600, 10), [620, 470]);
+});
+
+test('n-up: a rotated page is drawn inside its cell, turned the way the reader sees it', () => {
+  // drawPage: translate to (x, y), rotate counter-clockwise by `rotate`, then scale the page to width × height
+  const map = (at, w, h, px, py) => {
+    const t = at.rotate * Math.PI / 180, u = px * at.width / w, v = py * at.height / h;
+    return [at.x + u * Math.cos(t) - v * Math.sin(t), at.y + u * Math.sin(t) + v * Math.cos(t)];
+  };
+  const cell = { x: 420.945, y: 0, w: 420.945, h: 595.28 }, w = 200, h = 100, m = 8;
+  for (const r of [0, 90, 180, 270, -90, 450]) {
+    const norm = ((r % 360) + 360) % 360, at = pdfNupPlacement(r, w, h, cell, m);
+    const pts = [[0, 0], [w, 0], [0, h], [w, h]].map(([px, py]) => map(at, w, h, px, py));
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]), eps = 1e-6;
+    const L = Math.min(...xs), R = Math.max(...xs), B = Math.min(...ys), T = Math.max(...ys);
+    assert.ok(L >= cell.x + m - eps && R <= cell.x + cell.w - m + eps && B >= cell.y + m - eps && T <= cell.y + cell.h - m + eps, `rotation ${r}: outside the cell`);
+    assert.ok(Math.abs((L + R) / 2 - (cell.x + cell.w / 2)) < eps && Math.abs((B + T) / 2 - (cell.y + cell.h / 2)) < eps, `rotation ${r}: not centred`);
+    // /Rotate turns the page clockwise: its top edge shows on top (0), right (90), bottom (180) or left (270)
+    const [tx, ty] = map(at, w, h, w / 2, h), want = { 0: [(L + R) / 2, T], 90: [R, (B + T) / 2], 180: [(L + R) / 2, B], 270: [L, (B + T) / 2] }[norm];
+    assert.ok(Math.abs(tx - want[0]) < eps && Math.abs(ty - want[1]) < eps, `rotation ${r}: top edge at (${tx}, ${ty}), want (${want})`);
+  }
+});
+
+test('presets: a preset named "__proto__" survives save and load; bad JSON gives an empty map', () => {
+  const saved = pdfPresetMap(JSON.stringify({ 'Báo cáo': { nup: '1' } }));
+  saved['__proto__'] = { nup: '4' }; saved.constructor = { nup: '2' };
+  const back = pdfPresetMap(JSON.stringify(saved));
+  assert.deepEqual(Object.keys(back).sort(), ['Báo cáo', '__proto__', 'constructor'].sort());
+  assert.equal(back['__proto__'].nup, '4');
+  assert.equal(pdfPresetMap(null).constructor, undefined); // nothing inherited from Object.prototype
+  for (const bad of ['{', 'null', '"x"', '']) assert.deepEqual(Object.keys(pdfPresetMap(bad)), []);
 });

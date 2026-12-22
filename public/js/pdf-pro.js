@@ -42,6 +42,19 @@
     if (mode === 'orig') return [w * 0.75 + marginPt * 2, h * 0.75 + marginPt * 2]; // 96 DPI, like the image shown at 100 %
     return w > h ? [A4H, A4W] : [A4W, A4H];
   }
+  // n-up: where to draw a w × h page with /Rotate `rotation` so it fits the cell (x, y, cw, ch) with `margin`, as the reader sees it.
+  // An embedded page drops its /Rotate (clockwise), so it is turned back here; drawPage rotates counter-clockwise around (x, y).
+  function pdfNupPlacement(rotation, w, h, cell, margin) {
+    const r = ((rotation % 360) + 360) % 360, [vw, vh] = r % 180 ? [h, w] : [w, h];
+    const s = Math.min((cell.w - 2 * margin) / vw, (cell.h - 2 * margin) / vh);
+    const bx = cell.x + (cell.w - vw * s) / 2, by = cell.y + (cell.h - vh * s) / 2;
+    const [ox, oy] = { 90: [0, vh * s], 180: [vw * s, vh * s], 270: [vw * s, 0] }[r] || [0, 0];
+    return { x: bx + ox, y: by + oy, width: w * s, height: h * s, rotate: -r };
+  }
+  // saved presets (JSON text) as a map with no prototype: a preset named "__proto__" is a key, not silently dropped
+  function pdfPresetMap(text) {
+    try { const v = JSON.parse(text || '{}'); return Object.assign(Object.create(null), v && typeof v === 'object' ? v : {}); } catch (_) { return Object.create(null); }
+  }
   // #endregion pdf-helpers
 
   function initPdfPro() {
@@ -161,8 +174,7 @@
     };
     const PRESET_KEY = 'pdf-pro-presets';
     function loadSavedPresets() {
-      // no prototype: a preset named "__proto__" is saved as a key instead of being silently dropped
-      try { const v = JSON.parse(localStorage.getItem(PRESET_KEY) || '{}'); return Object.assign(Object.create(null), v && typeof v === 'object' ? v : {}); } catch (_) { return Object.create(null); }
+      return pdfPresetMap(localStorage.getItem(PRESET_KEY));
     }
     function storePresets(v) {
       try { localStorage.setItem(PRESET_KEY, JSON.stringify(v)); return true; } catch (_) { toast('Trình duyệt không cho lưu (chế độ ẩn danh?)', 'err'); return false; }
@@ -1413,14 +1425,9 @@
         for (let i = 0; i < embedded.length; i += nup) {
           const pg = finalDoc.addPage([pw, ph]);
           for (let k = 0; k < nup && i + k < embedded.length; k++) {
-            const ep = embedded[i + k], rot = ((outPages[i + k].getRotation().angle % 360) + 360) % 360;
-            const [vw, vh] = rot % 180 ? [ep.height, ep.width] : [ep.width, ep.height];
-            const col = k % cols, row = Math.floor(k / cols);
-            const s = Math.min((cellW - 16) / vw, (cellH - 16) / vh);
-            const bx = col * cellW + (cellW - vw * s) / 2, by = ph - (row + 1) * cellH + (cellH - vh * s) / 2;
-            // an embedded page drops its /Rotate (clockwise): turn it back here; drawPage rotates counter-clockwise around (x, y)
-            const [ox, oy] = { 90: [0, vh * s], 180: [vw * s, vh * s], 270: [vw * s, 0] }[rot] || [0, 0];
-            pg.drawPage(ep, { x: bx + ox, y: by + oy, width: ep.width * s, height: ep.height * s, rotate: degrees(-rot) });
+            const ep = embedded[i + k], col = k % cols, row = Math.floor(k / cols);
+            const at = pdfNupPlacement(outPages[i + k].getRotation().angle, ep.width, ep.height, { x: col * cellW, y: ph - (row + 1) * cellH, w: cellW, h: cellH }, 8);
+            pg.drawPage(ep, { ...at, rotate: degrees(at.rotate) });
           }
         }
       }

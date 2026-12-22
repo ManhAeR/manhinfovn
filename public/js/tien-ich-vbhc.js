@@ -439,11 +439,11 @@
     return true;
   }
   $('qr-input').addEventListener('keydown', (e) => { if (e.key !== 'Enter') return; e.preventDefault(); if (e.target.value.trim()) addQrRow(e.target.value); e.target.value = ''; });
-  let cam = null;
+  let cam = null, camStarting = false; // camStarting: a second tap while the camera opens would start a second stream that Stop cannot reach
   function stopCam() { if (cam) { clearInterval(cam.timer); cam.stream.getTracks().forEach(t => t.stop()); cam = null; $('qr-video').srcObject = null; } $('qr-camwrap').classList.add('hidden'); }
   if ('BarcodeDetector' in window) $('qr-cam').classList.remove('hidden'); // Chrome Android, Safari 17+; Chrome máy tính Windows chưa có
-  $('qr-cam').addEventListener('click', () => busy(null, async () => {
-    if (cam) return;
+  $('qr-cam').addEventListener('click', () => { if (cam || camStarting) return; camStarting = true; busy(null, startCam).finally(() => { camStarting = false; }); });
+  async function startCam() {
     let stream;
     try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } }); }
     catch (err) { throw new Error(err.name === 'NotAllowedError' ? 'Chưa cho phép dùng camera: bấm biểu tượng ổ khóa cạnh địa chỉ trang để cho phép' : `Không mở được camera: ${err.message}`); }
@@ -460,7 +460,7 @@
       try { const codes = await det.detect(video); const v = codes[0] && codes[0].rawValue; if (v && (v !== last || Date.now() - lastAt > 4000)) { last = v; lastAt = Date.now(); if (addQrRow(v) && navigator.vibrate) navigator.vibrate(80); } }
       catch (_) {} finally { running = false; }
     }, 300) };
-  }));
+  }
   $('qr-stop').addEventListener('click', stopCam);
 
   function diffHtml(a, b) { return V.diffWords(a, b).map(p => (p.op === 'eq' ? esc(p.text) : `<${p.op}>${esc(p.text)}</${p.op}>`)).join(''); }

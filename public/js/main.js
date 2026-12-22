@@ -87,7 +87,7 @@
       const s = document.createElement('script'); s.src = src; s.async = true;
       if (SRI[src]) { s.integrity = SRI[src]; s.crossOrigin = 'anonymous'; }
       s.onload = () => (window[globalName] ? resolve(window[globalName]) : reject(new Error('Không thể tải ' + globalName + '.')));
-      s.onerror = () => { s.remove(); reject(new Error('Không thể tải ' + globalName + ' (cần kết nối mạng).')); };
+      s.onerror = () => { s.remove(); reject(new Error('Không thể tải ' + globalName + ' (kiểm tra kết nối mạng hoặc tải lại trang).')); };
       document.head.appendChild(s);
     });
   }
