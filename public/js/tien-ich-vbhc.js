@@ -53,7 +53,11 @@
   }
   async function readRows(file) {
     if (/\.xls$/i.test(file.name)) throw new Error('Tệp .xls (Excel 97–2003) chưa đọc được: mở bằng Excel rồi lưu lại dạng .xlsx');
-    if (/\.xlsx$/i.test(file.name)) return V.readXlsx(await file.arrayBuffer());
+    if (/\.xlsx$/i.test(file.name)) { // nhiều trang: lấy trang hiện đầu tiên có dữ liệu (trang đầu hay là ghi chú)
+      const x = await V.openXlsx(await file.arrayBuffer());
+      for (let i = x.first; i < x.sheets.length; i++) { if (x.sheets[i].hidden) continue; const r = await x.read(i); if (r.length > 1) return r; }
+      return x.read(x.first);
+    }
     const text = await readText(file);
     if (/\.json$/i.test(file.name)) {
       const data = JSON.parse(text);
@@ -151,7 +155,7 @@
     tb.types = tb.headers.map((h, c) => { const g = hasHead ? V.guessColType(h) : 'skip'; return g === 'skip' ? guessFromValues(tb.rows, c) : g; });
     tb.result = null; tb.original.clear(); tb.undo = []; tb.rules = []; tb.source = source; tb.fileName = fileName || '';
     $('tb-undo').disabled = true; $('tb-statsbox').classList.add('hidden');
-    $('tb-src').textContent = source === 'file' ? `Đang dùng tệp ${fileName}: ${fmtN(tb.rows.length)} dòng, ${width} cột. Dán vào ô trên để dùng dữ liệu khác.` : tb.rows.length ? `${fmtN(tb.rows.length)} dòng, ${width} cột` : '';
+    showSrc();
     $('tb-resultbox').classList.add('hidden');
     renderCols();
   }
@@ -186,7 +190,8 @@
     if (tb.result) validate(); else renderCols();
   });
   // mẫu kiểm tra: loại dữ liệu và quy tắc theo tên cột, lưu trên máy
-  const tplAll = () => { try { return JSON.parse(store.get('tpl') || '{}') || {}; } catch (_) { return {}; } };
+  // đối tượng không có prototype: tên mẫu "__proto__", "toString" vẫn là khóa thường
+  const tplAll = () => { try { return Object.assign(Object.create(null), JSON.parse(store.get('tpl') || '{}')); } catch (_) { return Object.create(null); } };
   function renderTpl(pick) {
     const names = Object.keys(tplAll()).sort(V.compareVi);
     $('tb-tpl').innerHTML = names.length ? names.map(n => `<option${n === pick ? ' selected' : ''}>${esc(n)}</option>`).join('') : '<option value="">Chưa có mẫu</option>';
@@ -195,7 +200,7 @@
     if (!tb.headers.length) return;
     const name = (window.prompt('Tên mẫu kiểm tra', $('tb-tpl').value || (tb.fileName ? tb.fileName.replace(/\.[^.]+$/, '') : 'Mẫu 1')) || '').trim();
     if (!name) return;
-    const all = tplAll(), cols = {};
+    const all = tplAll(), cols = Object.create(null);
     tb.headers.forEach((h, c) => { cols[V.fold(h)] = { type: tb.types[c], rule: tb.rules[c] || null }; });
     all[name] = { cols };
     if (!store.set('tpl', JSON.stringify(all))) return toast('Không lưu được mẫu (bộ nhớ trình duyệt đầy hoặc bị chặn)', 'error');
@@ -205,7 +210,7 @@
     const t = tplAll()[$('tb-tpl').value];
     if (!t) return toast('Chưa chọn mẫu', 'info');
     let n = 0;
-    tb.headers.forEach((h, c) => { const x = t.cols[V.fold(h)]; if (x) { tb.types[c] = x.type; tb.rules[c] = x.rule; n++; } });
+    tb.headers.forEach((h, c) => { const x = Object.hasOwn(t.cols, V.fold(h)) && t.cols[V.fold(h)]; if (x) { tb.types[c] = x.type; tb.rules[c] = x.rule; n++; } });
     if (!n) return toast('Bảng này không có cột nào trùng tên với mẫu', 'info');
     toast(`Đã áp mẫu cho ${n}/${tb.headers.length} cột`);
     if (tb.result) validate(); else renderCols();
@@ -304,17 +309,24 @@
     validate();
   });
   $('tb-tablewrap').addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.matches('td[data-r]')) { e.preventDefault(); e.target.blur(); } });
-  // hoàn tác: mỗi bước là một nhóm ô { r, c, old, had, orig } hoặc một bản chụp cả bảng (khi thêm dòng, thêm cột)
+  // hoàn tác: mỗi bước là một nhóm ô { r, c, old, had, orig }, một dòng vừa thêm (pop) hoặc một bản chụp cả bảng (khi thêm cột)
   let batch = null;
   const UNDO_MAX = 30;
   function pushUndo(step) { tb.undo.push(step); if (tb.undo.length > UNDO_MAX) tb.undo.shift(); $('tb-undo').disabled = false; }
-  function edit(fn) { batch = []; try { fn(); } finally { if (batch.length) pushUndo({ cells: batch }); } const n = batch.length; batch = null; return n; }
+  function edit(fn) { batch = []; let n = 0; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
   function snapshot() { pushUndo({ snap: { headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
+  // dòng đếm dưới ô dán: gọi lại sau mỗi lần số dòng đổi (mở tệp, quét QR, hoàn tác)
+  function showSrc() {
+    const n = `${fmtN(tb.rows.length)} dòng, ${tb.headers.length} cột`;
+    $('tb-src').textContent = tb.source === 'file' ? `Đang dùng tệp ${tb.fileName}: ${n}. Dán vào ô trên để dùng dữ liệu khác.` : tb.rows.length ? n : '';
+  }
   function undo() {
     const step = tb.undo.pop();
     if (!step) return;
-    if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; }
+    if (step.pop) { tb.rows.pop(); $('tb-input').value = step.text; }
+    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
+    showSrc();
     if (tb.rows.length) validate(); else { tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
     toast('Đã hoàn tác', 'info');
   }
@@ -418,10 +430,10 @@
       return p[k];
     });
     if (!used.has(0) && !used.has(2)) { out.innerHTML = '<span class="vb-err">Bảng đang mở không có cột CCCD hay họ tên để điền: xóa ô dán bảng rồi quét để lập bảng mới</span>'; return false; }
-    snapshot();
+    pushUndo({ pop: true, text: $('tb-input').value }); // chỉ thêm 1 dòng: không chụp cả bảng
     tb.rows.push(row);
     if (tb.source === 'text') $('tb-input').value = rowsToText([tb.headers, ...tb.rows]);
-    $('tb-src').textContent = `${fmtN(tb.rows.length)} dòng, ${tb.headers.length} cột`;
+    showSrc();
     out.innerHTML = `<span class="vb-ok">Đã thêm dòng ${tb.rows.length}: ${esc(p[2] || p[0])}</span>`;
     validate();
     return true;
@@ -603,13 +615,13 @@
     const { res } = cp;
     return [...res.both.map(x => ({ kind: x.diffs.length ? 'changed' : 'same', ...x })), ...res.onlyA.map(a => ({ kind: 'onlyA', a })), ...res.onlyB.map(b => ({ kind: 'onlyB', b }))];
   }
-  const bRowAsA = (j) => cp.a.headers.map(h => { const y = findCol(cp.b, h); return y >= 0 ? cp.b.rows[j][y] : ''; });
+  const bRowAsA = (j) => cp.res.bCol.map(y => (y >= 0 ? cp.b.rows[j][y] : ''));
   function cpRender() {
     const f = $('cp-filter').value;
     const items = cpItems().filter(x => f === 'all' || (f === 'diff' ? x.kind !== 'same' : x.kind === f));
     const view = items.slice(0, MAX_VIEW);
     const cell = (x, c) => {
-      if (x.kind === 'onlyB') return esc(bRowAsA(x.b)[c]);
+      if (x.kind === 'onlyB') { const y = cp.res.bCol[c]; return esc(y >= 0 ? cp.b.rows[x.b][y] : ''); }
       const d = x.diffs && x.diffs.find(z => z.x === c);
       return d ? diffHtml(d.from, d.to) : esc(cp.a.rows[x.a][c]);
     };
@@ -629,6 +641,7 @@
     if (!names.length) return toast('Chọn ít nhất một cột khóa', 'info');
     await new Promise(r => setTimeout(r));
     cp.res = V.compareTables(cp.a, cp.b, names.map(n => findCol(cp.a, n)), names.map(n => findCol(cp.b, n)));
+    cp.res.bCol = cp.a.headers.map(h => findCol(cp.b, h)); // cột A ứng với cột nào của B
     const changed = cp.res.both.filter(x => x.diffs.length).length;
     const kpi = (v, l, cls = '') => `<div class="vb-kpi"><b class="${cls}">${fmtN(v)}</b><span>${l}</span></div>`;
     $('cp-kpi').innerHTML = kpi(cp.res.both.length - changed, 'giống nhau', 'vb-ok') + kpi(changed, 'khác giá trị', 'vb-warn') + kpi(cp.res.onlyA.length, 'chỉ có ở A', 'vb-err') + kpi(cp.res.onlyB.length, 'chỉ có ở B', 'vb-warn');

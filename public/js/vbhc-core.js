@@ -256,8 +256,8 @@
     if (a.xa < 0 || !a.prov || a.prov.old) return null;
     const list = communes.filter(c => c.provinceCode === a.prov.now.code);
     if (!list.length) return null;
-    const k = fold(a.segs[a.xa]);
-    return list.some(c => fold(c.name) === k) ? null : `Không thấy "${a.segs[a.xa]}" trong danh mục xã của ${a.prov.now.name}`;
+    const k = stripLevel(a.segs[a.xa]); // danh mục có thể ghi "Ba Đình" và để cấp ở cột riêng
+    return list.some(c => stripLevel(c.name) === k) ? null : `Không thấy "${a.segs[a.xa]}" trong danh mục xã của ${a.prov.now.name}`;
   }
   const stripLevel = (x) => fold(x).replace(/^(xa|phuong|thi tran|dac khu|quan|huyen|thi xa|thanh pho|tinh|tp)\.?\s+/, '');
   // Bảng chuyển đổi xã cũ → xã mới (người dùng mở tệp của tỉnh): cần cột xã cũ và xã mới; huyện cũ, tỉnh cũ, tỉnh mới nếu có
@@ -268,8 +268,9 @@
     const find = (ok) => head.findIndex(ok);
     const iHuyen = find(h => HUYEN.test(h) && OLD.test(h));
     const iTinhOld = find(h => TINH.test(h) && OLD.test(h)), iTinhNew = find(h => TINH.test(h) && NEW.test(h));
-    const iOld = find((h, i) => i !== iHuyen && !TINH.test(h) && XA.test(h) && OLD.test(h));
-    const iNew = find(h => !TINH.test(h) && XA.test(h) && NEW.test(h));
+    const isCode = (h) => /\b(ma|code)\b/.test(h); // "Mã xã cũ" đứng trước "Tên xã cũ" trong bảng chính thức
+    const iOld = find((h, i) => i !== iHuyen && !isCode(h) && !TINH.test(h) && XA.test(h) && OLD.test(h));
+    const iNew = find(h => !isCode(h) && !TINH.test(h) && XA.test(h) && NEW.test(h));
     if (iOld < 0 || iNew < 0) throw new Error('Bảng chuyển đổi cần cột tên xã cũ và cột tên xã mới (tiêu đề có chữ "cũ"/"trước" và "mới"/"sau")');
     const out = [];
     let last = {};
@@ -800,7 +801,9 @@
     let s = lowerVi(stripInvisible(raw)).replace(/vn[dđ]|đồng|(?<![\p{L}])dong(?![\p{L}])|₫|đ(?![\p{L}])/gu, ' ').trim();
     if (!s) return null;
     const UNIT = { 'tỷ': 1e9, 'ty': 1e9, 'tỉ': 1e9, 'triệu': 1e6, 'trieu': 1e6, 'tr': 1e6, 'm': 1e6, 'nghìn': 1e3, 'ngàn': 1e3, 'nghin': 1e3, 'ngan': 1e3, 'k': 1e3, 'n': 1e3 };
-    const unitRe = /(\d+(?:[.,]\d+)?)\s*(tỷ|tỉ|ty|triệu|trieu|tr|m|nghìn|ngàn|nghin|ngan|k|n)(?![\p{L}])\s*(\d{1,3})?/gu;
+    const U = 'tỷ|tỉ|ty|triệu|trieu|tr|m|nghìn|ngàn|nghin|ngan|k|n';
+    // số lẻ sau đơn vị ("2tr5") chỉ khi phía sau nó không có đơn vị khác: "1 tỷ 5 triệu" là 1 tỷ + 5 triệu, không phải 1,5 tỷ
+    const unitRe = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${U})(?![\\p{L}])(?:\\s*(\\d{1,3})(?![\\d\\s]*(?:${U})(?![\\p{L}])))?`, 'gu');
     if (unitRe.test(s)) {
       let total = 0;
       s.replace(unitRe, (m, num, unit, tail) => {
@@ -988,10 +991,12 @@
     } };
   }
   async function readXlsx(buf, index) { const x = await openXlsx(buf); return x.read(index == null ? x.first : index); }
+  // chữ trong ô: ghép các đoạn <t>; bỏ <t/> rỗng và phiên âm <rPh>
+  const runText = (xml) => xmlUnescape([...xml.replace(/<rPh\b[\s\S]*?<\/rPh>/g, '').matchAll(/<t(?:\s[^>]*)?>([\s\S]*?)<\/t>/g)].map(t => t[1]).join(''));
   async function readCommon(z) {
     const sst = [];
     const ss = await z.text('xl/sharedStrings.xml');
-    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(xmlUnescape([...m[1].matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(t => t[1]).join('')));
+    if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(runText(m[1]));
     const styles = (await z.text('xl/styles.xml')) || '';
     const customDate = new Set([...styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].filter(m => /[dy]/i.test(m[2].replace(/"[^"]*"|\[[^\]]*\]/g, ''))).map(m => +m[1]));
     const xfs = [...((styles.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').matchAll(/<xf\b[^>]*?numFmtId="(\d+)"/g)].map(m => +m[1]);
@@ -1011,7 +1016,7 @@
         const v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
         let val = '';
         if (t === 's') val = sst[+v] ?? '';
-        else if (t === 'inlineStr') val = xmlUnescape([...body.matchAll(/<t[^>]*>([\s\S]*?)<\/t>/g)].map(x => x[1]).join(''));
+        else if (t === 'inlineStr') val = runText(body);
         else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
         else if (v != null) {
           val = xmlUnescape(v);
@@ -1076,6 +1081,7 @@
   /* =====================================================================
      14. ĐVHC CẤP XÃ (3.321 xã, phường, đặc khu): nạp từ tệp người dùng có (CSV/TSV/JSON/XLSX đã đọc thành dòng)
      ===================================================================== */
+  const kindOf = (s) => (/^phường/i.test(s) ? 'Phường' : /^đặc khu/i.test(s) ? 'Đặc khu' : 'Xã');
   function parseCommunes(rows) {
     if (!rows.length) return [];
     const head = rows[0].map(fold);
@@ -1083,6 +1089,7 @@
     let iCode = find(/^ma( so)?( dvhc)?( cap)?( xa| phuong)?$|ma xa|ma phuong|ma dvhc|^code$/);
     let iName = find(/^ten( dvhc)?( cap)?( xa| phuong)?$|ten xa|ten phuong|ten dvhc|^name$/);
     let iProv = find(/tinh|thanh pho|province/);
+    const iKind = find(/^(cap|loai|cap hanh chinh|cap dvhc|loai dvhc|type|level)$/);
     let start = 1;
     if (iCode < 0 || iName < 0) { // không có tiêu đề: đoán theo cột có mã 5 số
       start = 0;
@@ -1098,7 +1105,7 @@
       if (!/^\d{5}$/.test(code) || !name) continue;
       const provRaw = iProv >= 0 ? String(r[iProv] ?? '').trim() : '';
       const prov = PROVINCES.find(p => p.code === provRaw.padStart(2, '0') || fold(p.name) === fold(provRaw) || fold(shortName(p)) === fold(provRaw));
-      out.push({ code, name, province: prov ? prov.name : provRaw, provinceCode: prov ? prov.code : '', kind: /^phường/i.test(name) ? 'Phường' : /^đặc khu/i.test(name) ? 'Đặc khu' : 'Xã' });
+      out.push({ code, name, province: prov ? prov.name : provRaw, provinceCode: prov ? prov.code : '', kind: kindOf(start && iKind >= 0 && String(r[iKind] ?? '').trim() || name) });
     }
     return out;
   }
@@ -1355,6 +1362,9 @@
       T('Đếm ngày làm việc 01/05 → 08/05/2026 = 5', () => eq(countWorkingDays('2026-05-01', '2026-05-08'), 5)),
       T('Đổi địa chỉ: bỏ huyện, Hải Dương → Thành phố Hải Phòng', () => eq(convertAddress('Thôn 2, xã Mẫu Cũ, huyện Nam Sách, tỉnh Hải Dương').text, 'Thôn 2, xã Mẫu Cũ, thành phố Hải Phòng')),
       T('Đổi địa chỉ theo bảng chuyển đổi: xã Mẫu Cũ → xã Mẫu Mới', () => eq(convertAddress('xã Mẫu Cũ, huyện Nam Sách, tỉnh Hải Dương', parseAddressMap([['Xã cũ', 'Huyện cũ', 'Tỉnh cũ', 'Xã mới'], ['Xã Mẫu Cũ', 'Huyện Nam Sách', 'Hải Dương', 'Xã Mẫu Mới']])).text, 'Xã Mẫu Mới, thành phố Hải Phòng')),
+      T('Tiền nhiều đơn vị: "1 tỷ 5 triệu", "1 triệu 50 nghìn", "2tr5"', () => eq([parseMoney('1 tỷ 5 triệu'), parseMoney('1 tỷ 50 triệu'), parseMoney('1 triệu 50 nghìn'), parseMoney('1 tỷ 200 triệu'), parseMoney('2tr5'), parseMoney('3 triệu 2')], [1005000000, 1050000000, 1050000, 1200000000, 2500000, 3200000])),
+      T('Danh mục xã: tên không kèm cấp, cấp ở cột riêng', () => { const l = parseCommunes([['Mã', 'Tên', 'Cấp', 'Tỉnh'], ['00004', 'Ba Đình', 'Phường', 'Hà Nội']]); eq([l[0].kind, checkAddress('phường Ba Đình, thành phố Hà Nội', l).length], ['Phường', 0]); }),
+      T('Bảng chuyển đổi: bỏ qua cột mã xã', () => eq(parseAddressMap([['STT', 'Mã xã cũ', 'Tên xã cũ', 'Mã xã mới', 'Tên xã mới'], ['1', '10001', 'Xã A', '20001', 'Xã B']])[0].newXa, 'xã B')),
       T('Danh mục xã: báo xã không có trong tỉnh', () => eq(checkAddress('xã Không Có, tỉnh An Giang', [{ code: '30001', name: 'Xã Mỹ Hòa', provinceCode: '91' }]).length, 1)),
       T('Mẫu kiểm tra: bắt buộc nhập, giá trị cho phép', () => eq(validateTable(['A', 'B'], [['', 'X']], ['text', 'text'], { rules: [{ required: true }, { allowed: ['Có', 'Không'] }] }).cells[0].map(x => x.status), ['err', 'err'])),
       T('Điền từ CCCD: giới tính trống và cột năm sinh', () => { const f = fillFromCccd(['CCCD', 'Giới tính'], [['001305000001', '']], ['cccd', 'gender']); eq([f.rows[0], f.headers.length], [['001305000001', 'Nữ', '2005'], 3]); }),

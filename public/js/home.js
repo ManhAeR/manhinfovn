@@ -257,6 +257,8 @@
           'Lọc trùng nhiều cột, so gần đúng ("Nguyễn Văn An" ≈ "Nguyen Van Ann"); tách, ghép họ đệm tên và xếp theo tên tiếng Việt.',
           'Viết hoa tên, địa chỉ, cơ quan, viện dẫn văn bản theo NĐ 30/2020; đổi TCVN3, VNI sang Unicode; xem trước/sau từng chữ.',
           'Quy trình 1 chạm có bộ chọn sẵn, ẩn danh CCCD/SĐT trước khi chia sẻ; đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch.',
+          'Đối chiếu 2 danh sách theo CCCD hoặc mã (thêm, bớt, đổi giá trị); quét QR trên CCCD gắn chip thành dòng mới; tính hạn giải quyết theo ngày làm việc, trừ lễ Tết.',
+          'Đổi địa chỉ 3 cấp cũ sang 2 cấp bằng bảng chuyển đổi bạn mở; lưu mẫu kiểm tra theo tên cột; hoàn tác Ctrl+Z; dùng được cả khi mất mạng.',
           'Tra 34 tỉnh, mã CCCD tỉnh cũ, biển số, 13 đặc khu và mã xã 5 số từ tệp danh mục bạn có.'
         ],
         tags: ['JavaScript', 'Web Worker', 'Đọc/ghi .xlsx', 'Xử lý trên máy']

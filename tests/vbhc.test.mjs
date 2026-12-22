@@ -138,3 +138,29 @@ test('QR string from a chip CCCD: rejects other strings, keeps missing fields em
   assert.equal(V.parseCccdQr('12345|a|b|c|d'), null);
   assert.deepEqual(V.parseCccdQr('001305000001||Trần Thị Bình|03072005|Nữ'), ['001305000001', '', 'Trần Thị Bình', '03/07/2005', 'Nữ', '', '']);
 });
+
+test('money: a small number after a big unit belongs to the next unit, not to the decimals', () => {
+  const cases = { '1 tỷ 5 triệu': 1005000000, '1 tỷ 50 triệu': 1050000000, '1 triệu 50 nghìn': 1050000, '1 tỷ 200 triệu': 1200000000,
+    '2tr5': 2500000, '1tỷ2': 1200000000, '3 triệu 2': 3200000, '2 triệu 5 trăm nghìn': 2500000, '500k': 500000, '1.250.000đ': 1250000 };
+  for (const [s, n] of Object.entries(cases)) assert.equal(V.parseMoney(s), n, s);
+  assert.equal(V.moneyToWords(V.parseMoney('1 tỷ 5 triệu')), 'Một tỷ không trăm linh năm triệu đồng');
+});
+
+test('official-style files: mapping with code columns, commune list with a separate level column', () => {
+  const map = V.parseAddressMap([['STT', 'Mã xã cũ', 'Tên xã cũ', 'Mã huyện cũ', 'Tên huyện cũ', 'Mã xã mới', 'Tên xã mới'], ['1', '10001', 'Xã An Hòa', '101', 'Huyện Một', '20001', 'Xã Mới']]);
+  assert.deepEqual([map[0].oldName, map[0].newXa], ['Xã An Hòa', 'xã Mới']);
+  const list = V.parseCommunes([['Mã', 'Tên', 'Cấp', 'Tỉnh'], ['00004', 'Ba Đình', 'Phường', 'Hà Nội'], ['30001', 'Phú Quốc', 'Đặc khu', 'An Giang']]);
+  assert.deepEqual(list.map(c => c.kind), ['Phường', 'Đặc khu']);
+  assert.deepEqual(V.checkAddress('phường Ba Đình, thành phố Hà Nội', list), []);
+  assert.equal(V.checkAddress('phường Không Có, thành phố Hà Nội', list).length, 1);
+});
+
+test('xlsx text runs: an empty <t/> and phonetic <rPh> do not swallow the next run', async () => {
+  const buf = zipDeflate({
+    'xl/workbook.xml': '<workbook><sheets><sheet name="A" sheetId="1" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml': '<sst><si><r><t/></r><r><t>Nguyễn </t></r><r><t xml:space="preserve">Văn An</t></r><rPh><t>x</t></rPh></si></sst>',
+    'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="inlineStr"><is><t/><t>B</t></is></c></row></sheetData></worksheet>',
+  });
+  assert.deepEqual(await V.readXlsx(buf), [['Nguyễn Văn An', 'B']]);
+});
