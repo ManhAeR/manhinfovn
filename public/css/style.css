@@ -351,6 +351,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 :where(html[data-page="studio"], html[data-page="guide"]) .flex-wrap { flex-wrap: wrap; }
 :where(html[data-page="studio"], html[data-page="guide"]) .items-center { align-items: center; }
 :where(html[data-page="studio"], html[data-page="guide"]) .justify-between { justify-content: space-between; }
+:where(html[data-page="studio"], html[data-page="guide"]) .justify-center { justify-content: center; }
 :where(html[data-page="studio"], html[data-page="guide"]) .gap-1 { gap: 6px; }
 :where(html[data-page="studio"], html[data-page="guide"]) .gap-2 { gap: 10px; }
 :where(html[data-page="studio"], html[data-page="guide"]) .gap-3 { gap: 14px; }
