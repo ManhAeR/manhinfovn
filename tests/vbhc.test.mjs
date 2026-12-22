@@ -191,3 +191,68 @@ test('a 200,000-row table writes and reads back without overflowing the call sta
   assert.equal(back.length, 200000);
   assert.deepEqual(back[0], ['0', '']);
 });
+
+test('money: thousands before a unit, decimals before a unit, "rưỡi"', () => {
+  const cases = {
+    '1.250 triệu': 1250e6, '1.200 tỷ đồng': 1200e9, '12.500k': 12.5e6, '1.234.567 nghìn': 1234567e3, '1.250,5 triệu': 1250.5e6,
+    '2 triệu rưỡi': 2.5e6, '1 tỷ rưỡi': 1.5e9, '2.5 triệu': 2.5e6, '1,5 triệu': 1.5e6, '0.125 tỷ': 125e6, '2tr5': 2.5e6, '1tỷ2': 1.2e9,
+    '1 tỷ 5 triệu': 1005e6, '500k': 500e3, '1.234.567đ': 1234567,
+  };
+  for (const [s, n] of Object.entries(cases)) { assert.equal(V.parseMoney(s), n, s); assert.equal(V.parseMoney(s.normalize('NFD')), n, s + ' NFD'); }
+});
+
+test('xlsx: an amount formatted with "VND" stays a number, a real custom date is read', async () => {
+  const cell = (r, s, v) => `<c r="${r}" s="${s}"><v>${v}</v></c>`;
+  const buf = zipDeflate({
+    'xl/workbook.xml': '<workbook><sheets><sheet name="S" r:id="rId1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/styles.xml': '<styleSheet><numFmts><numFmt numFmtId="164" formatCode="#,##0\\ &quot;VND&quot;"/><numFmt numFmtId="165" formatCode="dd/mm/yyyy"/><numFmt numFmtId="166" formatCode="#,##0\\ \\d"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="165"/><xf numFmtId="166"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': `<worksheet><sheetData><row r="1">${cell('A1', 1, 5000000)}${cell('B1', 2, 46027)}${cell('C1', 3, 45000)}</row></sheetData></worksheet>`,
+  });
+  assert.deepEqual(await V.readXlsx(buf), [['5000000', '05/01/2026', '45000']]);
+});
+
+test('column types by header: words inside other words do not count', () => {
+  const want = {
+    'Họ tên học sinh': 'name', 'Họ và tên sinh viên': 'name', 'Tên': 'name', 'HoTen': 'name', 'Mã học sinh': 'text', 'Mã sinh viên': 'text',
+    'Số tiền phải nộp': 'skip', 'Phái': 'gender', 'Giới tính': 'gender', 'Ngày cấp CCCD': 'date', 'Nơi cấp CCCD': 'text', 'Số CCCD': 'cccd',
+    'Ngày sinh': 'date', 'Năm sinh': 'date', 'NgaySinh': 'date', 'Nơi sinh': 'address', 'Quê quán': 'address', 'Mã số thuế': 'mst', 'SĐT': 'phone', 'Mã số BHXH': 'bhxh', 'Số lượng': 'skip',
+  };
+  assert.deepEqual(Object.fromEntries(Object.keys(want).map(h => [h, V.guessColType(h)])), want);
+});
+
+test('the birth date is the "sinh" column, not the first date column', () => {
+  const head = ['CCCD', 'Ngày cấp', 'Ngày sinh'], types = head.map(V.guessColType), rows = [['030095001234', '15/08/2021', '12/05/1995']];
+  assert.deepEqual(V.validateTable(head, rows, types).rowIssues[0], []);
+  assert.equal(V.tableStats(rows, types, new Date(2026, 0, 1), head).ages.find(a => a.count).label, '30–44 tuổi');
+  // only an issue date: no birth date to compare, and the birth year can still be filled in from the CCCD
+  const h2 = head.slice(0, 2), t2 = types.slice(0, 2), r2 = [rows[0].slice(0, 2)];
+  assert.deepEqual(V.validateTable(h2, r2, t2).rowIssues[0], []);
+  assert.equal(V.fillFromCccd(h2, r2, t2).rows[0][2], '1995');
+});
+
+test('auto type: a tax code starting with 0 is not a phone number', () => {
+  assert.equal(V.detectType('0100109106'), 'mst');
+  assert.equal(V.detectType('0912345678'), 'phone');
+  assert.equal(V.detectType('+84 912 345 678'), 'phone');
+});
+
+test('zero-width characters go away, a no-break space becomes a space, NFD dates are read', () => {
+  assert.equal(V.stripInvisible('Nguy\u200Bễn\u00A0An\uFEFF'), 'Nguyễn An');
+  const r = V.validateByType('Nguy\u200Bễn Văn An', 'name');
+  assert.deepEqual([r.status, r.fix], ['warn', 'Nguyễn Văn An']); // still pointed out, so the hidden character gets cleaned
+  const d = V.parseVNDate('ngày 5 tháng 3 năm 2020'.normalize('NFD'));
+  assert.deepEqual([d.ok, d.y, d.m, d.d], [true, 2020, 3, 5]);
+});
+
+test('names that differ by tone keep one order', () => {
+  assert.deepEqual(['Lê Văn Hạ', 'Trần Bá Hà', 'Lê An Hạ', 'Lê Hà'].sort(V.compareVNName), ['Lê Hà', 'Trần Bá Hà', 'Lê An Hạ', 'Lê Văn Hạ']);
+});
+
+test('a make-up day already in the list is not added a second time', () => {
+  // 30/4/2028 is a Sunday: the law gives one weekday off after 1/5
+  const holidays = ['2028-04-30', '2028-05-01'];
+  assert.deepEqual(V.workCalendar(2028, 2028, { holidays }).comp, ['2028-05-02']);
+  const c = V.workCalendar(2028, 2028, { holidays: [...holidays, '2028-05-02'], given: ['2028-05-02'] });
+  assert.deepEqual([c.comp, c.isWork('2028-05-02'), c.isWork('2028-05-03')], [[], false, true]);
+});

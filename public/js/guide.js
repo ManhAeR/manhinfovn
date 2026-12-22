@@ -1,7 +1,7 @@
 /* JS riêng của trang hướng dẫn (src/huong-dan-su-dung.html).
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, setSiteTheme, initCoffee } = window.MNT;
+  const { setSiteTheme, initCoffee } = window.MNT;
 
   /* ======================================================================
      HƯỚNG DẪN SỬ DỤNG — src/huong-dan-su-dung.html
@@ -45,13 +45,15 @@
       const scenarios = $$('#scenarioGrid .scenario-card');
       const faqs = $$('.faq-item');
 
+      // answers the search opened are closed again with it; ones the reader opened stay
+      const closeAuto = (f) => { if (f.dataset.auto) { delete f.dataset.auto; f.classList.remove('open'); } };
       function runSearch() {
         const q = stripVN(searchInput.value.trim());
         searchClear.classList.toggle('hidden', !q);
         if (!q) {
           sections.forEach(s => s.classList.remove('hidden'));
           scenarios.forEach(c => c.classList.remove('hidden'));
-          faqs.forEach(f => f.classList.remove('hidden'));
+          faqs.forEach(f => { f.classList.remove('hidden'); closeAuto(f); });
           searchCount.classList.add('hidden');
           $('#noSearchResult').classList.add('hidden');
           return;
@@ -64,7 +66,8 @@
         faqs.forEach(f => {
           const ok = match(f.textContent + ' ' + (f.dataset.keywords || ''));
           f.classList.toggle('hidden', !ok);
-          if (ok) f.classList.add('open');
+          if (!ok) closeAuto(f);
+          else if (!f.classList.contains('open')) { f.classList.add('open'); f.dataset.auto = '1'; }
         });
         sections.forEach(sec => {
           const ok = match(sec.textContent) || !!sec.querySelector('.faq-item:not(.hidden)');
@@ -145,7 +148,8 @@
 
       /* 9. FAQ ACCORDION & 1-CLICK COPY COMMANDS (document.execCommand) */
       $$('.faq-q').forEach(btn => btn.addEventListener('click', () => {
-        btn.closest('.faq-item').classList.toggle('open');
+        const f = btn.closest('.faq-item');
+        f.classList.toggle('open'); delete f.dataset.auto;
       }));
       // Clipboard API first; execCommand signals failure through its return value, not an exception
       $$('.copy-cmd-btn').forEach(btn => btn.addEventListener('click', async () => {

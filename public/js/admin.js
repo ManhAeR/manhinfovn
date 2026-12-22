@@ -1,7 +1,7 @@
 // Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
-import { diffContent, looksLikeContent, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
+import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
 
 (() => {
   'use strict';
@@ -223,10 +223,26 @@ import { diffContent, looksLikeContent, findText, replaceText, addRedirect, tool
   function keyedItems(blocks) {
     return (blocks || []).flatMap((b) => (b && (b.type === 'projects' || b.type === 'articles') ? b.items || [] : []).concat(b && Array.isArray(b.blocks) ? keyedItems(b.blocks) : []));
   }
+  // item → { key, href }: its last usable code or page while the box is empty or holds one another item has, so the links
+  // follow from there to the next usable one, and never mix with the links of the other item
+  const lastGood = new WeakMap();
   function committed(path, was, now) {
-    if (was === now) return;
-    const seg = path.split('.');
+    const seg = path.split('.'), name = seg[seg.length - 1];
     const said = [];
+    if (name === 'key' || /^site\.tools\.\d+\.href$/.test(path)) {
+      const item = valueAt(S.data, seg.slice(0, -1)), siblings = valueAt(S.data, seg.slice(0, -2));
+      const kept = lastGood.get(item) || {};
+      was = kept[name] ?? was;
+      const taken = Array.isArray(siblings) && siblings.some((x) => x !== item && x && x[name] === now);
+      // a copy that still shares its page with the original has no links of its own to keep
+      if (was && was !== now && (!now.trim() || taken)) {
+        lastGood.set(item, { ...kept, [name]: was });
+        if (taken) setStatus(`"${now}" đang được mục khác dùng: các link vẫn trỏ tới "${was}".`);
+        return;
+      }
+      delete kept[name];
+    }
+    if (was === now) return;
     // a tool's new code or page: the links to it follow; a new name: offer to rewrite the words that still say the old one
     const tm = path.match(/^site\.tools\.(\d+)\.(key|href|name)$/);
     if (tm && was) {
@@ -239,20 +255,24 @@ import { diffContent, looksLikeContent, findText, replaceText, addRedirect, tool
       }
     }
     const done = () => { if (said.length) setStatus(said.join(' ')); };
-    if (seg[seg.length - 1] !== 'key' || !was || !now) return done();
-    // a renamed code that is on the web: its old /home#… address keeps working
-    let from = null, to = null;
-    if (seg[0] === 'site' && seg[1] === 'tools' && S.base.site.tools.some((t) => t.key === was)) { from = was; to = now; }
+    if (name !== 'key' || !now) return done();
+    // a renamed code that is on the web, or that an old code leads to: the old /home#… address keeps working
+    let from = null, to = null, onWeb = false;
+    if (seg[0] === 'site' && seg[1] === 'tools') { from = was; to = now; onWeb = S.base.site.tools.some((t) => t.key === was); }
     if (seg[0] === 'pages' && seg[seg.length - 3] === 'items') {
       const block = valueAt(S.data, seg.slice(0, -3));
       const page = seg[1];
-      if (block && (block.type === 'projects' || block.type === 'articles') && keyedItems(S.base.pages[page] && S.base.pages[page].blocks).some((x) => x.key === was)) { from = `${page}/${was}`; to = `${page}/${now}`; }
+      if (block && (block.type === 'projects' || block.type === 'articles')) { from = `${page}/${was}`; to = `${page}/${now}`; onWeb = keyedItems(S.base.pages[page] && S.base.pages[page].blocks).some((x) => x.key === was); }
     }
-    if (!from) return done();
-    const map = addRedirect(S.data.redirects || {}, from, to);
+    if (to === null) return done();
+    if (was && seg[0] === 'pages') { const n = renameHomeLinks(S.data, from, to); if (n) said.push(`Đã đổi ${n} link trỏ tới mã này.`); }
+    let map = S.data.redirects || {};
+    if (onWeb || Object.values(map).includes(from)) map = addRedirect(map, from, to);
+    if (!onWeb) delete map[from]; // a code never seen on the web needs no line
+    delete map[to]; // a code in use is not an old code any more
     if (Object.keys(map).length) S.data.redirects = map; else delete S.data.redirects;
     changed();
-    said.push(`Đã ghi chuyển hướng #${from} → #${to}: link cũ vẫn mở đúng sau khi Lưu.`);
+    if (onWeb && map[from]) said.push(`Đã ghi chuyển hướng #${from} → #${to}: link cũ vẫn mở đúng sau khi Lưu.`);
     done();
   }
 
@@ -625,12 +645,14 @@ import { diffContent, looksLikeContent, findText, replaceText, addRedirect, tool
   // back to the copy on the web: the server's latest one (another tab may have saved since)
   async function discard(ask) {
     const n = dirty();
+    if (saveBtn.disabled) return false; // a save is on its way
     if (!n || (ask && !confirm(`Bỏ ${n} thay đổi chưa lưu? Không lấy lại được.`))) return false;
+    await load(false);
+    if (dirty()) return false; // could not reach the server: the changes and their draft are still there
+    clearTimeout(draftTimer);
     localStorage.removeItem(DRAFT);
     S.note = ''; // a note made for a restored or loaded copy goes with it
     showProblems([]);
-    await load(false);
-    if (dirty()) return false; // could not reach the server: the changes are still there
     setStatus(`Đã hủy ${n} thay đổi.`);
     return true;
   }
@@ -753,16 +775,23 @@ import { diffContent, looksLikeContent, findText, replaceText, addRedirect, tool
     }
     saveBtn.disabled = true;
     setStatus('Đang lưu…');
+    const sent = clone(S.data);
     try {
-      const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: S.version, data: S.data, note: S.note }) });
+      const res = await fetch(API, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ version: S.version, data: sent, note: S.note }) });
       const body = await res.json().catch(() => ({}));
       if (res.ok) {
+        // the answer holds the copy that went live (KV may still read the old one for a while), and what was typed since stays
+        const typed = !same(sent, S.data);
+        S.version = body.version; S.savedAt = body.savedAt; S.base = body.data;
+        for (const t of S.data.site.tools) { const x = body.data.site.tools.find((y) => y.key === t.key); if (x) t.updatedAt = x.updatedAt; }
+        S.data.pages.home.updatedAt = body.data.pages.home.updatedAt;
+        clearTimeout(draftTimer);
         localStorage.removeItem(DRAFT);
         S.note = '';
         showProblems([]);
-        await load(false);
-        setStatus(`Đã lưu lúc ${new Date(body.savedAt).toLocaleTimeString('vi-VN')}. Web đổi trong khoảng 1 phút.`);
-        return true;
+        if (typed) changed(); else render();
+        setStatus(`Đã lưu lúc ${new Date(body.savedAt).toLocaleTimeString('vi-VN')}. Web đổi trong khoảng 1 phút.${typed ? ' Phần vừa gõ trong lúc lưu chưa lên web, bấm Lưu lần nữa.' : ''}`);
+        return !typed;
       }
       if (res.status === 400 && body.problems) { showProblems(body.problems); return setStatus(body.error || 'Còn lỗi, chưa lưu.', true); }
       if (res.status === 409) {
@@ -789,13 +818,13 @@ import { diffContent, looksLikeContent, findText, replaceText, addRedirect, tool
     let body;
     try { body = await (await fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })).json(); } catch { return setStatus('Không đọc được bản trên web, chưa ghi đè.', true); }
     if (!body.version) return setStatus(body.error || 'Không đọc được bản trên web, chưa ghi đè.', true);
-    S.version = body.version;
-    problemsBox.replaceChildren();
-    save(false);
+    S.version = body.version; S.base = body.data;
+    problemsBox.replaceChildren(); updateBar();
+    save(); // the review now lists what this copy changes on the web, the other tab's edits included
   }
 
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!document.querySelector('dialog[open]')) save(); }
   });
   window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { e.preventDefault(); e.returnValue = ''; } });
 

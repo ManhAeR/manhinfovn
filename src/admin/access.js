@@ -4,7 +4,8 @@
 // AUD tag), ADMIN_EMAIL. Local test only: wrangler dev --var ADMIN_DEV_EMAIL:dev@local, honoured on 127.0.0.1/localhost.
 const ALG = { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' };
 const KEEP_MS = 10 * 60 * 1000;
-let keys = null; // { team, at, byKid: Map(kid → CryptoKey) }, kept for this Worker instance
+const MISS_MS = 60 * 1000;
+let keys = null; // { team, at, byKid: Map(kid → CryptoKey), miss? }, kept for this Worker instance; miss: when an unknown key last made us fetch the list
 
 export const _resetKeys = () => { keys = null; }; // tests only
 
@@ -20,7 +21,8 @@ async function loadKeys(team) {
 
 async function keyFor(team, kid) {
   if (!keys || keys.team !== team || Date.now() - keys.at > KEEP_MS) await loadKeys(team);
-  if (!keys.byKid.has(kid)) await loadKeys(team); // keys are rotated: fetch the list once more before refusing
+  // keys are rotated: fetch the list once more before refusing, at most once a minute (anyone can send made-up tokens)
+  if (!keys.byKid.has(kid) && !(Date.now() - keys.miss < MISS_MS)) { await loadKeys(team); keys.miss = Date.now(); }
   return keys.byKid.get(kid) || null;
 }
 
@@ -29,7 +31,7 @@ const part = (s) => JSON.parse(new TextDecoder().decode(bytes(s)));
 
 // the team domain as Access writes it in tokens (manh.cloudflareaccess.com), however it was pasted:
 // "https://manh.cloudflareaccess.com/", "MANH.cloudflareaccess.com", or just the team name "manh"
-export function teamHost(v) {
+function teamHost(v) {
   const h = String(v || '').trim().toLowerCase().replace(/^https?:\/\//, '').split('/')[0];
   return !h ? '' : h.includes('.') ? h : `${h}.cloudflareaccess.com`;
 }

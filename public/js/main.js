@@ -94,23 +94,29 @@
     const sub = homeSub(location.hash);
     if (f && !f.getAttribute('src')) f.setAttribute('src', HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'] + (sub ? '#' + encodeURIComponent(sub) : ''));
   });
+  // #region home-links (checked by tests/home-redirect.test.mjs)
   const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /home.html = /home, /tools/pdf-pro/index.html = /tools/pdf-pro/
-  function homeKeyOfLink(a, hw) {
-    const raw = a.getAttribute('href');
-    if (raw.charAt(0) === '#') return homeKey(raw);
-    const u = new URL(a.href);
-    if (bareUrl(u) === bareUrl(hw.location)) return u.hash ? homeKey(u.hash) : 'gioi-thieu';
-    return Object.keys(HOME_PAGES).find(k => bareUrl(new URL(HOME_PAGES[k], hw.location.href)) === bareUrl(u)) || null;
+  // the home address (without "#") a link leads to, window part included ("du-an/studio"); null: not a page of the home frame.
+  // Every link to /home is one, also with an old or unknown code: the outer page sorts that out, never a home inside the frame
+  function homeTarget(raw, abs, homeUrl, pages) {
+    const text = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
+    const u = new URL(abs), home = new URL(homeUrl), sub = text(u.hash);
+    if (raw === '#top') return 'top';
+    if (raw.charAt(0) === '#') return Object.prototype.hasOwnProperty.call(pages, sub.split('/')[0]) ? sub : null;
+    if (bareUrl(u) === bareUrl(home)) return sub || 'gioi-thieu';
+    const key = Object.keys(pages).find(k => bareUrl(new URL(pages[k], homeUrl)) === bareUrl(u));
+    return key ? key + (sub && sub !== 'top' ? '/' + sub : '') : null;
   }
+  // #endregion home-links
   document.addEventListener('click', (e) => {
     const a = e.target.closest && e.target.closest('a[href]');
     const hw = homeHost || (document.getElementById('home-frame') ? window : null);
     if (!a || !hw || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
-    const key = a.getAttribute('href') === '#top' ? 'top' : homeKeyOfLink(a, hw);
-    if (!key) return;
+    const to = homeTarget(a.getAttribute('href'), a.href, hw.location.href, HOME_PAGES);
+    if (!to) return;
     e.preventDefault();
-    if (key === 'top' || key === (homeKey(hw.location.hash) || 'gioi-thieu')) hw.document.getElementById('home-frame').contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
-    else hw.location.hash = key;
+    if (to === 'top' || to === (hashText(hw.location.hash) || 'gioi-thieu')) hw.document.getElementById('home-frame').contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+    else hw.location.hash = to;
   });
   // cửa sổ nổi của trang nhúng phải phủ cả thanh trên / chân trang của khung ngoài: nâng iframe lên khi có cửa sổ đang mở
   if (homeHost) document.addEventListener('DOMContentLoaded', () => {

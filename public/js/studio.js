@@ -1,7 +1,7 @@
 /* JS riêng của Studio xử lý ảnh (tools/studio-xu-ly-anh-pro/).
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, setSiteTheme, loadScriptOnce, initCoffee } = window.MNT;
+  const { setSiteTheme, loadScriptOnce, initCoffee } = window.MNT;
 
   /* ======================================================================
      STUDIO XỬ LÝ ẢNH — tools/studio-xu-ly-anh-pro/index.html
@@ -121,6 +121,10 @@
       }
       // toBlob hands back null when the image is too big for memory: turn that into an error the user sees
       function canvasToBlob(canvas, type = 'image/png', quality = 0.9) {
+        if (type === 'image/jpeg') { // JPEG has no transparency: see-through parts become white, not black
+          canvas = cloneCanvas(canvas);
+          const x = canvas.getContext('2d'); x.globalCompositeOperation = 'destination-over'; x.fillStyle = '#ffffff'; x.fillRect(0, 0, canvas.width, canvas.height);
+        }
         return new Promise((res, rej) => canvas.toBlob(b => (b ? res(b) : rej(new Error('Ảnh quá lớn, trình duyệt không tạo được file. Thử giảm kích thước.'))), type, quality));
       }
       // download/send buttons have no try/catch of their own: show whatever they throw instead of failing silently
@@ -203,7 +207,7 @@
         const view = new DataView(arrayBuffer);
         if (view.byteLength < 12 || view.getUint16(0) !== 0xFFD8) return { hasExif: false, hasGps: false };
         let offset = 2;
-        while (offset + 4 < view.byteLength) {
+        try { while (offset + 4 < view.byteLength) {
           const marker = view.getUint16(offset); offset += 2;
           if (marker === 0xFFE1) {
             const len = view.getUint16(offset);
@@ -224,7 +228,7 @@
             offset += len;
           } else if ((marker & 0xFF00) !== 0xFF00) break;
           else offset += view.getUint16(offset);
-        }
+        } } catch (_) { /* a file cut short: reading past its end */ }
         return { hasExif: false, hasGps: false };
       }
 
@@ -302,9 +306,9 @@
       /* =====================================================================
          2. TAB 1 — RESIZE, COMPRESS, WATERMARK, RENAME, EDIT & COMPARE
          ===================================================================== */
-      const rState = { items: [], wmLogoImg: null, wmPos: 'br', compressMode: 'quality', editIdx: -1, cmpIdx: 0 };
+      const rState = { items: [], wmLogoImg: null, wmPos: 'br', compressMode: 'quality', cmpIdx: 0 };
       const PRESET_KEY = 'studio_img_user_presets';
-      function getUserPresets() { try { return JSON.parse(localStorage.getItem(PRESET_KEY) || '[]'); } catch (_) { return []; } }
+      function getUserPresets() { try { const a = JSON.parse(localStorage.getItem(PRESET_KEY)); return Array.isArray(a) ? a.filter(p => p && p.name) : []; } catch (_) { return []; } }
       function renderUserPresets() {
         const wrap = $('#rUserPresets'); wrap.innerHTML = '';
         getUserPresets().forEach((p, idx) => {
@@ -417,7 +421,7 @@
       // (40 phone photos held as canvases would need ~2 GB of RAM). `canvas` is set only after an edit.
       function makeThumbUrl(src) {
         const t = downscaleCanvas(src, 240);
-        return t.toDataURL('image/jpeg', 0.7);
+        return t.toDataURL('image/webp', 0.7); // WEBP (PNG on Safari) keeps see-through parts, JPEG turns them black
       }
       async function itemCanvas(it) {
         if (it.canvas) return it.canvas;
@@ -662,7 +666,7 @@
               it.overKB = opts.compressMode === 'maxkb' && blob.size > opts.maxKB * 1024 ? opts.maxKB : 0;
               if (it.overKB) missed++; else if (outC.width < w0) shrunk++;
               it.outBlob = blob; it.outW = outC.width; it.outH = outC.height;
-              it.outName = uniqueName(formatBatchName(tpl, it.name, i, start, pad, outC.width, outC.height, it.keptOriginal ? it.origType : mime, names[i]), usedNames);
+              it.outName = uniqueName(formatBatchName(tpl, it.name, i, start, pad, outC.width, outC.height, blob.type || mime, names[i]), usedNames);
               ok++;
             } catch (err) {
               failed++; it.outBlob = null;
@@ -695,10 +699,13 @@
       $('#rClearBtn').addEventListener('click', () => { if (tab1Busy()) return; rState.items = []; renderTab1List(); });
 
       /* Edit Modal */
-      const editState = { work: null, crop: null, dragging: false, sx: 0, sy: 0, focalMode: false, fx: 0.5, fy: 0.5 };
+      const editState = { item: null, work: null, crop: null, dragging: false, sx: 0, sy: 0, focalMode: false, fx: 0.5, fy: 0.5 };
       async function openEditModal(idx) {
-        rState.editIdx = idx; const it = rState.items[idx];
-        try { editState.work = cloneCanvas(await itemCanvas(it)); } catch (err) { return toast(err.message, true); }
+        const it = editState.item = rState.items[idx];
+        let work;
+        try { work = cloneCanvas(await itemCanvas(it)); } catch (err) { return toast(err.message, true); }
+        if (editState.item !== it || !rState.items.includes(it)) return; // another picture was opened, or this one deleted, while it loaded
+        editState.work = work;
         editState.crop = null; editState.focalMode = false;
         editState.fx = it.focalX ?? 0.5; editState.fy = it.focalY ?? 0.5;
         $('#editFocalBtn').classList.remove('is-active');
@@ -757,7 +764,7 @@
           c.width = Math.round(cw); c.height = Math.round(ch);
           c.getContext('2d').drawImage(fin, x, y, cw, ch, 0, 0, c.width, c.height); fin = c;
         }
-        const it = rState.items[rState.editIdx];
+        const it = editState.item;
         it.canvas = fin; it.edited = true; it.w = fin.width; it.h = fin.height;
         it.thumbUrl = makeThumbUrl(fin); it.focalX = editState.fx; it.focalY = editState.fy; it.outBlob = null; it.quality = assessImageQuality(fin);
         $('#editModal').classList.add('hidden'); renderTab1List(); toast('Đã cập nhật ảnh!');
@@ -884,7 +891,7 @@
         if (eState.pBase) { tSrc = document.createElement('canvas'); tSrc.width = 92; tSrc.height = 60; tSrc.getContext('2d').drawImage(eState.pBase, 0, 0, 92, 60); }
         EFFECTS.forEach(fx => {
           const card = document.createElement('div'); card.className = 'fx-card ' + (eState.fx === fx.id ? 'active' : '');
-          const url = tSrc ? applyEffectCanvas(tSrc, fx.id, 100).toDataURL('image/jpeg', 0.6) : '';
+          const url = tSrc ? applyEffectCanvas(tSrc, fx.id, 100).toDataURL('image/webp', 0.6) : '';
           card.innerHTML = `${url ? `<img src="${url}" alt="" />` : '<div style="height:34px;"></div>'}<span>${fx.name}</span>`;
           card.addEventListener('click', () => { eState.fx = fx.id; $$('.fx-card').forEach(el => el.classList.remove('active')); card.classList.add('active'); renderEffectPreview(); });
           grid.appendChild(card);
@@ -955,8 +962,8 @@
       }));
       $('#eSplitRange').addEventListener('input', () => renderEffectPreview(false));
       $('#eDownloadBtn').addEventListener('click', async () => {
-        if (!eState.base) return; const m = $('#eFormat').value, ext = m === 'image/png' ? 'png' : (m === 'image/webp' ? 'webp' : 'jpg');
-        downloadBlob(await canvasToBlob(effectFullOutput(), m, 0.92), `hieu-ung-${eState.fx}.${ext}`);
+        if (!eState.base) return; const b = await canvasToBlob(effectFullOutput(), $('#eFormat').value, 0.92);
+        downloadBlob(b, `hieu-ung-${eState.fx}.${{ 'image/png': 'png', 'image/webp': 'webp' }[b.type] || 'jpg'}`); // Safari cannot write WEBP and hands back a PNG
       });
       $('#eSendTab1Btn').addEventListener('click', async () => {
         if (!eState.base) return; const b = await canvasToBlob(effectFullOutput(), 'image/png');
@@ -1000,6 +1007,11 @@
         }
       }
 
+      // a point of the turned picture (deg clockwise around its middle) → the same point before the turn
+      function unturn(x, y, w, h, deg) {
+        const a = (deg || 0) * Math.PI / 180, dx = x - w / 2, dy = y - h / 2;
+        return [Math.cos(a) * dx + Math.sin(a) * dy + w / 2, Math.cos(a) * dy - Math.sin(a) * dx + h / 2];
+      }
       function processBgRemoval(srcCanvas, opts, manualMask = null) {
         let work = srcCanvas;
         if (opts.rotate && Math.abs(opts.rotate) > 0.05) {
@@ -1039,16 +1051,17 @@
           }
         }
         if (opts.dust > 0) removeDustBFS(alpha, w, h, opts.dust);
-        // manualMask: Int8Array of w*h, or { data, w, h } painted at preview resolution and sampled up here
+        // manualMask: Int8Array of w*h, or { data, w, h } painted at preview resolution and sampled up here.
+        // It lies on the picture before the turn, so strokes stay on what they cover when the angle changes
         if (manualMask) {
           const mk = manualMask.data || manualMask, mw = manualMask.w || w, mh = manualMask.h || h;
           if (mk.length === mw * mh) {
-            for (let y = 0; y < h; y++) {
-              const row = Math.min(mh - 1, Math.floor(y * mh / h)) * mw;
-              for (let x = 0; x < w; x++) {
-                const m = mk[row + Math.min(mw - 1, Math.floor(x * mw / w))];
-                if (m === -1) alpha[y * w + x] = 0; else if (m === 1) alpha[y * w + x] = 255;
-              }
+            const [ox, oy] = unturn(0.5, 0.5, w, h, opts.rotate), a = (opts.rotate || 0) * Math.PI / 180, cos = Math.cos(a), sin = Math.sin(a);
+            for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+              const mx = Math.floor((ox + cos * x + sin * y) * mw / w), my = Math.floor((oy + cos * y - sin * x) * mh / h);
+              if (mx < 0 || my < 0 || mx >= mw || my >= mh) continue;
+              const m = mk[my * mw + mx];
+              if (m === -1) alpha[y * w + x] = 0; else if (m === 1) alpha[y * w + x] = 255;
             }
           }
         }
@@ -1075,6 +1088,7 @@
             const pad = Math.max(0, opts.trimPad || 0), tw = maxX - minX + 1 + pad * 2, th = maxY - minY + 1 + pad * 2;
             const tc = document.createElement('canvas'); tc.width = tw; tc.height = th;
             tc.getContext('2d').drawImage(out, minX, minY, maxX - minX + 1, maxY - minY + 1, pad, pad, maxX - minX + 1, maxY - minY + 1);
+            tc.offX = minX - pad; tc.offY = minY - pad; // where the cut piece sat, for the before/after view
             return tc;
           }
         }
@@ -1126,12 +1140,13 @@
         if (recompute || !bState.out) bState.out = processBgRemoval(bState.prev, getBgPreviewOpts(), bMask());
         const c = $('#bCanvas'); c.width = bState.out.width; c.height = bState.out.height;
         const ctx = c.getContext('2d');
-        if (bState.view === 'before') ctx.drawImage(bState.prev, 0, 0, c.width, c.height);
+        const offX = -(bState.out.offX || 0), offY = -(bState.out.offY || 0);
+        if (bState.view === 'before') ctx.drawImage(bState.prev, offX, offY);
         else if (bState.view === 'after') ctx.drawImage(bState.out, 0, 0);
         else {
           const split = (+$('#bSplitRange').value / 100) * c.width;
           ctx.drawImage(bState.out, 0, 0); ctx.save(); ctx.beginPath(); ctx.rect(0, 0, split, c.height); ctx.clip();
-          ctx.drawImage(bState.prev, 0, 0, c.width, c.height); ctx.restore();
+          ctx.drawImage(bState.prev, offX, offY); ctx.restore();
           ctx.strokeStyle = '#6366f1'; ctx.lineWidth = Math.max(2, c.width / 250);
           ctx.beginPath(); ctx.moveTo(split, 0); ctx.lineTo(split, c.height); ctx.stroke();
         }
@@ -1144,22 +1159,20 @@
       function scheduleBgRender() { clearTimeout(bState.debounceId); bState.debounceId = setTimeout(renderBgPreview, 120); }
       function bgFullOutput() { return processBgRemoval(bState.src, getBgOpts(true), bMask()); }
 
+      function pickCornerBg() { const px = bState.src.getContext('2d').getImageData(2, 2, 1, 1).data; $('#bBgColor').value = rgbToHex(px[0], px[1], px[2]); }
       async function loadBgFile(file) {
         const { img, url } = await loadImageFromFile(file);
         const c = drawSafeCanvas(img); freeObjUrl(url);
-        setBgSource(c);
-        const px = c.getContext('2d').getImageData(2, 2, 1, 1).data; $('#bBgColor').value = rgbToHex(px[0], px[1], px[2]);
-        renderBgPreview();
+        setBgSource(c); pickCornerBg(); renderBgPreview();
       }
       $('#bFromTab1Btn').addEventListener('click', async () => {
         if (!rState.items.length) return toast('Tab 1 chưa có ảnh.');
         try { setBgSource(cloneCanvas(await itemCanvas(rState.items[0]))); } catch (err) { return toast(err.message, true); }
-        renderBgPreview();
+        pickCornerBg(); renderBgPreview();
       });
       $('#bAutoBgBtn').addEventListener('click', () => {
         if (!bState.src) return;
-        const px = bState.src.getContext('2d').getImageData(2, 2, 1, 1).data;
-        $('#bBgColor').value = rgbToHex(px[0], px[1], px[2]); renderBgPreview(); toast('Đã tự dò màu nền góc ảnh!');
+        pickCornerBg(); renderBgPreview(); toast('Đã tự dò màu nền góc ảnh!');
       });
       $('#bResetBtn').addEventListener('click', () => {
         if (!bState.src) return;
@@ -1190,7 +1203,7 @@
       function applyBrushAt(e) {
         if (!bState.src || !bState.mask) return;
         const c = $('#bCanvas'), r = c.getBoundingClientRect(), w = bState.prev.width, h = bState.prev.height;
-        const x = Math.round((e.clientX - r.left) * (w / r.width)), y = Math.round((e.clientY - r.top) * (h / r.height));
+        const [x, y] = unturn((e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height), w, h, +$('#bRotate').value).map(Math.round);
         // brush size is in full-resolution pixels, as before
         const rad = Math.max(1, Math.round(+$('#bBrushSize').value * bState.scale)), val = bState.tool === 'erase' ? -1 : 1;
         for (let dy = -rad; dy <= rad; dy++) for (let dx = -rad; dx <= rad; dx++) if (dx * dx + dy * dy <= rad * rad) {
@@ -1202,9 +1215,9 @@
       $('#bCanvas').addEventListener('pointerdown', (e) => {
         if (!bState.src) return;
         if (bState.tool === 'pick-bg' || bState.tool === 'pick-ink') {
-          const r = e.target.getBoundingClientRect();
-          const x = Math.min(bState.src.width - 1, Math.max(0, Math.round((e.clientX - r.left) * (bState.src.width / r.width))));
-          const y = Math.min(bState.src.height - 1, Math.max(0, Math.round((e.clientY - r.top) * (bState.src.height / r.height))));
+          const r = e.target.getBoundingClientRect(), { width: w, height: h } = bState.src;
+          const [px0, py0] = unturn((e.clientX - r.left) * (w / r.width), (e.clientY - r.top) * (h / r.height), w, h, +$('#bRotate').value);
+          const x = Math.min(w - 1, Math.max(0, Math.round(px0))), y = Math.min(h - 1, Math.max(0, Math.round(py0)));
           const px = bState.src.getContext('2d').getImageData(x, y, 1, 1).data, hex = rgbToHex(px[0], px[1], px[2]);
           if (bState.tool === 'pick-bg') $('#bBgColor').value = hex; else { $('#bInkColor').value = hex; $('#bKeepInk').checked = true; }
           renderBgPreview(); toast('Đã chọn màu: ' + hex); return;
@@ -1224,9 +1237,7 @@
       });
       $('#bDownloadJpgBtn').addEventListener('click', async () => {
         if (!bState.src) return; const fin = bgFullOutput();
-        const c = document.createElement('canvas'); c.width = fin.width; c.height = fin.height;
-        const x = c.getContext('2d'); x.fillStyle = '#ffffff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(fin, 0, 0);
-        downloadBlob(await canvasToBlob(c, 'image/jpeg', 0.92), 'xoa-nen-pro.jpg');
+        downloadBlob(await canvasToBlob(fin, 'image/jpeg', 0.92), 'xoa-nen-pro.jpg');
       });
       $('#bCopyWordBtn').addEventListener('click', async () => {
         if (!bState.src) return;
@@ -1604,6 +1615,7 @@
           { name: '5. Tab 1: EXIF/GPS detector & kiểm tra chất lượng ảnh', fn: async () => {
             const info = detectExifGps(makeSyntheticExifJpeg());
             assert(info.hasExif && info.hasGps, 'Không phát hiện EXIF/GPS');
+            for (let n = 12; n < 60; n++) detectExifGps(makeSyntheticExifJpeg().slice(0, n)); // a file cut short must not throw
             // metadata gate for "keep original": tagged JPEG must be caught, clean canvas output must pass
             assert(detectMetadata(makeSyntheticExifJpeg()), 'Bỏ sót siêu dữ liệu JPEG');
             for (const m of ['image/jpeg', 'image/png']) assert(!detectMetadata(await (await canvasToBlob(prod, m, 0.8)).arrayBuffer()), 'Báo nhầm siêu dữ liệu ' + m);
@@ -1637,11 +1649,19 @@
             const out = processBgRemoval(prod, { mode: 'product', bgHex: '#ffffff', tol: 30, feather: 10, trim: false });
             const d = out.getContext('2d').getImageData(0, 0, out.width, out.height).data;
             assert(d[(5 * out.width + 5) * 4 + 3] === 0 && d[(200 * out.width + 200) * 4 + 3] === 255, 'Flood Fill sai');
+            const jpg = await createImageBitmap(await canvasToBlob(out, 'image/jpeg', 0.9)), jc = document.createElement('canvas'); jc.width = jpg.width; jc.height = jpg.height;
+            const jx = jc.getContext('2d'); jx.drawImage(jpg, 0, 0);
+            assert(jx.getImageData(5, 5, 1, 1).data[0] > 250, 'Phần trong suốt thành màu đen khi lưu JPG');
             return 'Xóa nền mép, giữ nguyên nhãn trắng bên trong';
           }},
           { name: '9. Tab 3: Despeckle BFS + Auto-trim + Micro-rotate', fn: async () => {
             const out = processBgRemoval(sig, { mode: 'signature', bgHex: '#f8fafc', inkHex: '#dc2626', keepInk: true, tol: 40, feather: 10, dust: 20, rotate: 2.5, trim: true, trimPad: 4 });
             assert(out.width < sig.width && out.height < sig.height, 'Chưa cắt sát sau lọc bụi');
+            // a brush stroke stays on the spot it covers when the picture is turned
+            const blk = document.createElement('canvas'); blk.width = blk.height = 100; const kx = blk.getContext('2d'); kx.fillStyle = '#000'; kx.fillRect(0, 0, 100, 100);
+            const mask = new Int8Array(10000); for (let y = 45; y < 55; y++) for (let x = 75; x < 85; x++) mask[y * 100 + x] = -1;
+            const t = processBgRemoval(blk, { mode: 'signature', bgHex: '#ffffff', inkHex: '#000000', tol: 10, feather: 5, rotate: 90 }, mask).getContext('2d');
+            assert(t.getImageData(50, 80, 1, 1).data[3] === 0 && t.getImageData(80, 50, 1, 1).data[3] === 255, 'Nét cọ lệch khi xoay');
             return `Khử bụi BFS + Xoay 2.5° + Auto-trim → ${out.width}×${out.height} px`;
           }},
           { name: '10. Tab 3: PNG pHYs Word cm chunk injection', fn: async () => {

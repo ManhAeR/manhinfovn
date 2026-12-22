@@ -140,7 +140,7 @@
      ======================================================================= */
   const TYPE_OPTIONS = [['skip', 'Bỏ qua'], ['name', 'Họ tên'], ['cccd', 'CCCD / số định danh'], ['mst', 'Mã số thuế'], ['bhxh', 'Mã BHXH'], ['phone', 'Số điện thoại'],
     ['email', 'Email'], ['date', 'Ngày tháng'], ['gender', 'Giới tính'], ['address', 'Địa chỉ'], ['text', 'Chữ (chỉ theo quy tắc)']];
-  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null };
+  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0 }; // run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
   function guessFromValues(rows, c) {
     const count = {};
     // cột chỉ có chữ số (số tiền, số lượng): không phải họ tên
@@ -149,13 +149,14 @@
     return best ? best[0] : 'skip';
   }
   function loadTable(all, source, fileName) {
+    clearTimeout(tbTimer); tbTimer = 0;
     const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
     all = all.map(r => r.concat(Array(width - r.length).fill('')));
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
     tb.rows = hasHead ? all.slice(1) : all;
     tb.types = tb.headers.map((h, c) => { const g = hasHead ? V.guessColType(h) : 'skip'; return g === 'skip' ? guessFromValues(tb.rows, c) : g; });
-    tb.result = null; tb.original.clear(); tb.undo = []; tb.rules = []; tb.source = source; tb.fileName = fileName || '';
+    tb.run++; tb.result = null; tb.original.clear(); tb.undo = []; tb.rules = []; tb.source = source; tb.fileName = fileName || '';
     $('tb-undo').disabled = true; $('tb-statsbox').classList.add('hidden');
     showSrc();
     $('tb-resultbox').classList.add('hidden');
@@ -224,7 +225,8 @@
   });
   renderTpl();
   let tbTimer = 0;
-  $('tb-input').addEventListener('input', () => { $('tb-sheet-wrap').classList.add('hidden'); clearTimeout(tbTimer); tbTimer = setTimeout(() => loadTable(V.parseDelimited($('tb-input').value), 'text'), 300); });
+  const readInput = () => { loadTable(V.parseDelimited($('tb-input').value), 'text'); };
+  $('tb-input').addEventListener('input', () => { $('tb-sheet-wrap').classList.add('hidden'); clearTimeout(tbTimer); tbTimer = setTimeout(readInput, 300); });
   $('tb-header').addEventListener('change', () => { if (tb.source === 'text') loadTable(V.parseDelimited($('tb-input').value), 'text'); else toast('Mở lại tệp để áp dụng', 'info'); });
   $('tb-cross').addEventListener('change', () => { if (tb.result) validate(); });
   async function openTableFile(file) {
@@ -262,15 +264,19 @@
     loadTable(V.parseDelimited($('tb-input').value), 'text');
     validate();
   });
-  $('tb-run').addEventListener('click', (e) => busy(e.currentTarget, validate));
+  $('tb-run').addEventListener('click', (e) => { if (tbTimer) readInput(); busy(e.currentTarget, validate); }); // vừa dán xong đã bấm: đọc bảng mới trước
   async function validate() {
     if (!tb.rows.length) return toast('Chưa có dữ liệu', 'info');
-    tb.result = await compute('validateTable', [tb.headers, tb.rows, tb.types, { cross: $('tb-cross').checked, rules: tb.rules, communes }], tb.rows.length);
+    const run = ++tb.run;
+    const result = await compute('validateTable', [tb.headers, tb.rows, tb.types, { cross: $('tb-cross').checked, rules: tb.rules, communes }], tb.rows.length);
+    if (run !== tb.run) return; // bảng đã đổi trong lúc tính
+    tb.result = result;
     renderCols(); renderTable(); renderChanges();
     if (!$('tb-statsbox').classList.contains('hidden')) renderStats();
     $('tb-undo').disabled = !tb.undo.length;
   }
   function scoreColor(s) { return s >= 90 ? '#10b981' : s >= 70 ? '#f59e0b' : '#e11d48'; }
+  let drawing = false; // bảng đang vẽ lại: ô bị gỡ đi cũng báo focusout
   function renderTable() {
     const r = tb.result;
     $('tb-resultbox').classList.remove('hidden');
@@ -296,7 +302,13 @@
     }).join('');
     const wrap = $('tb-tablewrap');
     const top = wrap.scrollTop, left = wrap.scrollLeft;
+    // ô đang gõ khi bảng vẽ lại (vừa sửa ô trước rồi bấm sang ô này): giữ chữ đang gõ và con trỏ
+    const cur = document.activeElement, at = wrap.contains(cur) && cur.matches('td[data-r]') ? { sel: `td[data-r="${cur.dataset.r}"][data-c="${cur.dataset.c}"]`, text: cur.textContent, pos: getSelection().focusOffset } : null;
+    drawing = true;
     wrap.innerHTML = idx.length ? `<table class="vb-table"><thead>${head}</thead><tbody>${body}</tbody></table>` : '<p class="p-4 text-sm">Không có dòng nào khớp bộ lọc.</p>';
+    drawing = false;
+    const td = at && wrap.querySelector(at.sel);
+    if (td) { if (td.textContent !== at.text) td.textContent = at.text; td.focus(); if (td.firstChild) getSelection().collapse(td.firstChild, Math.min(at.pos, td.firstChild.length)); }
     wrap.scrollTop = top; wrap.scrollLeft = left;
     $('tb-more').textContent = total > idx.length ? `Đang hiện ${fmtN(idx.length)}/${fmtN(total)} dòng. Tệp xuất .xlsx, .csv có đủ mọi dòng.` : '';
   }
@@ -304,7 +316,7 @@
   // sửa tay ngay trong ô: rời ô là kiểm tra lại
   $('tb-tablewrap').addEventListener('focusout', (e) => {
     const td = e.target.closest('td[data-r]');
-    if (!td) return;
+    if (!td || drawing) return;
     const r = +td.dataset.r, c = +td.dataset.c, v = td.textContent.replace(/\s+/g, ' ').trim();
     if (v === tb.rows[r][c]) return;
     edit(() => setCell(r, c, v));
@@ -329,7 +341,7 @@
     else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
     showSrc();
-    if (tb.rows.length) validate(); else { tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
+    if (tb.rows.length) validate(); else { tb.run++; tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
     toast('Đã hoàn tác', 'info');
   }
   $('tb-undo').addEventListener('click', undo);
@@ -392,7 +404,7 @@
   }));
   function renderStats() {
     const box = $('tb-statsbox');
-    const st = V.tableStats(tb.rows, tb.types);
+    const st = V.tableStats(tb.rows, tb.types, new Date(), tb.headers);
     const pct = (n, of) => (of ? (n / of * 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 }) + '%' : '');
     const bars = (title, items, of) => { const max = Math.max(1, ...items.map(x => x[1])); return `<div class="vb-kpi"><h3 class="text-sm font-bold">${title}</h3><table class="vb-table vb-bars mt-1"><tbody>${items.map(([l, n]) => `<tr><td>${esc(l)}</td><td class="num">${fmtN(n)}</td><td class="num text-xs">${pct(n, of)}</td><td class="w-2/5"><span class="vb-bar" style="width:${(n / max * 100).toFixed(1)}%"></span></td></tr>`).join('')}</tbody></table></div>`; };
     const withAge = st.total - st.noAge;
@@ -574,7 +586,7 @@
     let outItems = pick.map(i => items[i]);
     if ($('dd-sort').checked) outItems = [...outItems].sort((a, b) => V.compareVi(a.cells[keyCols[0]] || '', b.cells[keyCols[0]] || ''));
     const head = $('dd-table').checked ? V.parseDelimited(lines($('dd-a').value)[0] || '')[0] || [] : null;
-    dd.out = { head, items: outItems, groups, all: items };
+    dd.out = { head, items: outItems };
     $('dd-out').value = (head ? [head.join('\t')] : []).concat(outItems.map(x => x.text)).join('\n');
     const dupGroups = groups.filter(g => g.length > 1);
     const kpi = (v, l) => `<div class="vb-kpi"><b>${fmtN(v)}</b><span>${l}</span></div>`;
@@ -590,7 +602,7 @@
   });
 
   // đối chiếu 2 bảng theo cột khóa
-  const cp = { a: null, b: null, res: null, sig: null };
+  const cp = { a: null, b: null, res: null, sig: null, text: '' };
   function tableOf(text) {
     const rows = V.parseDelimited(text).filter(r => r.some(x => String(x).trim()));
     if (!rows.length) return null;
@@ -601,6 +613,8 @@
   const findCol = (t, name) => t.headers.findIndex(h => V.fold(h) === V.fold(name));
   function cpKeys() {
     cp.a = tableOf($('cp-a').value); cp.b = tableOf($('cp-b').value);
+    const text = JSON.stringify([$('cp-a').value, $('cp-b').value]);
+    if (text !== cp.text) { cp.text = text; cp.res = null; $('cp-resultbox').classList.add('hidden'); } // kết quả cũ chỉ vào các dòng của bảng cũ
     const shared = cp.a && cp.b ? cp.a.headers.filter(h => findCol(cp.b, h) >= 0) : [];
     const sig = shared.join('\u0001') + (cp.a && cp.b ? '' : '\u0002');
     if (sig === cp.sig) return;
@@ -637,7 +651,7 @@
     const extraB = cp.b.headers.filter(h => findCol(cp.a, h) < 0);
     $('cp-note').textContent = [items.length > view.length ? `Đang hiện ${fmtN(view.length)}/${fmtN(items.length)} dòng; tệp .xlsx có đủ.` : '',
       cp.res.dupA ? `Bảng A có ${fmtN(cp.res.dupA)} dòng trùng khóa.` : '', cp.res.dupB ? `Bảng B có ${fmtN(cp.res.dupB)} dòng trùng khóa (chỉ so dòng đầu tiên).` : '',
-      extraB.length ? `Cột chỉ có ở B, không so: ${extraB.join(', ')}.` : '', 'Số dòng tính cả dòng tiêu đề, giống số dòng trong Excel.'].filter(Boolean).join(' ');
+      extraB.length ? `Cột chỉ có ở B, không so: ${extraB.join(', ')}.` : '', 'Số dòng tính cả dòng tiêu đề, không đếm dòng trống.'].filter(Boolean).join(' ');
   }
   $('cp-run').addEventListener('click', (e) => busy(e.currentTarget, async () => {
     cpKeys();
@@ -857,7 +871,7 @@
     Object.assign(dl, { year: y, edited: false });
   }
   function dlHolidays() {
-    const list = [], names = new Map();
+    const list = [], names = new Map(), given = []; // given: ngày bù đã ghi sẵn trong danh sách
     let bad = 0;
     lines($('dl-hol').value).forEach(l => {
       const t = l.trim();
@@ -867,12 +881,13 @@
       if (!iso) { const d = V.parseVNDate(first); if (d.ok) iso = `${d.y}-${String(d.m).padStart(2, '0')}-${String(d.d).padStart(2, '0')}`; }
       if (!iso) { bad++; return; }
       list.push(iso); names.set(iso, t.slice(first.length).trim());
+      if (/(?<!\p{L})bù(?!\p{L})/iu.test(t.normalize('NFC'))) given.push(iso);
     });
-    return { list, names, bad, years: new Set(list.map(x => +x.slice(0, 4))) };
+    return { list, names, given, bad, years: new Set(list.map(x => +x.slice(0, 4))) };
   }
   function dlRun() {
     if (!dl.edited && dlYear() !== dl.year) dlFill();
-    const h = dlHolidays(), opts = { saturday: $('dl-sat').checked, holidays: h.list };
+    const h = dlHolidays(), opts = { saturday: $('dl-sat').checked, holidays: h.list, given: h.given };
     const warn = h.bad ? note('warn', `${h.bad} dòng trong danh sách ngày nghỉ không đọc được ngày`) : '';
     const start = $('dl-start').value, n = Math.floor(+$('dl-n').value);
     if (start && n >= 1 && n <= 3650) {
@@ -999,6 +1014,7 @@
     ['tb-colsbox', 'tb-resultbox', 'tb-statsbox', 'tb-sheet-wrap', 'cp-resultbox', 'dd-resultbox', 'dt-resultbox', 'vb-selftest-out', 'tx-notes', 'tx-diffbox', 'pp-diffbox'].forEach(id => $(id).classList.add('hidden'));
     ['tb-tablewrap', 'tb-changes', 'dd-groups', 'dt-table', 'mn-table', 'tx-diff', 'pp-diff', 'one-result', 'lk-plate-out', 'lk-cccd-out', 'lk-mst-out', 'cp-table', 'qr-status'].forEach(id => { $(id).innerHTML = ''; });
     ['tb-src', 'tx-stat', 'pp-log'].forEach(id => { $(id).textContent = ''; });
+    tb.run++; clearTimeout(tbTimer); tbTimer = 0;
     Object.assign(tb, { headers: [], rows: [], types: [], rules: [], undo: [], result: null, source: 'text', fileName: '', xlsx: null }); tb.original.clear();
     $('tb-undo').disabled = true;
     Object.assign(cp, { a: null, b: null, res: null, sig: null }); cpKeys();

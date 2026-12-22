@@ -281,3 +281,13 @@ test('a hidden tool: its project card is not on the page; shown again, it is bac
   d.site.tools.find((t) => t.key === 'pdf-pro').hidden = false;
   assert.ok(renderHtml(html, r, d).includes('data-arg="pdfpro"'));
 });
+
+test('a projects or articles block inside a column group keeps its detail window', () => {
+  const r = ROUTES.find((x) => x.page === 'du-an'), d = structuredClone(DEFAULT), page = d.pages['du-an'];
+  const i = page.blocks.findIndex((b) => b.type === 'projects'), { width, ...inner } = page.blocks[i];
+  page.blocks[i] = { id: 'cot', type: 'stack', width: 12, hidden: false, blocks: [inner] };
+  assert.deepEqual(Object.keys(siteData(r, d).projects), Object.keys(siteData(r, DEFAULT).projects));
+  assert.ok(renderHtml('<!--c:modals--><!--/c:modals-->', r, d).includes('id="project-modal"'));
+  page.blocks[i].hidden = true;
+  assert.equal(siteData(r, d).projects, undefined);
+});

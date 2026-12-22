@@ -82,3 +82,29 @@ test('redirects: old → new codes of the home address, never to itself', () => 
   at(validate({ ...structuredClone(DEFAULT), redirects: ['x'] }), 'redirects');
   at(validate({ ...structuredClone(DEFAULT), redirects: Object.fromEntries(Array.from({ length: 201 }, (_, i) => ['m' + i, 'n'])) }), 'redirects');
 });
+
+test('redirects: never from a code in use, never to another old code', () => {
+  const r = (redirects) => validate({ ...structuredClone(DEFAULT), redirects });
+  at(r({ 'pdf-pro': 'studio' }), 'redirects.pdf-pro');
+  at(r({ 'du-an/studio': 'du-an/x' }), 'redirects.du-an/studio');
+  at(r({ 'du-an': 'x' }), 'redirects.du-an');
+  at(r({ a: 'b', b: 'a' }), 'redirects.a');
+});
+
+test('email and tool address must be usable', () => {
+  at(bad((d) => { d.site.footer.email = 'a b"><x'; }), 'site.footer.email');
+  assert.deepEqual(bad((d) => { d.site.footer.email = 'contact@manh.info.vn'; }), []);
+  at(bad((d) => { d.site.tools[0].open = 'tab'; delete d.site.tools[0].href; }), 'site.tools.0.href');
+  at(bad((d) => { d.site.tools[0].href = ''; }), 'site.tools.0.href');
+});
+
+test('content the pages cannot be built from is refused, never thrown on', () => {
+  for (const cut of [(d) => { delete d.site.coffee.cups; }, (d) => { delete d.site.coffee.labels; }, (d) => { delete d.site.header.toolsMenu; }, (d) => { delete d.site.coffee; }, (d) => { delete d.pages['du-an'].meta; }]) {
+    assert.ok(bad(cut).length > 0, String(cut));
+  }
+});
+
+test('a project code cannot be the name of a built-in property', () => {
+  const i = DEFAULT.pages['du-an'].blocks.findIndex((x) => x.type === 'projects');
+  at(bad((d) => { d.pages['du-an'].blocks[i].items[0].key = '__proto__'; }), `pages.du-an.blocks.${i}.items.0.key`);
+});

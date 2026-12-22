@@ -79,8 +79,8 @@
   /* =====================================================================
      2. TIỆN ÍCH CHUỖI
      ===================================================================== */
-  const INVISIBLE = /[\u00A0\u200B\u200C\u200D\u2060\uFEFF]/g;
-  const stripInvisible = (s) => String(s == null ? '' : s).replace(INVISIBLE, ' ');
+  // ký tự không có bề rộng: bỏ hẳn (đổi thành dấu cách thì "Nguy|ễn" bị tách đôi); dấu cách không ngắt dòng: dấu cách thường
+  const stripInvisible = (s) => String(s == null ? '' : s).replace(/[\u200B\u200C\u200D\u2060\uFEFF]/g, '').replace(/\u00A0/g, ' ');
   const removeAccents = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D');
   const fold = (s) => removeAccents(stripInvisible(s)).toLowerCase().replace(/\s+/g, ' ').trim();
   const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -158,7 +158,7 @@
     return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
   }
   function parseVNDate(raw, amb = 'DMY', pivot = 35) {
-    const s = stripInvisible(raw).trim();
+    const s = stripInvisible(raw).normalize('NFC').trim();
     if (!s) return { ok: false, kind: 'Trống', err: 'Dòng trống' };
     const done = (y, m, d, kind) => (isValidDate(y, m, d) ? { ok: true, y, m, d, kind } : { ok: false, kind, err: `Ngày không có trên lịch (${d}/${m}/${y})` });
     let m1;
@@ -299,8 +299,8 @@
   // Đổi địa chỉ 3 cấp cũ sang 2 cấp: bỏ huyện, tỉnh cũ → tỉnh mới, xã cũ → xã mới theo bảng chuyển đổi (nếu có)
   function convertAddress(addr, map = []) {
     const a = addressParts(addr);
-    const notes = [], info = [];
-    if (!a.segs.length) return { text: '', notes, info };
+    const notes = [];
+    if (!a.segs.length) return { text: '', notes };
     let tinhNew = a.prov ? a.prov.now : null;
     let xaNew = a.xa >= 0 ? a.segs[a.xa] : null;
     if (a.xa >= 0 && map.length) {
@@ -314,17 +314,14 @@
       if (ways.length === 1) {
         xaNew = c[0].newXa;
         if (c[0].newTinh) tinhNew = PROVINCES.find(p => p.name === c[0].newTinh);
-        info.push(`${a.segs[a.xa]} → ${xaNew}`);
       } else if (ways.length > 1) notes.push(`"${a.segs[a.xa]}" có ${ways.length} cách đổi trong bảng: ghi rõ huyện, tỉnh cũ`);
       else notes.push(`Không thấy "${a.segs[a.xa]}" trong bảng chuyển đổi: giữ tên cũ, cần tra lại`);
     } else if (a.xa >= 0 && (a.huyen >= 0 || (a.prov && a.prov.old))) notes.push('Chưa mở bảng chuyển đổi xã: giữ tên xã cũ, cần tra lại');
     if (a.xa < 0) notes.push('Không thấy tên xã, phường');
     if (!a.prov) notes.push('Không nhận ra tỉnh, thành phố');
-    if (a.huyen >= 0) info.push(`bỏ "${a.segs[a.huyen]}"`);
-    if (a.prov && a.prov.old) info.push(`${a.prov.old} → ${tinhNew.name}`);
     let text = a.segs.map((seg, i) => (i === a.huyen ? null : i === a.xa ? xaNew : i === a.tinh && tinhNew ? provinceText(tinhNew) : seg)).filter(Boolean).join(', ');
     if (text) text = upperVi(text[0]) + text.slice(1);
-    return { text, notes, info };
+    return { text, notes };
   }
   function checkAddress(addr, communes) {
     const s = lowerVi(stripInvisible(addr));
@@ -409,7 +406,7 @@
   }
   const joinName = (ho, dem, ten) => [ho, dem, ten].map(x => stripInvisible(x).trim()).filter(Boolean).join(' ');
   let collator = null;
-  const coll = () => collator || (collator = new Intl.Collator('vi', { sensitivity: 'base', numeric: true }));
+  const coll = () => collator || (collator = new Intl.Collator('vi', { sensitivity: 'accent', numeric: true }));
   const compareVi = (a, b) => coll().compare(a, b);
   // Sắp theo Tên, rồi Đệm, rồi Họ (cách xếp danh sách thông dụng ở cơ quan, trường học)
   function compareVNName(a, b) {
@@ -513,6 +510,7 @@
     if (/[0-9@#$%^&*()_+=<>?/{}[\]|\\]/.test(s)) return { status: 'err', msg: 'Có số hoặc ký tự lạ' };
     if (t.split(' ').length < 2) return { status: 'warn', msg: 'Chỉ có một từ: thiếu họ hoặc tên', fix: null };
     const warns = [];
+    if (s !== String(raw)) warns.push('có ký tự ẩn');
     if (/\s{2,}/.test(s.trim()) || s !== s.trim()) warns.push('khoảng trắng thừa');
     if (s !== s.normalize('NFC')) warns.push('dấu tách rời (NFD)');
     if (t.length > 2 && t === upperVi(t)) warns.push('IN HOA toàn bộ');
@@ -543,6 +541,7 @@
     if (s.includes('@')) return 'email';
     const dg = s.replace(/[\s.\-()]/g, '');
     if (/^\d{12}$/.test(dg)) return 'cccd';
+    if (/^0\d{9}$/.test(dg) && validatePhone(dg).status === 'err' && validateMST(dg).status === 'ok') return 'mst'; // 0100109106: đầu số 010 không có, đúng số kiểm tra của MST
     if (/^(?:\+84|0084|84|0)\d{8,10}$/.test(dg)) return 'phone';
     if (/^\d{10}(-?\d{3})?$/.test(s.replace(/\s/g, ''))) return 'mst';
     if (parseGender(s)) return 'gender';
@@ -573,24 +572,31 @@
   }
   function guessColType(header) {
     const h = fold(header);
+    if (/^noi cap|^ma (hoc sinh|sinh vien|hs|sv|nhan vien|nv)\b/.test(h)) return 'text';
+    if (/^ngay|\bnam sinh/.test(h)) return 'date'; // "Ngày cấp CCCD" là cột ngày, không phải cột CCCD
     if (/cccd|cmnd|dinh danh|can cuoc|so cmt/.test(h)) return 'cccd';
     if (/bhxh|bao hiem/.test(h)) return 'bhxh';
     if (/mst|ma so thue|tax/.test(h)) return 'mst';
     if (/sdt|dien thoai|phone|tel|di dong/.test(h)) return 'phone';
     if (/email|mail/.test(h)) return 'email';
-    if (/gioi tinh|gender|phai/.test(h)) return 'gender';
+    if (/gioi tinh|gender|^phai$/.test(h)) return 'gender';
     if (/dia chi|thuong tru|tam tru|address|noi o|noi sinh|que quan/.test(h)) return 'address';
-    if (/ngay|sinh|dob|date/.test(h)) return 'date';
-    if (/ho ten|ho va ten|ten|name/.test(h)) return 'name';
+    if (/ho ?ten|ho va ten|\bten\b|name/.test(h)) return 'name';
+    if (/ngay|^sinh|dob|date/.test(h)) return 'date';
     return 'skip';
   }
+  // cột ngày sinh: cột ngày có chữ "sinh"; không có thì cột ngày đầu tiên không phải ngày cấp, ngày hết hạn, ngày ký…; -1 = không có
+  function dobCol(headers, types) {
+    const cols = types.map((t, c) => (t === 'date' ? c : -1)).filter(c => c >= 0), h = (c) => fold(headers[c] || '');
+    return cols.find(c => /sinh|dob|birth/.test(h(c))) ?? cols.find(c => !/\b(cap|han|ky|vao|nop|lam|den|di)\b/.test(h(c))) ?? -1;
+  }
   // Đối chiếu chéo trong một dòng: CCCD ↔ năm sinh ↔ giới tính
-  function crossCheck(row, colTypes) {
+  function crossCheck(row, colTypes, idob = colTypes.indexOf('date')) {
     const pick = (t) => { const i = colTypes.indexOf(t); return i < 0 ? null : row[i]; };
     const issues = [];
     const c = decodeCCCD(pick('cccd') || '') || decodeCCCD(pick('bhxh') || '');
     if (!c) return issues;
-    const dob = pick('date');
+    const dob = idob < 0 ? null : row[idob];
     if (dob) {
       const d = parseVNDate(dob);
       if (d.ok && d.y !== c.year) issues.push(`CCCD ghi năm sinh ${c.year}, cột ngày sinh là ${d.y}`);
@@ -607,7 +613,7 @@
     const rowIssues = [];
     const colStats = colTypes.map(() => ({ ok: 0, warn: 0, err: 0 }));
     let score = 0, checked = 0;
-    const rank = { ok: 0, warn: 1, err: 2 };
+    const rank = { ok: 0, warn: 1, err: 2 }, idob = dobCol(headers, colTypes);
     rows.forEach((row, r) => {
       let st = 'ok';
       const issues = [];
@@ -629,7 +635,7 @@
         if (rank[res.status] > rank[st]) st = res.status;
         return res;
       });
-      const cross = opts.cross === false ? [] : crossCheck(row, colTypes);
+      const cross = opts.cross === false ? [] : crossCheck(row, colTypes, idob);
       if (cross.length) { st = 'err'; issues.push(...cross); }
       rowStatus[r] = st;
       rowIssues[r] = issues;
@@ -705,8 +711,7 @@
       keys.forEach((k, i) => { (m.get(k) || m.set(k, []).get(k)).push(i); });
       groups = [...m.values()];
     }
-    groups.sort((a, b) => a[0] - b[0]);
-    return { groups, keys };
+    return groups.sort((a, b) => a[0] - b[0]);
   }
 
   /* =====================================================================
@@ -809,18 +814,21 @@
   }
   // Đọc chuỗi tiền gõ tay: "1.250.000đ", "1,5 triệu", "2tr5", "500k", "1 tỷ 200 triệu", "12.345,67"
   function parseMoney(raw) {
-    let s = lowerVi(stripInvisible(raw)).replace(/vn[dđ]|đồng|(?<![\p{L}])dong(?![\p{L}])|₫|đ(?![\p{L}])/gu, ' ').trim();
+    let s = lowerVi(stripInvisible(raw).normalize('NFC')).replace(/vn[dđ]|đồng|(?<![\p{L}])dong(?![\p{L}])|₫|đ(?![\p{L}])/gu, ' ').trim();
     if (!s) return null;
     const UNIT = { 'tỷ': 1e9, 'ty': 1e9, 'tỉ': 1e9, 'triệu': 1e6, 'trieu': 1e6, 'tr': 1e6, 'm': 1e6, 'nghìn': 1e3, 'ngàn': 1e3, 'nghin': 1e3, 'ngan': 1e3, 'k': 1e3, 'n': 1e3 };
     const U = 'tỷ|tỉ|ty|triệu|trieu|tr|m|nghìn|ngàn|nghin|ngan|k|n';
     // số lẻ sau đơn vị ("2tr5") chỉ khi phía sau nó không có đơn vị khác: "1 tỷ 5 triệu" là 1 tỷ + 5 triệu, không phải 1,5 tỷ
-    const unitRe = new RegExp(`(\\d+(?:[.,]\\d+)?)\\s*(${U})(?![\\p{L}])(?:\\s*(\\d{1,3})(?![\\d\\s]*(?:${U})(?![\\p{L}])))?`, 'gu');
+    // số trước đơn vị: "1.250 triệu" là hàng nghìn (nhóm đủ 3 số), "2.5 triệu", "0.125 tỷ" là số lẻ
+    const NUM = '[1-9]\\d{0,2}(?:\\.\\d{3})+(?:,\\d+)?|[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:[.,]\\d+)?';
+    const numOf = (x) => { const g = x.match(/^[1-9]\d{0,2}(?:([.,])\d{3}(?!\d))+/); return parseFloat((g ? x.split(g[1]).join('') : x).replace(',', '.')); };
+    const unitRe = new RegExp(`(?<![\\d.,])(${NUM})\\s*(${U})(?![\\p{L}])(?:\\s*(rưỡi|\\d{1,3})(?![\\d\\s]*(?:${U})(?![\\p{L}])))?`, 'gu');
     if (unitRe.test(s)) {
       let total = 0;
       s.replace(unitRe, (m, num, unit, tail) => {
-        const v = parseFloat(num.replace(',', '.')) * UNIT[unit];
+        const v = numOf(num) * UNIT[unit];
         // "2tr5" = 2,5 triệu; "1tỷ2" = 1,2 tỷ
-        const t = tail ? parseFloat('0.' + tail) * UNIT[unit] : 0;
+        const t = tail ? (tail === 'rưỡi' ? 0.5 : parseFloat('0.' + tail)) * UNIT[unit] : 0;
         total += v + t;
         return '';
       });
@@ -1009,7 +1017,7 @@
     const ss = await z.text('xl/sharedStrings.xml');
     if (ss) for (const m of ss.matchAll(/<si>([\s\S]*?)<\/si>/g)) sst.push(runText(m[1]));
     const styles = (await z.text('xl/styles.xml')) || '';
-    const customDate = new Set([...styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].filter(m => /[dy]/i.test(m[2].replace(/"[^"]*"|\[[^\]]*\]/g, ''))).map(m => +m[1]));
+    const customDate = new Set([...styles.matchAll(/<numFmt\b[^>]*numFmtId="(\d+)"[^>]*formatCode="([^"]*)"/g)].filter(m => /[dy]/i.test(xmlUnescape(m[2]).replace(/"[^"]*"|\\.|\[[^\]]*\]/g, ''))).map(m => +m[1]));
     const xfs = [...((styles.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '').matchAll(/<xf\b[^>]*?numFmtId="(\d+)"/g)].map(m => +m[1]);
     const isDateStyle = (s) => { const id = xfs[s]; return id != null && (DATE_FMT_IDS.has(id) || customDate.has(id)); };
     return { sst, isDateStyle };
@@ -1131,7 +1139,7 @@
     if (!m) return { ok: false, msg: 'Biển số dạng 29A-123.45 hoặc 2 số đầu (29, 51…)' };
     const e = PLATE_MAP[m[1]];
     if (!e) return { ok: false, msg: `Ký hiệu ${m[1]} không thuộc địa phương nào` };
-    return { ok: true, ...e, series: m[2] || '' };
+    return { ok: true, ...e };
   }
 
   /* =====================================================================
@@ -1139,7 +1147,7 @@
      ===================================================================== */
   // Điền giới tính còn trống theo CCCD; bảng chưa có cột ngày sinh thì thêm cột năm sinh theo CCCD
   function fillFromCccd(headers, rows, types) {
-    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), addYear = types.indexOf('date') < 0;
+    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), addYear = dobCol(headers, types) < 0;
     if (ic < 0) return null;
     let gender = 0, year = 0;
     const out = rows.map(r => {
@@ -1154,8 +1162,8 @@
   }
   const AGE_BANDS = [[0, 5, 'Dưới 6 tuổi'], [6, 14, '6–14 tuổi'], [15, 17, '15–17 tuổi'], [18, 29, '18–29 tuổi'], [30, 44, '30–44 tuổi'], [45, 59, '45–59 tuổi'], [60, 79, '60–79 tuổi'], [80, 150, 'Từ 80 tuổi']];
   // Đếm theo giới tính, nhóm tuổi (tính đến ngày ref) và tỉnh nơi khai sinh (3 số đầu CCCD)
-  function tableStats(rows, types, ref = new Date()) {
-    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), id = types.indexOf('date');
+  function tableStats(rows, types, ref = new Date(), headers = []) {
+    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), id = dobCol(headers, types);
     const ry = ref.getFullYear(), rm = ref.getMonth() + 1, rd = ref.getDate();
     const gender = { Nam: 0, 'Nữ': 0, 'Không rõ': 0 }, ages = AGE_BANDS.map(b => ({ label: b[2], count: 0 })), places = new Map();
     let noAge = 0, fromCccd = 0;
@@ -1195,7 +1203,7 @@
       both.push({ a: i, b: j, diffs: shared.filter(([x, y]) => !same(r[x], b.rows[j][y], x)).map(([x, y]) => ({ col: a.headers[x], x, y, from: r[x] || '', to: b.rows[j][y] || '' })) });
     });
     const onlyB = b.rows.map((_, j) => j).filter(j => !usedB.has(j) && !empty(key(b.rows[j], keysB)));
-    return { both, onlyA, onlyB, shared, dupA, dupB };
+    return { both, onlyA, onlyB, dupA, dupB };
   }
   // Chuỗi trong mã QR mặt trước CCCD gắn chip: số định danh|số CMND cũ|họ tên|ngày sinh ddmmyyyy|giới tính|nơi thường trú|ngày cấp ddmmyyyy
   const QR_HEADERS = ['Số định danh', 'Số CMND cũ', 'Họ và tên', 'Ngày sinh', 'Giới tính', 'Nơi thường trú', 'Ngày cấp'];
@@ -1229,19 +1237,22 @@
     add(isoOf(y, 9, 2), 'Quốc khánh (2/9)');
     return out.sort((p, q) => p.date.localeCompare(q.date));
   }
-  // opts: saturday (thứ Bảy vẫn làm việc), holidays (danh sách ISO, mặc định theo luật), compensate (nghỉ bù khi lễ rơi vào ngày nghỉ tuần)
+  // opts: saturday (thứ Bảy vẫn làm việc), holidays (danh sách ISO, mặc định theo luật); lễ rơi vào ngày nghỉ tuần thì nghỉ bù,
+  // trừ khi danh sách đã ghi sẵn ngày bù của nó (given: các ngày trong holidays là ngày nghỉ bù)
   function workCalendar(fromYear, toYear, opts = {}) {
     const weekend = (x) => { const w = weekday(x); return w === 0 || (w === 6 && !opts.saturday); };
     const off = new Set(opts.holidays || Array.from({ length: toYear - fromYear + 1 }, (_, i) => holidaysOfYear(fromYear + i).map(h => h.date)).flat());
-    const comp = [];
-    if (opts.compensate !== false) for (const x of [...off].sort()) if (weekend(x)) {
+    const comp = [], given = [...(opts.given || [])].sort();
+    for (const x of [...off].sort()) if (weekend(x)) {
+      const i = given.findIndex(g => g > x && g <= addDays(x, 14));
+      if (i >= 0) { given.splice(i, 1); continue; }
       let n = addDays(x, 1);
       while (off.has(n) || weekend(n)) n = addDays(n, 1);
       off.add(n); comp.push(n);
     }
     return { isWork: (x) => !weekend(x) && !off.has(x), weekend, off, comp };
   }
-  // Hạn giải quyết: n ngày làm việc tính từ ngày sau ngày nhận (fromNext, mặc định), hoặc n ngày lịch (mode 'calendar': ngày cuối rơi vào ngày nghỉ thì lùi sang ngày làm việc kế tiếp)
+  // Hạn giải quyết: n ngày làm việc tính từ ngày sau ngày nhận, hoặc n ngày lịch (mode 'calendar': ngày cuối rơi vào ngày nghỉ thì lùi sang ngày làm việc kế tiếp)
   function workingDeadline(start, n, opts = {}) {
     const y = +start.slice(0, 4);
     const cal = workCalendar(y - 1, y + Math.ceil(n / 200) + 1, opts);
@@ -1252,7 +1263,7 @@
       while (!cal.isWork(d)) { skipped.push(d); d = addDays(d, 1); }
       return { end: d, skipped, comp: cal.comp };
     }
-    let count = opts.fromNext === false && cal.isWork(d) ? 1 : 0;
+    let count = 0;
     while (count < n) { d = addDays(d, 1); if (cal.isWork(d)) count++; else skipped.push(d); }
     return { end: d, skipped, comp: cal.comp };
   }
@@ -1284,7 +1295,7 @@
     addresses: { label: 'Địa chỉ theo 2 cấp', steps: { legacy: 1, clean: 1, case: 'address', dedup: 'exact' } },
     share: { label: 'Chia sẻ an toàn (ẩn danh)', steps: { clean: 1, mask: 1 } },
   };
-  function runPipeline(lines, steps, opts = {}) {
+  function runPipeline(lines, steps) {
     let out = lines.map(String);
     const log = [];
     if (steps.legacy) { let n = 0; out = out.map(l => { const f = fixLegacy(l); if (f.text !== l) n++; return f.text; }); log.push(`Đổi bảng mã: ${n} dòng`); }
@@ -1295,7 +1306,7 @@
     if (steps.date) out = out.map(l => { const d = parseVNDate(l); return d.ok ? formatVNDate(d.y, d.m, d.d) : l; });
     if (steps.dedup) {
       const before = out.length;
-      const { groups } = dedupe(out, (l) => matchKey(l, { accents: steps.dedup === 'fuzzy' }), steps.dedup === 'fuzzy' ? (opts.threshold || 0.88) : 0);
+      const groups = dedupe(out, (l) => matchKey(l, { accents: steps.dedup === 'fuzzy' }), steps.dedup === 'fuzzy' ? 0.88 : 0);
       out = groups.map(g => out[g[0]]);
       log.push(`Bỏ trùng: ${before - out.length} dòng`);
     }
@@ -1389,23 +1400,21 @@
   }
 
   return {
-    PROVINCES, OLD_MAP, OLD_LIST, PLATE_MAP, SPECIAL_ZONES, shortName,
+    PROVINCES, SPECIAL_ZONES,
     stripInvisible, removeAccents, fold, digitsOnly, lowerVi, upperVi,
-    detectSep, parseDelimited, csvCell, toCsv, toUtf16le,
-    isValidDate, parseVNDate, formatVNDate, serialToDate, VN_DAYS,
+    parseDelimited, csvCell, toCsv, toUtf16le,
+    parseVNDate, formatVNDate, VN_DAYS,
     titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,
-    decodeCCCD, validateCCCD, mstCheckDigit, MST_WEIGHTS, validateMST, validateBHXH, normalizePhone, validatePhone, validateEmail, validateName,
-    parseGender, validateGender, detectType, validateByType, guessColType, crossCheck, validateTable, TYPE_LABELS,
-    levenshtein, similarity, fuzzyGroups, matchKey, dedupe,
-    tcvn3ToUnicode, vniToUnicode, detectLegacy, fixLegacy,
-    maskValue, numberToWords, moneyToWords, parseMoney, formatVND,
+    decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, validateTable,
+    fuzzyGroups, matchKey, fixLegacy,
+    maskValue, moneyToWords, parseMoney, formatVND,
     solarToLunar, lunarToSolar, yearCanChi, dayCanChi, monthCanChi,
     readXlsx, openXlsx, writeXlsx, unzip, crc32,
-    provinceOf, addressParts, parseAddressMap, convertAddress, ruleCheck,
+    parseAddressMap, convertAddress,
     fillFromCccd, tableStats, compareTables, QR_HEADERS, parseCccdQr,
     holidaysOfYear, workCalendar, workingDeadline, countWorkingDays, addDays,
     parseCommunes, searchCommunes, lookupPlate,
-    PIPE_STEPS, PRESETS, runPipeline, diffWords, selfTests, runSelfTests,
+    PIPE_STEPS, PRESETS, runPipeline, diffWords, runSelfTests,
   };
 });

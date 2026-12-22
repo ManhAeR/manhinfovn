@@ -4,16 +4,22 @@
 const isObj = (v) => v !== null && typeof v === 'object';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
-// [i, j] of the items equal in both lists, in order: the longest such run (lists here hold tens of items)
+// [i, j] of the items equal in both lists, in order: the longest such run. The equal start and end are taken off first,
+// so the table below covers only the part that was edited
 function unchanged(a, b) {
-  const A = a.map((x) => JSON.stringify(x)), B = b.map((x) => JSON.stringify(x));
+  let A = a.map((x) => JSON.stringify(x)), B = b.map((x) => JSON.stringify(x));
+  let s = 0, e = 0;
+  while (s < A.length && s < B.length && A[s] === B[s]) s++;
+  while (e < A.length - s && e < B.length - s && A[A.length - 1 - e] === B[B.length - 1 - e]) e++;
+  const start = Array.from({ length: s }, (_, i) => [i, i]), end = Array.from({ length: e }, (_, i) => [A.length - e + i, B.length - e + i]);
+  A = A.slice(s, A.length - e); B = B.slice(s, B.length - e);
   const L = Array.from({ length: A.length + 1 }, () => new Array(B.length + 1).fill(0));
   for (let i = A.length - 1; i >= 0; i--) for (let j = B.length - 1; j >= 0; j--) L[i][j] = A[i] === B[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
   const out = [];
   for (let i = 0, j = 0; i < A.length && j < B.length;) {
-    if (A[i] === B[j]) { out.push([i, j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
+    if (A[i] === B[j]) { out.push([s + i, s + j]); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) i++; else j++;
   }
-  return out;
+  return [...start, ...out, ...end];
 }
 
 // the id of each item ("id" of a block, "key" of a project, tool…) when every item has a distinct one, else null
@@ -65,16 +71,17 @@ export function diffContent(a, b, path = '') {
   return same(a, b) ? [] : [{ path, kind: 'edit', before: a, after: b }];
 }
 
-// a backup file worth loading: the same pages as the content on the web, with the lists the editor walks
+// a backup file worth loading: the same parts of the site and pages as the content on the web, with the lists the editor walks
 export function looksLikeContent(x, base) {
   const s = isObj(x) && x.site, p = isObj(x) && x.pages;
   if (!isObj(s) || !isObj(s.header) || !Array.isArray(s.header.nav) || !Array.isArray(s.tools) || !isObj(p) || Array.isArray(p)) return false;
+  if (!Object.keys(base.site).every((k) => isObj(s[k]) && Array.isArray(s[k]) === Array.isArray(base.site[k]))) return false;
   return Object.keys(base.pages).every((k) => isObj(p[k]) && (!Array.isArray(base.pages[k].blocks) || Array.isArray(p[k].blocks)));
 }
 
-// find & replace: the fields that hold names for the code, not words for readers
-const MACHINE = new Set(['id', 'key', 'type', 'width', 'icon', 'accent', 'illustration', 'open', 'updatedAt', 'category']);
-const pattern = (needle, matchCase) => new RegExp(needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), matchCase ? 'gu' : 'giu');
+// find & replace: the fields that hold names and addresses for the code, not words for readers
+const MACHINE = new Set(['id', 'key', 'href', 'type', 'width', 'icon', 'accent', 'illustration', 'open', 'updatedAt', 'category']);
+const pattern = (needle, matchCase) => new RegExp(needle.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), matchCase ? 'gu' : 'giu');
 const tail = (s, n) => Array.from(s).slice(-n).join(''), head = (s, n) => Array.from(s).slice(0, n).join('');
 
 // every match in the words of the site and its pages: { path, before, match, after } (30 characters around)
@@ -83,6 +90,7 @@ export function findText(data, needle, matchCase) {
   const out = [];
   const walk = (v, path) => {
     if (typeof v === 'string') {
+      v = v.normalize('NFC'); // an accent typed as a separate character (macOS) reads the same
       for (const m of v.matchAll(pattern(needle, matchCase))) out.push({ path, before: tail(v.slice(0, m.index), 30), match: m[0], after: head(v.slice(m.index + m[0].length), 30) });
     } else if (isObj(v)) {
       for (const [k, x] of Object.entries(v)) if (!MACHINE.has(k)) walk(x, `${path}.${k}`);
@@ -105,7 +113,7 @@ export function replaceText(data, path, needle, replacement, matchCase) {
   const [obj, k] = parentOf(data, path);
   if (!needle || !isObj(obj) || typeof obj[k] !== 'string') return 0;
   let n = 0;
-  obj[k] = obj[k].replace(pattern(needle, matchCase), () => { n++; return replacement; });
+  obj[k] = obj[k].normalize('NFC').replace(pattern(needle, matchCase), () => { n++; return replacement; });
   return n;
 }
 
@@ -128,16 +136,19 @@ const pageLinks = (tool) => {
   const dir = h.replace(/\/(index\.html)?$/, '');
   return [h, dir, dir + '/', dir + '/index.html'];
 };
-export function pointsToTool(href, tool) {
+export function pointsToTool(href, tool, byPage = true) {
   if (typeof href !== 'string' || !href) return false;
-  return homeLink(href, tool.key) || pageLinks(tool).includes(href);
+  return homeLink(href, tool.key) || (byPage && pageLinks(tool).includes(href));
 }
+// a page two tools open (a copy of a tool): links to that page belong to the other one while it is shown
+const ownsPage = (data, tool, self) => !(data.site.tools || []).some((x) => x && x !== self && x.key !== tool.key && !x.hidden && pageLinks(x).includes(String(tool.href || '')));
 
 // { path, kind } of everything on the pages and the rest of the site that points at the tool:
 // item = a card, button or menu entry linking to it (an element of a list); link = a link field ({ label, href }) outside a list;
-// text = words naming it (its name, its page or /home#code) that someone has to rewrite by hand
-export function toolRefs(data, tool) {
-  const out = [];
+// text = words naming it (its name, its page or /home#code) that someone has to rewrite by hand.
+// self: the tool in data when tool is an earlier state of it (retargetTool)
+export function toolRefs(data, tool, self = tool) {
+  const out = [], byPage = ownsPage(data, tool, self);
   const name = String(tool.name || '').trim().toLowerCase();
   const words = [tool.href && tool.href.length > 1 && tool.href.startsWith('/') ? tool.href.toLowerCase() : null, `home#${tool.key}`, Array.from(name).length >= 3 ? name : null].filter(Boolean);
   const walk = (v, path, inList) => {
@@ -147,7 +158,7 @@ export function toolRefs(data, tool) {
     }
     if (!isObj(v)) return;
     if (Array.isArray(v)) { v.forEach((x, i) => walk(x, `${path}.${i}`, true)); return; }
-    const own = pointsToTool(v.href, tool), viaLink = isObj(v.link) && pointsToTool(v.link.href, tool);
+    const own = pointsToTool(v.href, tool, byPage), viaLink = isObj(v.link) && pointsToTool(v.link.href, tool, byPage);
     if ((own || viaLink) && inList) { out.push({ path, kind: 'item' }); return; }
     if (own) { out.push({ path, kind: 'link' }); return; }
     if (viaLink) out.push({ path: `${path}.link`, kind: 'link' });
@@ -179,10 +190,22 @@ export function withoutHiddenTools(data) {
   return copy;
 }
 
+// links to a home address that got a new code ("du-an/cu" → "du-an/moi"); how many changed
+export function renameHomeLinks(data, from, to) {
+  let n = 0;
+  const walk = (v) => {
+    if (!v || typeof v !== 'object') return;
+    if (typeof v.href === 'string' && homeLink(v.href, from)) { v.href = v.href.replace('#' + from, '#' + to); n++; }
+    Object.values(v).forEach(walk);
+  };
+  walk(data.site); walk(data.pages);
+  return n;
+}
+
 // a tool got a new code or page: every link to it follows (keeping what comes after /home#code/); returns how many changed
 export function retargetTool(data, before, after) {
   let n = 0;
-  for (const r of toolRefs(data, before)) {
+  for (const r of toolRefs(data, before, after)) {
     if (r.kind === 'text') continue;
     const [obj, k] = parentOf(data, r.path);
     const v = obj && obj[k];

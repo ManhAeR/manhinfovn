@@ -90,10 +90,9 @@ async function turnstileOk(token, secret, ip) {
 }
 
 async function handleContactForm(request, env) {
-  // only this site's own pages may post here
-  const origin = request.headers.get('Origin');
-  if (origin && origin !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
-  // a script can skip the Origin header, so cap how often one address may send (CONTACT_LIMIT in wrangler.jsonc)
+  // only this site's own pages may post here (every browser sends Origin with this request)
+  if (request.headers.get('Origin') !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
+  // a script can write any Origin header, so cap how often one address may send (CONTACT_LIMIT in wrangler.jsonc)
   const ip = request.headers.get('CF-Connecting-IP') || '';
   if (env.CONTACT_LIMIT && !(await env.CONTACT_LIMIT.limit({ key: ip })).success) {
     return json(429, { error: 'Bạn gửi hơi nhanh, đợi 1 phút rồi thử lại nhé.' });

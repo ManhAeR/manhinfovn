@@ -1,7 +1,6 @@
 /* JS riêng của trang tải video (tools/ho-tro-tai/), chạy sau home.js.
-   Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
+   Nạp sau js/main.js (defer). */
 (function () {
-  const { page } = window.MNT;
 
   /* ======================================================================
      TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống home.html, data-tool="ho-tro-tai")
@@ -70,6 +69,7 @@
     /* 2. Báo link lỗi: gửi về Telegram qua form liên hệ sẵn có (/api/contact) */
     const reported = new Set();
     async function report(link, btn) {
+      if (location.pathname.startsWith('/admin/')) return showToast('Đây là bản xem trước nên không gửi báo lỗi', 'info'); // the preview in the admin page
       btn.disabled = true;
       let ok = false, msg = '';
       try {

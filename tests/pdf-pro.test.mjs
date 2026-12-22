@@ -2,12 +2,13 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -105,4 +106,15 @@ test('cover boxes and marks turn with the page and come back after a full turn',
     assert.equal((back.annotations[0].rot || 0) % 360, 0);
   }
   assert.deepEqual(pdfRotateMarks(undefined, undefined, 90), { redactions: [], annotations: [] });
+});
+
+test('several pages per sheet: picture pages keep their picture, blank pages do not stop the export', async () => {
+  const { PDFDocument } = createRequire(import.meta.url)('../public/js/vendor/pdf-lib.min.js');
+  const png = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', 'base64');
+  const doc = await PDFDocument.create();
+  doc.addPage([595, 842]).drawImage(await doc.embedPng(png), { x: 0, y: 0, width: 100, height: 100 });
+  doc.addPage([595, 842]); // blank
+  const sheet = await PDFDocument.create(), page = sheet.addPage([842, 595]);
+  for (const e of await sheet.embedPages(await pdfPagesToEmbed(doc))) page.drawPage(e);
+  assert.match(Buffer.from(await sheet.save({ useObjectStreams: false })).toString('latin1'), /\/Subtype \/Image/);
 });

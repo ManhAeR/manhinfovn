@@ -20,3 +20,19 @@ test('no match, no map, or an inherited name: nothing', () => {
   assert.equal(redirectedHash('constructor', {}), null);
   assert.equal(redirectedHash('', { '': 'x' }), null);
 });
+
+test('links inside the home frame: the outer address keeps the window part, old codes included', () => {
+  const links = src.match(/\/\/ #region home-links [\s\S]*?\/\/ #endregion home-links/);
+  const { homeTarget } = new Function(links[0] + '\nreturn { homeTarget };')();
+  const HOME = 'https://manh.info.vn/home', pages = { 'gioi-thieu': 'src/trang-chu.html', 'du-an': 'src/du-an.html', 'pdf-pro': 'tools/pdf-pro/' };
+  const to = (href, from = 'https://manh.info.vn/src/dich-vu') => homeTarget(href, new URL(href, from).href, HOME, pages);
+  assert.equal(to('/home#du-an/studio'), 'du-an/studio');
+  assert.equal(to('/home#du-an'), 'du-an');
+  assert.equal(to('../home.html'), 'gioi-thieu');
+  assert.equal(to('/home#ma-cu/x'), 'ma-cu/x', 'an old code: the outer page follows its redirect');
+  assert.equal(to('/src/du-an#studio'), 'du-an/studio');
+  assert.equal(to('/tools/pdf-pro/index.html'), 'pdf-pro');
+  assert.equal(to('#top'), 'top');
+  assert.equal(to('#phan-3'), null, 'an anchor of the page itself');
+  assert.equal(to('https://github.com/x'), null);
+});

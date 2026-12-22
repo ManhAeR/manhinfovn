@@ -46,8 +46,8 @@ export function homePages(data) {
   return pages;
 }
 
-// the detail windows of a section page: one per projects or articles block
-const blocksOfType = (page, type) => (page?.blocks || []).filter((b) => b && !b.hidden && b.type === type);
+// the detail windows of a section page: one per projects or articles block (also inside a column group)
+const blocksOfType = (page, type) => (page?.blocks || []).filter((b) => b && !b.hidden).flatMap((b) => (b.type === type ? [b] : blocksOfType(b, type)));
 function renderModals(page) {
   return blocksOfType(page, 'projects').map(renderProjectModal).join('') + blocksOfType(page, 'articles').map(renderArticleModal).join('');
 }

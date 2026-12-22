@@ -82,3 +82,9 @@ test('content that breaks a template falls back to the static page, never an err
     assert.ok(logged.some((l) => l.includes('render')));
   } finally { console.error = err; }
 });
+
+test('the Studio guide leaves the sitemap with the Studio', () => {
+  const d = structuredClone(DEFAULT);
+  d.site.tools.find((t) => t.key === 'studio').hidden = true;
+  assert.ok(!sitemapXml(d).includes('huong-dan-su-dung'));
+});

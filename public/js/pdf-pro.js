@@ -1,7 +1,7 @@
 /* JS riêng của PDF Pro (tools/pdf-pro/), chạy sau home.js.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, loadScriptOnce } = window.MNT;
+  const { loadScriptOnce } = window.MNT;
 
   /* ======================================================================
      PDF PRO — tools/pdf-pro/index.html (khung giống home.html, data-tool="pdf-pro")
@@ -71,6 +71,14 @@
       });
     }
     return { redactions: reds, annotations: anns };
+  }
+  // the pages of doc, ready for embedPages() of another document: pdf-lib writes pictures only on flush/save (without it they
+  // come out blank), and a page with no content cannot be embedded, so it gets an empty one
+  async function pdfPagesToEmbed(doc) {
+    await doc.flush();
+    const pages = doc.getPages();
+    pages.forEach(p => { if (!p.node.Contents()) p.pushOperators(); });
+    return pages;
   }
   // #endregion pdf-helpers
 
@@ -889,15 +897,23 @@
         return removeBg ? await removeWhiteBg(img) : img;
       } finally { URL.revokeObjectURL(url); }
     }
+    let giapFile = null;
     $('giaplai-file').addEventListener('change', async (e) => {
       const f = e.target.files[0];
+      e.target.value = ''; // the same file can be chosen again
       if (!f) return;
       try {
         state.giapLaiImg = await readImageFile(f, $('giaplai-remove-bg').checked);
+        giapFile = f;
         $('giaplai-preview-status').classList.remove('hidden');
         $('giaplai-enable').checked = true;
         toast('Đã nạp con dấu giáp lai');
       } catch (err) { toast('Không đọc được ảnh con dấu: ' + err.message, 'err'); }
+    });
+
+    $('giaplai-remove-bg').addEventListener('change', async () => {
+      if (!giapFile) return;
+      try { state.giapLaiImg = await readImageFile(giapFile, $('giaplai-remove-bg').checked); } catch (err) { toast('Không đọc được ảnh con dấu: ' + err.message, 'err'); }
     });
 
     /* ---------- xem lớn ---------- */
@@ -994,6 +1010,7 @@
         ctx.putImageData(id, 0, 0);
       }
       const blob = await new Promise(r => c.toBlob(r, 'image/jpeg', 0.92));
+      if (!blob) return toast('Không lưu được ảnh vừa chụp, hãy chụp lại', 'err');
       pushHistory();
       await addImageBlob(blob, `Chup_${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.jpg`);
       state.camCapturedCount++;
@@ -1003,7 +1020,8 @@
     });
 
     /* ---------- ký tên, con dấu, chèn chữ, đánh dấu ---------- */
-    let signPageIdx = 0, signItems = [], signSelIdx = -1, signTool = 'select', signDragging = false, signStart = { x: 0, y: 0 };
+    // signShown: the page whose picture and marks are on screen, -1 while another one is loading
+    let signShown = -1, signSeq = 0, signItems = [], signSelIdx = -1, signTool = 'select', signDragging = false, signStart = { x: 0, y: 0 };
     const signBase = document.createElement('canvas');
     const pageOptions = (sel, current) => {
       sel.replaceChildren(...state.pages.map((p, i) => new Option(`Trang ${i + 1}`, i)));
@@ -1021,19 +1039,40 @@
     setAnnotTool('select');
     $('btn-open-sign').addEventListener('click', async () => {
       if (!state.pages.length) return toast('Chưa có trang nào', 'info');
-      signPageIdx = firstSelectedOr0();
-      pageOptions($('sign-page-select'), signPageIdx);
+      const idx = firstSelectedOr0();
+      pageOptions($('sign-page-select'), idx);
       $('sign-apply-all').checked = false;
       openModal('sign-modal');
-      await loadSignPage(signPageIdx);
+      await loadSignPage(idx);
     });
     $('sign-close').addEventListener('click', () => closeModal('sign-modal'));
-    $('sign-page-select').addEventListener('change', () => { signPageIdx = +$('sign-page-select').value; loadSignPage(signPageIdx); });
-    async function loadSignPage(idx) {
+    // going to another page keeps what was drawn on this one
+    $('sign-page-select').addEventListener('change', () => {
+      if (signShown >= 0 && keepMarks(signShown, 'annotations', signItems)) toast(`Đã lưu chữ ký và đánh dấu của trang ${signShown + 1}`);
+      loadSignPage(+$('sign-page-select').value);
+    });
+    function keepMarks(idx, field, marks) {
       const p = state.pages[idx];
-      signItems = clone(p.annotations);
-      signSelIdx = -1;
-      await renderPageToCanvas(p, signBase, 720, false, { noAnnotations: true });
+      if (JSON.stringify(p[field] || []) === JSON.stringify(marks)) return false;
+      pushHistory();
+      p[field] = clone(marks); p.rev = revCounter++;
+      renderGrid();
+      return true;
+    }
+    // the page drawn for a mark window; null when a newer page was asked for meanwhile, or it cannot be drawn
+    async function markPicture(p, opts, isLatest) {
+      const c = document.createElement('canvas');
+      try { await renderPageToCanvas(p, c, 720, false, opts); } catch (err) { if (isLatest()) toast('Không hiển thị được trang này: ' + err.message, 'err'); return null; }
+      return isLatest() ? c : null;
+    }
+    function showPicture(base, c) { base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0); }
+    async function loadSignPage(idx) {
+      const p = state.pages[idx], my = ++signSeq;
+      signShown = -1; signDragging = false;
+      const c = await markPicture(p, { noAnnotations: true }, () => my === signSeq);
+      if (!c) return;
+      showPicture(signBase, c);
+      signItems = clone(p.annotations); signSelIdx = -1; signShown = idx;
       const sc = $('sign-canvas');
       sc.width = signBase.width; sc.height = signBase.height;
       await drawSignOverlay();
@@ -1062,18 +1101,20 @@
         c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         const w = 0.25, h = w * (img.naturalHeight / img.naturalWidth) * (signBase.width / signBase.height);
-        signItems.push({ type: 'image', dataUrl: c.toDataURL('image/png'), x: 0.6, y: 0.72, w, h, baseW: w, baseH: h });
-        signSelIdx = signItems.length - 1;
-        setAnnotTool('select'); syncScaleSlider(); drawSignOverlay();
+        addSignItem({ type: 'image', dataUrl: c.toDataURL('image/png'), x: 0.6, y: 0.72, w, h, baseW: w, baseH: h });
       } catch (err) { toast('Không đọc được ảnh: ' + err.message, 'err'); }
     });
+    function addSignItem(item) {
+      if (signShown < 0) return toast('Trang đang mở, đợi một chút rồi thêm lại', 'info');
+      signItems.push(item);
+      signSelIdx = signItems.length - 1;
+      setAnnotTool('select'); syncScaleSlider(); drawSignOverlay();
+    }
     $('sign-add-text').addEventListener('click', () => {
       const text = $('sign-text-val').value.trim();
       if (!text) return toast('Nhập chữ cần chèn trước', 'info');
       const size = Math.max(10, Math.min(72, +$('sign-text-size').value || 22));
-      signItems.push({ type: 'text', text, color: $('sign-text-color').value, size, baseSize: size, x: 0.12, y: 0.15 });
-      signSelIdx = signItems.length - 1;
-      setAnnotTool('select'); syncScaleSlider(); drawSignOverlay();
+      addSignItem({ type: 'text', text, color: $('sign-text-color').value, size, baseSize: size, x: 0.12, y: 0.15 });
     });
     $('sign-item-scale').addEventListener('input', () => {
       const a = signItems[signSelIdx];
@@ -1091,6 +1132,7 @@
     };
     const signCanvas = $('sign-canvas');
     signCanvas.addEventListener('pointerdown', (e) => {
+      if (signShown < 0) return;
       const pos = normPos(signCanvas, e);
       signStart = pos; signDragging = true;
       signCanvas.setPointerCapture(e.pointerId);
@@ -1131,31 +1173,41 @@
     };
     signCanvas.addEventListener('pointerup', endSignDrag);
     signCanvas.addEventListener('pointercancel', endSignDrag);
-    $('sign-save').addEventListener('click', () => {
+    $('sign-save').addEventListener('click', async () => {
+      if (signShown < 0) return toast('Trang đang mở, đợi một chút rồi lưu lại', 'info');
       pushHistory();
-      const targets = $('sign-apply-all').checked ? state.pages : [state.pages[signPageIdx]];
+      const targets = $('sign-apply-all').checked ? state.pages : [state.pages[signShown]];
       targets.forEach(p => { p.annotations = clone(signItems); p.rev = revCounter++; });
       closeModal('sign-modal');
       renderGrid();
       toast(targets.length > 1 ? `Đã lưu lớp ký cho ${targets.length} trang` : 'Đã lưu chữ ký và đánh dấu');
+      // turning a page keeps the text size only when its shape is known: small drawing for pages not shown yet
+      const c = document.createElement('canvas');
+      for (const p of targets) if (!p.aspect) await renderPageToCanvas(p, c, 40, false).catch(() => {});
     });
 
     /* ---------- che thông tin ---------- */
-    let redPageIdx = 0, redBoxes = [], redDrawing = false, redStart = { x: 0, y: 0 };
+    let redShown = -1, redSeq = 0, redBoxes = [], redDrawing = false, redStart = { x: 0, y: 0 };
     const redBase = document.createElement('canvas');
     $('btn-open-redact').addEventListener('click', async () => {
       if (!state.pages.length) return toast('Chưa có trang nào', 'info');
-      redPageIdx = firstSelectedOr0();
-      pageOptions($('redact-page-select'), redPageIdx);
+      const idx = firstSelectedOr0();
+      pageOptions($('redact-page-select'), idx);
       openModal('redact-modal');
-      await loadRedactPage(redPageIdx);
+      await loadRedactPage(idx);
     });
     $('redact-close').addEventListener('click', () => closeModal('redact-modal'));
-    $('redact-page-select').addEventListener('change', () => { redPageIdx = +$('redact-page-select').value; loadRedactPage(redPageIdx); });
+    $('redact-page-select').addEventListener('change', () => {
+      if (redShown >= 0 && keepMarks(redShown, 'redactions', redBoxes)) toast(`Đã lưu khung che của trang ${redShown + 1}`);
+      loadRedactPage(+$('redact-page-select').value);
+    });
     async function loadRedactPage(idx) {
-      const p = state.pages[idx];
-      redBoxes = clone(p.redactions);
-      await renderPageToCanvas(p, redBase, 720, false, { noRedactions: true });
+      const p = state.pages[idx], my = ++redSeq;
+      redShown = -1; redDrawing = false;
+      const c = await markPicture(p, { noRedactions: true }, () => my === redSeq);
+      if (!c) return;
+      showPicture(redBase, c);
+      redBoxes = clone(p.redactions); redShown = idx; // boxes and picture change together: a box never lands on another page
       const rc = $('redact-canvas');
       rc.width = redBase.width; rc.height = redBase.height;
       drawRedactOverlay();
@@ -1172,6 +1224,7 @@
     }
     const redCanvas = $('redact-canvas');
     redCanvas.addEventListener('pointerdown', (e) => {
+      if (redShown < 0) return;
       redDrawing = true;
       redCanvas.setPointerCapture(e.pointerId);
       redStart = normPos(redCanvas, e);
@@ -1194,12 +1247,9 @@
     redCanvas.addEventListener('pointercancel', endRedact);
     $('redact-undo').addEventListener('click', () => { redBoxes.pop(); drawRedactOverlay(); });
     $('redact-save').addEventListener('click', () => {
-      pushHistory();
-      const p = state.pages[redPageIdx];
-      p.redactions = clone(redBoxes);
-      p.rev = revCounter++;
+      if (redShown < 0) return toast('Trang đang mở, đợi một chút rồi lưu lại', 'info');
+      keepMarks(redShown, 'redactions', redBoxes);
       closeModal('redact-modal');
-      renderGrid();
       toast(redBoxes.length ? `Đã lưu ${redBoxes.length} khung che` : 'Đã bỏ khung che của trang');
     });
 
@@ -1214,10 +1264,16 @@
     });
     $('cmp-close').addEventListener('click', () => closeModal('compare-modal'));
     ['cmp-page-a', 'cmp-page-b', 'cmp-mode'].forEach(id => $(id).addEventListener('change', renderCompare));
+    let cmpSeq = 0;
     async function renderCompare() {
-      const ca = $('cmp-canvas-a'), cb = $('cmp-canvas-b'), cd = $('cmp-canvas-diff');
-      await renderPageToCanvas(state.pages[+$('cmp-page-a').value], ca, 680, true);
-      await renderPageToCanvas(state.pages[+$('cmp-page-b').value], cb, 680, true);
+      const ca = $('cmp-canvas-a'), cb = $('cmp-canvas-b'), cd = $('cmp-canvas-diff'), my = ++cmpSeq;
+      const a = document.createElement('canvas'), b = document.createElement('canvas');
+      try {
+        await renderPageToCanvas(state.pages[+$('cmp-page-a').value], a, 680, true);
+        await renderPageToCanvas(state.pages[+$('cmp-page-b').value], b, 680, true);
+      } catch (err) { if (my === cmpSeq) toast('Không hiển thị được trang này: ' + err.message, 'err'); return; }
+      if (my !== cmpSeq) return; // other pages were chosen meanwhile
+      showPicture(ca, a); showPicture(cb, b);
       const diff = $('cmp-mode').value === 'diff';
       $('cmp-side-view').classList.toggle('hidden', diff);
       $('cmp-diff-view').classList.toggle('hidden', !diff);
@@ -1268,13 +1324,15 @@
       if (!$('btn-run-ocr').disabled) { ocrWorker?.terminate(); ocrWorker = null; }
     };
     $('ocr-close').addEventListener('click', closeOcr);
+    let searchSeq = 0;
     $('pdf-search-form').addEventListener('submit', async (e) => {
       e.preventDefault();
-      const q = fold($('ocr-search-input').value);
+      const q = fold($('ocr-search-input').value), my = ++searchSeq;
       if (!q) return;
       const hits = [];
       for (let i = 0; i < state.pages.length; i++) {
         const text = await pageTextLayer(state.pages[i]).catch(() => null); // a broken page is skipped, not fatal
+        if (my !== searchSeq) return; // a newer search is running
         if (text !== null && fold(text).includes(q)) hits.push(i + 1);
       }
       $('ocr-search-res').textContent = hits.length
@@ -1482,7 +1540,7 @@
       let finalDoc = outDoc;
       if (nup > 1) {
         finalDoc = await PDFDocument.create({ updateMetadata: false });
-        const outPages = outDoc.getPages(), embedded = await finalDoc.embedPages(outPages);
+        const outPages = await pdfPagesToEmbed(outDoc), embedded = await finalDoc.embedPages(outPages);
         const rows = nup === 2 ? 1 : 2, cols = 2;
         const [pw, ph] = nup === 2 ? [A4[1], A4[0]] : A4;
         const cellW = pw / cols, cellH = ph / rows;

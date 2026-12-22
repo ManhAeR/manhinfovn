@@ -354,6 +354,7 @@
 
     async function handleContactSubmit(event) {
       event.preventDefault();
+      if (location.pathname.startsWith('/admin/')) return showToast('Đây là bản xem trước nên không gửi lời nhắn'); // the preview in the admin page
       const form = document.getElementById('quick-contact-form');
       const name = document.getElementById('contact-name').value.trim();
       const contactInfo = document.getElementById('contact-email').value.trim();
@@ -508,6 +509,5 @@
     Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js, tien-ich-vbhc.js
   }
 
-  // Nền hạt sáng nối chòm sao, nghiêng nhẹ theo chuột: giống index.html
   document.addEventListener('DOMContentLoaded', initHome);
 })();

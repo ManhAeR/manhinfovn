@@ -224,3 +224,51 @@ test('the local test login never sends Telegram', async () => {
   await Promise.all(waits);
   assert.equal(telegram.length, 0);
 });
+
+test('KV refuses a write: 503 with a message, and no history of a copy that never went live', async () => {
+  const e = env({}, DEV), put0 = e.CONTENT.put;
+  e.CONTENT.put = async (k, v) => { if (k === 'content' || k === 'draft') throw new Error('KV PUT failed: 429 Too Many Requests'); return put0(k, v); };
+  const data = changed((d) => { d.site.header.tagline = 'Mới'; });
+  const res = await put(e, { version: 'default', data });
+  assert.equal(res.status, 503);
+  assert.ok((await res.json()).error);
+  assert.deepEqual([...e.kv.keys()], []);
+  const draft = await call(e, '/api/admin/draft', { method: 'PUT', body: JSON.stringify({ data }), headers: { Origin: LOCAL } });
+  assert.equal(draft.status, 503);
+});
+
+test('a history that cannot be written does not undo a save that is live', async () => {
+  const e = env({}, DEV), put0 = e.CONTENT.put;
+  e.CONTENT.put = async (k, v) => { if (k.startsWith('history')) throw new Error('KV PUT failed'); return put0(k, v); };
+  const res = await put(e, { version: 'default', data: changed((d) => { d.site.header.tagline = 'Mới'; }) });
+  assert.equal(res.status, 200);
+  assert.equal(JSON.parse(e.kv.get('content')).data.site.header.tagline, 'Mới');
+});
+
+test('a save answers with the copy that went live, dates included', async () => {
+  const e = env({}, DEV);
+  const body = await (await put(e, { version: 'default', data: changed((d) => { d.site.tools[0].desc = 'Mới'; }) })).json();
+  assert.deepEqual(body.data, JSON.parse(e.kv.get('content')).data);
+  assert.match(body.data.site.tools[0].updatedAt, /^\d{4}-\d\d-\d\d$/);
+  assert.equal(JSON.parse(e.kv.get('history-index'))[0].changes, 1, 'the date stamp is not a change of the editor');
+});
+
+test('tokens with unknown keys do not fetch the key list each time', async () => {
+  let n = 0;
+  const f0 = globalThis.fetch;
+  globalThis.fetch = async (...a) => { if (String(a[0]) === CERTS_URL) n++; return f0(...a); };
+  const other = await pair('k-la');
+  for (let i = 0; i < 5; i++) {
+    const res = await call(env({}, ACCESS_ENV), '/api/admin/content', { headers: { 'Cf-Access-Jwt-Assertion': await jwt(other) } }, SITE);
+    assert.equal(res.status, 403);
+  }
+  assert.ok(n <= 2, `${n} fetches`);
+});
+
+test('a tool that opens a page of this site in a new tab needs that page too', async () => {
+  const e = env({}, DEV), tab = (href) => changed((d) => { Object.assign(d.site.tools[2], { open: 'tab', href }); });
+  const res = await put(e, { version: 'default', data: tab('/tools/khong-co/') });
+  assert.equal(res.status, 400);
+  assert.deepEqual((await res.json()).problems.map((p) => p.path), ['site.tools.2.href']);
+  assert.equal((await put(e, { version: 'default', data: tab('/tools/pdf-pro') })).status, 200, 'a tab may follow a redirect');
+});

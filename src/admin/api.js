@@ -82,6 +82,12 @@ async function readJson(request, url) {
   return { body };
 }
 
+// KV takes one write a second for each key and can be down for a moment
+function kvBusy(what, err) {
+  console.error('admin: KV write failed', what, String(err));
+  return json(503, { error: 'Kho lưu đang bận, chưa ghi được. Đợi vài giây rồi thử lại.' });
+}
+
 // the copy being edited, kept for the preview only: any content the pages can be built from (they escape every text),
 // so a draft still holding mistakes can be looked at
 async function putDraft(request, env, url) {
@@ -89,7 +95,7 @@ async function putDraft(request, env, url) {
   if (read instanceof Response) return read;
   if (!isContent(read.body.data)) return json(400, { error: 'Bản nháp thiếu phần chính (thanh trên, menu, các trang).' });
   const savedAt = new Date().toISOString();
-  await env.CONTENT.put('draft', JSON.stringify({ savedAt, data: read.body.data }));
+  try { await env.CONTENT.put('draft', JSON.stringify({ savedAt, data: read.body.data })); } catch (err) { return kvBusy('draft', err); }
   return json(200, { savedAt });
 }
 
@@ -129,27 +135,32 @@ async function save(request, env, ctx, who, url) {
   const data = body.data;
   const problems = validate(data);
   if (!problems.length) {
-    for (const { path, href } of framePaths(data)) {
+    for (const { path, href, tab } of framePaths(data)) {
       const res = await env.ASSETS.fetch(new Request(new URL(href, url)));
       // /tools/x and /tools/x/index.html answer with a redirect to /tools/x/: the frame needs that exact path
       const to = res.status >= 300 && res.status < 400 && res.headers.get('location');
+      if (to && tab) continue; // a new tab follows the redirect by itself
       if (to) problems.push({ path, msg: `Trang này nằm ở ${new URL(to, url).pathname}, sửa đường dẫn thành vậy.` });
       else if (res.status !== 200) problems.push({ path, msg: `Trang ${href} chưa có trên web.` });
     }
   }
   if (problems.length) return json(400, { error: `Chưa lưu: còn ${problems.length} lỗi.`, problems });
 
+  const changes = diffContent(cur.data, data).length; // before the dates below, as the admin page counts them
   stampDates(cur.data, data);
   const savedAt = new Date().toISOString(), version = crypto.randomUUID();
-  const entry = { savedAt, email: who.email, note, changes: diffContent(cur.data, data).length };
+  const entry = { savedAt, email: who.email, note, changes };
   const next = [entry, ...(await historyIndex(env)).filter((x) => x.savedAt !== savedAt)];
-  await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }));
-  await env.CONTENT.put('history-index', JSON.stringify(next.slice(0, KEEP)));
-  await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data }));
-  for (const old of next.slice(KEEP)) later(ctx, env.CONTENT.delete('history:' + old.savedAt).catch(() => {}));
+  // the site first: a write that fails here leaves nothing behind; one that fails after it only misses a line in the history
+  try { await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data })); } catch (err) { return kvBusy('content', err); }
+  try {
+    await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }));
+    await env.CONTENT.put('history-index', JSON.stringify(next.slice(0, KEEP)));
+    for (const old of next.slice(KEEP)) later(ctx, env.CONTENT.delete('history:' + old.savedAt).catch(() => {}));
+  } catch (err) { console.error('admin: saved, but not in the history', String(err)); }
 
-  if (!who.dev) later(ctx, notify(env, who.email, cur.data, data, note));
-  return json(200, { version, savedAt });
+  if (!who.dev) later(ctx, notify(env, who.email, cur.data, data, note, changes));
+  return json(200, { version, savedAt, data });
 }
 
 // the saved copies, newest first; a lost index only drops old copies from the list
@@ -175,9 +186,8 @@ function stampDates(old, data) {
 
 const COFFEE = { price: 'Giá một ly', bankCode: 'Mã ngân hàng', account: 'Số tài khoản', holder: 'Chủ tài khoản' };
 
-async function notify(env, email, old, data, note) {
+async function notify(env, email, old, data, note, n) {
   const when = new Date(Date.now() + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$3/$2/$1 $4');
-  const n = diffContent(old, data).length;
   const lines = [`📝 ĐÃ LƯU NỘI DUNG MANH.INFO.VN`, `🕒 ${when} (giờ Việt Nam)`, `👤 ${email}`, `✏️ ${n} chỗ thay đổi`];
   if (note) lines.push(`🗒️ ${note}`);
   for (const [k, label] of Object.entries(COFFEE)) {

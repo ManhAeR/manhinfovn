@@ -125,3 +125,51 @@ test('tools: a new code or path of a tool is followed by every link to it', asyn
   assert.equal(d.site.x.link.href, '/home#pdf/a');
   assert.equal(retargetTool(d, after, after), 0);
 });
+
+test('tools: a copy of a tool never takes the links of the original', async () => {
+  const { retargetTool, withoutHiddenTools } = await import('../public/js/admin-lib.js');
+  const d = structuredClone(DEFAULT);
+  const pdf = d.site.tools.find((t) => t.key === 'pdf-pro');
+  const copy = { ...structuredClone(pdf), key: 'pdf-pro-2' };
+  d.site.tools.push(copy);
+  const links = () => [d.site.notFound.buttons[3].href, d.pages['du-an'].blocks[0].items[1].link.href];
+  const before = links();
+  copy.href = '/tools/moi/';
+  assert.equal(retargetTool(d, { ...copy, href: pdf.href }, copy), 0);
+  assert.deepEqual(links(), before);
+  copy.href = pdf.href; copy.hidden = true;
+  assert.deepEqual(withoutHiddenTools(d).pages, d.pages, 'hiding the copy hides nothing of the original');
+  pdf.hidden = true;
+  assert.equal(withoutHiddenTools(d).pages['du-an'].blocks[0].items.length, 5, 'both hidden: the cards go');
+});
+
+test('find & replace leaves addresses alone and matches both ways of writing a Vietnamese accent', () => {
+  const d = { site: { a: { label: 'Studio', href: '/tools/studio/' }, b: 'Hành trình'.normalize('NFD') }, pages: {} };
+  assert.deepEqual(findText(d, 'studio', false).map((x) => x.path), ['site.a.label']);
+  assert.deepEqual(findText(d, 'Hành', true).map((x) => x.path), ['site.b']);
+  assert.equal(findText(d, 'Hành'.normalize('NFD'), true).length, 1);
+  assert.equal(replaceText(d, 'site.b', 'Hành', 'Lộ', true), 1);
+  assert.equal(d.site.b, 'Lộ trình');
+});
+
+test('a backup without a part of the site is not loaded', () => {
+  for (const cut of [(d) => { delete d.site.coffee; }, (d) => { d.site.footer = []; }, (d) => { delete d.site.notFound; }]) {
+    const d = structuredClone(DEFAULT); cut(d);
+    assert.equal(looksLikeContent(d, DEFAULT), false);
+  }
+});
+
+test('one line changed in a 6000-line list is found quickly', () => {
+  const a = Array.from({ length: 6000 }, (_, i) => 'dòng ' + i), b = [...a];
+  b[3000] = 'khác';
+  const t = performance.now();
+  assert.deepEqual(diffContent(a, b), [{ path: '3000', kind: 'edit', before: 'dòng 3000', after: 'khác' }]);
+  assert.ok(performance.now() - t < 200);
+});
+
+test('a project with a new code: links to its window follow, other links stay', async () => {
+  const { renameHomeLinks } = await import('../public/js/admin-lib.js');
+  const d = { site: { a: { href: '/home#du-an/cu' }, b: { href: '/home#du-an/cu-2' }, c: { text: '/home#du-an/cu' } }, pages: { x: { blocks: [{ link: { href: '/home#du-an/cu' } }] } } };
+  assert.equal(renameHomeLinks(d, 'du-an/cu', 'du-an/moi'), 2);
+  assert.deepEqual([d.site.a.href, d.site.b.href, d.site.c.text, d.pages.x.blocks[0].link.href], ['/home#du-an/moi', '/home#du-an/cu-2', '/home#du-an/cu', '/home#du-an/moi']);
+});

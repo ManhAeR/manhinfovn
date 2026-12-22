@@ -5,21 +5,37 @@ import { safeHref, own } from '../render/util.js';
 import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS } from '../render/svgs.js';
 import { SITE_FIELDS, shapeProblems } from './schema.js';
+import { renderHtml } from '../render/page.js';
+import { ROUTES } from '../render/routes.js';
 import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
 
 const ICONS = new Set(ICON_NAMES);
 const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scripts look for one of each on a page
-const ID = /^[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
+const ID = /^(?!__)[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
 const HASH_CODE = /^[a-z0-9_-]{1,40}(\/[a-z0-9_-]{1,40})?$/, MAX_REDIRECTS = 200;
+const EMAIL = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/;
 const MAX_TEXT = 5000, MAX_TITLE = 70, MAX_DESC = 200;
 const len = (s) => Array.from(s).length;
 
-// the shown tools that open in the home frame: their page must exist (the Worker asks ASSETS before saving)
+// the shown tools whose page is on this site: it must exist (the Worker asks ASSETS before saving)
 export function framePaths(data) {
-  return data.site.tools.flatMap((t, i) => (!t.hidden && t.open === 'frame' ? [{ path: `site.tools.${i}.href`, href: t.href }] : []));
+  return data.site.tools.flatMap((t, i) => (!t.hidden && IN_SITE.test(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : []));
 }
 
+// an imported copy may lack a part the checks or the pages read: say so instead of throwing
 export function validate(data) {
+  try {
+    const out = check(data);
+    if (!out.length) for (const route of ROUTES) renderHtml(route.page ? REGIONS : SHARED, route, data); // every region of every page can be built
+    return out;
+  } catch (err) {
+    return [{ path: '', msg: `Nội dung thiếu phần mà trang web cần để dựng (${String(err && err.message).slice(0, 120)}).` }];
+  }
+}
+const marks = (...names) => names.map((n) => `<!--c:${n}--><!--/c:${n}-->`).join('');
+const SHARED = marks('data', 'header', 'footer', 'coffee', 'notfound'), REGIONS = SHARED + marks('meta', 'blocks', 'modals');
+
+function check(data) {
   if (!isContent(data)) return [{ path: '', msg: 'Nội dung thiếu phần chính (thanh trên, menu, các trang).' }];
   const shape = shapeProblems(data);
   if (shape.length) return shape.map((s) => ({ path: '', msg: `Sai cấu trúc: ${s}` }));
@@ -28,6 +44,7 @@ export function validate(data) {
 
   const field = (f, v, p) => {
     if ((f.kind === 'text' || f.kind === 'rich') && len(v) > MAX_TEXT) bad(p, `Dài quá ${MAX_TEXT} ký tự.`);
+    if (f.name === 'email' && v !== '' && !EMAIL.test(v)) bad(p, 'Email không đúng dạng ten@tenmien.');
     if (f.kind === 'href' && v !== '' && safeHref(v) !== v) bad(p, 'Liên kết phải bắt đầu bằng https://, mailto:, # hoặc / (trang trong site).');
     if (f.kind === 'icon' && v !== '' && !(v.startsWith('svg:') ? own(SVGS, v.slice(4)) : ICONS.has(v))) bad(p, `Không có biểu tượng "${v}".`);
     if (f.kind === 'accent' && v !== '' && !own(ACCENTS, v)) bad(p, `Không có màu "${v}".`);
@@ -85,8 +102,9 @@ export function validate(data) {
     else if (SECTION_KEYS.includes(t.key) || t.key === 'top') bad(`${p}.key`, `Mã "${t.key}" trùng tên một trang mục hoặc từ dành riêng.`);
     else if (toolKeys.has(t.key)) bad(`${p}.key`, `Mã "${t.key}" bị trùng.`);
     toolKeys.add(t.key);
-    if (t.open === 'frame' && !IN_SITE.test(t.href)) bad(`${p}.href`, 'Mở trong khung trang chủ chỉ nhận trang trong site (bắt đầu bằng /). Link ngoài thì chọn mở tab mới.');
-    if (t.open === 'tab' && !IN_SITE.test(t.href) && !t.href.startsWith('https://')) bad(`${p}.href`, 'Đường dẫn phải bắt đầu bằng https:// hoặc /.');
+    if (!t.href) bad(`${p}.href`, 'Công cụ cần có đường dẫn.');
+    else if (t.open === 'frame' && !IN_SITE.test(t.href)) bad(`${p}.href`, 'Mở trong khung trang chủ chỉ nhận trang trong site (bắt đầu bằng /). Link ngoài thì chọn mở tab mới.');
+    else if (t.open === 'tab' && !IN_SITE.test(t.href) && !t.href.startsWith('https://')) bad(`${p}.href`, 'Đường dẫn phải bắt đầu bằng https:// hoặc /.');
   });
   visit(s.footer, SITE_FIELDS.footer, 'site.footer');
   visit(s.coffee, SITE_FIELDS.coffee, 'site.coffee');
@@ -113,7 +131,12 @@ export function validate(data) {
     else {
       const lines = Object.entries(r);
       if (lines.length > MAX_REDIRECTS) bad('redirects', `Tối đa ${MAX_REDIRECTS} chuyển hướng mã.`);
+      const live = new Set([...toolKeys, ...SECTION_KEYS, 'top']);
+      const items = (page, blocks) => { for (const b of blocks || []) { if (b.type === 'projects' || b.type === 'articles') (b.items || []).forEach((x) => live.add(`${page}/${x.key}`)); items(page, b.blocks); } };
+      for (const [page, pg] of Object.entries(data.pages)) items(page, pg.blocks);
       for (const [from, to] of lines) {
+        if (live.has(from)) bad(`redirects.${from}`, `Mã "${from}" đang được dùng nên không thể chuyển hướng: xóa dòng này trong Chuyển hướng mã.`);
+        else if (own(r, to)) bad(`redirects.${from}`, `"${from}" chuyển tới "${to}", mà "${to}" cũng là mã cũ: trỏ thẳng tới mã đang dùng.`);
         if (!HASH_CODE.test(from) || typeof to !== 'string' || !HASH_CODE.test(to) || from === to) bad(`redirects.${from}`, `Chuyển hướng "${from}" → "${to}" không hợp lệ: chỉ a-z, 0-9, - và _, dạng mã hoặc trang/mã, và khác nhau.`);
       }
     }

@@ -57,6 +57,7 @@ test('rejects bad input and other origins; honeypot drops silently', async () =>
   assert.equal((await post('{bad')).status, 400);
   assert.equal((await post('null')).status, 400);
   assert.equal((await post(good, ENV, { Origin: 'https://evil.example' })).status, 403);
+  assert.equal((await post(good, ENV, {})).status, 403); // every browser sends Origin with this request
   assert.equal((await post({ ...good, website: 'spam' })).status, 200);
   assert.equal(calls.length, 0);
 });
