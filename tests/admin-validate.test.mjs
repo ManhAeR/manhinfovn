@@ -116,3 +116,16 @@ test('a project code cannot be the name of a built-in property', () => {
   const i = DEFAULT.pages['du-an'].blocks.findIndex((x) => x.type === 'projects');
   at(bad((d) => { d.pages['du-an'].blocks[i].items[0].key = '__proto__'; }), `pages.du-an.blocks.${i}.items.0.key`);
 });
+
+test('framePaths also lists the template files of this site, also inside a stack, never hidden ones or other sites', () => {
+  const d = structuredClone(DEFAULT), page = d.pages['dich-vu'];
+  const i = page.blocks.findIndex((b) => b.type === 'resources'), b = page.blocks[i];
+  b.items[0].file = '/mau-bieu/a.xlsx'; b.items[1].file = 'https://example.com/b.xlsx'; b.items[2].file = '/mau-bieu/c.pdf'; b.items[2].hidden = true;
+  const files = () => framePaths(d).slice(4);
+  assert.deepEqual(files(), [{ path: `pages.dich-vu.blocks.${i}.items.0.file`, href: '/mau-bieu/a.xlsx', file: true }]);
+  assert.deepEqual(validate(d), []);
+  b.hidden = true;
+  assert.deepEqual(files(), []);
+  b.items[0].file = 'javascript:alert(1)';
+  at(validate(d), `pages.dich-vu.blocks.${i}.items.0.file`);
+});

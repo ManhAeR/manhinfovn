@@ -256,3 +256,65 @@ test('a make-up day already in the list is not added a second time', () => {
   const c = V.workCalendar(2028, 2028, { holidays: [...holidays, '2028-05-02'], given: ['2028-05-02'] });
   assert.deepEqual([c.comp, c.isWork('2028-05-02'), c.isWork('2028-05-03')], [[], false, true]);
 });
+
+test('mergeTables: same column under another spelling, extra columns, title rows, file of each row', () => {
+  const r = V.mergeTables([
+    { name: 'a.xlsx', rows: [['DANH SÁCH TỔ 1', '', ''], ['Họ và tên', 'SĐT', ''], ['An', '0912', '']] },
+    { name: 'b.csv', rows: [['SĐT ', 'HỌ VÀ TÊN', 'Ghi chú'], ['0987', 'Bình', 'mới']] },
+  ]);
+  assert.deepEqual(r.headers, ['Họ và tên', 'SĐT', 'Ghi chú', 'Tệp nguồn']);
+  assert.deepEqual(r.rows, [['An', '0912', '', 'a.xlsx'], ['Bình', '0987', 'mới', 'b.csv']]);
+  assert.deepEqual(r.partial, [{ name: 'Ghi chú', files: ['b.csv'] }]);
+});
+
+test('mergeTables: two columns of one name both kept, unnamed column with data kept, empty file and no-header mode', () => {
+  const r = V.mergeTables([{ name: 'a', rows: [['Tên', 'Tên', ''], ['1', '2', '3']] }, { name: 'b', rows: [] }, { name: 'c', rows: [['Tên'], ['9']] }]);
+  assert.deepEqual(r.headers, ['Tên', 'Tên', 'Cột 3', 'Tệp nguồn']);
+  assert.deepEqual(r.rows, [['1', '2', '3', 'a'], ['9', '', '', 'c']]);
+  assert.deepEqual(r.empty, ['b']);
+  const plain = V.mergeTables([{ name: 'a', rows: [['x', 'y']] }, { name: 'b', rows: [['z']] }], false);
+  assert.deepEqual(plain.rows, [['x', 'y', 'a'], ['z', '', 'b']]);
+});
+
+// a small .docx as Word writes it: compressed parts, a field cut into several runs, a picture that must come through untouched
+const DOC = (body) => '<?xml version="1.0"?><w:document xmlns:w="w"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906"/></w:sectPr></w:body></w:document>';
+const run = (t) => '<w:r><w:t xml:space="preserve">' + t + '</w:t></w:r>';
+function docx(body, extra = {}) {
+  const files = { '[Content_Types].xml': '<Types/>', 'word/document.xml': DOC(body), 'word/media/a.png': 'PNG\u0001data', ...extra };
+  return V.zipStore(Object.entries(files).map(([name, t]) => { const plain = Buffer.from(t); return { name, raw: { method: 8, data: new Uint8Array(deflateRawSync(plain)), crc: V.crc32(plain), size: plain.length } }; }));
+}
+const docText = async (bytes, name = 'word/document.xml') => (await V.unzip(bytes)).text(name);
+
+test('Word template: fields found once each, also when Word cut them into runs; not across paragraphs', async () => {
+  const t = await V.openDocx(docx('<w:p>' + run('Kính gửi: {{Họ') + '<w:r><w:rPr><w:b/></w:rPr><w:t> tên</w:t></w:r>' + run('}} - {{SĐT}}, {{ họ TÊN }}') + '</w:p><w:p>' + run('{{Hở') + '</w:p><w:p>' + run('tên}}') + '</w:p>'));
+  assert.deepEqual(t.fields, ['Họ tên', 'SĐT']);
+  await assert.rejects(() => V.openDocx(V.writeXlsx([['a']])), /Word/);
+});
+
+test('Word template: values are put in, escaped, unknown fields stay, other files untouched', async () => {
+  const t = await V.openDocx(docx('<w:p>' + run('A {{Họ') + run(' tên}} B {{SĐT}} C') + '<w:r><w:tab/><w:t/></w:r>' + run('{{Lạ}}') + '</w:p>', { 'word/header1.xml': '<w:hdr><w:p>' + run('{{SĐT}}') + '</w:p></w:hdr>' }));
+  const out = t.fill({ 'họ TÊN': 'Lê & <An>\n$& $1', 'SĐT': '0912' });
+  const x = await docText(out);
+  const seen = [...x.matchAll(/<w:t(?:\s[^>]*[^\/>])?>([^<]*)<\/w:t>/g)].map(m => m[1]).join('|');
+  assert.equal(seen, 'A Lê &amp; &lt;An&gt; $&amp; $1| B 0912 C|{{Lạ}}');
+  assert.ok(x.includes('<w:tab/><w:t/>'));
+  assert.ok((await docText(out, 'word/header1.xml')).includes('>0912<'));
+  assert.equal(await docText(out, 'word/media/a.png'), 'PNG\u0001data');
+});
+
+test('Word template: many people in one file, each on a new page, one section at the end', async () => {
+  const t = await V.openDocx(docx('<w:p w14:paraId="1A"><w:pPr><w:pStyle w:val="a"/><w:keepNext/><w:jc w:val="center"/></w:pPr><w:bookmarkStart w:id="0" w:name="b"/>' + run('{{Tên}}') + '<w:bookmarkEnd w:id="0"/></w:p>'));
+  const x = await docText(t.fillAll([{ 'Tên': 'Một' }, { 'Tên': 'Hai' }, { 'Tên': 'Ba' }]));
+  assert.ok(x.indexOf('Một') < x.indexOf('Hai') && x.indexOf('Hai') < x.indexOf('Ba'));
+  assert.equal(x.match(/<w:pageBreakBefore\/>/g).length, 2);
+  assert.equal(x.match(/<w:keepNext\/><w:pageBreakBefore\/><w:jc/g).length, 2); // the order Word's schema asks for
+  assert.equal(x.match(/<w:sectPr>/g).length, 1);
+  assert.ok(x.trimEnd().endsWith('</w:sectPr></w:body></w:document>'));
+  assert.equal(x.match(/bookmarkStart/g).length, 1);
+  assert.equal(x.match(/paraId/g).length, 1);
+  // first thing is a table (Quốc hiệu) or an empty paragraph
+  const tbl = await V.openDocx(docx('<w:tbl><w:tr><w:tc><w:p/></w:tc></w:tr></w:tbl><w:p>' + run('{{Tên}}') + '</w:p>'));
+  assert.match(await docText(tbl.fillAll([{ 'Tên': 'x' }, { 'Tên': 'y' }])), /<w:tc><w:p\/>[\s\S]*<w:tc><w:p><w:pPr><w:pageBreakBefore\/><\/w:pPr><\/w:p>/);
+  const head = await V.openDocx(docx('<w:p>' + run('a') + '</w:p>', { 'word/header1.xml': '<w:hdr><w:p>' + run('{{Tên}}') + '</w:p></w:hdr>' }));
+  assert.throws(() => head.fillAll([{ 'Tên': 'x' }, { 'Tên': 'y' }]), /đầu trang/); // one file has one header for everybody
+});

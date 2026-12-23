@@ -295,3 +295,18 @@ test('a projects or articles block inside a column group keeps its detail window
   page.blocks[i].hidden = true;
   assert.equal(siteData(r, d).projects, undefined);
 });
+
+test('free templates: with a file the button downloads it, without one it still opens the contact form', () => {
+  const block = structuredClone(DEFAULT.pages['dich-vu'].blocks.find((b) => b.type === 'resources'));
+  const draw = () => BLOCK_TYPES.resources.render(block, { span: '' });
+  assert.equal(draw().match(/data-action="resource"/g).length, block.items.length);
+  assert.ok(!draw().includes(' download'));
+  block.items[0].file = '/mau-bieu/theo-doi.xlsx';
+  assert.match(draw(), /<a\s[^>]*href="\/mau-bieu\/theo-doi\.xlsx"[^>]* download/);
+  assert.match(draw(), /Tải về/);
+  assert.equal(draw().match(/data-action="resource"/g).length, block.items.length - 1);
+  block.downloadLabel = 'Lấy tệp';
+  assert.match(draw(), /Lấy tệp/);
+  block.items[0].file = 'javascript:alert(1)';
+  assert.ok(!draw().includes('javascript:'));
+});

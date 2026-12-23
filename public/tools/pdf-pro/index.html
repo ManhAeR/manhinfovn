@@ -32,6 +32,7 @@
   <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn"}</script><!--/c:data-->
   <script src="../../js/main.js"></script>
   <script src="../../js/home.js" defer></script>
+  <script src="../../js/straighten.js" defer></script>
   <script src="../../js/pdf-pro.js" defer></script>
   <link rel="stylesheet" href="../../css/style.css" />
   <link rel="stylesheet" href="../../css/tailwind.css" />
@@ -378,6 +379,7 @@
                     <div class="flex justify-between mb-0.5"><span>Xoay chỉnh góc nghiêng</span><span id="val-deskew">0°</span></div>
                     <input type="range" id="scan-deskew" min="-5" max="5" step="0.2" value="0" class="w-full" aria-label="Xoay chỉnh góc nghiêng (độ)" />
                   </div>
+                  <button type="button" class="btn w-full" id="btn-straighten" title="Trang chụp xiên: kéo 4 góc cho khớp tờ giấy"><i data-lucide="scan" class="w-3.5 h-3.5"></i>Nắn phẳng 4 góc (trang đang chọn)</button>
                 </div>
               </div>
 
@@ -512,6 +514,7 @@
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-add-toc" /><span>Thêm trang mục lục ở đầu (theo tên file gốc)</span></label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-add-bookmarks" checked /><span>Thêm bookmark theo tên file gốc</span></label>
                   <label class="flex items-center gap-1.5 cursor-pointer"><input type="checkbox" id="opt-strip-meta" checked /><span>Bỏ thông tin ẩn (tác giả, phần mềm tạo)</span></label>
+                  <label class="flex items-center gap-1.5 cursor-pointer" title="Đọc chữ (OCR) trên máy bạn rồi gắn lớp chữ vô hình lên trang ảnh"><input type="checkbox" id="opt-ocr-text" /><span>Trang ảnh, bản scan: tìm và chép được chữ (chậm hơn)</span></label>
                 </div>
               </div>
 
@@ -523,8 +526,13 @@
                     <option value="150">Cân bằng (150 DPI, đọc rõ, nhẹ)</option>
                     <option value="110">Nén mạnh (110 DPI, gửi email / Zalo)</option>
                     <option value="72">Rất nhẹ (72 DPI, bản xem tham khảo)</option>
+                    <option value="target">Nén xuống dưới số MB tự đặt</option>
                   </select>
-                  <label class="flex items-center justify-between">
+                  <label id="compress-mb-row" class="flex items-center justify-between hidden">
+                    <span>Mỗi file nhẹ hơn (MB):</span>
+                    <input type="number" id="compress-mb" value="5" min="0.1" max="500" step="0.1" class="inp w-28 py-1 text-center" />
+                  </label>
+                  <label id="compress-q-row" class="flex items-center justify-between">
                     <span>Chất lượng ảnh JPEG:</span>
                     <select id="compress-jpg-q" class="inp w-28 py-1">
                       <option value="0.85">Cao (85%)</option>
@@ -710,8 +718,22 @@
                 <button type="button" id="sign-add-text" class="btn btn-primary"><i data-lucide="plus" class="w-3.5 h-3.5"></i>Thêm</button>
               </div>
             </div>
+            <details class="bento-sec">
+              <summary class="bento-title cursor-pointer"><span>3. Dấu "ĐẾN" (văn thư)</span><i data-lucide="chevron-down" class="w-3.5 h-3.5"></i></summary>
+              <div class="space-y-1.5">
+                <input type="text" id="den-org" placeholder="TÊN CƠ QUAN, TỔ CHỨC" maxlength="80" class="inp w-full" aria-label="Tên cơ quan, tổ chức trên dấu Đến" />
+                <div class="grid grid-cols-2 gap-1.5">
+                  <input type="text" id="den-no" placeholder="Số đến" maxlength="20" class="inp w-full" aria-label="Số đến" />
+                  <input type="date" id="den-date" class="inp w-full" aria-label="Ngày đến" />
+                </div>
+                <input type="text" id="den-to" placeholder="Chuyển (để trống: dòng chấm)" maxlength="60" class="inp w-full" aria-label="Chuyển" />
+                <input type="text" id="den-file" placeholder="Số và ký hiệu HS" maxlength="40" class="inp w-full" aria-label="Số và ký hiệu hồ sơ" />
+                <button type="button" id="den-add" class="btn btn-primary w-full"><i data-lucide="stamp" class="w-3.5 h-3.5"></i>Thêm dấu Đến</button>
+                <p class="text-[11px] text-[var(--pdf-muted)]">Mẫu Nghị định 30/2020/NĐ-CP, 50 × 35 mm. Kéo dấu vào khoảng trống trên trang.</p>
+              </div>
+            </details>
             <div class="bento-sec space-y-1.5">
-              <div class="bento-title"><span>3. Bút đánh dấu</span></div>
+              <div class="bento-title"><span>4. Bút đánh dấu</span></div>
               <div class="grid grid-cols-2 gap-1.5">
                 <button type="button" class="btn annot-tool-btn" data-tool="select"><i data-lucide="mouse-pointer-2" class="w-3.5 h-3.5"></i>Chọn / kéo</button>
                 <button type="button" class="btn annot-tool-btn" data-tool="highlight"><i data-lucide="highlighter" class="w-3.5 h-3.5"></i>Tô vàng</button>

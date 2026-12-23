@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -138,4 +138,14 @@ test('several pages per sheet: picture pages keep their picture, blank pages do 
   const sheet = await PDFDocument.create(), page = sheet.addPage([842, 595]);
   for (const e of await sheet.embedPages(await pdfPagesToEmbed(doc))) page.drawPage(e);
   assert.match(Buffer.from(await sheet.save({ useObjectStreams: false })).toString('latin1'), /\/Subtype \/Image/);
+});
+
+test('squeeze to a size: skips levels that cannot be enough, never goes back, ends after the last one', () => {
+  const last = PDF_SQUEEZE.length - 1;
+  assert.equal(pdfSqueezeNext(0, 10e6, 9e6), 1); // nearly there: the next level
+  assert.ok(pdfSqueezeNext(0, 10e6, 3e6) > 1); // far off: some levels are skipped
+  assert.equal(pdfSqueezeNext(0, 500e6, 1e6), last); // hopeless: straight to the lightest one
+  for (let i = 0; i < last; i++) assert.ok(pdfSqueezeNext(i, 5e6, 4.9e6) > i);
+  assert.equal(pdfSqueezeNext(last, 5e6, 1e6), -1);
+  PDF_SQUEEZE.slice(1).forEach(([dpi, q], i) => assert.ok(dpi < PDF_SQUEEZE[i][0] && q < PDF_SQUEEZE[i][1]));
 });

@@ -17,9 +17,13 @@ const EMAIL = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/;
 const MAX_TEXT = 5000, MAX_TITLE = 70, MAX_DESC = 200;
 const len = (s) => Array.from(s).length;
 
-// the shown tools whose page is on this site: it must exist (the Worker asks ASSETS before saving)
+// the shown tools whose page, and the shown templates whose file, is on this site: it must exist (the Worker asks ASSETS before saving)
 export function framePaths(data) {
-  return data.site.tools.flatMap((t, i) => (!t.hidden && IN_SITE.test(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : []));
+  const files = (blocks, at) => (blocks || []).flatMap((b, i) => (b.hidden ? [] : b.type === 'resources'
+    ? (b.items || []).flatMap((x, j) => (!x.hidden && IN_SITE.test(x.file) ? [{ path: `${at}.${i}.items.${j}.file`, href: x.file, file: true }] : []))
+    : files(b.blocks, `${at}.${i}.blocks`)));
+  return [...data.site.tools.flatMap((t, i) => (!t.hidden && IN_SITE.test(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : [])),
+    ...Object.entries(data.pages).flatMap(([page, pg]) => files(pg.blocks, `pages.${page}.blocks`))];
 }
 
 // an imported copy may lack a part the checks or the pages read: say so instead of throwing

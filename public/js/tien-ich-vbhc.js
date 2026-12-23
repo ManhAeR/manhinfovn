@@ -148,14 +148,15 @@
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
     tb.rows = hasHead ? all.slice(1) : all;
-    tb.types = tb.headers.map((h, c) => { const g = hasHead ? V.guessColType(h) : 'skip'; return g === 'skip' ? guessFromValues(tb.rows, c) : g; });
+    tb.types = tb.headers.map((h, c) => { const g = hasHead ? V.guessColType(h) : 'skip'; return g === 'skip' && h !== V.MERGE_FROM ? guessFromValues(tb.rows, c) : g; });
     tb.run++; tb.result = null; tb.original.clear(); tb.undo = []; tb.rules = []; tb.source = source; tb.fileName = fileName || '';
     $('tb-undo').disabled = true; $('tb-statsbox').classList.add('hidden');
     showSrc();
-    $('tb-resultbox').classList.add('hidden');
+    $('tb-resultbox').classList.add('hidden'); $('tb-merge').classList.add('hidden');
     renderCols();
   }
   function renderCols() {
+    mgInfo();
     const box = $('tb-colsbox');
     if (!tb.headers.length || !tb.rows.length) { box.classList.add('hidden'); return; }
     box.classList.remove('hidden');
@@ -243,7 +244,27 @@
     else { $('tb-input').value = ''; loadTable(rows, 'file', name); } // bảng lớn: không đổ cả tệp vào ô nhập
     await validate();
   }
-  $('tb-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) busy(null, () => openTableFile(f)); });
+  // một tệp: mở như thường; nhiều tệp: gộp thành một bảng, ghép cột theo tên
+  async function openTables(list) {
+    const files = [...list].sort((a, b) => V.compareVi(a.name, b.name));
+    if (files.length === 1) return openTableFile(files[0]);
+    const tables = [], bad = [];
+    for (const f of files) {
+      try { tables.push({ name: f.name, rows: await readRows(f) }); }
+      catch (e) { bad.push(`${f.name}: ${e.message}`); } // một tệp hỏng không làm mất các tệp còn lại
+    }
+    const m = V.mergeTables(tables, $('tb-header').checked);
+    if (!m.rows.length) throw new Error(bad[0] || 'Các tệp đã chọn không có dòng dữ liệu nào');
+    tb.xlsx = null; $('tb-sheet-wrap').classList.add('hidden');
+    $('tb-header').checked = true; // bảng gộp luôn có dòng tiêu đề
+    await showFileRows([m.headers, ...m.rows], `${files.length} tệp đã gộp`);
+    const lines = [`Đã gộp ${tables.length - m.empty.length} tệp thành ${fmtN(m.rows.length)} dòng. Cột "${V.MERGE_FROM}" cho biết dòng đó lấy từ tệp nào.`,
+      ...m.partial.map(c => `Cột "${c.name}" chỉ có ở: ${c.files.join(', ')}.`),
+      ...(m.empty.length ? [`Không có dữ liệu: ${m.empty.join(', ')}.`] : []), ...bad.map(b => 'Không đọc được ' + b)];
+    $('tb-merge').classList.remove('hidden');
+    $('tb-merge').innerHTML = note(bad.length || m.empty.length || m.partial.length ? 'warn' : 'ok', lines.map(esc).join('<br>'));
+  }
+  $('tb-file').addEventListener('change', (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) busy(null, () => openTables(list)); });
   $('tb-sample').addEventListener('click', () => {
     $('tb-header').checked = true;
     $('tb-input').value = [
@@ -257,6 +278,50 @@
     loadTable(V.parseDelimited($('tb-input').value), 'text');
     validate();
   });
+  /* ---------- trộn bảng vào mẫu Word ---------- */
+  const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  const mg = { doc: null, name: '' };
+  const fieldKey = (s) => V.fold(s).replace(/\s+/g, ' ').trim();
+  function mgInfo() {
+    const keys = new Set(tb.headers.map(fieldKey)), rows = tb.rows.length;
+    $('mg-fields').textContent = tb.headers.length ? tb.headers.map(h => `{{${h}}}`).join('   ') : 'Chưa có bảng: dán bảng hoặc mở tệp ở trên trước.';
+    const pick = $('mg-name'), old = pick.value;
+    pick.innerHTML = tb.headers.map((h, c) => `<option value="${c}">${esc(h)}</option>`).join('');
+    if (pick.options[old]) pick.value = old;
+    $('mg-name-wrap').classList.toggle('hidden', $('mg-mode').value !== 'zip');
+    $('mg-run').disabled = !mg.doc || !rows;
+    if (!mg.doc) return void ($('mg-info').innerHTML = '');
+    const miss = mg.doc.fields.filter(f => !keys.has(fieldKey(f)));
+    $('mg-info').innerHTML = !mg.doc.fields.length ? note('err', `${esc(mg.name)}: không thấy ô nào dạng {{Tên cột}}. Mở mẫu bằng Word, gõ các ô rồi lưu lại.`)
+      : note(miss.length ? 'warn' : 'ok', `${esc(mg.name)}: ${mg.doc.fields.length} ô điền, ${fmtN(rows)} dòng dữ liệu.` + (miss.length ? ` Bảng không có cột cho ${miss.map(f => esc(`{{${f}}}`)).join(', ')}: các ô này sẽ để nguyên.` : ''))
+      + ($('mg-mode').value === 'one' && mg.doc.numbered && rows > 1 ? note('warn', 'Mẫu có danh sách đánh số tự động của Word: trong một tệp chung, số sẽ chạy tiếp từ người này sang người sau. Cần số bắt đầu lại từ 1 thì chọn "Mỗi dòng một tệp".') : '');
+  }
+  $('mg-mode').addEventListener('change', mgInfo);
+  mgInfo();
+  $('mg-file').addEventListener('change', (e) => {
+    const f = e.target.files[0]; e.target.value = '';
+    if (f) busy(null, async () => { mg.doc = null; mgInfo(); mg.doc = await V.openDocx(await f.arrayBuffer()); mg.name = f.name; mgInfo(); });
+  });
+  async function deflated(name, bytes) { // các tệp .docx giống nhau gần hết: nén lại cho nhẹ
+    const data = new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw'))).arrayBuffer());
+    return { name, raw: { method: 8, data, crc: V.crc32(bytes), size: bytes.length } };
+  }
+  $('mg-run').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+    if (tbTimer) readInput(); // vừa dán xong đã bấm
+    if (!tb.rows.length) return toast('Chưa có dữ liệu', 'info');
+    const people = tb.rows.map(r => Object.fromEntries(tb.headers.map((h, c) => [h, r[c]]).reverse())); // hai cột cùng tên: lấy cột đầu
+    const stem = mg.name.replace(/\.[^.]+$/, '');
+    if ($('mg-mode').value === 'one') download(`${stem}-${localDate()}.docx`, mg.doc.fillAll(people), DOCX_TYPE);
+    else {
+      const col = +$('mg-name').value, width = String(people.length).length, files = [];
+      for (let i = 0; i < people.length; i++) {
+        const label = String(tb.rows[i][col] ?? '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80);
+        files.push(await deflated(`${String(i + 1).padStart(width, '0')} ${label || stem}`.replace(/[. ]+$/, '') + '.docx', mg.doc.fill(people[i])));
+      }
+      download(`${stem}-${localDate()}.zip`, V.zipStore(files), 'application/zip');
+    }
+    toast(`Đã tạo ${fmtN(people.length)} bản từ mẫu ${mg.name}`);
+  }));
   $('tb-run').addEventListener('click', (e) => { if (tbTimer) readInput(); busy(e.currentTarget, validate); }); // vừa dán xong đã bấm: đọc bảng mới trước
   async function validate() {
     if (!tb.rows.length) return toast('Chưa có dữ liệu', 'info');
@@ -963,12 +1028,12 @@
     ta.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); ta.classList.add('is-over'); } });
     ta.addEventListener('dragleave', () => ta.classList.remove('is-over'));
     ta.addEventListener('drop', (e) => {
-      const f = e.dataTransfer.files[0];
+      const files = [...e.dataTransfer.files], f = files[0]; // chép ra ngay: sau sự kiện này danh sách bị xóa
       ta.classList.remove('is-over');
       if (!f) return;
       e.preventDefault();
       busy(null, async () => {
-        if (ta.id === 'tb-input') return openTableFile(f);
+        if (ta.id === 'tb-input') return openTables(files);
         const rows = await readRows(f);
         ta.value = $('dd-table').checked || rows.some(r => r.length > 1) ? rowsToText(rows) : rows.map(r => r[0]).join('\n');
         ta.dispatchEvent(new Event('input'));
@@ -1004,11 +1069,12 @@
       else if (el.type !== 'file') el.value = el.defaultValue;
     });
     document.querySelectorAll('#vb-app select').forEach(s => { s.selectedIndex = [...s.options].findIndex(o => o.defaultSelected); if (s.selectedIndex < 0) s.selectedIndex = 0; });
-    ['tb-colsbox', 'tb-resultbox', 'tb-statsbox', 'tb-sheet-wrap', 'cp-resultbox', 'dd-resultbox', 'dt-resultbox', 'vb-selftest-out', 'tx-notes', 'tx-diffbox', 'pp-diffbox'].forEach(id => $(id).classList.add('hidden'));
+    ['tb-colsbox', 'tb-resultbox', 'tb-statsbox', 'tb-sheet-wrap', 'tb-merge', 'cp-resultbox', 'dd-resultbox', 'dt-resultbox', 'vb-selftest-out', 'tx-notes', 'tx-diffbox', 'pp-diffbox'].forEach(id => $(id).classList.add('hidden'));
     ['tb-tablewrap', 'tb-changes', 'dd-groups', 'dt-table', 'mn-table', 'tx-diff', 'pp-diff', 'one-result', 'lk-plate-out', 'lk-cccd-out', 'lk-mst-out', 'cp-table', 'qr-status'].forEach(id => { $(id).innerHTML = ''; });
     ['tb-src', 'tx-stat', 'pp-log'].forEach(id => { $(id).textContent = ''; });
     tb.run++; clearTimeout(tbTimer); tbTimer = 0;
     Object.assign(tb, { headers: [], rows: [], types: [], rules: [], undo: [], result: null, source: 'text', fileName: '', xlsx: null }); tb.original.clear();
+    mg.doc = null; mgInfo();
     $('tb-undo').disabled = true;
     Object.assign(cp, { a: null, b: null, res: null, sig: null }); cpKeys();
     setAddrMap([], false); renderTpl(); dlFill(); dlRun();

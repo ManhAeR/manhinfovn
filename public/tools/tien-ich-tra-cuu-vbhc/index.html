@@ -255,8 +255,8 @@
             <div class="flex flex-wrap items-center justify-between gap-2">
               <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Dán bảng hoặc mở tệp</h2>
               <div class="flex flex-wrap gap-2">
-                <label class="vb-btn cursor-pointer"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Mở .xlsx / .csv
-                  <input id="tb-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label>
+                <label class="vb-btn cursor-pointer" title="Chọn nhiều tệp cùng lúc để gộp thành một bảng"><i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Mở .xlsx / .csv (gộp nhiều tệp)
+                  <input id="tb-file" type="file" multiple accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label>
                 <button type="button" id="tb-sample" class="vb-btn"><i data-lucide="sparkles" class="w-4 h-4"></i> Dữ liệu mẫu</button>
               </div>
             </div>
@@ -295,6 +295,8 @@
           </div>
         </div>
       </div>
+
+      <div id="tb-merge" role="status" class="text-sm hidden"></div>
 
       <div id="tb-colsbox" class="bento-card rounded-3xl p-5 sm:p-6 hidden">
         <div class="relative z-10">
@@ -339,6 +341,27 @@
           <div id="tb-tablewrap" class="vb-tablewrap"></div>
           <p id="tb-more" class="text-xs text-slate-500 dark:text-slate-400"></p>
         </div>
+      </div>
+
+      <div class="bento-card rounded-3xl p-5 sm:p-6">
+        <details class="relative z-10">
+          <summary class="cursor-pointer font-display text-lg font-bold text-slate-900 dark:text-white">Trộn bảng vào mẫu Word (giấy mời, thông báo, giấy xác nhận…)</summary>
+          <div class="mt-3 space-y-3 text-sm">
+            <p class="text-slate-600 dark:text-slate-300">Mở mẫu bằng Word, gõ tên cột trong hai dấu ngoặc nhọn vào chỗ cần điền, ví dụ <code>{{Họ và tên}}</code>, rồi lưu dạng .docx. Mỗi dòng của bảng thành một bản, giữ nguyên phông chữ và bố cục của mẫu.</p>
+            <p><span class="font-semibold">Ô dùng được với bảng này:</span> <span id="mg-fields" class="font-mono text-xs break-words"></span></p>
+            <div class="flex flex-wrap items-center gap-2">
+              <label class="vb-btn cursor-pointer"><i data-lucide="file-text" class="w-4 h-4"></i> Chọn mẫu .docx
+                <input id="mg-file" type="file" accept=".docx" class="sr-only" /></label>
+              <select id="mg-mode" class="vb-input w-auto" aria-label="Cách xuất">
+                <option value="one">Một tệp Word, mỗi dòng một trang mới (để in)</option>
+                <option value="zip">Mỗi dòng một tệp (.zip)</option>
+              </select>
+              <label id="mg-name-wrap" class="inline-flex items-center gap-2 hidden">Tên tệp theo cột <select id="mg-name" class="vb-input w-auto"></select></label>
+              <button type="button" id="mg-run" class="vb-btn vb-btn-primary" disabled><i data-lucide="file-down" class="w-4 h-4"></i> Tạo văn bản</button>
+            </div>
+            <div id="mg-info" role="status" class="space-y-2"></div>
+          </div>
+        </details>
       </div>
     </section>
 

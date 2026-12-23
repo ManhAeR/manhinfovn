@@ -85,6 +85,16 @@
     const id = (m) => JSON.stringify({ ...m, hit: undefined }), gone = new Set([...(before || []), ...now].map(id)); // hit: added when a text mark is drawn
     return [...(own || []).filter(m => !gone.has(id(m))), ...now];
   }
+  // "fit in N MB": the levels tried one after the other, [DPI, JPEG quality], from clear to light
+  const PDF_SQUEEZE = [[150, 0.72], [130, 0.65], [110, 0.6], [96, 0.55], [80, 0.5], [72, 0.42], [60, 0.35]];
+  // the next level worth trying after level i gave `size` bytes; -1 after the last. Pictures shrink a little less than this guess,
+  // so it never skips a clearer level that could have been enough
+  function pdfSqueezeNext(i, size, target) {
+    const last = PDF_SQUEEZE.length - 1, weight = ([dpi, q]) => dpi * dpi * q;
+    if (i >= last) return -1;
+    for (let j = i + 1; j < last; j++) if (size * weight(PDF_SQUEEZE[j]) / weight(PDF_SQUEEZE[i]) <= target) return j;
+    return last;
+  }
   // the pages of doc, ready for embedPages() of another document: pdf-lib writes pictures only on flush/save (without it they
   // come out blank), and a page with no content cannot be embedded, so it gets an empty one
   async function pdfPagesToEmbed(doc) {
@@ -223,7 +233,7 @@
         crop: +$('scan-crop').value, deskew: +$('scan-deskew').value,
         simEnable: $('sim-scan-enable').checked, simColor: $('sim-scan-color').value, simSkew: +$('sim-scan-skew').value, simNoise: +$('sim-scan-noise').value,
         nup: $('nup-mode').value, pgnum: $('pgnum-enable').checked, pgnumSkip: $('pgnum-skip-first').checked, wm: $('wm-enable').checked,
-        normA4: $('opt-norm-a4').checked, addToc: $('opt-add-toc').checked, compress: $('compress-mode').value, stripMeta: $('opt-strip-meta').checked,
+        normA4: $('opt-norm-a4').checked, addToc: $('opt-add-toc').checked, compress: $('compress-mode').value, compressMb: $('compress-mb').value, ocrText: $('opt-ocr-text').checked, stripMeta: $('opt-strip-meta').checked,
       };
     }
     function applySettings(s) {
@@ -236,9 +246,15 @@
       $('sim-scan-color').value = s.simColor; $('sim-scan-skew').value = s.simSkew; $('sim-scan-noise').value = s.simNoise;
       $('nup-mode').value = s.nup; $('pgnum-enable').checked = !!s.pgnum; $('pgnum-skip-first').checked = !!s.pgnumSkip;
       $('wm-enable').checked = !!s.wm; $('opt-norm-a4').checked = !!s.normA4; $('opt-add-toc').checked = !!s.addToc;
-      $('compress-mode').value = s.compress; $('opt-strip-meta').checked = s.stripMeta !== false;
-      syncRangeLabels(); toggleSimScanUI(); refreshThumbs();
+      $('compress-mode').value = s.compress; $('compress-mb').value = s.compressMb || 5; $('opt-ocr-text').checked = !!s.ocrText; $('opt-strip-meta').checked = s.stripMeta !== false;
+      syncRangeLabels(); toggleSimScanUI(); syncCompressUI(); refreshThumbs();
     }
+    function syncCompressUI() {
+      const target = $('compress-mode').value === 'target';
+      $('compress-mb-row').classList.toggle('hidden', !target);
+      $('compress-q-row').classList.toggle('hidden', target);
+    }
+    $('compress-mode').addEventListener('change', syncCompressUI);
     function fillPresetSelect() {
       const sel = $('preset-select');
       while (sel.options.length > 3) sel.remove(3);
@@ -1031,6 +1047,28 @@
       toast('Đã chụp và thêm 1 trang');
     });
 
+    /* ---------- nắn phẳng trang chụp xiên (js/straighten.js) ---------- */
+    $('btn-straighten').addEventListener('click', async () => {
+      if (!state.pages.length) return toast('Chưa có trang nào', 'info');
+      const idx = firstSelectedOr0(), p = state.pages[idx], src = state.sources.get(p.sourceId);
+      // the marks would end up on other content, and a cover box must never slide off
+      if (p.redactions?.length || p.annotations?.length) return toast(`Trang ${idx + 1} đã che hoặc ký. Hãy nắn phẳng trước, rồi mới che và ký.`, 'info');
+      try {
+        const c = document.createElement('canvas');
+        await renderPageToCanvas(p, c, src.type === 'image' ? (p.rotation % 180 ? src.height : src.width) : 2400, false);
+        const flat = await window.Straighten.open(c, { title: `Nắn phẳng trang ${idx + 1}` });
+        if (!flat) return;
+        const blob = new Blob([await canvasBytes(flat, 'image/jpeg', 0.92)], { type: 'image/jpeg' }), snap = snapshot();
+        await addImageBlob(blob, p.sourceName);
+        const page = state.pages.pop();
+        page.selected = p.selected;
+        state.pages[idx] = page;
+        pushHistory(snap);
+        renderGrid();
+        toast(`Đã nắn phẳng trang ${idx + 1}`);
+      } catch (err) { console.error(err); toast('Không nắn được trang này: ' + err.message, 'err'); }
+    });
+
     /* ---------- ký tên, con dấu, chèn chữ, đánh dấu ---------- */
     // signShown: the page whose picture and marks are on screen, -1 while another one is loading
     let signShown = -1, signSeq = 0, signItems = [], signSelIdx = -1, signTool = 'select', signDragging = false, signStart = { x: 0, y: 0 };
@@ -1127,6 +1165,53 @@
       if (!text) return toast('Nhập chữ cần chèn trước', 'info');
       const size = Math.max(10, Math.min(72, +$('sign-text-size').value || 22));
       addSignItem({ type: 'text', text, color: $('sign-text-color').value, size, baseSize: size, x: 0.12, y: 0.15 });
+    });
+    // width (pt) the content of this page has on paper, so a stamp comes out at its real size
+    async function contentWidthPt(p) {
+      const src = state.sources.get(p.sourceId), side = p.splitPart === 'left' || p.splitPart === 'right' ? 'w' : p.splitPart ? 'h' : '';
+      const part = !p.splitPart ? 1 : p.splitPart === 'left' || p.splitPart === 'top' ? p.splitRatio : 1 - p.splitRatio;
+      if (src.type !== 'image') return await visualWidthPt(p, src) * (side === 'w' ? part : 1);
+      const turned = p.rotation % 180, marginPt = +$('img-margin').value * MM;
+      const w = turned ? src.height : src.width, h = turned ? src.width : src.height;
+      const [pw, ph] = pdfImagePageSize($('opt-norm-a4').checked ? 'a4-auto' : $('img-page-size').value, w, h, marginPt);
+      const iw = w * (side === 'w' ? part : 1), ih = h * (side === 'h' ? part : 1);
+      return iw * Math[$('img-fit').value === 'cover' ? 'max' : 'min']((pw - marginPt * 2) / iw, (ph - marginPt * 2) / ih);
+    }
+    // Mẫu dấu "ĐẾN", Phụ lục IV mục V Nghị định 30/2020/NĐ-CP: khung 50 × 35 mm, 5 dòng
+    const DEN_KEY = 'pdf-pro-den-org', DEN_MM = [50, 35];
+    function denStamp({ org, no, date, to, file }) {
+      const K = 24, c = document.createElement('canvas'), x = c.getContext('2d'); // 24 px mỗi mm
+      c.width = DEN_MM[0] * K; c.height = DEN_MM[1] * K;
+      x.scale(K, K);
+      x.strokeStyle = x.fillStyle = '#dc2626'; x.lineWidth = 0.35; x.textBaseline = 'alphabetic';
+      x.strokeRect(0.3, 0.3, 49.4, 34.4);
+      x.beginPath(); x.moveTo(0.3, 7.6); x.lineTo(49.7, 7.6); x.stroke();
+      const font = (bold, size) => { x.font = `${bold ? 'bold ' : ''}${size}px "Times New Roman", Tinos, serif`; };
+      x.textAlign = 'center'; font(true, 4); x.fillText(org || 'TÊN CƠ QUAN, TỔ CHỨC', 25, 5.4, 47);
+      x.textAlign = 'left';
+      const row = (label, value, left, y) => { // chỗ chưa điền để dòng chấm, viết tay sau
+        font(true, 3.7); x.fillText(label, left, y);
+        const from = left + x.measureText(label).width + 0.8;
+        font(false, 3.9);
+        if (value) return x.fillText(value, from, y, 48.3 - from);
+        for (let d = from; d < 48.3; d += 0.9) x.fillRect(d, y - 0.25, 0.3, 0.3);
+      };
+      font(true, 4.4); x.fillText('ĐẾN', 1.8, 15.6);
+      row('Số:', no, 14, 13); row('Ngày:', date, 14, 19.2); row('Chuyển:', to, 1.8, 25.6); row('Số và ký hiệu HS:', file, 1.8, 32);
+      return c.toDataURL('image/png');
+    }
+    const today = new Date();
+    $('den-date').value = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    try { $('den-org').value = localStorage.getItem(DEN_KEY) || ''; } catch (_) { /* storage blocked: typed again each time */ }
+    $('den-add').addEventListener('click', async () => {
+      if (signShown < 0) return toast('Trang đang mở, đợi một chút rồi thêm lại', 'info');
+      const p = state.pages[signShown], v = (id) => $(id).value.trim(), seq = signSeq;
+      const dataUrl = denStamp({ org: v('den-org'), no: v('den-no'), date: v('den-date').split('-').reverse().join('/'), to: v('den-to'), file: v('den-file') });
+      const w = DEN_MM[0] * MM / await contentWidthPt(p);
+      if (seq !== signSeq) return; // another page was opened meanwhile
+      const h = w * (DEN_MM[1] / DEN_MM[0]) * (signBase.width / signBase.height);
+      addSignItem({ type: 'image', dataUrl, x: 0.08, y: 0.16, w, h, baseW: w, baseH: h });
+      try { localStorage.setItem(DEN_KEY, v('den-org')); } catch (_) { /* as above */ }
     });
     $('sign-item-scale').addEventListener('input', () => {
       const a = signItems[signSelIdx];
@@ -1397,7 +1482,9 @@
     });
     const effectsOn = () => $('scan-filter-mode').value !== 'none' || +$('scan-bright').value !== 0 || +$('scan-contrast').value !== 0 || +$('scan-crop').value > 0 || +$('scan-deskew').value !== 0;
     // pages that cannot be copied as they are (vector) and go out as a picture
-    const needsRaster = (p) => effectsOn() || $('sim-scan-enable').checked || $('compress-mode').value !== 'none' || !!p.redactions?.length || !!p.annotations?.length || !!p.splitPart;
+    let squeeze = null; // [DPI, JPEG quality] while buildPdf looks for a size that fits
+    const compression = () => squeeze || (['none', 'target'].includes($('compress-mode').value) ? null : [+$('compress-mode').value, +$('compress-jpg-q').value || 0.72]);
+    const needsRaster = (p) => effectsOn() || $('sim-scan-enable').checked || !!compression() || !!p.redactions?.length || !!p.annotations?.length || !!p.splitPart;
     async function copyableDoc(src) {
       if (src.type !== 'pdf' || src.encrypted) return null;
       if (src.libDoc === undefined) {
@@ -1416,6 +1503,7 @@
       const landscape = (rot === 90 || rot === 270) ? src.orient !== 'h' : src.orient === 'h';
       return landscape ? A4[1] : A4[0];
     }
+    // returns where the whole page picture sits on the new page (pt), for the text layer
     async function rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas) {
       if (src.type === 'image') {
         const marginPt = +$('img-margin').value * MM;
@@ -1435,7 +1523,7 @@
         const pg = outDoc.addPage([pw, ph]);
         const jpg = await outDoc.embedJpg(await canvasBytes(img, 'image/jpeg', jpgQ));
         pg.drawImage(jpg, { x: (pw - img.width * k) / 2, y: (ph - img.height * k) / 2, width: img.width * k, height: img.height * k });
-        return;
+        return { x: (pw - canvas.width * k) / 2, y: (ph - canvas.height * k) / 2, width: canvas.width * k, height: canvas.height * k };
       }
       const wPt = await visualWidthPt(p, src);
       const { rawWidth } = await renderPageToCanvas(p, canvas, wPt * dpi / 72, true);
@@ -1449,7 +1537,30 @@
       }
       const pg = outDoc.addPage([pw, ph]);
       const jpg = await outDoc.embedJpg(await canvasBytes(canvas, 'image/jpeg', jpgQ));
-      pg.drawImage(jpg, { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh });
+      const area = { x: (pw - dw) / 2, y: (ph - dh) / 2, width: dw, height: dh };
+      pg.drawImage(jpg, area);
+      return area;
+    }
+    // Invisible words over a scan, so the PDF can be searched and copied from. Tesseract makes them as a PDF page with text only.
+    // The page is read as it is shown (after covers), so covered text never gets in. texts: page uid → words, kept between tries.
+    async function addTextLayer(outDoc, pg, p, texts, area) {
+      const { PDFDocument, degrees } = PDFLib;
+      if (!texts.has(p.uid)) {
+        const c = document.createElement('canvas');
+        await renderPageToCanvas(p, c, 1800, true);
+        const { data } = await (await getOcrWorker('vie+eng', null)).recognize(c, { pdfTextOnly: true }, { text: true, pdf: true });
+        texts.set(p.uid, data.text.trim() ? { doc: await PDFDocument.load(new Uint8Array(data.pdf)), aspect: c.width / c.height } : null);
+      }
+      const words = texts.get(p.uid);
+      if (!words) return;
+      const [layer] = await outDoc.embedPdf(words.doc, [0]);
+      const box = pg.getCropBox(), rot = ((pg.getRotation().angle % 360) + 360) % 360, [W, H] = pdfVisualSize(rot, box);
+      if (!area) { // a copied page: its picture fills the page, or is centred on A4
+        const w = Math.min(W, H * words.aspect), h = w / words.aspect;
+        area = { x: (W - w) / 2, y: (H - h) / 2, width: w, height: h };
+      }
+      const at = pdfToPageSpace(rot, box, area.x, area.y);
+      pg.drawPage(layer, { x: at.x, y: at.y, width: area.width, height: area.height, rotate: degrees(at.rotate) });
     }
     function canvasBytes(canvas, type, q) {
       return new Promise((res, rej) => canvas.toBlob(b => (b ? b.arrayBuffer().then(res, rej) : rej(new Error('Trang quá lớn, trình duyệt không tạo được ảnh'))), type, q));
@@ -1518,15 +1629,31 @@
       return doc.embedPng(await canvasBytes(c, 'image/png'));
     }
 
-    async function buildPdfBytes(pageList, { toc = false, progressFrom = 0, progressTo = 85 } = {}) {
+    const targetBytes = () => Math.max(0.1, parseFloat($('compress-mb').value) || 5) * 1e6; // 1 MB = 1,000,000 bytes: fits whichever way the site counts
+    const overTarget = (bytes) => $('compress-mode').value === 'target' && bytes.length > targetBytes();
+    // the PDF to download; "fit in N MB" builds it again, lighter each time, until it fits (or gives the lightest one)
+    async function buildPdf(pageList, opts = {}) {
+      const texts = new Map();
+      let best = await buildPdfBytes(pageList, { ...opts, texts }); // as it is first: text stays text when the file is small enough
+      try {
+        for (let i = 0; i >= 0 && overTarget(best);) {
+          squeeze = PDF_SQUEEZE[i];
+          const out = await buildPdfBytes(pageList, { ...opts, texts });
+          if (out.length < best.length) best = out;
+          i = pdfSqueezeNext(i, out.length, targetBytes());
+        }
+      } finally { squeeze = null; }
+      return best;
+    }
+    async function buildPdfBytes(pageList, { toc = false, progressFrom = 0, progressTo = 85, texts } = {}) {
       const { PDFDocument, StandardFonts, rgb, degrees } = PDFLib;
       const outDoc = await PDFDocument.create({ updateMetadata: false });
       const font = await outDoc.embedFont(StandardFonts.Helvetica);
       const normA4 = $('opt-norm-a4').checked;
       const simOn = $('sim-scan-enable').checked;
-      const compMode = $('compress-mode').value;
-      const jpgQ = compMode !== 'none' ? +$('compress-jpg-q').value || 0.72 : simOn ? 0.8 : 0.92; // scan noise makes JPEG heavy
-      const dpi = simOn ? 175 : compMode !== 'none' ? +compMode : 180;
+      const comp = compression(), addText = $('opt-ocr-text').checked;
+      const jpgQ = comp ? comp[1] : simOn ? 0.8 : 0.92; // scan noise makes JPEG heavy
+      const dpi = squeeze ? squeeze[0] : simOn ? 175 : comp ? comp[0] : 180;
       const nup = +$('nup-mode').value;
 
       showProgress('Đang chuẩn bị xuất...', progressFrom);
@@ -1537,7 +1664,8 @@
 
       const canvas = document.createElement('canvas');
       for (let i = 0; i < pageList.length; i++) {
-        showProgress(`Đang xuất trang ${i + 1}/${pageList.length}...`, progressFrom + Math.round(((i + 1) / pageList.length) * (progressTo - progressFrom)));
+        const pct = progressFrom + Math.round(((i + 1) / pageList.length) * (progressTo - progressFrom));
+        showProgress(`${squeeze ? `Đang nén (${dpi} DPI)` : 'Đang xuất'} trang ${i + 1}/${pageList.length}...`, pct);
         const p = pageList[i], src = state.sources.get(p.sourceId);
         const lib = !needsRaster(p) && await copyableDoc(src);
         if (lib) {
@@ -1545,8 +1673,11 @@
           if (p.rotation) copied.setRotation(degrees((copied.getRotation().angle + p.rotation) % 360));
           if (normA4) fitToA4(copied);
           outDoc.addPage(copied);
-        } else {
-          await rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas);
+        }
+        const area = lib ? null : await rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas);
+        if (addText && (lib ? (await pageTextLayer(p)).length < 3 : src.type !== 'blank' || p.annotations?.length)) {
+          if (!texts.has(p.uid)) showProgress(`Đang đọc chữ trang ${i + 1}/${pageList.length}...`, pct, 'Lần đầu cần tải bộ đọc chữ (cần mạng)');
+          await addTextLayer(outDoc, outDoc.getPages().at(-1), p, texts, area);
         }
       }
 
@@ -1641,12 +1772,13 @@
       a.remove();
       setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     }
-    const mb = (n) => (n / 1024 / 1024).toFixed(2) + ' MB';
+    const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
     async function exportPdf(pageList, name, okMsg) {
       try {
-        const bytes = await buildPdfBytes(pageList, { toc: $('opt-add-toc').checked });
+        const bytes = await buildPdf(pageList, { toc: $('opt-add-toc').checked });
         downloadBlob(new Blob([bytes], { type: 'application/pdf' }), name);
-        toast(`${okMsg} ${name} (${mb(bytes.length)})`);
+        if (overTarget(bytes)) toast(`Đã nén hết mức nhưng ${name} vẫn nặng ${mb(bytes.length)}, chưa xuống dưới ${targetBytes() / 1e6} MB. Hãy tách bớt trang.`, 'err');
+        else toast(`${okMsg} ${name} (${mb(bytes.length)})`);
       } catch (e) {
         console.error(e);
         toast('Lỗi xuất PDF: ' + e.message, 'err');
@@ -1677,13 +1809,15 @@
       try {
         const JSZip = await loadScriptOnce(CDN + 'jszip@3.10.1/dist/jszip.min.js', 'JSZip');
         const zip = new JSZip();
+        let over = 0;
         for (let i = 0; i < chunks.length; i++) {
-          const bytes = await buildPdfBytes(chunks[i].pages, { progressFrom: Math.round(i / chunks.length * 95), progressTo: Math.round((i + 1) / chunks.length * 95) });
+          const bytes = await buildPdf(chunks[i].pages, { progressFrom: Math.round(i / chunks.length * 95), progressTo: Math.round((i + 1) / chunks.length * 95) });
           zip.file(chunks[i].name, bytes);
+          if (overTarget(bytes)) over++;
         }
         showProgress('Đang nén .zip...', 98);
         downloadBlob(await zip.generateAsync({ type: 'blob' }), fileStem('Tach-PDF') + '.zip');
-        toast(`Đã tải ${chunks.length} file trong .zip`);
+        toast(`Đã tải ${chunks.length} file trong .zip` + (over ? `; ${over} file vẫn nặng hơn ${targetBytes() / 1e6} MB dù đã nén hết mức` : ''), over ? 'err' : undefined);
       } catch (e) {
         console.error(e);
         toast('Lỗi tách file: ' + e.message, 'err');

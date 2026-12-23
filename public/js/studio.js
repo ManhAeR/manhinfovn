@@ -729,6 +729,10 @@
       $('#editRotR').addEventListener('click', () => transformEdit((s, d) => { d.width = s.height; d.height = s.width; const x = d.getContext('2d'); x.translate(d.width, 0); x.rotate(Math.PI / 2); x.drawImage(s, 0, 0); }));
       $('#editFlipH').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(d.width, 0); x.scale(-1, 1); x.drawImage(s, 0, 0); }));
       $('#editFlipV').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(0, d.height); x.scale(1, -1); x.drawImage(s, 0, 0); }));
+      $('#editStraighten').addEventListener('click', async () => {
+        const flat = await window.Straighten.open(editState.work);
+        if (flat) transformEdit((s, d) => { d.width = flat.width; d.height = flat.height; d.getContext('2d').drawImage(flat, 0, 0); });
+      });
       $('#editFocalBtn').addEventListener('click', () => { editState.focalMode = !editState.focalMode; $('#editFocalBtn').classList.toggle('is-active', editState.focalMode); });
       $('#editResetCrop').addEventListener('click', () => { editState.crop = null; renderEditCanvas(); });
       $('#editCanvas').addEventListener('pointerdown', (e) => {
@@ -1349,29 +1353,33 @@
         return c;
       }
 
+      const CARD_PT = [85.6 * 72 / 25.4, 53.98 * 72 / 25.4]; // a CCCD at its real size (ID-1), in PDF points
+      // perPage: 1, 2, 4, or 'card' = 2 per page, front above back, at the real size of a CCCD
       async function buildPureJsA4Pdf(canvases, perPage = 4) {
+        const card = perPage === 'card', count = card ? 2 : perPage;
         const enc = new TextEncoder(), chunks = []; let len = 0;
         const pushStr = (s) => { const b = enc.encode(s); chunks.push(b); len += b.length; };
         const pushBin = (b) => { chunks.push(b); len += b.length; };
         const imgObjs = [];
         for (const cv of canvases) {
-          const bytes = new Uint8Array(await (await canvasToBlob(cv, 'image/jpeg', 0.85)).arrayBuffer());
+          const bytes = new Uint8Array(await (await canvasToBlob(cv, 'image/jpeg', card ? 0.92 : 0.85)).arrayBuffer());
           imgObjs.push({ w: cv.width, h: cv.height, bytes });
         }
         pushStr('%PDF-1.4\n%\xFF\xFF\xFF\xFF\n');
-        const offsets = [0], totalPages = Math.ceil(imgObjs.length / perPage), pageIds = [], objects = [];
+        const offsets = [0], totalPages = Math.ceil(imgObjs.length / count), pageIds = [], objects = [];
         let nextId = 3;
         for (let p = 0; p < totalPages; p++) {
-          const slice = imgObjs.slice(p * perPage, (p + 1) * perPage);
-          const cols = perPage === 4 ? 2 : 1, rows = perPage === 1 ? 1 : 2, margin = 28, gap = 14;
-          const cellW = (595 - margin * 2 - gap * (cols - 1)) / cols, cellH = (842 - margin * 2 - gap * (rows - 1)) / rows;
+          const slice = imgObjs.slice(p * count, (p + 1) * count);
+          const cols = count === 4 ? 2 : 1, rows = count === 1 ? 1 : 2, gap = card ? 28 : 14;
+          const [cellW, cellH] = card ? CARD_PT : [(595 - 28 * 2 - gap * (cols - 1)) / cols, (842 - 28 * 2 - gap * (rows - 1)) / rows];
+          const left = (595 - cols * cellW - (cols - 1) * gap) / 2, top = (842 - rows * cellH - (rows - 1) * gap) / 2;
           let stream = ''; const xobjRefs = [];
           slice.forEach((im, idx) => {
             const imId = nextId++; objects.push({ id: imId, img: im });
             const name = `/Im${idx}`; xobjRefs.push(`${name} ${imId} 0 R`);
             const col = idx % cols, row = Math.floor(idx / cols), scale = Math.min(cellW / im.w, cellH / im.h);
             const dw = im.w * scale, dh = im.h * scale;
-            const x = margin + col * (cellW + gap) + (cellW - dw) / 2, y = 842 - margin - (row + 1) * cellH - row * gap + (cellH - dh) / 2;
+            const x = left + col * (cellW + gap) + (cellW - dw) / 2, y = 842 - top - (row + 1) * cellH - row * gap + (cellH - dh) / 2;
             stream += `q ${dw.toFixed(2)} 0 0 ${dh.toFixed(2)} ${x.toFixed(2)} ${y.toFixed(2)} cm ${name} Do Q\n`;
           });
           const contentId = nextId++; objects.push({ id: contentId, str: `<< /Length ${stream.length} >>\nstream\n${stream}endstream` });
@@ -1400,9 +1408,12 @@
         const thumbs = $('#cThumbList'); thumbs.innerHTML = '';
         cState.items.forEach((_, i) => {
           const b = document.createElement('span'); b.className = 'badge badge-accent'; b.style.cursor = 'pointer';
-          b.innerHTML = `#${i + 1} <b data-x="${i}" style="margin-left:3px;">&times;</b>`;
-          b.addEventListener('click', (e) => {
-            if (e.target.dataset.x !== undefined) { cState.items.splice(i, 1); renderCollagePreview(); }
+          b.innerHTML = `#${i + 1} <button type="button" data-flat class="btn btn-sm" style="padding:1px 6px; margin-left:4px;" aria-label="Nắn phẳng ảnh ${i + 1}" title="Giấy tờ chụp xiên: kéo 4 góc cho thẳng">Nắn 4 góc</button> <b data-x="${i}" style="margin-left:3px;">&times;</b>`;
+          b.addEventListener('click', async (e) => {
+            if (e.target.dataset.flat !== undefined) {
+              const flat = await window.Straighten.open(cState.items[i], { title: `Nắn phẳng ảnh #${i + 1}`, shape: $('#cPdfPerPage').value === 'card' ? 'card' : 'auto' });
+              if (flat) { cState.items[i] = downscaleCanvas(flat, PREVIEW_MAX); renderCollagePreview(); }
+            } else if (e.target.dataset.x !== undefined) { cState.items.splice(i, 1); renderCollagePreview(); }
             else if (i > 0) { [cState.items[i - 1], cState.items[i]] = [cState.items[i], cState.items[i - 1]]; renderCollagePreview(); }
           });
           thumbs.appendChild(b);
@@ -1444,8 +1455,11 @@
       $('#cDownloadJpgBtn').addEventListener('click', async () => downloadBlob(await canvasToBlob($('#cCanvas'), 'image/jpeg', 0.92), 'ghep-luoi.jpg'));
       $('#cExportPdfBtn').addEventListener('click', async () => {
         if (!cState.items.length) return;
-        downloadBlob(await buildPureJsA4Pdf(cState.items, +$('#cPdfPerPage').value || 4), 'studio-anh-A4.pdf');
-        toast('Đã xuất PDF A4 thành công!');
+        const per = $('#cPdfPerPage').value, card = per === 'card';
+        downloadBlob(await buildPureJsA4Pdf(cState.items, card ? per : +per), card ? 'giay-to-2-mat-A4.pdf' : 'studio-anh-A4.pdf');
+        const loose = card ? cState.items.flatMap((c, i) => (Math.abs(c.width / c.height / (CARD_PT[0] / CARD_PT[1]) - 1) > 0.03 ? ['#' + (i + 1)] : [])) : [];
+        if (loose.length) toast(`Đã xuất PDF, nhưng ảnh ${loose.join(', ')} chưa sát mép thẻ nên in ra nhỏ hơn cỡ thật. Bấm "Nắn 4 góc" ở ảnh đó rồi xuất lại.`, true);
+        else toast(card ? 'Đã xuất PDF. Khi in chọn cỡ 100% (Actual size) để thẻ đúng cỡ thật.' : 'Đã xuất PDF A4 thành công!');
       });
 
       /* =====================================================================
@@ -1681,6 +1695,9 @@
             const pdf = await buildPureJsA4Pdf([photo, prod], 2);
             const txt = new TextDecoder('latin1').decode(new Uint8Array(await pdf.arrayBuffer()));
             assert(txt.startsWith('%PDF-1.4') && txt.trim().endsWith('%%EOF'), 'PDF không hợp lệ');
+            const id = document.createElement('canvas'); id.width = 856; id.height = 540; id.getContext('2d').fillRect(0, 0, 856, 540);
+            const sizes = [...(await (await buildPureJsA4Pdf([id, id, id], 'card')).text()).matchAll(/q ([\d.]+) 0 0 ([\d.]+)/g)];
+            assert(sizes.length === 3 && sizes.every(m => Math.abs(m[1] / 72 * 25.4 - 85.6) < 0.2 && Math.abs(m[2] / 72 * 25.4 - 53.98) < 0.2), 'Thẻ CCCD không đúng cỡ thật');
             return `PDF 1.4 hợp lệ (${fmtBytes(pdf.size)})`;
           }},
           { name: '14. Tab 4C: ID Photo 3×4 + 10×15cm Sheet, HEIC Guard & Guide Link', fn: async () => {

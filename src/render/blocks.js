@@ -4,7 +4,7 @@
 // or of plain texts when the one field has no name), group (one object with fields), blocks (inner blocks of a stack).
 // Every list item may also have hidden: true.
 // The markup is the one the pages had (same classes), so css/tailwind.css needs no rebuild for the default content.
-import { esc, rich, cls, own } from './util.js';
+import { esc, rich, cls, own, safeHref } from './util.js';
 import { icon } from './icon.js';
 import { PICTURES, ILLUSTRATIONS } from './svgs.js';
 import { siteLink } from './chrome.js';
@@ -438,11 +438,11 @@ export const BLOCK_TYPES = {
 
   resources: {
     label: 'Tài nguyên tặng',
-    // mt-2: 32px under the cards above it; "Nhận mẫu" opens Liên hệ with the topic and the message filled in ({name} = the resource's name; js/home.js requestResource)
+    // mt-2: 32px under the cards above it; an item with a file gets a download link, else "Nhận mẫu" opens Liên hệ with the topic and the message filled in ({name} = the resource's name; js/home.js requestResource)
     fields: [
       { name: 'eyebrow', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'note', kind: 'text' },
-      { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'buttonLabel', kind: 'text' }, { name: 'message', kind: 'text' }, { name: 'toast', kind: 'text' },
-      { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'name', kind: 'text' }, { name: 'topic', kind: 'text' }] },
+      { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'buttonLabel', kind: 'text' }, { name: 'downloadLabel', kind: 'text' }, { name: 'message', kind: 'text' }, { name: 'toast', kind: 'text' },
+      { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'file', kind: 'href' }, { name: 'name', kind: 'text' }, { name: 'topic', kind: 'text' }] },
     ],
     render: (b, ctx) => {
       const fill = (t, x) => String(t ?? '').replaceAll('{name}', x.name ?? '');
@@ -477,14 +477,20 @@ export const BLOCK_TYPES = {
                     </p>
                   </div>
                 </div>
-                <button
+                ${x.file && safeHref(x.file) === x.file ? `<a
+                  href="${esc(x.file)}"${x.file.startsWith('/') ? ' download' : ' target="_blank" rel="noopener"'}
+                  class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl ${accent(x.accent).solid} text-white text-xs font-semibold transition-colors"
+                >
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>${esc(b.downloadLabel || 'Tải về')}</span>
+                </a>` : `<button
                   type="button"
                   data-action="resource" data-arg="${esc(x.name)}" data-topic="${esc(x.topic)}" data-message="${esc(fill(b.message, x))}" data-toast="${esc(fill(b.toast, x))}"
                   class="shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl ${accent(x.accent).solid} text-white text-xs font-semibold transition-colors"
                 >
                   <i data-lucide="download" class="w-3.5 h-3.5"></i>
                   <span>${esc(b.buttonLabel)}</span>
-                </button>
+                </button>`}
               </div>`).join('')}
             </div>
           </div>

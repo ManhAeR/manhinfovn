@@ -956,7 +956,7 @@
     const b = new Uint8Array(buf);
     let eocd = -1;
     for (let i = b.length - 22; i >= Math.max(0, b.length - 65557); i--) if (u32(b, i) === 0x06054b50) { eocd = i; break; }
-    if (eocd < 0) throw new Error('Không phải tệp .xlsx (không đọc được cấu trúc ZIP)');
+    if (eocd < 0) throw new Error('Không đọc được tệp: cần đúng định dạng .xlsx hoặc .docx, không đặt mật khẩu (tệp .xls, .doc cũ: mở rồi lưu lại dạng mới)');
     const count = u16(b, eocd + 10);
     let p = u32(b, eocd + 16);
     const files = {};
@@ -966,16 +966,17 @@
       const method = u16(b, p + 10), csize = u32(b, p + 20), nlen = u16(b, p + 28), elen = u16(b, p + 30), clen = u16(b, p + 32), loc = u32(b, p + 42);
       const name = dec.decode(b.subarray(p + 46, p + 46 + nlen));
       const start = loc + 30 + u16(b, loc + 26) + u16(b, loc + 28);
-      files[name] = { method, data: b.subarray(start, start + csize) };
+      files[name] = { method, data: b.subarray(start, start + csize), crc: u32(b, p + 16), size: u32(b, p + 24) };
       p += 46 + nlen + elen + clen;
     }
     return {
       names: Object.keys(files),
+      raw: (name) => files[name],
       async text(name) {
         const f = files[name];
         if (!f) return null;
         const raw = f.method === 0 ? f.data : f.method === 8 ? await inflateRaw(f.data) : null;
-        if (!raw) throw new Error('Kiểu nén trong .xlsx chưa hỗ trợ');
+        if (!raw) throw new Error('Kiểu nén trong tệp chưa hỗ trợ');
         return dec.decode(raw);
       },
     };
@@ -1053,19 +1054,20 @@
   // CRC-32 cho ZIP
   const CRC_TABLE = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
   const crc32 = (b) => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
-  function zipStore(entries) { // [{name, data: Uint8Array}] → tệp ZIP không nén
+  // [{name, data: Uint8Array}] → tệp ZIP không nén; {name, raw: {method, data, crc, size}}: phần đã nén sẵn, chép nguyên
+  function zipStore(entries) {
     const enc = new TextEncoder();
     const chunks = [], central = [];
     let offset = 0;
     const le = (n, len) => { const a = new Uint8Array(len); for (let i = 0; i < len; i++) a[i] = (n >>> (8 * i)) & 0xFF; return a; };
     for (const e of entries) {
-      const name = enc.encode(e.name), crc = crc32(e.data), size = e.data.length;
-      const head = [le(0x04034b50, 4), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(size, 4), le(size, 4), le(name.length, 2), le(0, 2), name];
+      const name = enc.encode(e.name), { method, data, crc, size } = e.raw || { method: 0, data: e.data, crc: crc32(e.data), size: e.data.length };
+      const head = [le(0x04034b50, 4), le(20, 2), le(0x0800, 2), le(method, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(data.length, 4), le(size, 4), le(name.length, 2), le(0, 2), name];
       const headLen = 30 + name.length;
-      chunks.push(...head, e.data);
-      central.push(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0x0800, 2), le(0, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(size, 4), le(size, 4),
+      chunks.push(...head, data);
+      central.push(le(0x02014b50, 4), le(20, 2), le(20, 2), le(0x0800, 2), le(method, 2), le(0, 2), le(0x21, 2), le(crc, 4), le(data.length, 4), le(size, 4),
         le(name.length, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 2), le(0, 4), le(offset, 4), name);
-      offset += headLen + size;
+      offset += headLen + data.length;
     }
     const cdSize = central.reduce((s, a) => s + a.length, 0);
     const end = [le(0x06054b50, 4), le(0, 2), le(0, 2), le(entries.length, 2), le(entries.length, 2), le(cdSize, 4), le(offset, 4), le(0, 2)];
@@ -1095,6 +1097,121 @@
     };
     const enc = new TextEncoder();
     return zipStore(Object.entries(files).map(([name, xml]) => ({ name, data: enc.encode(xml) })));
+  }
+
+  /* =====================================================================
+     13b. GỘP NHIỀU BẢNG & TRỘN DANH SÁCH VÀO MẪU WORD
+     ===================================================================== */
+  // tables: [{name, rows}] → một bảng. Ghép cột theo tên (không phân biệt hoa thường, dấu), cột lạ thêm vào cuối, cột chót ghi tệp nguồn.
+  // partial: cột chỉ có ở một số tệp; empty: tệp không có dòng dữ liệu nào.
+  function mergeTables(tables, hasHead = true) {
+    const cols = new Map(), used = [], empty = []; // cols: khóa → {name, files}
+    const filled = (v) => String(v ?? '').trim() !== '';
+    for (const { name, rows: all } of tables) {
+      const rows = all.filter(r => r.some(filled));
+      const h = hasHead ? Math.max(0, rows.findIndex(r => r.filter(filled).length > 1)) : -1; // dòng tựa đề phía trên chỉ có 1 ô
+      const data = rows.slice(h + 1);
+      if (!data.length) { empty.push(name); continue; }
+      const seen = {}, keys = [];
+      const width = rows.reduce((m, r) => Math.max(m, r.length), 0);
+      for (let c = 0; c < width; c++) {
+        const title = h >= 0 ? String(rows[h][c] ?? '').replace(/\s+/g, ' ').trim() : '';
+        if (!title && !data.some(r => filled(r[c]))) { keys.push(null); continue; }
+        const label = title || `Cột ${c + 1}`, k = fold(label), n = seen[k] = (seen[k] || 0) + 1, key = `${k}#${n}`; // #n: hai cột cùng tên trong một tệp
+        if (!cols.has(key)) cols.set(key, { name: label, files: [] });
+        cols.get(key).files.push(name);
+        keys.push(key);
+      }
+      used.push({ name, keys, data });
+    }
+    const order = [...cols.keys()];
+    return {
+      headers: [...order.map(k => cols.get(k).name), MERGE_FROM],
+      rows: used.flatMap(({ name, keys, data }) => { const at = order.map(k => keys.indexOf(k)); return data.map(r => [...at.map(c => (c < 0 ? '' : r[c] ?? '')), name]); }),
+      partial: [...cols.values()].filter(c => c.files.length < used.length), empty,
+    };
+  }
+  // Mẫu .docx có ô {{Tên cột}}: fields (các ô tìm thấy), fill(giá trị) → một tệp, fillAll([giá trị]) → một tệp, mỗi người một trang mới.
+  // Ô không có trong giá trị được để nguyên. Word hay cắt chữ của một ô thành nhiều đoạn <w:t>: ghép lại theo từng đoạn văn rồi mới tìm.
+  const MERGE_FROM = 'Tệp nguồn'; // tên cột cuối của bảng gộp
+  const DOC_XML = 'word/document.xml', FIELD = /\{\{([^{}]+)\}\}/g;
+  const fieldKey = (s) => fold(s).replace(/\s+/g, ' ').trim();
+  function textGroups(xml) { // [[{start, end, text}]]: các đoạn chữ của từng đoạn văn
+    const out = [[]];
+    for (const m of xml.matchAll(/<w:t(?:\s[^>]*)?(?<!\/)>([^<]*)<\/w:t>|<\/?w:p[ >]/g)) {
+      if (m[1] === undefined) out.push([]);
+      else out.at(-1).push({ start: m.index, end: m.index + m[0].length, text: xmlUnescape(m[1]) });
+    }
+    return out.filter(g => g.length);
+  }
+  const joined = (g) => g.map(t => t.text).join('');
+  function fillXml(xml, values) {
+    let out = '', done = 0;
+    for (const g of textGroups(xml)) {
+      const hits = [...joined(g).matchAll(FIELD)].flatMap(m => { const v = values.get(fieldKey(m[1])); return v === undefined ? [] : [{ from: m.index, to: m.index + m[0].length, v }]; });
+      if (!hits.length) continue;
+      let at = 0;
+      for (const t of g) { // chữ thay vào nằm ở đoạn có "{{" nên giữ kiểu chữ của đoạn đó
+        const a = at, b = at += t.text.length;
+        let s = '', p = a;
+        for (const h of hits) {
+          if (h.to <= a || h.from >= b) continue;
+          s += t.text.slice(p - a, Math.max(p, h.from) - a) + (h.from >= a ? h.v : '');
+          p = Math.min(b, h.to);
+        }
+        if (p === a && !s) continue;
+        out += xml.slice(done, t.start) + '<w:t xml:space="preserve">' + xmlEsc(s + t.text.slice(p - a)) + '</w:t>';
+        done = t.end;
+      }
+    }
+    return out + xml.slice(done);
+  }
+  function breakBefore(body) { // đoạn văn đầu tiên sang trang mới (nằm trong ô bảng cũng được)
+    const BR = '<w:pageBreakBefore/>';
+    return body.replace(/<w:p(\s[^>]*?)?(\/>|>(?:<w:pPr\/>|<w:pPr>([\s\S]*?)<\/w:pPr>)?)/, (m, attrs = '', end, ppr = '') => {
+      const [, first, rest] = ppr.replace(/<w:pageBreakBefore\b[^>]*\/>/, '').match(/^((?:<w:(?:pStyle|keepNext|keepLines)\b[^>]*\/>)*)([\s\S]*)$/); // thứ tự Word bắt buộc
+      return `<w:p${attrs}><w:pPr>${first}${BR}${rest}</w:pPr>` + (end === '/>' ? '</w:p>' : '');
+    });
+  }
+  async function openDocx(buf) {
+    const z = await unzip(buf);
+    if (!z.names.includes(DOC_XML)) throw new Error('Không phải tệp Word .docx');
+    const parts = {};
+    for (const n of z.names) if (/^word\/(document|header\d*|footer\d*|footnotes|endnotes)\.xml$/.test(n)) parts[n] = await z.text(n);
+    const numbering = (await z.text('word/numbering.xml')) || '';
+    const found = new Map(), side = new Set(); // side: ô ở đầu trang, chân trang
+    for (const [n, xml] of Object.entries(parts)) for (const g of textGroups(xml)) for (const m of joined(g).matchAll(FIELD)) {
+      const k = fieldKey(m[1]);
+      if (!found.has(k)) found.set(k, m[1].replace(/\s+/g, ' ').trim());
+      if (n !== DOC_XML) side.add(k);
+    }
+    const enc = new TextEncoder();
+    const pack = (changed) => zipStore(z.names.map(name => (name in changed ? { name, data: enc.encode(changed[name]) } : { name, raw: z.raw(name) })));
+    const asMap = (o) => new Map(Object.entries(o).map(([k, v]) => [fieldKey(k), String(v ?? '').replace(/\s+/g, ' ').trim()]));
+    return {
+      fields: [...found.values()],
+      // danh sách đánh số tự động của Word chạy tiếp từ người này sang người sau khi gộp một tệp
+      numbered: /<w:numPr>/.test(parts[DOC_XML]) && /<w:numFmt w:val="(?!bullet|none)/.test(numbering),
+      fill(values) {
+        const v = asMap(values);
+        return pack(Object.fromEntries(Object.entries(parts).map(([n, xml]) => [n, fillXml(xml, v)])));
+      },
+      fillAll(list) {
+        const xml = parts[DOC_XML], from = xml.indexOf('>', xml.indexOf('<w:body')) + 1;
+        const close = xml.lastIndexOf('</w:body>'), lastBlock = Math.max(...['</w:p>', '</w:tbl>', '</w:sdt>'].map(t => xml.lastIndexOf(t)));
+        const sect = xml.indexOf('<w:sectPr', Math.max(from, lastBlock)), to = sect < 0 ? close : sect;
+        const body = xml.slice(from, to);
+        if (list.length > 1) {
+          if (side.size) throw new Error('Mẫu có ô điền ở đầu trang hoặc chân trang, mà một tệp Word chỉ có chung một đầu trang. Hãy chọn "Mỗi dòng một tệp".');
+          if (body.includes('<w:sectPr')) throw new Error('Mẫu chia nhiều phần (section, ví dụ có cả trang dọc và ngang). Hãy chọn "Mỗi dòng một tệp".');
+          if (body.length * list.length > 2e8) throw new Error('Danh sách quá dài so với mẫu này. Hãy chia nhỏ danh sách.');
+        }
+        let id = 1e6; // hình trong bản chép cần mã riêng
+        const copy = breakBefore(body.replace(/<w:bookmark(?:Start|End)\b[^>]*\/>/g, '').replace(/\sw14:(?:paraId|textId)="[^"]*"/g, ''));
+        const pages = list.map((o, i) => fillXml(i ? copy.replace(/(<wp:docPr\b[^>]*?\sid=")\d+/g, (m, a) => a + id++) : body, asMap(o)));
+        return pack({ [DOC_XML]: xml.slice(0, from) + pages.join('') + xml.slice(to) });
+      },
+    };
   }
 
   /* =====================================================================
@@ -1410,7 +1527,7 @@
     fuzzyGroups, matchKey, fixLegacy,
     maskValue, moneyToWords, parseMoney, formatVND,
     solarToLunar, lunarToSolar, yearCanChi, dayCanChi, monthCanChi,
-    readXlsx, openXlsx, writeXlsx, unzip, crc32,
+    readXlsx, openXlsx, writeXlsx, unzip, crc32, zipStore, mergeTables, MERGE_FROM, openDocx,
     parseAddressMap, convertAddress,
     fillFromCccd, tableStats, compareTables, QR_HEADERS, parseCccdQr,
     holidaysOfYear, workCalendar, workingDeadline, countWorkingDays, addDays,

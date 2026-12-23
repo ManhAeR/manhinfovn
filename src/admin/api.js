@@ -135,13 +135,13 @@ async function save(request, env, ctx, who, url) {
   const data = body.data;
   const problems = validate(data);
   if (!problems.length) {
-    for (const { path, href, tab } of framePaths(data)) {
+    for (const { path, href, tab, file } of framePaths(data)) {
       const res = await env.ASSETS.fetch(new Request(new URL(href, url)));
       // /tools/x and /tools/x/index.html answer with a redirect to /tools/x/: the frame needs that exact path
       const to = res.status >= 300 && res.status < 400 && res.headers.get('location');
       if (to && tab) continue; // a new tab follows the redirect by itself
       if (to) problems.push({ path, msg: `Trang này nằm ở ${new URL(to, url).pathname}, sửa đường dẫn thành vậy.` });
-      else if (res.status !== 200) problems.push({ path, msg: `Trang ${href} chưa có trên web.` });
+      else if (res.status !== 200) problems.push({ path, msg: `${file ? 'Tệp' : 'Trang'} ${href} chưa có trên web.` });
     }
   }
   if (problems.length) return json(400, { error: `Chưa lưu: còn ${problems.length} lỗi.`, problems });
