@@ -49,7 +49,7 @@ function check(data) {
     if (f.kind === 'icon' && v !== '' && !(v.startsWith('svg:') ? own(SVGS, v.slice(4)) : ICONS.has(v))) bad(p, `Không có biểu tượng "${v}".`);
     if (f.kind === 'accent' && v !== '' && !own(ACCENTS, v)) bad(p, `Không có màu "${v}".`);
     if (f.kind === 'illustration' && v !== '' && !own(PICTURES, v) && !own(ILLUSTRATIONS, v)) bad(p, `Không có hình "${v}".`);
-    if (f.kind === 'choice' && !f.options.includes(v)) bad(p, `Chỉ chọn một trong: ${f.options.join(', ')}.`);
+    if (f.kind === 'choice' && !f.options.includes(v)) bad(p, `Chỉ chọn một trong: ${f.options.filter(Boolean).join(', ')}.`);
   };
   const visit = (obj, fields, path) => {
     for (const f of fields) {

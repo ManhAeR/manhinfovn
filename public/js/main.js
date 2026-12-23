@@ -150,6 +150,17 @@
   }
 
 
+  // chép chữ vào bộ nhớ tạm, trả về đã chép được hay chưa. Clipboard API first; the execCommand fallback (http://, file://, old
+  // browsers) reports failure through its return value, not by throwing
+  async function copyText(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (_) {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.append(ta); ta.select();
+      try { return document.execCommand('copy'); } catch (_) { return false; } finally { ta.remove(); }
+    }
+  }
+
   /* ======================================================================
      MỜI CÀ PHÊ — popup VietQR dùng chung cho Studio và Hướng dẫn
      (cùng tài khoản và giá với trang chủ; link home trên nút chỉ là dự phòng khi không có JS)
@@ -176,7 +187,7 @@
     let coffeeOpener = null; // keyboard focus goes back to the button that opened the window
     const closeCoffee = () => { $('#coffeeModal').classList.add('hidden'); coffeeOpener?.focus(); coffeeOpener = null; };
     const copyCoffee = async (text, msg) => {
-      try { await navigator.clipboard.writeText(text); toast(msg); } catch (_) { toast(`Không sao chép tự động được, hãy chép tay: ${text}`, true); }
+      if (await copyText(text)) toast(msg); else toast(`Không sao chép tự động được, hãy chép tay: ${text}`, true);
     };
     $('#btn-coffee').addEventListener('click', (e) => {
       e.preventDefault();
@@ -190,12 +201,12 @@
     $('#coffeeCustom').addEventListener('change', (e) => { if (e.target.value !== '') e.target.value = coffeeCups; });
     $('#coffeeQr').addEventListener('error', () => { $('#coffeeQr').alt = 'Không tải được mã QR, hãy chuyển khoản theo thông tin bên dưới.'; });
     $('#coffeeCopyAcc').addEventListener('click', () => copyCoffee(site.coffee.account, `Đã sao chép số tài khoản ${site.coffee.bankShort}`));
-    $('#coffeeCopyNote').addEventListener('click', () => copyCoffee($('#coffeeNote').textContent, 'Đã sao chép nội dung chuyển khoản'));
+    $('#coffeeCopyNote').addEventListener('click', () => copyCoffee($('#coffeeNote').textContent, site.coffee.noteToast));
     $('#coffeeCloseBtn').addEventListener('click', closeCoffee);
-    $('#coffeeDoneBtn').addEventListener('click', () => { closeCoffee(); toast('Cảm ơn tấm lòng của bạn rất nhiều! ❤️'); });
+    $('#coffeeDoneBtn').addEventListener('click', () => { closeCoffee(); toast(site.coffee.doneToast); });
     $('#coffeeModal').addEventListener('click', (e) => { if (e.target === e.currentTarget) closeCoffee(); });
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, initCoffee, coffeeQr };
+  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, initCoffee, coffeeQr };
 })();

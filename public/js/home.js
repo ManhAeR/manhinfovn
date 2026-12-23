@@ -1,7 +1,7 @@
 /* JS riêng của trang chủ home.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, coffeeQr } = window.MNT;
+  const { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
 
   /* ======================================================================
      TRANG CHỦ — home.html (địa chỉ /home; "/" là trang tạm index.html)
@@ -107,19 +107,8 @@
       }, 3200);
     }
 
-    // Clipboard API first; the execCommand fallback (file:// or old browsers) reports failure via its return value, not by throwing
     async function copyToClipboard(text, successMsg) {
-      let ok = false;
-      try { await navigator.clipboard.writeText(text); ok = true; } catch (_) {
-        const textarea = document.createElement('textarea');
-        textarea.value = text;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-        textarea.remove();
-      }
+      const ok = await copyText(text);
       showToast(ok ? (successMsg || 'Đã sao chép vào bộ nhớ tạm!') : `Không thể sao chép tự động, vui lòng sao chép thủ công: ${text}`, ok ? undefined : 'error');
     }
 
@@ -328,7 +317,6 @@
       iconEl.classList.toggle('rotate-180');
     }
 
-    const CONTACT_EMAIL = 'contact@manh.info.vn';
     // Turnstile anti-spam: put the Cloudflare site key here to turn it on (empty = off), and set the Worker secret
     // TURNSTILE_SECRET too (see src/index.js). Covers the contact form and "Báo link lỗi" on the video page.
     const TURNSTILE_SITEKEY = '';
@@ -395,8 +383,8 @@
         return;
       }
       // 404/405: function not deployed, 501: not configured yet — otherwise it is a real error the visitor can fix or retry
-      if (res && ![404, 405, 501].includes(res.status)) {
-        const data = await res.json().catch(() => ({}));
+      if (!site.email || (res && ![404, 405, 501].includes(res.status))) {
+        const data = (await res?.json().catch(() => null)) || {};
         window.turnstile?.reset();
         successBox.classList.add('hidden');
         showToast(data.error || 'Chưa gửi được lời nhắn. Vui lòng thử lại.', 'error');
@@ -406,10 +394,10 @@
       // fallback: the message goes out through the visitor's own email app
       const subject = `[manh.info.vn] ${topic} — ${name}`;
       const body = `${message}\n\n---\nHọ tên: ${name}\nLiên hệ: ${contactInfo}\nChủ đề: ${topic}`;
-      (host || window).location.href = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      (host || window).location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
 
       successTitle.textContent = 'Đã mở ứng dụng email để gửi lời nhắn!';
-      successDetail.textContent = `Cảm ơn ${name}! Hãy bấm Gửi trong ứng dụng email vừa mở. Nếu máy chưa cài ứng dụng email, bạn gửi trực tiếp tới ${CONTACT_EMAIL}.`;
+      successDetail.textContent = `Cảm ơn ${name}! Hãy bấm Gửi trong ứng dụng email vừa mở. Nếu máy chưa cài ứng dụng email, bạn gửi trực tiếp tới ${site.email}.`;
       successBox.classList.remove('hidden');
       showToast('Đã mở ứng dụng email với nội dung lời nhắn');
     }
@@ -431,18 +419,32 @@
     if (frame) {
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       let shown = (frame.getAttribute('src') || '').split('#')[0]; // set by main.js from the #section
-      let leaveTimer = 0;
+      let shownHash = location.hash, leaveTimer = 0;
       const load = (url) => { try { frame.contentWindow.location.replace(url); } catch (_) { frame.src = url; } }; // replace: the hash change is the only history entry
+      // a page with unsaved work (PDF Pro) cancels "beforeunload". Asked here, before anything fades or moves: the browser's own question
+      // comes too late, and "stay" left an empty frame under the wrong address
+      const mayLeave = () => {
+        try {
+          const w = frame.contentWindow;
+          if (w.dispatchEvent(new w.Event('beforeunload', { cancelable: true }))) return true;
+          if (!window.confirm('Trang này còn việc đang làm, rời đi là mất. Bạn vẫn muốn rời đi?')) return false;
+          w.MNT.leaveOk = true; // answered: js/pdf-pro.js lets go, so the browser does not ask again
+        } catch (_) { /* file://: the page inside cannot be reached, the browser asks */ }
+        return true;
+      };
       const show = (animate) => {
         const page = HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'];
         const sub = homeSub(location.hash);
         const url = new URL(page, location.href).href + (sub ? '#' + encodeURIComponent(sub) : '');
         if (page === shown) {
+          shownHash = location.hash;
           const w = frame.contentWindow;
           if (w.location.href !== 'about:blank' && hashText(w.location.hash) !== sub) w.location.replace(url.split('#')[0] + '#' + encodeURIComponent(sub)); // absolute: a relative URL would resolve against this page
           return;
         }
+        if (animate && !mayLeave()) return history.replaceState(history.state, '', shownHash || location.pathname + location.search);
         shown = page;
+        shownHash = location.hash;
         clearTimeout(leaveTimer);
         if (!animate || calm) return load(url);
         frame.classList.remove('is-entering');

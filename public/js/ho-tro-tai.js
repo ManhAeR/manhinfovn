@@ -1,6 +1,7 @@
 /* JS riêng của trang tải video (tools/ho-tro-tai/), chạy sau home.js.
    Nạp sau js/main.js (defer). */
 (function () {
+  const { site } = window.MNT;
 
   /* ======================================================================
      TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống home.html, data-tool="ho-tro-tai")
@@ -83,7 +84,7 @@
       } catch (_) { /* offline or no Worker (local test server) */ }
       window.turnstile?.reset(); // a token is good for one send only
       if (ok) { reported.add(link.url); btn.textContent = 'Đã báo lỗi, cảm ơn bạn!'; showToast('Đã gửi link lỗi cho MạnhNT, cảm ơn bạn!'); }
-      else { btn.disabled = false; showToast(msg || 'Chưa gửi được. Bạn gửi link qua email contact@manh.info.vn giúp mình nhé.', 'error'); }
+      else { btn.disabled = false; showToast(msg || (site.email ? `Chưa gửi được. Bạn gửi link qua email ${site.email} giúp mình nhé.` : 'Chưa gửi được. Bạn thử lại sau nhé.'), 'error'); }
     }
 
     /* 3. Xem trước video bằng oEmbed chính thức (YouTube, TikTok cho phép gọi thẳng từ trình duyệt) */

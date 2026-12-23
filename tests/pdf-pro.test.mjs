@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -106,6 +106,27 @@ test('cover boxes and marks turn with the page and come back after a full turn',
     assert.equal((back.annotations[0].rot || 0) % 360, 0);
   }
   assert.deepEqual(pdfRotateMarks(undefined, undefined, 90), { redactions: [], annotations: [] });
+});
+
+test('a half of a cut page keeps its own content when it is turned', () => {
+  // the box of the half on the whole page, 0..1; a clockwise quarter turn moves a point (x, y) to (1 - y, x)
+  const box = ({ splitPart: p, splitRatio: r }) => ({ left: [0, 0, r, 1], right: [r, 0, 1, 1], top: [0, 0, 1, r], bottom: [0, r, 1, 1] })[p];
+  const turn = ([x1, y1, x2, y2]) => [1 - y2, x1, 1 - y1, x2];
+  for (const splitPart of ['left', 'right', 'top', 'bottom']) for (const splitRatio of [0.5, 0.3]) for (const quarter of [1, 2, 3, 4]) {
+    let want = box({ splitPart, splitRatio });
+    for (let i = 0; i < quarter; i++) want = turn(want);
+    box(pdfRotateSplit(splitPart, splitRatio, quarter * 90)).forEach((v, i) => assert.ok(Math.abs(v - want[i]) < 1e-9, `${splitPart} ${splitRatio} turned ${quarter * 90}`));
+  }
+});
+
+test('marks put on every page: a page keeps its own, a moved or deleted one is not left behind', () => {
+  const own = { type: 'text', text: 'riêng', x: 0.1, y: 0.1, hit: { x: 1 } }, sign = { type: 'text', text: 'ký', x: 0.5, y: 0.5 }, moved = { ...sign, x: 0.6 };
+  assert.deepEqual(pdfMergeMarks([own], [], [sign]), [own, sign]);
+  // the mark is on the page already (drawing adds "hit" to a text mark): not twice
+  assert.deepEqual(pdfMergeMarks([own, { ...sign, hit: { x: 2 } }], [sign], [sign]), [own, sign]);
+  assert.deepEqual(pdfMergeMarks([own, sign], [sign], [moved]), [own, moved]);
+  assert.deepEqual(pdfMergeMarks([own, sign], [sign], []), [own]);
+  assert.deepEqual(pdfMergeMarks(undefined, undefined, [sign]), [sign]);
 });
 
 test('several pages per sheet: picture pages keep their picture, blank pages do not stop the export', async () => {

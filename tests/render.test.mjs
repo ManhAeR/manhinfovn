@@ -83,6 +83,8 @@ test('coffee window and QR follow the data', () => {
   }
   assert.ok(renderCoffee(d, routeFor('/home', 200)).includes('VCB-0123456789'));
   assert.deepEqual(siteData(routeFor('/home', 200), d).coffee, d.site.coffee);
+  d.site.footer.email = 'moi@example.com';
+  assert.equal(siteData(routeFor('/x', 404), d).email, 'moi@example.com');
 });
 
 test('empty github link hides the button', () => {
@@ -128,6 +130,8 @@ test('404 page text and buttons follow the data', () => {
   const h = renderNotFound(d, routeFor('/x', 404));
   assert.ok(h.includes('Lạc &lt;đường&gt;') && h.includes('href="/home"') && h.includes('Về nhà'));
   assert.ok(!h.includes('javascript:') && !h.includes('Studio ảnh'));
+  d.site.notFound.buttons[1].hidden = true;
+  assert.ok(!renderNotFound(d, routeFor('/x', 404)).includes('Xấu'), 'a hidden button is left out');
 });
 
 const blocksOf = (html) => [...html.matchAll(/data-block="([^"]+)"/g)].map(m => m[1]);
@@ -146,7 +150,7 @@ test('blocks follow order, width, hidden; unknown types are skipped', () => {
 test('every block type declares its fields', () => {
   for (const [type, t] of Object.entries(BLOCK_TYPES)) {
     assert.ok(t.label && Array.isArray(t.fields), type);
-    for (const f of t.fields) assert.ok(['text', 'rich', 'href', 'icon', 'accent', 'illustration', 'number', 'bool', 'list', 'group', 'blocks'].includes(f.kind), `${type}.${f.name}`);
+    for (const f of t.fields) assert.ok(['text', 'rich', 'href', 'icon', 'accent', 'illustration', 'number', 'bool', 'choice', 'list', 'group', 'blocks'].includes(f.kind), `${type}.${f.name}`);
   }
 });
 

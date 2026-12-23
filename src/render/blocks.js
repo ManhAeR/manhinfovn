@@ -1,6 +1,6 @@
 // Blocks of the 7 section pages. A page is { grid: { bp }, blocks: [...] }; a block is { id, type, width, hidden, ...fields }.
 // BLOCK_TYPES[type].fields lists the editable fields (the admin page builds its forms from it), render() gives the HTML.
-// Field kinds: text, rich (**bold**), number, bool, icon, accent, href, illustration; list (array of items with fields,
+// Field kinds: text, rich (**bold**), number, bool, choice (one of options), icon, accent, href, illustration; list (array of items with fields,
 // or of plain texts when the one field has no name), group (one object with fields), blocks (inner blocks of a stack).
 // Every list item may also have hidden: true.
 // The markup is the one the pages had (same classes), so css/tailwind.css needs no rebuild for the default content.
@@ -84,7 +84,7 @@ export const BLOCK_TYPES = {
       { name: 'status', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'avatar', kind: 'illustration' },
       { name: 'badge', kind: 'text' }, { name: 'badgeTitle', kind: 'text' }, { name: 'greeting', kind: 'text' },
       { name: 'name', kind: 'text' }, { name: 'nickname', kind: 'text' }, { name: 'role', kind: 'text' }, { name: 'intro', kind: 'rich' },
-      { name: 'buttons', kind: 'list', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }, { name: 'icon', kind: 'icon' }, { name: 'target', kind: 'text' }] },
+      { name: 'buttons', kind: 'list', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }, { name: 'icon', kind: 'icon' }, { name: 'target', kind: 'choice', options: ['', 'top'] }] },
       { name: 'email', kind: 'text' }, { name: 'copyLabel', kind: 'text' }, { name: 'copyToast', kind: 'text' },
     ],
     render: (b, ctx) => `
@@ -214,7 +214,7 @@ export const BLOCK_TYPES = {
   metrics: {
     label: 'Ô số liệu',
     // layout "cards": one card per number with icon and note (Năng lực); otherwise two small boxes in one card (Giới thiệu)
-    fields: [{ name: 'layout', kind: 'text' }, { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'value', kind: 'text' }, { name: 'label', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'accent', kind: 'accent' }] }],
+    fields: [{ name: 'layout', kind: 'choice', options: ['', 'cards'] }, { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'value', kind: 'text' }, { name: 'label', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'accent', kind: 'accent' }] }],
     render: (b, ctx) => b.layout === 'cards' ? `
       <div data-block="${esc(b.id)}" class="${cls(ctx.span, 'grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5')}">${list(b.items).map((x) => `
         <div class="bento-card rounded-3xl p-5 sm:p-6">
@@ -268,7 +268,7 @@ export const BLOCK_TYPES = {
     label: 'Danh sách thẻ nhỏ',
     // layout "offers": a 4-up row of cards with a tag and a link (Dịch vụ); "grid": title, note and a 2-column grid of cards with an icon and a tag (Hành trình); otherwise a list of emoji cards (Giới thiệu)
     fields: [
-      { name: 'layout', kind: 'text' }, { name: 'eyebrow', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' },
+      { name: 'layout', kind: 'choice', options: ['list', 'offers', 'grid', ''] }, { name: 'eyebrow', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' },
       { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' },
       { name: 'items', kind: 'list', fields: [{ name: 'emoji', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'title', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'accent', kind: 'accent' }, { name: 'link', kind: 'group', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }] }] },
     ],

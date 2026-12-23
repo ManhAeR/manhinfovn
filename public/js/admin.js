@@ -171,7 +171,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     return h('div', {}, lab, input, hint);
   }
 
-  const CHOICE_TEXT = { frame: 'Trong khung trang chủ', tab: 'Tab mới' };
+  const CHOICE_TEXT = { frame: 'Trong khung trang chủ', tab: 'Tab mới', top: 'Cả trang', cards: 'Mỗi số một thẻ', list: 'Danh sách', offers: 'Hàng thẻ dịch vụ', grid: 'Lưới 2 cột' };
   // the site's own drawings sent by the Worker (schema().previews): code constants, never text someone typed
   const fromMarkup = (markup) => { const t = document.createElement('template'); t.innerHTML = markup || ''; return t.content; };
   const drawIcons = () => { if (window.lucide) window.lucide.createIcons(); };
@@ -194,7 +194,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     let opts = f.kind === 'icon' ? ['', ...c.svgIcons, ...c.icons] : f.kind === 'accent' ? ['', ...c.accents] : f.kind === 'illustration' ? ['', ...c.illustrations] : f.options;
     if (v && !opts.includes(v)) opts = [v, ...opts]; // keep a value the list does not know, the Worker reports it
     const sel = h('select', { ...common, onchange: (e) => pick(e.target.value) },
-      opts.map((o) => h('option', { value: o, text: o === '' ? '(không có)' : CHOICE_TEXT[o] || o, selected: o === (v ?? '') })));
+      opts.map((o) => h('option', { value: o, text: o === '' ? (f.kind === 'choice' ? '(mặc định)' : '(không có)') : CHOICE_TEXT[o] || o, selected: o === (v ?? '') })));
     if (!['icon', 'illustration', 'accent'].includes(f.kind)) return sel;
     const pic = f.kind === 'illustration', acc = f.kind === 'accent';
     const box = h('button', { type: 'button', title: 'Chọn bằng hình', 'aria-label': `${label(f)}: chọn bằng hình`, 'aria-expanded': 'false',

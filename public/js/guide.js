@@ -1,7 +1,7 @@
 /* JS riêng của trang hướng dẫn (src/huong-dan-su-dung.html).
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { setSiteTheme, initCoffee } = window.MNT;
+  const { setSiteTheme, copyText, initCoffee } = window.MNT;
 
   /* ======================================================================
      HƯỚNG DẪN SỬ DỤNG — src/huong-dan-su-dung.html
@@ -146,24 +146,15 @@
         $$('.ptab-panel').forEach(p => p.classList.toggle('active', p.id === btn.dataset.ptab));
       }));
 
-      /* 9. FAQ ACCORDION & 1-CLICK COPY COMMANDS (document.execCommand) */
+      /* 9. FAQ ACCORDION & 1-CLICK COPY COMMANDS */
       $$('.faq-q').forEach(btn => btn.addEventListener('click', () => {
         const f = btn.closest('.faq-item');
         f.classList.toggle('open'); delete f.dataset.auto;
       }));
-      // Clipboard API first; execCommand signals failure through its return value, not an exception
       $$('.copy-cmd-btn').forEach(btn => btn.addEventListener('click', async () => {
         // data-copy-from: copy a long block (e.g. the PowerShell script) from the element with that id
         const txt = btn.dataset.copy || document.getElementById(btn.dataset.copyFrom || '')?.textContent || '';
-        let ok = false;
-        try { await navigator.clipboard.writeText(txt); ok = true; } catch (_) {
-          const ta = document.createElement('textarea');
-          ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
-          document.body.appendChild(ta); ta.select();
-          try { ok = document.execCommand('copy'); } catch (_) { ok = false; }
-          ta.remove();
-        }
-        showToast(ok ? (txt.length > 80 ? 'Đã sao chép đoạn lệnh' : 'Đã sao chép: ' + txt) : 'Không thể tự sao chép, vui lòng bôi đen để copy.');
+        showToast(await copyText(txt) ? (txt.length > 80 ? 'Đã sao chép đoạn lệnh' : 'Đã sao chép: ' + txt) : 'Không thể tự sao chép, vui lòng bôi đen để copy.');
       }));
     })();
   }

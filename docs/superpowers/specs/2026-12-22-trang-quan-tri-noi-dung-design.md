@@ -234,7 +234,7 @@ cách tách nội dung từ HTML (viết tay hay bằng script một lần); có
 
 ## 11. Cập nhật theo kế hoạch đợt 1 (22/12/2026)
 
-Kế hoạch `docs/superpowers/plans/2026-12-22-dot-1-dung-trang-tu-du-lieu.md` chốt chi tiết hơn và thay một số điểm ở trên:
+Kế hoạch đợt 1 (file đã xóa, còn trong lịch sử git) chốt chi tiết hơn và thay một số điểm ở trên:
 - Ghép vùng đánh dấu `<!--c:tên-->` bằng chuỗi thay cho HTMLRewriter (mục 6.2); cùng hàm dựng cả tệp tĩnh trong `public/`.
 - `main.js`/`home.js` không giữ dữ liệu mặc định; mọi trang có sẵn `#site-data` (mục 6.2).
 - Độ rộng khối 4, 5, 6, 7, 8, 12 cột (mục 5.2); thêm loại khối "Cột ghép" chứa nhiều khối xếp dọc, một tầng (mục 5.3).

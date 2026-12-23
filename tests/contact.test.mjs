@@ -2,6 +2,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
+import { DEFAULT } from '../src/content.js';
 
 const URL_ = 'https://manh.info.vn/api/contact';
 const ENV = { TELEGRAM_BOT_TOKEN: '123456789:AAtest-token_x', TELEGRAM_CHAT_ID: '42', ASSETS: { fetch: async () => new Response('asset') } };
@@ -40,6 +41,13 @@ test('missing or malformed token: clear 500, logged, Telegram never called', asy
   }
   assert.equal(calls.length, 0);
   assert.equal(logged.length, 3);
+});
+
+test('the email in that answer is the one set in the admin page', async () => {
+  const data = structuredClone(DEFAULT); data.site.footer.email = 'moi@example.com';
+  const res = await post(good, { ...ENV, TELEGRAM_CHAT_ID: '', CONTENT: { get: async () => ({ data }) } });
+  const { error } = await res.json();
+  assert.ok(error.includes('moi@example.com') && !error.includes('contact@'), error);
 });
 
 test('Telegram error: 502 with the code only, details go to the log', async () => {

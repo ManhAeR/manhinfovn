@@ -54,7 +54,7 @@ function renderModals(page) {
 
 // what js/main.js and js/home.js read from <script id="site-data">
 export function siteData(route, data) {
-  const out = { homePages: homePages(data), coffee: data.site.coffee };
+  const out = { homePages: homePages(data), coffee: data.site.coffee, email: data.site.footer.email };
   if (route.variant === 'home' && data.redirects && Object.keys(data.redirects).length) out.redirects = data.redirects; // renamed codes, js/main.js
   const page = route.variant === 'section' ? data.pages[route.page] : null;
   const projects = blocksOfType(page, 'projects').flatMap((b) => (b.items || []).filter((x) => !x.hidden));

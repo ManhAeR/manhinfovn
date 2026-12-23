@@ -122,7 +122,8 @@ async function handleContactForm(request, env) {
 
   if (!telegramConfig(env)) {
     console.error('contact: TELEGRAM_BOT_TOKEN thiếu hoặc sai dạng (cần 123456789:AA...), hoặc thiếu TELEGRAM_CHAT_ID');
-    return json(500, { error: 'Form liên hệ chưa được cấu hình xong. Bạn vui lòng gửi email tới contact@manh.info.vn.' });
+    const { email } = (await loadContent(env)).site.footer;
+    return json(500, { error: `Form liên hệ chưa được cấu hình xong. ${email ? `Bạn vui lòng gửi email tới ${email}.` : 'Bạn vui lòng thử lại sau.'}` });
   }
 
   // plain text, no parse_mode: what the visitor typed is sent as is and never grows past the cut above

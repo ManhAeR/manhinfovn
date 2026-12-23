@@ -1,7 +1,7 @@
 /* JS riêng của PDF Pro (tools/pdf-pro/), chạy sau home.js.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { loadScriptOnce } = window.MNT;
+  const { loadScriptOnce, copyText } = window.MNT;
 
   /* ======================================================================
      PDF PRO — tools/pdf-pro/index.html (khung giống home.html, data-tool="pdf-pro")
@@ -71,6 +71,19 @@
       });
     }
     return { redactions: reds, annotations: anns };
+  }
+  // which half of the turned page a half of a cut page becomes (delta 90/180/270, clockwise); ratio: where the cut is, from the left or top
+  function pdfRotateSplit(part, ratio, delta) {
+    for (let n = (((delta / 90) % 4) + 4) % 4; n > 0; n--) {
+      if (part === 'top' || part === 'bottom') ratio = 1 - ratio;
+      part = { left: 'top', top: 'right', right: 'bottom', bottom: 'left' }[part];
+    }
+    return { splitPart: part, splitRatio: ratio };
+  }
+  // the marks of a page after "put on every page": its own ones stay, those that came from the edited page (before) give way to the new ones (now)
+  function pdfMergeMarks(own, before, now) {
+    const id = (m) => JSON.stringify({ ...m, hit: undefined }), gone = new Set([...(before || []), ...now].map(id)); // hit: added when a text mark is drawn
+    return [...(own || []).filter(m => !gone.has(id(m))), ...now];
   }
   // the pages of doc, ready for embedPages() of another document: pdf-lib writes pictures only on flush/save (without it they
   // come out blank), and a page with no content cannot be embedded, so it gets an empty one
@@ -374,7 +387,7 @@
     // a file dropped beside the drop zone must not make the browser leave the page to open it
     window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
     window.addEventListener('drop', (e) => { if (hasFiles(e)) e.preventDefault(); });
-    window.addEventListener('beforeunload', (e) => { if (state.pages.length) { e.preventDefault(); e.returnValue = ''; } });
+    window.addEventListener('beforeunload', (e) => { if (state.pages.length && !window.MNT.leaveOk) { e.preventDefault(); e.returnValue = ''; } }); // leaveOk: js/home.js already asked
 
     /* ---------- vẽ một trang lên canvas ---------- */
     const imgCache = new Map(); // dataUrl -> HTMLImageElement (signatures, stamps)
@@ -741,17 +754,14 @@
       updateSelectionUI();
       toast(found ? `Đã chọn ${found} trang trắng` : 'Không có trang trắng nào', found ? undefined : 'info');
     });
-    // turns pages with their cover boxes and marks; a split half cannot be remapped (the cut moves), so one with marks is left as is
+    // turns pages with their cover boxes and marks
     function rotatePages(idxs, delta) {
-      let kept = 0;
       idxs.forEach(i => {
         const p = state.pages[i];
-        if (p.splitPart && (p.redactions?.length || p.annotations?.length)) { kept++; return; }
-        Object.assign(p, pdfRotateMarks(p.redactions, p.annotations, delta, p.aspect || 1));
+        Object.assign(p, pdfRotateMarks(p.redactions, p.annotations, delta, p.aspect || 1), p.splitPart && pdfRotateSplit(p.splitPart, p.splitRatio, delta));
         if (p.aspect && (delta / 90) % 2) p.aspect = 1 / p.aspect;
         p.rotation = (p.rotation + delta) % 360;
       });
-      if (kept) toast(`${kept} trang đã tách nửa có khung che hoặc chữ ký nên chưa xoay. Hãy xoay trang trước rồi mới che, ký.`, 'info');
     }
     function rotateTargets(delta) {
       if (!state.pages.length) return;
@@ -824,18 +834,20 @@
       const targets = new Set(targetIdx());
       pushHistory();
       const next = [];
-      let cut = 0, kept = 0;
+      let cut = 0, kept = 0, halves = 0;
       state.pages.forEach((p, idx) => {
         if (!targets.has(idx)) return next.push(p);
+        if (p.splitPart) { halves++; return next.push(p); } // a second cut would start from the whole page again and give each half twice
         // marks were placed on the whole page: dropping them would show again what was covered
         if (p.redactions?.length || p.annotations?.length) { kept++; return next.push(p); }
         cut++;
-        const base = { ...p, splitRatio: ratio, selected: false, annotations: [], redactions: [] };
+        const base = { ...p, aspect: 0, splitRatio: ratio, selected: false, annotations: [], redactions: [] }; // aspect: set again when the half is drawn
         next.push({ ...base, uid: nextUid(), splitPart: dir === 'vertical' ? 'left' : 'top' }, { ...base, uid: nextUid(), splitPart: dir === 'vertical' ? 'right' : 'bottom' });
       });
       state.pages = next;
       renderGrid();
       if (kept) toast(`${kept} trang có khung che hoặc chữ ký nên chưa cắt đôi. Hãy cắt đôi trước rồi mới che, ký.`, 'info');
+      if (halves) toast(`${halves} trang là nửa đã cắt nên giữ nguyên`, 'info');
       if (cut) toast(`Đã cắt đôi ${cut} trang thành ${cut * 2} trang`);
     });
     $('btn-duplex-merge').addEventListener('click', async () => {
@@ -1176,8 +1188,9 @@
     $('sign-save').addEventListener('click', async () => {
       if (signShown < 0) return toast('Trang đang mở, đợi một chút rồi lưu lại', 'info');
       pushHistory();
-      const targets = $('sign-apply-all').checked ? state.pages : [state.pages[signShown]];
-      targets.forEach(p => { p.annotations = clone(signItems); p.rev = revCounter++; });
+      const shown = state.pages[signShown], before = shown.annotations;
+      const targets = $('sign-apply-all').checked ? state.pages : [shown];
+      targets.forEach(p => { p.annotations = clone(p === shown ? signItems : pdfMergeMarks(p.annotations, before, signItems)); p.rev = revCounter++; });
       closeModal('sign-modal');
       renderGrid();
       toast(targets.length > 1 ? `Đã lưu lớp ký cho ${targets.length} trang` : 'Đã lưu chữ ký và đánh dấu');
@@ -1369,8 +1382,8 @@
       } finally { $('btn-run-ocr').disabled = false; }
     });
     $('btn-ocr-copy').addEventListener('click', async () => {
-      try { await navigator.clipboard.writeText($('ocr-output').value); toast('Đã sao chép'); }
-      catch (_) { $('ocr-output').select(); toast('Trình duyệt chặn sao chép, hãy nhấn Ctrl+C', 'info'); }
+      if (await copyText($('ocr-output').value)) return toast('Đã sao chép');
+      $('ocr-output').select(); toast('Trình duyệt chặn sao chép, hãy nhấn Ctrl+C', 'info');
     });
     $('btn-ocr-txt').addEventListener('click', () => downloadBlob(new Blob([$('ocr-output').value], { type: 'text/plain;charset=utf-8' }), 'doc-chu.txt'));
 

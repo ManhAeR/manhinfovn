@@ -40,6 +40,14 @@ test('blocks: one projects/articles/contactForm/faq a page, unique ids and keys,
   at(bad((d) => { d.pages['gioi-thieu'].blocks[1].blocks[0].icon = 'khong-co'; }), 'pages.gioi-thieu.blocks.1.blocks.0.icon');
 });
 
+test('how a block looks and where a button opens: only the listed choices, older blank ones still pass', () => {
+  const metrics = DEFAULT.pages['nang-luc'].blocks.findIndex((b) => b.type === 'metrics'), cards = DEFAULT.pages['dich-vu'].blocks.findIndex((b) => b.type === 'cards');
+  at(bad((d) => { d.pages['nang-luc'].blocks[metrics].layout = 'cards '; }), `pages.nang-luc.blocks.${metrics}.layout`);
+  at(bad((d) => { d.pages['dich-vu'].blocks[cards].layout = 'offer'; }), `pages.dich-vu.blocks.${cards}.layout`);
+  at(bad((d) => { d.pages['gioi-thieu'].blocks[0].buttons[1].target = '_top'; }), 'pages.gioi-thieu.blocks.0.buttons.1.target');
+  assert.deepEqual(bad((d) => { d.pages['nang-luc'].blocks[metrics].layout = ''; d.pages['dich-vu'].blocks[cards].layout = ''; d.pages['gioi-thieu'].blocks[0].buttons[1].target = ''; }), []);
+});
+
 test('fields: icon, length, menu, coffee', () => {
   at(bad((d) => { d.site.header.toolsMenu.icon = 'khong-co'; }), 'site.header.toolsMenu.icon');
   at(bad((d) => { d.pages['du-an'].meta.title = 'x'.repeat(71); }), 'pages.du-an.meta.title');

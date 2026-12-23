@@ -26,16 +26,9 @@
   const localDate = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 
   /* ---------- sao chép, tải tệp, đọc tệp ---------- */
-  async function copyText(text, what) {
+  async function copyResult(text, what) {
     if (!text) return toast('Chưa có gì để sao chép', 'info');
-    try { await navigator.clipboard.writeText(text); }
-    catch (_) { // http:// hoặc trình duyệt cũ: cách cũ
-      const ta = Object.assign(document.createElement('textarea'), { value: text });
-      ta.style.cssText = 'position:fixed;opacity:0';
-      document.body.append(ta); ta.select();
-      const ok = document.execCommand('copy'); ta.remove();
-      if (!ok) return toast('Trình duyệt chặn sao chép: hãy bôi đen rồi Ctrl+C', 'error');
-    }
+    if (!(await window.MNT.copyText(text))) return toast('Trình duyệt chặn sao chép: hãy bôi đen rồi Ctrl+C', 'error');
     toast(`Đã sao chép ${what || 'kết quả'}`);
   }
   function download(name, data, type) {
@@ -130,7 +123,7 @@
   // nút Copy / .txt dùng chung: data-copy="id ô", data-save="id ô" data-name="tên tệp"
   document.addEventListener('click', (e) => {
     const c = e.target.closest('[data-copy]');
-    if (c) return copyText($(c.dataset.copy).value);
+    if (c) return copyResult($(c.dataset.copy).value);
     const s = e.target.closest('[data-save]');
     if (s) { const v = $(s.dataset.save).value; if (!v) return toast('Chưa có kết quả', 'info'); download(s.dataset.name, '\uFEFF' + v.replace(/\r?\n/g, '\r\n'), 'text/plain;charset=utf-8'); }
   });

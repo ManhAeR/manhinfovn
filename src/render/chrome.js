@@ -368,7 +368,7 @@ export function renderNotFound(data, route) {
         <p class="font-display text-6xl sm:text-7xl font-extrabold bg-gradient-to-r from-indigo-600 to-sky-500 bg-clip-text text-transparent">${esc(n.code)}</p>
         <h1 class="mt-3 font-display text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">${esc(n.title)}</h1>
         <p class="mt-3 text-slate-600 dark:text-slate-300">${esc(n.message)}</p>
-        <div class="mt-6 flex flex-wrap justify-center gap-2">${n.buttons.map(button).join('')}
+        <div class="mt-6 flex flex-wrap justify-center gap-2">${n.buttons.filter((b) => !b.hidden).map(button).join('')}
         </div>
       </div>
     </section>
