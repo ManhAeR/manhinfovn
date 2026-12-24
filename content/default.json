@@ -386,8 +386,8 @@
             },
             {
               "icon": "file-check-2",
-              "value": "v2.4",
-              "label": "Quản lý văn bản đến: đang hoàn thiện",
+              "value": "{phien-ban-qlvb}",
+              "label": "Phiên bản Quản lý văn bản đến",
               "desc": "Vào sổ, giao việc, nhắc hạn văn bản đến",
               "accent": "emerald"
             },
@@ -488,7 +488,7 @@
               "tag": "Phần mềm",
               "tagAccent": "sky",
               "title": "Viết phần mềm Quản lý văn bản đến",
-              "desc": "Phần mềm để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện."
+              "desc": "Phần mềm để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời. Phiên bản hiện tại: {phien-ban-qlvb}."
             },
             {
               "year": "2024",
@@ -748,23 +748,31 @@
                 {
                   "label": "Văn thư",
                   "accent": "sky"
+                },
+                {
+                  "label": "Phiên bản {phien-ban-qlvb}",
+                  "accent": "emerald"
                 }
               ],
               "title": "Quản lý văn bản đến",
-              "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Hiện tại phần mềm đang được hoàn thiện.",
+              "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Chạy trong mạng nội bộ, không cần Internet.",
               "features": [],
-              "note": "Phiên bản 2.4 • Đang hoàn thiện",
+              "note": "Phiên bản {phien-ban-qlvb}",
+              "link": {
+                "label": "Giới thiệu & tải về",
+                "href": "/update-qlvb/"
+              },
               "detailLabel": "Xem chi tiết",
               "detailIcon": "arrow-right",
               "detail": {
-                "badge": "Web & Desktop App • Đang hoàn thiện",
+                "badge": "Phần mềm Windows • Phiên bản {phien-ban-qlvb}",
                 "title": "Quản lý văn bản đến",
-                "desc": "Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Hiện tại phần mềm đang được hoàn thiện.",
+                "desc": "Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Phần mềm chạy trong mạng nội bộ, dữ liệu nằm trên máy chủ của cơ quan.",
                 "features": [
                   "Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.",
-                  "Tô màu theo trạng thái: xanh là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn.",
+                  "Tô màu theo hạn xử lý: đỏ là quá hạn hoặc còn 24 giờ trở xuống, vàng là còn 72 giờ trở xuống, xanh là còn trên 72 giờ.",
                   "Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.",
-                  "Xuất bảng thống kê tình hình giải quyết văn bản theo tuần, theo tháng."
+                  "Thống kê tình hình giải quyết văn bản theo tháng và theo người xử lý, xuất ra Excel."
                 ],
                 "tags": [
                   "HTML / Tailwind CSS",

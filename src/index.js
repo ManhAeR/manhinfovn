@@ -9,7 +9,7 @@
 // Tùy chọn chống spam Cloudflare Turnstile: điền site key vào TURNSTILE_SITEKEY trong public/js/home.js (dùng cho form liên hệ và nút Báo link lỗi)
 // và đặt secret key bằng npx wrangler secret put TURNSTILE_SECRET. Có secret thì mọi tin gửi phải qua được ô xác minh.
 
-import { renderHtml } from './render/page.js';
+import { renderPage } from './qlvb-version.js';
 import { routeFor } from './render/routes.js';
 import { sitemapXml } from './render/sitemap.js';
 import { loadContent } from './content.js';
@@ -62,7 +62,7 @@ async function servePage(request, pathname, env) {
   if (!route || !(res.headers.get('content-type') || '').startsWith('text/html')) return res;
   let html = await res.text();
   try {
-    html = renderHtml(html, route, await loadContent(env));
+    html = await renderPage(html, route, await loadContent(env));
   } catch (err) {
     // content that a template cannot read: the static page (built from default.json) instead of an error page
     console.error('render failed, static page served:', pathname, String(err));

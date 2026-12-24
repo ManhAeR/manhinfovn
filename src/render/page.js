@@ -22,8 +22,12 @@ export function spliceRegions(html, renderers) {
   return out;
 }
 
+// stands for the version of the document software in any text of the content; src/qlvb-version.js finds the number
+export const QLVB_TOKEN = '{phien-ban-qlvb}';
+
 // the regions every route may have; a file without a region's markers simply keeps that part as it is
-export function renderHtml(html, route, data) {
+// qlvb: the version to show; the static files (and a visit while GitHub is down) say "mới nhất"
+export function renderHtml(html, route, data, qlvb = 'mới nhất') {
   data = withoutHiddenTools(data); // a hidden tool's cards and buttons are not shown
   return spliceRegions(html, {
     meta: () => renderMeta(data, route),
@@ -34,7 +38,7 @@ export function renderHtml(html, route, data) {
     notfound: () => renderNotFound(data, route),
     blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
     modals: () => renderModals(data.pages[route.page]),
-  });
+  }).replaceAll(QLVB_TOKEN, qlvb);
 }
 
 // #<key> of home.html → the page its frame loads: every section page (hidden from the menu too, so old links still open)

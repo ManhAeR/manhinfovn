@@ -8,7 +8,7 @@ import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { validate, framePaths } from './validate.js';
 import { diffContent } from '../../public/js/admin-lib.js';
-import { renderHtml } from '../render/page.js';
+import { renderPage } from '../qlvb-version.js';
 import { routeFor } from '../render/routes.js';
 
 const MAX_BODY = 512 * 1024;
@@ -114,7 +114,7 @@ async function preview(request, env, url) {
   try { const d = env.CONTENT && (await env.CONTENT.get('draft', 'json')); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
   if (!data) data = ((env.CONTENT && (await current(env))) || { data: DEFAULT }).data;
   let html = await res.text();
-  try { html = renderHtml(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
+  try { html = await renderPage(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
   headers.delete('etag');
   headers.delete('content-length');
   return new Response(request.method === 'HEAD' ? null : html, { status: res.status, headers });
