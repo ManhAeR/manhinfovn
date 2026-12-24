@@ -1161,7 +1161,7 @@
             <span class="m-chip done">Giao diện: Hoàn tất ✓</span>
             <span class="m-group">
               <span class="m-chip active">Tính năng &amp; Tối ưu: Đang hoàn thiện...</span>
-              <span class="m-chip">Ra mắt chính thức: Sắp tới.</span>
+              <span id="launchCountdown" class="m-chip" style="font-variant-numeric: tabular-nums; white-space: normal;">Ra mắt chính thức: 01/01/2027</span>
             </span>
           </div>
         </div>
@@ -1300,6 +1300,22 @@
 
       updateClock();
       setInterval(updateClock, 1000);
+
+      /* ----------------------------------------------------------------------
+         2b. ĐẾM NGƯỢC ĐẾN NGÀY RA MẮT (0 giờ ngày 01/01/2027, giờ Việt Nam)
+         ---------------------------------------------------------------------- */
+      // #region launch-countdown (pure function, checked by tests/launch-countdown.test.mjs)
+      function launchText(now) {
+        const left = Math.ceil((Date.parse("2027-01-01T00:00:00+07:00") - now) / 1000);
+        if (left <= 0) return "Đã đến ngày ra mắt chính thức!";
+        return "Ra mắt chính thức sau: " + Math.floor(left / 3600) + " giờ " + Math.floor(left / 60) % 60 + " phút " + left % 60 + " giây nữa";
+      }
+      // #endregion launch-countdown
+      const launchEl = document.getElementById("launchCountdown");
+      function updateLaunch() { launchEl.textContent = launchText(Date.now()); }
+
+      updateLaunch();
+      setInterval(updateLaunch, 1000);
 
       /* ----------------------------------------------------------------------
          3. SPOTLIGHT & IRIDESCENT BORDER TRACKING + 3D MICRO-TILT (DESKTOP)
