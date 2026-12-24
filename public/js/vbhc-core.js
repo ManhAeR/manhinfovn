@@ -781,8 +781,14 @@
     if (t === 'name') { const n = splitName(titleCaseVN(s.replace(/\s+/g, ' '))); return [n.ho, ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
     if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + parts.slice(-2).map(x => x.trim()).join(', ') : '***'; }
     if (t === 'skip') { // cột không đánh dấu: giữ chữ, chỉ che email, SĐT và dãy từ 9 số trở lên (CMND, CCCD, tài khoản)
-      return s.replace(/[^\s@]+@[^\s@]+/g, e => maskValue(e, 'email'))
-        .replace(/(?<!\d)(?:\+84|0)[ .-]?\d{2,3}[ .-]\d{3}[ .-]\d{3,4}(?!\d)/g, p => maskValue(p, 'phone')).replace(/\d{9,}/g, d => keep(d, 3, 3));
+      // ngày và số tiền từ 1 tỷ (1.250.000.000) để nguyên; còn lại xét theo số chữ số, viết tách nhóm kiểu nào cũng che
+      const DATE = '(?:0?[1-9]|[12]\\d|3[01])[.-](?:0?[1-9]|1[0-2])[.-](?:19|20)\\d{2}|(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])', MONEY = '[1-9]\\d?(?:\\.\\d{3}){3,}';
+      const re = new RegExp(`(?<!\\d)(?:(${DATE}|${MONEY})(?![\\d.])|\\(?\\+?\\d(?:[\\s.\\-–()]{0,2}\\d){8,}(?!\\d))`, 'g');
+      return s.replace(/[^\s@]+@[^\s@]+/g, e => maskValue(e, 'email')).replace(re, (x, plain) => {
+        if (plain) return x;
+        const d = digitsOnly(x);
+        return d.length === 12 ? maskValue(d, 'cccd') : /^(?:0|84)\d{9}$/.test(d) ? maskValue(d, 'phone') : keep(d, 3, 3);
+      });
     }
     return keep(s, 1, 1);
   }

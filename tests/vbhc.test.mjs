@@ -388,3 +388,12 @@ test('anonymised copy: ID numbers, phones and emails are covered in columns nobo
   assert.equal(V.maskValue('+84 912 345 678', 'skip'), '0912***678');
   for (const v of ['Tổ 3', '12', '12/05/1995', '1.250.000', '']) assert.equal(V.maskValue(v, 'skip'), v);
 });
+
+test('anonymised copy: numbers are covered however their digits are grouped', () => {
+  const m = (v) => V.maskValue(v, 'skip');
+  for (const v of ['0912 345678', '0912 34 56 78', '(091) 234 5678', '091.234.5678', '(+84) 912 345 678']) assert.equal(m('ĐT ' + v), 'ĐT 0912***678', v);
+  for (const v of ['030 095 001 234', '0300 9500 1234', '030095001234']) assert.equal(m(v), '030******234', v);
+  assert.equal(m('CMND 123 456 789'), 'CMND 123***789');
+  assert.equal(m('123.456.789'), '123***789'); // số tiền hay số giấy tờ: không chắc thì che
+  for (const v of ['1.250.000.000 đ', 'từ 12.05.1995 - 13.06.2001', '2026-12-24 2026-12-25']) assert.equal(m(v), v);
+});
