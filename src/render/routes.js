@@ -1,6 +1,7 @@
 // Which file of public/ is built how. paths: the addresses the Worker sees for it (Cloudflare serves /x and /x.html,
 // /tools/a/ and /tools/a/index.html). base: prefix that turns a site path ("home", "tools/pdf-pro/") into the link the file
 // uses today, so the static files keep working on a plain local server. self: the tool's own folder, linked as "./".
+// shell: a page of its own with the look of home.html (spinning logo, floating footer, wide coffee window).
 // metaTags: the head tags of the page that carry its text (a page without a tag keeps going without it)
 const section = (file, page, metaTags = ['title', 'og']) => ({ file: `src/${file}.html`, paths: [`/src/${file}`, `/src/${file}.html`], page, variant: 'section', base: '../', metaTags });
 const tool = (dir, extra = {}) => ({ file: `tools/${dir}/index.html`, paths: [`/tools/${dir}/`, `/tools/${dir}/index.html`], page: null, variant: 'page', base: '../../', self: `tools/${dir}/`, ...extra });
@@ -20,6 +21,7 @@ export const ROUTES = [
   tool('tien-ich-tra-cuu-vbhc'),
   tool('studio-xu-ly-anh-pro', { variant: 'studio', coffeeH: 'h2' }),
   { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: null, variant: 'studio', base: '../' },
+  { file: 'update-qlvb/index.html', paths: ['/update-qlvb/', '/update-qlvb/index.html'], page: null, variant: 'page', shell: true, base: '../' }, // the document software prints this address: keep it
 ];
 
 const BY_PATH = new Map(ROUTES.flatMap((r) => r.paths.map((p) => [p, r])));

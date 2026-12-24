@@ -15,11 +15,11 @@ const toolAttrs = (route, t) => t.open === 'tab'
   : `href="${esc(siteLink(route, t.href))}"`;
 
 export function renderHeader(data, route) {
-  const h = data.site.header, home = route.variant === 'home';
+  const h = data.site.header, home = route.variant === 'home', shell = home || route.shell;
   const nav = h.nav.filter((n) => !n.hidden);
   const tools = data.site.tools.filter((t) => !t.hidden);
   const navHref = (key) => (home ? `#${key}` : link(route, `home#${key}`));
-  const logo = home
+  const logo = shell
     ? `<span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">${esc(h.logo)}</span></span>`
     : `<div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
           ${esc(h.logo)}
@@ -57,7 +57,7 @@ export function renderHeader(data, route) {
         </a>`;
   return `
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
-    <nav id="main-navbar" aria-label="${esc(h.navLabel)}" ${home ? 'style="--delay: 0.05s;" class="hs-reveal ' : 'class="'}liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+    <nav id="main-navbar" aria-label="${esc(h.navLabel)}" ${shell ? 'style="--delay: 0.05s;" class="hs-reveal ' : 'class="'}liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
       <a href="${esc(home ? '#top' : link(route, 'home'))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
         ${logo}
         <div class="flex flex-col">
@@ -111,7 +111,7 @@ const infoAction = (info) => (info ? ` data-action="info" data-arg="${esc(info)}
 
 export function renderFooter(data, route) {
   const f = data.site.footer, h = data.site.header;
-  if (route.variant === 'home') return `
+  if (route.variant === 'home' || route.shell) return `
   <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
     <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
       <button type="button" data-action="coffee" title="${esc(f.coffeeHint)}" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
@@ -231,7 +231,7 @@ export function renderCoffee(data, route) {
     </div>
   </div>
   `;
-  const wide = route.variant === 'home';
+  const wide = route.variant === 'home' || route.shell;
   const cupBtn = (n, i) => `
         <button type="button" data-cups="${esc(n)}" aria-pressed="${i === 0}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
   const fallback = `https://placehold.co/320x320/ffffff/0f172a?text=${encodeURIComponent(`${c.bankShort}\n${c.account}`).replace(/%20/g, '+')}`;

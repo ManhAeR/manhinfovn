@@ -1,4 +1,4 @@
-// /sitemap.xml from content: home, the visible tools that live on this site, and the Studio guide
+// /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide and the document software
 import { esc } from './util.js';
 
 const ORIGIN = 'https://manh.info.vn';
@@ -12,6 +12,7 @@ export function sitemapXml(data) {
     ['/home', data.pages.home.updatedAt],
     ...[...new Map(tools.map((t) => [t.href, [t.href, t.updatedAt]])).values()], // two tools on one page: one entry
     ...(studio && !studio.hidden ? [['/src/huong-dan-su-dung', studio.updatedAt]] : []), // the guide is Studio's: it changes and goes with it
+    ['/update-qlvb/'],
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

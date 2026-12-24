@@ -42,7 +42,7 @@ test('sitemap lists home, visible in-site tools and the guide', async () => {
   const xml = sitemapXml(DEFAULT);
   assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [
     'https://manh.info.vn/home', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/', 'https://manh.info.vn/tools/ho-tro-tai/',
-    'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/src/huong-dan-su-dung']);
+    'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/src/huong-dan-su-dung', 'https://manh.info.vn/update-qlvb/']);
   assert.ok(xml.includes('<lastmod>2026-12-22</lastmod>'));
   const d = structuredClone(DEFAULT);
   d.site.tools[1].hidden = true; d.site.tools[2].href = 'https://example.com/x'; d.site.tools[3].updatedAt = 'hôm qua';

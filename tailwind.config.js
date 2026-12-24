@@ -7,10 +7,11 @@ module.exports = {
     './public/home.html',
     './public/404.html',
     './public/src/{trang-chu,nang-luc,hanh-trinh,du-an,dich-vu,goc-chia-se,lien-he}.html',
+    './public/update-qlvb/index.html',
     './public/tools/pdf-pro/index.html',
     './public/tools/ho-tro-tai/index.html',
     './public/tools/tien-ich-tra-cuu-vbhc/index.html',
-    './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc}.js',
+    './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc,update-qlvb}.js',
     './public/admin/index.html',
     './public/js/admin.js',
     './src/render/*.js', // block widths and accent colours an editor can pick (blocks.js SPAN, ACCENTS)

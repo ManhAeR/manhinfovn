@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth home-shell" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phần mềm Quản lý văn bản đến — MạnhNT</title>
+  <meta name="description" content="Phần mềm vào sổ văn bản đến, giao việc, nhắc hạn và tra cứu, chạy trong mạng nội bộ cơ quan. Tải bản mới nhất và gói cập nhật tại đây." />
+  <link rel="canonical" href="https://manh.info.vn/update-qlvb/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/update-qlvb/" />
+  <meta property="og:title" content="Phần mềm Quản lý văn bản đến — MạnhNT" />
+  <meta property="og:description" content="Vào sổ, giao việc, nhắc hạn và tra cứu văn bản đến trong mạng nội bộ cơ quan." />
+  <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script defer src="../js/vendor/lucide.min.js"></script>
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn"}</script><!--/c:data-->
+  <script src="../js/main.js"></script>
+  <script src="../js/home.js" defer></script>
+  <script src="../js/stars.js" defer></script>
+  <script src="../js/update-qlvb.js" defer></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+</head>
+<body id="top" class="text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- Địa chỉ này được ghi trong phần mềm Quản lý văn bản đến (hộp "Cập nhật phần mềm", HUONG-DAN.txt): không đổi, luôn giữ nút tải. -->
+
+  <!-- nền giống home.html -->
+  <canvas id="home-canvas" aria-hidden="true"></canvas>
+  <div class="hs-aurora" aria-hidden="true"><div class="hs-orb hs-orb-1"></div><div class="hs-orb hs-orb-2"></div><div class="hs-orb hs-orb-3"></div></div>
+  <div class="hs-dots" aria-hidden="true"></div>
+  <div class="hs-grain" aria-hidden="true"></div>
+
+<!--c:header-->
+  <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" style="--delay: 0.05s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+      <a href="../home" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">M</span></span>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+            Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
+          </span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">
+            manh.info.vn
+          </span>
+        </div>
+      </a>
+
+      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="../home#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="../home#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="../home#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="../home#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="../home#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="../home#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <div class="nav-tools relative">
+          <button type="button" id="nav-tools-btn" aria-haspopup="true" aria-expanded="false" aria-controls="nav-tools-menu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+            <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Công cụ</span>
+            <svg class="nav-tools-caret w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="nav-tools-menu" class="nav-tools-menu absolute right-0 top-full pt-3">
+            <div class="w-64 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-900/10 dark:border-white/10 shadow-xl flex flex-col gap-0.5">
+                <a href="../tools/studio-xu-ly-anh-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Studio ảnh</span><span class="text-xs text-slate-500 dark:text-slate-400">Nén, scan, tách chữ ký, ảnh thẻ</span></span>
+                </a>
+                <a href="../tools/ho-tro-tai/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Tải video</span><span class="text-xs text-slate-500 dark:text-slate-400">YouTube, Facebook, TikTok</span></span>
+                </a>
+                <a href="../tools/pdf-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">PDF Pro</span><span class="text-xs text-slate-500 dark:text-slate-400">Ghép, tách, ký hồ sơ PDF</span></span>
+                </a>
+                <a href="../tools/tien-ich-tra-cuu-vbhc/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Dữ liệu hành chính</span><span class="text-xs text-slate-500 dark:text-slate-400">Kiểm tra CCCD, MST, lọc trùng</span></span>
+                </a>
+            </div>
+          </div>
+        </div>
+        <a href="../home#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)" title="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Mở menu điều hướng"
+          class="xl:hidden w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-900/[0.06] dark:border-white/10 transition-all"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="../home#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="../home#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="../home#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="../home#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="../home#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="../home#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <a href="../home#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+      <p class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Công cụ</p>
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="../tools/studio-xu-ly-anh-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Studio ảnh</span>
+        </a>
+        <a href="../tools/ho-tro-tai/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          <span>Tải video</span>
+        </a>
+        <a href="../tools/pdf-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>PDF Pro</span>
+        </a>
+        <a href="../tools/tien-ich-tra-cuu-vbhc/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+          <span>Dữ liệu hành chính</span>
+        </a>
+      </div>
+    </div>
+  </header>
+  <!--/c:header-->
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-28 space-y-6">
+
+    <!-- GIỚI THIỆU + NÚT TẢI -->
+    <section class="bento-card rounded-3xl p-6 sm:p-10">
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <i data-lucide="monitor-down" class="w-3.5 h-3.5"></i> Phần mềm cho Windows
+          </span>
+          <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">Quản lý văn bản đến</h1>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed">
+            Vào sổ văn bản đến, giao người xử lý, nhắc hạn và tra cứu lại khi cần. Cả cơ quan dùng chung một sổ,
+            thay cho sổ giấy và các tệp Excel rời.
+          </p>
+          <div class="mt-6 flex flex-wrap gap-2">
+            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i> <span>Tải bản mới nhất</span>
+            </a>
+            <a href="#cap-nhat" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i> Cập nhật bằng USB
+            </a>
+          </div>
+          <p id="qlvb-release" class="mt-3 text-xs text-slate-500 dark:text-slate-400" role="status">Tệp .zip cho Windows, dùng cho cả cài mới và cập nhật.</p>
+        </div>
+        <div class="lg:col-span-5 group relative h-56 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-4 overflow-hidden flex items-center justify-center" aria-hidden="true">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+          <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <circle cx="32" cy="26" r="4" fill="#F87171" />
+                <circle cx="44" cy="26" r="4" fill="#FBBF24" />
+                <circle cx="56" cy="26" r="4" fill="#34D399" />
+                <rect x="76" y="22" width="90" height="8" rx="4" fill="#334155" />
+                <rect x="28" y="44" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="51" width="14" height="8" rx="2" fill="#38BDF8" />
+                <rect x="58" y="51" width="110" height="8" rx="4" fill="#E2E8F0" />
+                <rect x="196" y="50" width="46" height="10" rx="5" fill="#10B981" fill-opacity="0.25" />
+                <circle cx="205" cy="55" r="2.5" fill="#34D399" />
+
+                <rect x="28" y="74" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="81" width="14" height="8" rx="2" fill="#818CF8" />
+                <rect x="58" y="81" width="95" height="8" rx="4" fill="#CBD5E1" />
+                <rect x="196" y="80" width="46" height="10" rx="5" fill="#F59E0B" fill-opacity="0.25" />
+                <circle cx="205" cy="85" r="2.5" fill="#FBBF24" />
+
+                <rect x="28" y="104" width="224" height="22" rx="6" fill="#1E293B" />
+                <rect x="36" y="111" width="14" height="8" rx="2" fill="#38BDF8" />
+                <rect x="58" y="111" width="122" height="8" rx="4" fill="#94A3B8" />
+                <rect x="196" y="110" width="46" height="10" rx="5" fill="#10B981" fill-opacity="0.25" />
+                <circle cx="205" cy="115" r="2.5" fill="#34D399" />
+              </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ĐIỂM CHÍNH -->
+    <section aria-label="Điểm chính" class="grid md:grid-cols-3 gap-6">
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="server" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Chạy trong mạng nội bộ</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Một máy làm máy chủ, các máy khác trong cơ quan mở phần mềm để dùng chung một sổ.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="lock" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Dữ liệu ở lại máy chủ</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Văn bản và tệp đính kèm không gửi ra ngoài. Phần mềm chỉ ra Internet để xem có bản mới, và tắt được.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i data-lucide="package" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Không cài thêm gì</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Windows 10 và 11 có sẵn mọi thành phần cần dùng. Giải nén là chạy.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TÍNH NĂNG -->
+    <section id="tinh-nang" aria-labelledby="tinh-nang-h" class="pt-10 space-y-6 scroll-mt-28">
+      <h2 id="tinh-nang-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Làm được gì</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="book-open" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Vào sổ nhanh</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Số đến tự tăng theo năm, sửa được khi cần.</li>
+              <li>Nhập cả danh sách từ tệp Excel mẫu, xem trước rồi mới vào sổ.</li>
+              <li>Báo khi trùng số ký hiệu và cơ quan ban hành.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-600 dark:text-sky-400 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Giao việc rõ người</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Người đứng đầu là chủ trì, những người sau phối hợp.</li>
+              <li>Biết ai đã mở văn bản, ai đã xong phần của mình.</li>
+              <li>Trao đổi ý kiến ngay trong văn bản.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-amber-500/10 text-amber-600 dark:text-amber-400 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Nhắc hạn bằng màu</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Đỏ: quá hạn hoặc còn 24 giờ trở xuống.</li>
+              <li>Vàng: còn 72 giờ trở xuống. Xanh: còn trên 72 giờ.</li>
+              <li>Gia hạn có lý do, giữ lại mọi lần đổi hạn.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="search" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Tìm lại dễ</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Gõ không dấu vẫn ra: "bao cao" tìm được "Báo cáo".</li>
+              <li>Tìm cả chữ trong tệp PDF đính kèm (trừ bản scan ảnh và PDF có mật khẩu).</li>
+              <li>Lọc theo năm, loại văn bản, trạng thái và hạn.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="printer" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">In sổ, thống kê</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>In sổ đăng ký văn bản đến 9 cột theo Nghị định 30/2020/NĐ-CP.</li>
+              <li>Thống kê theo tháng và theo người xử lý, có tỷ lệ đúng hạn.</li>
+              <li>Xuất danh sách và thống kê ra Excel.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="save" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Sao lưu tự động</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Sao lưu mỗi ngày và mỗi khi tắt máy chủ, giữ 30 bản gần nhất.</li>
+              <li>Chép thêm sang ổ đĩa khác hoặc USB.</li>
+              <li>Văn bản xóa nhầm còn trong Thùng rác 30 ngày.</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VAI TRÒ -->
+    <section aria-labelledby="vai-tro-h" class="bento-card rounded-3xl p-6 sm:p-8">
+      <div class="relative z-10">
+        <h2 id="vai-tro-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Ba vai trò, mỗi người thấy đúng phần việc</h2>
+        <dl class="mt-5 grid md:grid-cols-3 gap-6">
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Quản trị viên</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Toàn quyền: tài khoản, xóa và khôi phục văn bản, sao lưu, nhật ký, cập nhật phần mềm.</dd>
+          </div>
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Văn thư</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Vào sổ, sửa văn bản, đính kèm tệp và giao người xử lý.</dd>
+          </div>
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Cán bộ xử lý</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp.</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <!-- CÀI ĐẶT & CẬP NHẬT -->
+    <div class="pt-10 grid lg:grid-cols-2 gap-6">
+      <section id="cai-dat" aria-labelledby="cai-dat-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+        <div class="relative z-10">
+          <h2 id="cai-dat-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Cài lần đầu</h2>
+          <ol class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Trên máy làm máy chủ, tải tệp .zip và <b>giải nén</b> ra một thư mục cố định.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Bấm đúp <b>Quản lý văn bản đến.exe</b>, chọn <b>Máy chủ</b>. Phần mềm hỏi mở tường lửa thì bấm <b>Có</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Tạo tài khoản quản trị, nhập tên cơ quan, rồi tạo tài khoản cho văn thư và cán bộ.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Trên mỗi máy trạm, chép riêng tệp <b>Quản lý văn bản đến.exe</b> sang, mở lên, chọn <b>Máy trạm</b> và nhập địa chỉ máy chủ.</li>
+          </ol>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Địa chỉ máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → <b>Thông tin máy chủ và nhật ký</b>. Hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.</p>
+        </div>
+      </section>
+      <section id="cap-nhat" aria-labelledby="cap-nhat-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+        <div class="relative z-10">
+          <h2 id="cap-nhat-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Cập nhật máy chủ không có Internet</h2>
+          <ol class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300">
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Chép tệp .zip vào USB. <b>Không giải nén.</b></li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Cắm USB vào máy chủ, đăng nhập bằng tài khoản quản trị viên, mở <b>☰ Khác → Cập nhật phần mềm</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Bấm <b>Cài từ tệp</b> và chọn tệp .zip trên USB. Chờ khoảng 1 phút, phần mềm tự mở lại.</li>
+          </ol>
+          <div class="mt-5">
+            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i> <span>Tải bản mới nhất</span>
+            </a>
+          </div>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400">Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo khi có bản mới, bấm <b>Cập nhật ngay</b> là xong. Máy trạm tự lấy bản mới từ máy chủ.</p>
+        </div>
+      </section>
+    </div>
+
+    <!-- YÊU CẦU & CÂU HỎI -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <section aria-labelledby="hoi-dap-h" class="bento-card rounded-3xl p-6 sm:p-8 lg:col-span-7">
+        <div class="relative z-10">
+          <h2 id="hoi-dap-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Câu hỏi thường gặp</h2>
+          <div class="mt-5 space-y-3" id="faq-accordion">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phần mềm có cần Internet không?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
+              </button>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Không. Các máy chỉ cần chung mạng nội bộ. Máy chủ có Internet thì phần mềm tự báo khi có bản mới.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Cập nhật có mất dữ liệu không?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Không. Phần mềm tự sao lưu trước khi cập nhật. Bản mới không chạy được thì tự quay về bản cũ, dữ liệu giữ nguyên.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Đang dùng bản cũ hơn 1.0.1 thì cập nhật thế nào?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bản đó chưa có nút "Cài từ tệp" nên cần chép tay một lần: tắt máy chủ, giải nén tệp .zip đè vào thư mục phần mềm, <b>không xóa thư mục data</b>. Trên mỗi máy trạm, chép đè tệp "Quản lý văn bản đến.exe".</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phần mềm diệt virus chặn tệp mới thì sao?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bản cũ vẫn chạy bình thường. Thêm thư mục phần mềm vào danh sách loại trừ của phần mềm diệt virus rồi cập nhật lại.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div class="lg:col-span-5 space-y-6">
+        <section aria-labelledby="yeu-cau-h" class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10">
+            <h2 id="yeu-cau-h" class="font-display text-xl font-bold text-slate-900 dark:text-white">Yêu cầu máy</h2>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300">
+              <li><b class="text-slate-900 dark:text-white">Windows 10, 11:</b> dùng được ngay.</li>
+              <li><b class="text-slate-900 dark:text-white">Windows 7, 8:</b> có thể cần cài .NET Framework 4.5 trở lên, máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.</li>
+              <li><b class="text-slate-900 dark:text-white">Mạng:</b> các máy chung mạng nội bộ với máy chủ.</li>
+            </ul>
+          </div>
+        </section>
+        <section aria-labelledby="lien-he-h" class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10">
+            <h2 id="lien-he-h" class="font-display text-xl font-bold text-slate-900 dark:text-white">Cần hỗ trợ?</h2>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Gặp lỗi khi cài, khi cập nhật hoặc muốn góp ý tính năng, bạn nhắn cho mình.</p>
+            <a href="../home#lien-he" class="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i> Gửi lời nhắn
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<!--c:footer-->
+  <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
+    <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <button type="button" data-action="coffee" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
+        <i data-lucide="coffee" class="w-4 h-4"></i><span>Mời cà phê</span>
+      </button>
+      <p class="truncate flex-1 min-w-0">
+        © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong><span class="hidden sm:inline"> (manh.info.vn). Làm tại Hải Phòng.</span>
+      </p>
+      <div class="flex items-center gap-0.5 shrink-0">
+        <a href="mailto:contact@manh.info.vn" aria-label="Email contact@manh.info.vn" title="contact@manh.info.vn" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
+        </a>
+        <a href="https://manh.info.vn/home" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
+        <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" data-action="share" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Lên đầu trang</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <!--/c:footer-->
+
+<!--c:coffee-->
+  <div
+    id="coffee-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-coffee-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="no-scrollbar relative w-full max-w-[69rem] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 lg:p-10 text-center">
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal"
+        aria-label="Đóng cửa sổ mời cà phê"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-10 lg:gap-x-14 md:text-left">
+      <div class="md:pr-10">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+        <span>☕</span>
+        <span>Quét mã VietQR ủng hộ</span>
+      </div>
+
+      <h3 id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+        Cảm ơn bạn đã mời cà phê!
+      </h3>
+      <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        (Tương đương 1 ly cà phê gửi MạnhNT)
+      </p>
+      </div>
+
+      <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
+      </p>
+
+      <div class="mt-4 mb-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
+          Khác
+          <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
+            data-coffee-custom
+            class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
+          ly
+        </label>
+      </div>
+
+      <div class="mb-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+        <img
+          id="vietqr-image"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&amp;addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&amp;accountName=NGUYEN%20TIEN%20MANH"
+          alt="Mã VietQR MB Bank - 0973032890"
+          class="w-full h-full object-contain rounded-2xl"
+          data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
+        />
+      </div>
+
+      <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Số tiền:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-600 dark:text-amber-400">
+            30.000 VNĐ
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Ngân hàng:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">MB Bank (Quân Đội)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Chủ tài khoản:</span>
+          <span class="font-semibold text-slate-900 dark:text-white">NGUYEN TIEN MANH</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
+          <button
+            type="button"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
+            class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <span>0973032890</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
+            <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+              Moi ManhNT 1 ly ca phe
+            </span>
+            <button
+              type="button"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
+              class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
+        class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+      >
+        Hoàn tất &amp; Đóng
+      </button>
+      </div>
+    </div>
+  </div>
+  <!--/c:coffee-->
+
+  <div id="toast-container" aria-live="polite" class="fixed bottom-24 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+</body>
+</html>
