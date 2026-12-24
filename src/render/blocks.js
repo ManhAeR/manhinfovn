@@ -115,10 +115,10 @@ export const BLOCK_TYPES = {
                 </div>
               </div>
               <div>
-                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tracking-wide uppercase mb-1">
+                <p class="text-sm font-semibold text-indigo-600 dark:text-indigo-400 tracking-wide uppercase mb-2">
                   ${esc(b.greeting)}
                 </p>
-                <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-[1.15]">
+                <h1 class="font-display text-3xl sm:text-4xl lg:text-[42px] font-extrabold tracking-tight text-slate-900 dark:text-white leading-snug sm:leading-snug">
                   ${esc(b.name)}
                   <span class="block sm:inline text-gradient-animated">
                     ${esc(b.nickname)}
