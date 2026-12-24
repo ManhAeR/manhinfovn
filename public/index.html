@@ -1,1517 +1,425 @@
 <!DOCTYPE html>
-<html lang="vi" data-theme="dark">
+<html lang="vi" class="scroll-smooth home-shell" data-page="home">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>manh.info.vn — Website đang trong quá trình hoàn thiện</title>
-  <meta name="description" content="Không gian trực tuyến của manh.info.vn đang được thiết kế và tối ưu toàn diện. Vui lòng quay lại sau hoặc liên hệ trực tiếp với quản lý trang." />
-  <!-- trang tạm trong lúc hoàn thiện: không cho Google lưu vào kết quả tìm kiếm; xóa dòng này khi ra mắt trang chính thức -->
-  <meta name="robots" content="noindex" />
+<!--c:meta-->
+  <title>MạnhNT — Chuyên viên Hành chính &amp; Phát triển Ứng dụng Web</title>
+  <meta name="description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ &amp; Phát triển ứng dụng Web tại Hải Phòng." />
+  <meta property="og:title" content="MạnhNT — Chuyên viên Hành chính &amp; Phát triển Ứng dụng Web" />
+  <meta property="og:description" content="Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ &amp; Phát triển ứng dụng Web tại Hải Phòng." />
+  <meta property="og:image:alt" content="MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web" />
+  <!--/c:meta-->
   <link rel="canonical" href="https://manh.info.vn/" />
-  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-  <meta name="theme-color" content="#04060d" />
+  <!-- ảnh & mô tả khi dán link lên Facebook, Zalo, Messenger... (đường dẫn tuyệt đối theo tên miền chính) -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:locale" content="vi_VN" />
   <meta property="og:url" content="https://manh.info.vn/" />
-  <meta property="og:title" content="manh.info.vn — Website đang trong quá trình hoàn thiện" />
-  <meta property="og:description" content="Không gian trực tuyến của manh.info.vn đang được hoàn thiện. Liên hệ: contact@manh.info.vn" />
   <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
 
-  <!-- Google Fonts: Be Vietnam Pro, Plus Jakarta Sans & JetBrains Mono -->
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <!-- Google Fonts: Be Vietnam Pro & Plus Jakarta Sans -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-
-  <style>
-    /* ==========================================================================
-       1. DESIGN TOKENS — DEEP OBSIDIAN SPATIAL (DARK) & PEARL PORCELAIN (LIGHT)
-       ========================================================================== */
-    :root {
-      /* Dark Mode mặc định: Deep Obsidian Spatial */
-      --bg-page: #04060d;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
-
-      /* True Liquid Glass đa lớp */
-      --glass-bg: rgba(12, 17, 30, 0.56);
-      --glass-bg-strong: rgba(16, 22, 38, 0.72);
-      --glass-border: rgba(255, 255, 255, 0.09);
-      --glass-border-hover: rgba(255, 255, 255, 0.19);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.24), inset 1px 0 0 rgba(255, 255, 255, 0.08);
-      --glass-shadow:
-        0 28px 60px -15px rgba(0, 0, 0, 0.75),
-        0 8px 20px -6px rgba(0, 0, 0, 0.45),
-        var(--glass-specular);
-
-      /* Spotlight & Iridescent Border Tracking */
-      --spot-surface: rgba(56, 189, 248, 0.11);
-      --spot-border-1: rgba(56, 189, 248, 0.55);
-      --spot-border-2: rgba(139, 92, 246, 0.48);
-
-      /* Điểm nhấn màu sắc */
-      --accent-cyan: #22d3ee;
-      --accent-blue: #3b82f6;
-      --accent-violet: #8b5cf6;
-      --accent-glow: rgba(59, 130, 246, 0.38);
-      --accent-soft: rgba(59, 130, 246, 0.14);
-      --accent-text: #7dd3fc;
-
-      /* Nút & Thành phần phụ */
-      --btn-glass-bg: rgba(255, 255, 255, 0.055);
-      --btn-glass-hover: rgba(255, 255, 255, 0.11);
-      --btn-glass-border: rgba(255, 255, 255, 0.12);
-      --row-bg: rgba(255, 255, 255, 0.032);
-      --row-hover: rgba(255, 255, 255, 0.068);
-
-      /* Tiêu đề ánh kim chuyển động */
-      --title-gradient: linear-gradient(110deg, #ffffff 10%, #bae6fd 35%, #a5b4fc 55%, #ffffff 80%);
-
-      /* Aurora Mesh */
-      --aurora-1: rgba(37, 99, 235, 0.32);
-      --aurora-2: rgba(124, 58, 237, 0.28);
-      --aurora-3: rgba(6, 182, 212, 0.24);
-      --dot-color: rgba(255, 255, 255, 0.1);
-      --grain-opacity: 0.04;
-
-      /* Trạng thái & Tiến độ */
-      --status-dot: #10b981;
-      --status-bg: rgba(16, 185, 129, 0.12);
-      --status-border: rgba(52, 211, 153, 0.3);
-      --status-text: #6ee7b7;
-      --progress-track: rgba(255, 255, 255, 0.08);
-      --toast-bg: rgba(10, 15, 28, 0.88);
-      --toast-border: rgba(255, 255, 255, 0.16);
-      --toast-text: #f8fafc;
-
-      /* Orbital Core */
-      --core-ring: rgba(148, 163, 184, 0.22);
-      --core-glass: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.35), rgba(59, 130, 246, 0.22) 45%, rgba(15, 23, 42, 0.6) 100%);
-    }
-
-    /* Light Mode: Pearl Porcelain Liquid Glass */
-    [data-theme="light"] {
-      --bg-page: #f0f4fa;
-      --text-primary: #0f172a;
-      --text-secondary: #475569;
-      --text-muted: #64748b;
-
-      --glass-bg: rgba(255, 255, 255, 0.66);
-      --glass-bg-strong: rgba(255, 255, 255, 0.84);
-      --glass-border: rgba(15, 23, 42, 0.08);
-      --glass-border-hover: rgba(15, 23, 42, 0.16);
-      --glass-specular: inset 0 1px 0 rgba(255, 255, 255, 0.98), inset 1px 0 0 rgba(255, 255, 255, 0.6);
-      --glass-shadow:
-        0 24px 50px -16px rgba(15, 23, 42, 0.09),
-        0 6px 16px -4px rgba(15, 23, 42, 0.04),
-        var(--glass-specular);
-
-      --spot-surface: rgba(37, 99, 235, 0.07);
-      --spot-border-1: rgba(37, 99, 235, 0.42);
-      --spot-border-2: rgba(124, 58, 237, 0.36);
-
-      --accent-cyan: #0284c7;
-      --accent-blue: #0071e3;
-      --accent-violet: #6366f1;
-      --accent-glow: rgba(0, 113, 227, 0.26);
-      --accent-soft: rgba(0, 113, 227, 0.09);
-      --accent-text: #0066cc;
-
-      --btn-glass-bg: rgba(15, 23, 42, 0.04);
-      --btn-glass-hover: rgba(15, 23, 42, 0.08);
-      --btn-glass-border: rgba(15, 23, 42, 0.09);
-      --row-bg: rgba(15, 23, 42, 0.028);
-      --row-hover: rgba(15, 23, 42, 0.058);
-
-      --title-gradient: linear-gradient(110deg, #0f172a 10%, #1d4ed8 40%, #6d28d9 65%, #0f172a 90%);
-
-      --aurora-1: rgba(59, 130, 246, 0.22);
-      --aurora-2: rgba(139, 92, 246, 0.18);
-      --aurora-3: rgba(14, 165, 233, 0.2);
-      --dot-color: rgba(15, 23, 42, 0.11);
-      --grain-opacity: 0.024;
-
-      --status-dot: #10b981;
-      --status-bg: rgba(16, 185, 129, 0.1);
-      --status-border: rgba(16, 185, 129, 0.28);
-      --status-text: #047857;
-      --progress-track: rgba(15, 23, 42, 0.08);
-      --toast-bg: rgba(255, 255, 255, 0.9);
-      --toast-border: rgba(15, 23, 42, 0.1);
-      --toast-text: #0f172a;
-
-      --core-ring: rgba(15, 23, 42, 0.14);
-      --core-glass: radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.95), rgba(59, 130, 246, 0.18) 50%, rgba(99, 102, 241, 0.12) 100%);
-    }
-
-    /* ==========================================================================
-       2. RESET & TYPOGRAPHY
-       ========================================================================== */
-    *, *::before, *::after {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    html {
-      font-family: "Be Vietnam Pro", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
-      -webkit-font-smoothing: antialiased;
-      -moz-osx-font-smoothing: grayscale;
-      scroll-behavior: smooth;
-    }
-
-    .font-display {
-      font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif;
-    }
-
-    .font-mono {
-      font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    }
-
-    body {
-      min-height: 100vh;
-      background-color: var(--bg-page);
-      color: var(--text-primary);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: space-between;
-      padding: 96px 20px 84px; /* đáy chừa chỗ cho footer cố định */
-      position: relative;
-      overflow-x: hidden;
-      transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.4s ease;
-    }
-
-    /* ==========================================================================
-       3. NỀN KHÔNG GIAN TƯƠNG TÁC (CANVAS + AURORA + DOT GRID + GRAIN)
-       ========================================================================== */
-    #spatialCanvas {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: -4;
-      pointer-events: none;
-      display: block;
-    }
-
-    .aurora-layer {
-      position: fixed;
-      inset: 0;
-      z-index: -3;
-      overflow: hidden;
-      pointer-events: none;
-    }
-
-    .aurora-orb {
-      position: absolute;
-      border-radius: 50%;
-      filter: blur(110px);
-      will-change: transform;
-    }
-
-    .aurora-1 {
-      width: 56vw;
-      height: 56vw;
-      max-width: 720px;
-      max-height: 720px;
-      background: radial-gradient(circle, var(--aurora-1) 0%, transparent 70%);
-      top: -20%;
-      left: -12%;
-      animation: auroraDrift1 24s ease-in-out infinite alternate;
-    }
-
-    .aurora-2 {
-      width: 50vw;
-      height: 50vw;
-      max-width: 640px;
-      max-height: 640px;
-      background: radial-gradient(circle, var(--aurora-2) 0%, transparent 70%);
-      bottom: -18%;
-      right: -10%;
-      animation: auroraDrift2 28s ease-in-out infinite alternate;
-    }
-
-    .aurora-3 {
-      width: 44vw;
-      height: 44vw;
-      max-width: 540px;
-      max-height: 540px;
-      background: radial-gradient(circle, var(--aurora-3) 0%, transparent 70%);
-      top: 40%;
-      left: 55%;
-      transform: translate(-50%, -50%);
-      animation: auroraDrift3 32s ease-in-out infinite alternate;
-    }
-
-    @keyframes auroraDrift1 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(70px, 50px) scale(1.12); }
-    }
-    @keyframes auroraDrift2 {
-      0% { transform: translate(0, 0) scale(1); }
-      100% { transform: translate(-60px, -45px) scale(1.1); }
-    }
-    @keyframes auroraDrift3 {
-      0% { transform: translate(-50%, -50%) scale(1); }
-      100% { transform: translate(-42%, -58%) scale(1.15); }
-    }
-
-    .dot-grid {
-      position: fixed;
-      inset: 0;
-      z-index: -2;
-      pointer-events: none;
-      background-image: radial-gradient(var(--dot-color) 1px, transparent 1px);
-      background-size: 28px 28px;
-      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%);
-      mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%);
-    }
-
-    .grain-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: -1;
-      pointer-events: none;
-      opacity: var(--grain-opacity);
-      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    }
-
-    /* ==========================================================================
-       4. TRUE LIQUID GLASS, SPOTLIGHT TRACKING & STAGGERED REVEAL
-       ========================================================================== */
-    .glass-surface {
-      position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: blur(24px) saturate(180%);
-      -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      overflow: hidden;
-      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.3s ease, background 0.35s ease, box-shadow 0.35s ease;
-    }
-
-    /* Quầng sáng bề mặt theo con trỏ chuột */
-    .spotlight-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      background: radial-gradient(
-        520px circle at var(--mx, 50%) var(--my, 50%),
-        var(--spot-surface),
-        transparent 62%
-      );
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-      z-index: 0;
-    }
-
-    /* Viền sáng ánh cầu vồng (iridescent border) theo con trỏ chuột */
-    .spotlight-card::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: radial-gradient(
-        340px circle at var(--mx, 50%) var(--my, 50%),
-        var(--spot-border-1),
-        var(--spot-border-2) 45%,
-        transparent 70%
-      );
-      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      opacity: 0;
-      transition: opacity 0.35s ease;
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .spotlight-card:hover::before,
-    .spotlight-card:hover::after {
-      opacity: 1;
-    }
-
-    .spotlight-card > * {
-      position: relative;
-      z-index: 2;
-    }
-
-    /* Hiệu ứng xuất hiện tuần tự mượt mà */
-    .reveal {
-      opacity: 0;
-      transform: translateY(18px) scale(0.985);
-      animation: revealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      animation-delay: var(--delay, 0s);
-    }
-
-    @keyframes revealUp {
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
-    }
-
-    /* ==========================================================================
-       5. FLOATING GLASS PILL NAVBAR (CỐ ĐỊNH PHÍA TRÊN)
-       ========================================================================== */
-    .navbar-fixed {
-      position: fixed;
-      top: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      /* rộng bằng .main-shell: trừ đúng padding ngang của body (20px mỗi bên), tối đa 1100px */
-      width: calc(100% - 40px);
-      max-width: 1100px;
-      z-index: 50;
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .pill-navbar {
-      pointer-events: auto;
-      width: 100%;
-      border-radius: 9999px;
-      padding: 8px 10px 8px 12px;
-      background: var(--glass-bg-strong);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .nav-brand {
-      display: inline-flex;
-      align-items: center;
-      gap: 11px;
-      text-decoration: none;
-      color: var(--text-primary);
-    }
-
-    /* Logo chữ lồng M trong khung kính viền gradient xoay nhẹ */
-    .logo-spin-wrap {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 12px;
-      padding: 1.5px;
-      overflow: hidden;
-      flex-shrink: 0;
-      box-shadow: 0 4px 16px var(--accent-glow);
-    }
-
-    .logo-spin-wrap::before {
-      content: "";
-      position: absolute;
-      inset: -50%;
-      background: conic-gradient(from 0deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet), var(--accent-cyan));
-      animation: spinSlow 6s linear infinite;
-    }
-
-    .logo-inner {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: 100%;
-      border-radius: 10.5px;
-      background: var(--bg-page);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.96rem;
-      color: var(--text-primary);
-      background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.2));
-    }
-
-    @keyframes spinSlow {
-      to { transform: rotate(360deg); }
-    }
-
-    .brand-text {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .brand-name {
-      font-weight: 700;
-      font-size: 0.95rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand-domain {
-      font-size: 0.75rem;
-      color: var(--accent-text);
-      padding: 2px 8px;
-      border-radius: 9999px;
-      background: var(--accent-soft);
-      border: 1px solid rgba(59, 130, 246, 0.18);
-    }
-
-    .nav-right {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .clock-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
-      border-radius: 9999px;
-      background: var(--btn-glass-bg);
-      border: 1px solid var(--btn-glass-border);
-      font-size: 0.77rem;
-      color: var(--text-secondary);
-      white-space: nowrap;
-    }
-
-    .live-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--status-dot);
-      box-shadow: 0 0 8px var(--status-dot);
-    }
-
-    .theme-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 9999px;
-      border: 1px solid var(--btn-glass-border);
-      background: var(--btn-glass-bg);
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      position: relative;
-      overflow: hidden;
-      transition: background 0.2s ease, transform 0.2s ease;
-    }
-
-    .theme-btn:hover {
-      background: var(--btn-glass-hover);
-      transform: scale(1.06);
-    }
-
-    .theme-btn:active {
-      transform: scale(0.92);
-    }
-
-    .theme-btn svg {
-      width: 17px;
-      height: 17px;
-      position: absolute;
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-    }
-
-    [data-theme="dark"] .icon-sun { opacity: 1; transform: rotate(0deg) scale(1); }
-    [data-theme="dark"] .icon-moon { opacity: 0; transform: rotate(-90deg) scale(0.5); }
-    [data-theme="light"] .icon-sun { opacity: 0; transform: rotate(90deg) scale(0.5); }
-    [data-theme="light"] .icon-moon { opacity: 1; transform: rotate(0deg) scale(1); }
-
-    /* ==========================================================================
-       6. BỐ CỤC CHÍNH & KHỐI HERO 2 CỘT + ORBITAL GLASS CORE
-       ========================================================================== */
-    .main-shell {
-      width: 100%;
-      max-width: 1100px;
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-      margin: auto 0;
-    }
-
-    .hero-card {
-      border-radius: 34px;
-      padding: 24px 32px;
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 250px;
-      align-items: center;
-      gap: 24px;
-      transform-style: preserve-3d;
-    }
-
-    .hero-left {
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    /* Badge trạng thái sonar xanh ngọc */
-    .status-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-      padding: 7px 14px;
-      border-radius: 9999px;
-      background: var(--status-bg);
-      border: 1px solid var(--status-border);
-      color: var(--status-text);
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-    }
-
-    .sonar-dot {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--status-dot);
-      position: relative;
-      box-shadow: 0 0 12px var(--status-dot);
-    }
-
-    .sonar-dot::after {
-      content: "";
-      position: absolute;
-      inset: -5px;
-      border-radius: 50%;
-      border: 1.5px solid var(--status-dot);
-      animation: sonarWave 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-    }
-
-    @keyframes sonarWave {
-      0% { transform: scale(0.8); opacity: 0.85; }
-      100% { transform: scale(2.4); opacity: 0; }
-    }
-
-    /* Tiêu đề ánh kim chuyển động */
-    .hero-title {
-      font-size: clamp(1.75rem, 3.2vw, 2.6rem);
-      font-weight: 800;
-      line-height: 1.14;
-      letter-spacing: -0.035em;
-      background: var(--title-gradient);
-      background-size: 220% auto;
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-      animation: titleShimmer 6s linear infinite;
-    }
-
-    @keyframes titleShimmer {
-      to { background-position: 220% center; }
-    }
-
-    .hero-desc {
-      font-size: 0.95rem;
-      line-height: 1.55;
-      color: var(--text-secondary);
-      max-width: 560px;
-    }
-
-    /* Thanh tiến độ phát sáng 88% & 3 cột mốc */
-    .progress-panel {
-      width: 100%;
-      padding: 12px 16px;
-      border-radius: 18px;
-      background: var(--row-bg);
-      border: 1px solid var(--glass-border);
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .progress-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      font-size: 0.82rem;
-    }
-
-    .progress-header span:first-child {
-      color: var(--text-secondary);
-      font-weight: 500;
-    }
-
-    .progress-pct {
-      color: var(--accent-text);
-      font-weight: 600;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      border-radius: 9999px;
-      background: var(--progress-track);
-      overflow: hidden;
-      position: relative;
-    }
-
-    .progress-fill {
-      /* HƯỚNG DẪN: Cập nhật phần trăm tiến độ tại đây */
-      width: 88%;
-      height: 100%;
-      border-radius: 9999px;
-      background: linear-gradient(90deg, var(--accent-cyan), var(--accent-blue), var(--accent-violet));
-      box-shadow: 0 0 20px var(--accent-glow);
-      position: relative;
-      overflow: hidden;
-    }
-
-    .progress-fill::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent);
-      transform: translateX(-100%);
-      animation: beamSlide 2.4s ease-in-out infinite;
-    }
-
-    @keyframes beamSlide {
-      0% { transform: translateX(-100%); }
-      100% { transform: translateX(220%); }
-    }
-
-    .milestone-chips,
-    .m-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-    }
-    .m-group { flex-wrap: nowrap; }
-
-    .m-chip {
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      padding: 4px 9px;
-      border-radius: 9px;
-      font-size: 0.72rem;
-      white-space: nowrap;
-      font-weight: 500;
-      background: var(--btn-glass-bg);
-      border: 1px solid var(--glass-border);
-      color: var(--text-secondary);
-    }
-
-    .m-chip.done {
-      color: var(--status-text);
-      border-color: var(--status-border);
-      background: var(--status-bg);
-    }
-
-    .m-chip.active {
-      color: var(--accent-text);
-      border-color: rgba(59, 130, 246, 0.28);
-      background: var(--accent-soft);
-    }
-
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 9px;
-      padding: 13px 22px;
-      border-radius: 16px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-      border: 1px solid transparent;
-      position: relative;
-      overflow: hidden;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.25s ease, background 0.25s ease, border-color 0.25s ease;
-    }
-
-    .btn svg {
-      width: 18px;
-      height: 18px;
-      flex-shrink: 0;
-    }
-
-    .btn:active {
-      transform: scale(0.97);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-violet));
-      color: #ffffff;
-      box-shadow: 0 12px 28px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-    }
-
-    .btn-primary::before {
-      content: "";
-      position: absolute;
-      top: 0;
-      left: -120%;
-      width: 70%;
-      height: 100%;
-      background: linear-gradient(110deg, transparent, rgba(255, 255, 255, 0.32), transparent);
-      transform: skewX(-20deg);
-      transition: left 0.6s ease;
-    }
-
-    .btn-primary:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 16px 34px -6px var(--accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.45);
-    }
-
-    .btn-primary:hover::before {
-      left: 140%;
-    }
-
-    /* CỘT PHẢI HERO: ORBITAL GLASS CORE */
-    .hero-visual {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      min-height: 0;
-    }
-
-    /* zoom (không phải transform) để khối tròn chiếm đúng 241px, hàng hero thấp theo */
-    .hero-visual .orbital-stage { zoom: 0.86; }
-
-    .orbital-stage {
-      position: relative;
-      width: 280px;
-      height: 280px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .orbital-glow {
-      position: absolute;
-      width: 210px;
-      height: 210px;
-      border-radius: 50%;
-      background: radial-gradient(circle, var(--accent-glow) 0%, rgba(139, 92, 246, 0.16) 45%, transparent 72%);
-      filter: blur(22px);
-      animation: breatheGlow 5s ease-in-out infinite alternate;
-    }
-
-    @keyframes breatheGlow {
-      0% { transform: scale(0.92); opacity: 0.75; }
-      100% { transform: scale(1.1); opacity: 1; }
-    }
-
-    .orbit-ring {
-      position: absolute;
-      border-radius: 50%;
-      border: 1px solid var(--core-ring);
-    }
-
-    .orbit-1 {
-      width: 268px;
-      height: 268px;
-      border-style: dashed;
-      animation: spinSlow 26s linear infinite;
-    }
-
-    .orbit-2 {
-      width: 210px;
-      height: 210px;
-      border-color: rgba(56, 189, 248, 0.28);
-      animation: spinSlow 18s linear infinite reverse;
-    }
-
-    .orbit-3 {
-      width: 152px;
-      height: 152px;
-      border-color: rgba(139, 92, 246, 0.34);
-      animation: spinSlow 12s linear infinite;
-    }
-
-    .orbit-node {
-      position: absolute;
-      top: -4px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: var(--accent-cyan);
-      box-shadow: 0 0 12px var(--accent-cyan);
-    }
-
-    .orbit-2 .orbit-node {
-      background: var(--accent-violet);
-      box-shadow: 0 0 12px var(--accent-violet);
-      top: auto;
-      bottom: -4px;
-    }
-
-    .glass-core-sphere {
-      width: 106px;
-      height: 106px;
-      border-radius: 50%;
-      background: var(--core-glass);
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 18px 40px -10px var(--accent-glow),
-        inset 0 2px 10px rgba(255, 255, 255, 0.45),
-        inset 0 -8px 18px rgba(59, 130, 246, 0.25);
-      backdrop-filter: blur(12px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 2.1rem;
-      font-weight: 800;
-      color: var(--text-primary);
-      animation: floatCore 4.5s ease-in-out infinite alternate;
-    }
-
-    @keyframes floatCore {
-      0% { transform: translateY(-5px); }
-      100% { transform: translateY(5px); }
-    }
-
-    .core-status-chip {
-      position: absolute;
-      bottom: 6px;
-      left: 50%;
-      transform: translateX(-50%);
-      padding: 7px 14px;
-      border-radius: 9999px;
-      background: var(--glass-bg-strong);
-      border: 1px solid var(--glass-border-hover);
-      backdrop-filter: blur(18px);
-      font-size: 0.74rem;
-      color: var(--text-primary);
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      white-space: nowrap;
-      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.25);
-    }
-
-    /* ==========================================================================
-       7. LƯỚI BENTO 12 CỘT — GỬI tin NHẮN
-       ========================================================================== */
-    .bento-grid {
-      display: grid;
-      grid-template-columns: repeat(12, 1fr);
-      gap: 20px;
-    }
-
-    .bento-card {
-      border-radius: 28px;
-      padding: 18px 24px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 12px;
-    }
-
-    .bento-card:hover {
-      border-color: var(--glass-border-hover);
-    }
-
-    .card-kicker {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 0.72rem;
-      font-weight: 600;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: var(--text-muted);
-    }
-
-    .card-kicker svg {
-      width: 14px;
-      height: 14px;
-      color: var(--accent-text);
-    }
-
-    /* ==========================================================================
-       8. FOOTER & FLOATING GLASS TOAST
-       ========================================================================== */
-    /* Footer: khung kính bo tròn như thanh điều hướng, cố định ở đáy màn hình, rộng bằng .main-shell */
-    .footer-fixed {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: calc(100% - 40px);
-      max-width: 1100px;
-      z-index: 50;
-      display: flex;
-      justify-content: center;
-      pointer-events: none;
-    }
-
-    .pill-footer {
-      pointer-events: auto;
-      width: 100%;
-      border-radius: 9999px;
-      padding: 10px 18px;
-      background: var(--glass-bg-strong);
-      text-align: center;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 70px; /* nằm trên footer cố định, cách 12px */
-      right: 24px;
-      transform: translateY(20px) scale(0.95);
-      background: var(--toast-bg);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--toast-border);
-      color: var(--toast-text);
-      padding: 12px 18px;
-      border-radius: 16px;
-      font-size: 0.86rem;
-      font-weight: 600;
-      display: inline-flex;
-      align-items: center;
-      gap: 9px;
-      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-      z-index: 100;
-    }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateY(0) scale(1);
-    }
-
-    .toast svg {
-      width: 17px;
-      height: 17px;
-      color: var(--status-dot);
-    }
-
-    /* ==========================================================================
-       9. RESPONSIVE (TABLET & MOBILE)
-       ========================================================================== */
-    @media (max-width: 980px) {
-      .hero-card {
-        grid-template-columns: 1fr;
-        padding: 24px 26px;
-      }
-      .hero-visual {
-        display: none;
-      }
-    }
-
-    @media (max-width: 680px) {
-      body {
-        padding: 86px 14px 82px;
-      }
-      .brand-domain, .clock-loc {
-        display: none;
-      }
-      .hero-card {
-        padding: 20px 16px;
-        border-radius: 22px;
-        gap: 12px;
-      }
-      .m-group { flex-wrap: wrap; }
-      .bento-card {
-        padding: 16px;
-        border-radius: 20px;
-      }
-      .toast {
-        left: 16px;
-        right: 16px;
-        justify-content: center;
-      }
-      .navbar-fixed,
-      .footer-fixed {
-        width: calc(100% - 28px);
-      }
-      .pill-footer {
-        padding: 9px 12px;
-        font-size: 0.7rem;
-        letter-spacing: -0.01em;
-      }
-    }
-
-    [hidden] { display: none !important; }
-
-    /* Form gửi tin nhắn (POST /api/contact, Worker chuyển về Telegram) */
-    .col-12 { grid-column: span 12; }
-    /* chiều rộng auto theo thẻ; Họ tên 30% · Email/SĐT 30% · Nội dung 40% (fr chia phần còn lại sau khoảng cách) */
-    .msg-form { display: grid; grid-template-columns: 3fr 3fr 4fr; gap: 10px; }
-    .msg-field { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
-    .msg-field label { font-size: 0.78rem; font-weight: 600; color: var(--text-secondary); }
-    .msg-input {
-      width: 100%;
-      padding: 9px 13px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: var(--row-bg);
-      color: var(--text-primary);
-      font: inherit;
-      font-size: 0.92rem;
-      transition: border-color 0.2s ease, background 0.2s ease;
-    }
-    .msg-input::placeholder { color: var(--text-muted); font-size: 0.8rem; }
-    .msg-input:focus { outline: none; border-color: var(--accent-blue); background: var(--row-hover); box-shadow: 0 0 0 3px var(--accent-soft); }
-    textarea.msg-input { display: block; line-height: inherit; resize: vertical; }
-    .msg-foot { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-    .msg-note { font-size: 0.8rem; color: var(--text-muted); }
-    .msg-note.ok { color: var(--status-text); font-weight: 600; }
-    .msg-note.err { color: #f87171; font-weight: 600; }
-    .msg-form .btn[disabled] { opacity: 0.6; cursor: wait; }
-    @media (max-width: 680px) {
-      .msg-form { grid-template-columns: 1fr; }
-      .msg-foot .btn { width: 100%; }
-    }
-
-    /* Người dùng bật "giảm chuyển động" trong hệ điều hành: tắt hiệu ứng chạy liên tục, hiện nội dung ngay */
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after {
-        animation-duration: 0.01ms !important;
-        animation-iteration-count: 1 !important;
-        transition-duration: 0.01ms !important;
-      }
-      #spatialCanvas { display: none; }
-    }
-  </style>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Lucide Icons -->
+  <script defer src="js/vendor/lucide.min.js"></script>
+
+  <!-- JS chung: theme chạy ngay, phần còn lại chạy khi DOM sẵn sàng -->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","ho-tro-tai":"tools/ho-tro-tai/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn"}</script><!--/c:data-->
+  <script src="js/main.js"></script>
+  <script src="js/home.js" defer></script>
+  <script src="js/stars.js" defer></script>
+
+  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/tailwind.css" />
 </head>
-<body>
+<body id="top" class="text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
 
-  <!-- Lớp nền không gian: Canvas hạt sáng 60fps + Aurora + Dot Grid + Grain -->
-  <canvas id="spatialCanvas" aria-hidden="true"></canvas>
-  <div class="aurora-layer" aria-hidden="true">
-    <div class="aurora-orb aurora-1"></div>
-    <div class="aurora-orb aurora-2"></div>
-    <div class="aurora-orb aurora-3"></div>
-  </div>
-  <div class="dot-grid" aria-hidden="true"></div>
-  <div class="grain-overlay" aria-hidden="true"></div>
 
-  <!-- Thanh điều hướng nổi (Floating Glass Pill Navbar) -->
-  <header class="navbar-fixed">
-    <nav class="pill-navbar glass-surface reveal" style="--delay: 0.05s;" aria-label="Điều hướng chính">
-      <a href="/" class="nav-brand">
-        <span class="logo-spin-wrap" aria-hidden="true">
-          <span class="logo-inner font-display">M</span>
-        </span>
-        <span class="brand-text">
-          <span class="brand-name font-display">MạnhNT</span>
-          <span class="brand-domain font-mono">manh.info.vn</span>
-        </span>
+  <!-- Nền không gian giống trang-dang-hoan-thien.html: hạt sáng (canvas) + aurora + lưới chấm + hạt nhiễu -->
+  <canvas id="home-canvas" aria-hidden="true"></canvas>
+  <div class="hs-aurora" aria-hidden="true"><div class="hs-orb hs-orb-1"></div><div class="hs-orb hs-orb-2"></div><div class="hs-orb hs-orb-3"></div></div>
+  <div class="hs-dots" aria-hidden="true"></div>
+  <div class="hs-grain" aria-hidden="true"></div>
+
+  <!-- =====================================================================
+       1. THANH ĐIỀU HƯỚNG NỔI (APPLE LIQUID GLASS TOP BAR)
+  ===================================================================== -->
+<!--c:header-->
+  <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" style="--delay: 0.05s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+      <a href="#top" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">M</span></span>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+            Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
+          </span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">
+            manh.info.vn
+          </span>
+        </div>
       </a>
 
-      <div class="nav-right">
-        <div class="clock-pill font-mono" title="Giờ Việt Nam thời gian thực (GMT+7)">
-          <span class="live-dot" aria-hidden="true"></span>
-          <span id="vnClock">--:--:--</span>
-          <span class="clock-loc">• Local: Chí Linh, Hải Phòng, VN</span>
+      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="#gioi-thieu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="#nang-luc" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="#hanh-trinh" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="#du-an" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="#dich-vu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="#ghi-chu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <div class="nav-tools relative">
+          <button type="button" id="nav-tools-btn" aria-haspopup="true" aria-expanded="false" aria-controls="nav-tools-menu" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+            <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            <span>Công cụ</span>
+            <svg class="nav-tools-caret w-3 h-3 opacity-70" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+          </button>
+          <div id="nav-tools-menu" class="nav-tools-menu absolute right-0 top-full pt-3">
+            <div class="w-64 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 border border-slate-900/10 dark:border-white/10 shadow-xl flex flex-col gap-0.5">
+                <a href="tools/studio-xu-ly-anh-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Studio ảnh</span><span class="text-xs text-slate-500 dark:text-slate-400">Nén, scan, tách chữ ký, ảnh thẻ</span></span>
+                </a>
+                <a href="tools/ho-tro-tai/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Tải video</span><span class="text-xs text-slate-500 dark:text-slate-400">YouTube, Facebook, TikTok</span></span>
+                </a>
+                <a href="tools/pdf-pro/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">PDF Pro</span><span class="text-xs text-slate-500 dark:text-slate-400">Ghép, tách, ký hồ sơ PDF</span></span>
+                </a>
+                <a href="tools/tien-ich-tra-cuu-vbhc/" class="flex items-start gap-3 px-3 py-2.5 rounded-xl text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+                  <svg class="w-4 h-4 mt-0.5 shrink-0 text-indigo-500 dark:text-indigo-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+                  <span class="flex flex-col"><span class="text-sm font-semibold">Dữ liệu hành chính</span><span class="text-xs text-slate-500 dark:text-slate-400">Kiểm tra CCCD, MST, lọc trùng</span></span>
+                </a>
+            </div>
+          </div>
         </div>
+        <a href="#lien-he" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          <svg class="w-3.5 h-3.5 opacity-80" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
 
-        <button id="themeToggle" class="theme-btn" type="button" aria-label="Chuyển đổi giao diện Sáng / Tối" title="Chuyển chế độ Sáng / Tối">
-          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="4" />
-            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-          </svg>
-          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-          </svg>
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)" title="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          aria-label="Mở menu điều hướng"
+          class="xl:hidden w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-900/[0.06] dark:border-white/10 transition-all"
+        >
+          <i data-lucide="menu" class="w-4 h-4"></i>
         </button>
       </div>
     </nav>
+
+    <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="#gioi-thieu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+          <span>Giới thiệu</span>
+        </a>
+        <a href="#nang-luc" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14l4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/></svg>
+          <span>Năng lực</span>
+        </a>
+        <a href="#hanh-trinh" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18h3a4 4 0 0 0 0-8h-1a4 4 0 0 1 0-8h5"/></svg>
+          <span>Hành trình</span>
+        </a>
+        <a href="#du-an" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+          <span>Dự án</span>
+        </a>
+        <a href="#dich-vu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <span>Dịch vụ</span>
+        </a>
+        <a href="#ghi-chu" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          <span>Góc chia sẻ</span>
+        </a>
+        <a href="#lien-he" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>
+          <span>Liên hệ</span>
+        </a>
+      </div>
+      <p class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">Công cụ</p>
+      <div class="grid sm:grid-cols-2 gap-1">
+        <a href="tools/studio-xu-ly-anh-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></svg>
+          <span>Studio ảnh</span>
+        </a>
+        <a href="tools/ho-tro-tai/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>
+          <span>Tải video</span>
+        </a>
+        <a href="tools/pdf-pro/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <span>PDF Pro</span>
+        </a>
+        <a href="tools/tien-ich-tra-cuu-vbhc/" class="mobile-nav-link flex items-center gap-2.5 px-4 py-2.5 rounded-2xl text-sm font-medium text-slate-700 dark:text-slate-200 hover:bg-indigo-500/10">
+          <svg class="w-4 h-4 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/></svg>
+          <span>Dữ liệu hành chính</span>
+        </a>
+      </div>
+    </div>
   </header>
+  <!--/c:header-->
 
-  <!-- Nội dung chính -->
-  <main class="main-shell">
+  <!-- =====================================================================
+       NỘI DUNG CHÍNH
+  ===================================================================== -->
+  <!-- =====================================================================
+       NỘI DUNG CHÍNH: iframe phủ kín màn hình, nội dung cuộn bên trong; thanh trên và chân trang nổi phía trên.
+       Trang được nạp theo #mục trên địa chỉ (HOME_PAGES trong js/main.js): các mục trong src/ (src/trang-chu.html…)
+       và 3 công cụ trong tools/. Khung này giữ thanh trên, chân trang, toast và cửa sổ mời cà phê.
+  ===================================================================== -->
+  <iframe id="home-frame" allow="camera" title="Nội dung trang chủ MạnhNT" class="fixed inset-0 w-full h-full border-0"></iframe>
 
-    <!-- ======================================================================
-         KHỐI HERO TRUNG TÂM (BENTO SHOWCASE 2 CỘT)
-         ====================================================================== -->
-    <section class="hero-card glass-surface spotlight-card tilt-card reveal" style="--delay: 0.14s;" aria-labelledby="hero-title">
-      <!-- Cột trái: Thông báo & Tiến độ -->
-      <div class="hero-left">
-        <div class="status-pill font-mono">
-          <span class="sonar-dot" aria-hidden="true"></span>
-          <span>ĐANG NÂNG CẤP HỆ THỐNG • V2.0</span>
+  <!-- =====================================================================
+       CHÂN TRANG: viên bo tròn cố định ở cuối màn hình, cùng kiểu với thanh trên
+  ===================================================================== -->
+<!--c:footer-->
+  <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
+    <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <button type="button" data-action="coffee" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
+        <i data-lucide="coffee" class="w-4 h-4"></i><span>Mời cà phê</span>
+      </button>
+      <p class="truncate flex-1 min-w-0">
+        © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong><span class="hidden sm:inline"> (manh.info.vn). Làm tại Hải Phòng.</span>
+      </p>
+      <div class="flex items-center gap-0.5 shrink-0">
+        <a href="mailto:contact@manh.info.vn" aria-label="Email contact@manh.info.vn" title="contact@manh.info.vn" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
+        </a>
+        <a href="https://manh.info.vn/" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
+        <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" data-action="share" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Lên đầu trang</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <!--/c:footer-->
+
+  <!-- =====================================================================
+       MODAL 2: THANH TOÁN VIETQR MỜI CÀ PHÊ
+  ===================================================================== -->
+<!--c:coffee-->
+  <div
+    id="coffee-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-coffee-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="no-scrollbar relative w-full max-w-[69rem] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 lg:p-10 text-center">
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal"
+        aria-label="Đóng cửa sổ mời cà phê"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-10 lg:gap-x-14 md:text-left">
+      <div class="md:pr-10">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+        <span>☕</span>
+        <span>Quét mã VietQR ủng hộ</span>
+      </div>
+
+      <h3 id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+        Cảm ơn bạn đã mời cà phê!
+      </h3>
+      <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        (Tương đương 1 ly cà phê gửi MạnhNT)
+      </p>
+      </div>
+
+      <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.</strong> Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
+      </p>
+
+      <div class="mt-4 mb-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">5 ly</button>
+        <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
+          Khác
+          <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
+            data-coffee-custom
+            class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
+          ly
+        </label>
+      </div>
+
+      <div class="mb-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+        <img
+          id="vietqr-image"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&amp;addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&amp;accountName=NGUYEN%20TIEN%20MANH"
+          alt="Mã VietQR MB Bank - 0973032890"
+          class="w-full h-full object-contain rounded-2xl"
+          data-fallback="https://placehold.co/320x320/ffffff/0f172a?text=MB+Bank%0A0973032890"
+        />
+      </div>
+
+      <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Số tiền:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-600 dark:text-amber-400">
+            30.000 VNĐ
+          </span>
         </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-500 dark:text-slate-400">Ngân hàng:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">MB Bank (Quân Đội)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Chủ tài khoản:</span>
+          <span class="font-semibold text-slate-900 dark:text-white">NGUYEN TIEN MANH</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-500 dark:text-slate-400">Số tài khoản:</span>
+          <button
+            type="button"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
+            class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <span>0973032890</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
+            <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+              Moi ManhNT 1 ly ca phe
+            </span>
+            <button
+              type="button"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
+              class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
 
-        <h1 id="hero-title" class="hero-title font-display">
-          Website đang trong quá trình hoàn thiện
-        </h1>
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
+        class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+      >
+        Hoàn tất &amp; Đóng
+      </button>
+      </div>
+    </div>
+  </div>
+  <!--/c:coffee-->
 
-        <p class="hero-desc">
-          Không gian trực tuyến của <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">manh.info.vn</strong> đang được thiết kế và tối ưu toàn diện để mang lại trải nghiệm tốt nhất. Vui lòng quay lại sau hoặc gửi tin nhắn cho MạnhNT qua mục <strong class="font-mono" style="color: var(--text-primary); font-weight: 600;">Gửi tin nhắn</strong> bên dưới.
+  <!-- =====================================================================
+       THÔNG BÁO TOAST NỔI (TOAST NOTIFICATION)
+  ===================================================================== -->
+  <div
+    id="toast-container"
+    aria-live="polite"
+    class="fixed bottom-24 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"
+  ></div>
+
+  <!--launch-->
+  <!-- =====================================================================
+       CỬA SỔ ĐẾM NGƯỢC ĐẾN NGÀY RA MẮT: không đóng được (js/launch.js), Worker tự bỏ khỏi trang từ giờ ghi ở data-launch (src/launch.js)
+  ===================================================================== -->
+  <div id="launch-gate" data-start="2026-12-25T00:00:00+07:00" data-launch="2027-01-01T00:00:00+07:00" data-left="" role="dialog" aria-modal="true" aria-labelledby="launch-title" class="no-scrollbar fixed inset-0 z-[100] overflow-y-auto overscroll-contain bg-slate-950/65 backdrop-blur-md">
+    <div class="min-h-full flex items-center justify-center p-4 sm:p-6">
+      <div id="launch-panel" tabindex="-1" class="w-full max-w-5xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-4 sm:p-8 grid gap-3 sm:gap-4 outline-none">
+        <p class="launch-badge flex w-fit mx-auto items-center gap-2.5 px-3.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-700 dark:text-emerald-300 font-bold">
+          <span class="launch-sonar" aria-hidden="true"></span>ĐANG NÂNG CẤP HỆ THỐNG • PHIÊN BẢN 1.2
         </p>
 
-        <!-- Thanh tiến độ phát sáng 88% -->
-        <div class="progress-panel" role="progressbar" aria-valuenow="88" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ hoàn thiện website">
-          <div class="progress-header">
-            <span>Tiến độ hoàn thiện tổng thể</span>
-            <span class="progress-pct font-mono">89%</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill"></div>
-          </div>
-          <div class="milestone-chips">
-            <span class="m-chip done">Giao diện: Hoàn tất ✓</span>
-            <span class="m-group">
-              <span class="m-chip active">Tính năng &amp; Tối ưu: Đang hoàn thiện...</span>
-              <span id="launchCountdown" class="m-chip" style="font-variant-numeric: tabular-nums; white-space: normal;">Ra mắt chính thức: 01/01/2027</span>
-            </span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Cột phải: Khối cầu lăng kính Orbital Glass Core -->
-      <div class="hero-visual" aria-hidden="true">
-        <div class="orbital-stage">
-          <div class="orbital-glow"></div>
-          <div class="orbit-ring orbit-1"><span class="orbit-node"></span></div>
-          <div class="orbit-ring orbit-2"><span class="orbit-node"></span></div>
-          <div class="orbit-ring orbit-3"></div>
-          <div class="glass-core-sphere font-display">M</div>
-          <div class="core-status-chip font-mono">
-            <span class="live-dot"></span>
-            <span>manh.info.vn • Building...</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ======================================================================
-         LƯỚI BENTO 12 CỘT — GỬI TIN NHẮN
-         ====================================================================== -->
-    <section class="bento-grid" aria-label="Gửi tin nhắn cho quản lý trang">
-
-      <!-- THẺ 4 (12 CỘT): GỬI TIN NHẮN — dùng chung /api/contact với form liên hệ của trang chủ (Worker gửi về Telegram) -->
-      <article class="bento-card glass-surface spotlight-card col-12 reveal" style="--delay: 0.44s;">
-        <div class="card-kicker font-mono">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-          </svg>
-          <span>Gửi tin nhắn</span>
+        <div class="launch-glass launch-glass-time text-center">
+          <h1 id="launch-title" class="font-display text-xl sm:text-2xl leading-snug sm:leading-snug font-extrabold text-balance text-slate-900 dark:text-white">Website đang trong quá trình hoàn thiện</h1>
+          <p class="mt-2 text-sm font-semibold text-slate-600 dark:text-slate-300">Ra mắt chính thức sau:</p>
+          <p class="mt-1 font-display text-xl sm:text-3xl leading-snug sm:leading-snug font-extrabold tabular-nums"><span id="launch-countdown" role="timer">0 giờ ngày 01/01/2027</span></p>
         </div>
 
-        <form id="msgForm" class="msg-form" novalidate>
-          <div class="msg-field">
-            <label for="msgName">Họ tên:</label>
-            <input id="msgName" name="name" class="msg-input" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn..." />
-          </div>
-          <div class="msg-field">
-            <label for="msgContact">Email hoặc Số điện thoại:</label>
-            <input id="msgContact" name="contact" class="msg-input" type="text" maxlength="150" autocomplete="email" required placeholder="Nhập Email hoặc Số điện thoại của bạn..." />
-          </div>
-          <div class="msg-field">
-            <label for="msgText">Nội dung tin nhắn:</label>
-            <textarea id="msgText" name="message" class="msg-input" rows="1" maxlength="3500" required placeholder="Nhập nội dung bạn muốn nhắn..."></textarea>
+        <div class="launch-glass text-center">
+          <p class="launch-glass-title font-display font-extrabold"><span>Một diện mạo mới đang thành hình.</span></p>
+          <p class="launch-intro mt-1.5 text-slate-700 dark:text-slate-200">
+            Tôi đang tranh thủ thời gian để tinh chỉnh lại giao diện, tối ưu hiệu năng và sắp xếp lại toàn bộ nội dung trên <strong class="text-slate-900 dark:text-white">manh.info.vn</strong>.
+            Bạn vui lòng quay lại sau hoặc nhắn trực tiếp cho tôi ở mục <strong class="text-slate-900 dark:text-white">Gửi tin nhắn</strong> bên dưới nếu cần trao đổi.
+          </p>
+        </div>
+
+        <form id="launch-form" novalidate aria-labelledby="launch-form-title" class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 p-4">
+          <h2 id="launch-form-title" class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-indigo-700 dark:text-indigo-300">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" /></svg>
+            Gửi tin nhắn
+          </h2>
+          <div class="launch-fields mt-3">
+            <input name="name" aria-label="Họ tên" type="text" maxlength="100" autocomplete="name" required placeholder="Nhập họ tên của bạn..." class="launch-input" />
+            <input name="contact" aria-label="Số điện thoại" type="tel" maxlength="150" autocomplete="tel" required placeholder="Nhập số điện thoại của bạn..." class="launch-input" />
+            <textarea name="message" aria-label="Nội dung tin nhắn" rows="1" maxlength="3500" required placeholder="Nhập nội dung bạn muốn nhắn..." class="launch-input"></textarea>
+            <button type="submit" class="inline-flex items-center justify-center gap-2 h-11 px-2.5 sm:px-5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-60 text-white text-sm font-bold whitespace-nowrap transition-colors">
+              <svg class="hidden sm:block w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z" /><path d="M22 2 11 13" /></svg>
+              <span>Gửi</span>
+            </button>
           </div>
           <!-- ô bẫy chống spam: người thật không thấy, máy tự điền thì Worker bỏ qua -->
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
-          <div class="msg-foot">
-            <span id="msgNote" class="msg-note" role="status" aria-live="polite">Tin nhắn của bạn sẽ được chuyển thẳng tới tài khoản của MạnhNT.</span>
-            <button type="submit" class="btn btn-primary">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <path d="m22 2-7 20-4-9-9-4Z" />
-                <path d="M22 2 11 13" />
-              </svg>
-              <span>Gửi tin nhắn</span>
-            </button>
-          </div>
+          <p id="launch-note" role="status" class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400">© 2026 MạnhNT • Hẹn gặp lại các bạn ở phiên bản mới 2027.</p>
         </form>
-      </article>
 
-    </section>
-  </main>
-
-  <!-- Chân trang tối giản -->
-  <footer class="footer-fixed">
-    <div class="pill-footer glass-surface reveal" style="--delay: 0.48s;">&copy; 2026 MạnhNT &bull; manh.info.vn. Mọi quyền được bảo lưu.</div>
-  </footer>
-
-  <!-- Thông báo Toast kính nổi -->
-  <div id="toast" class="toast" role="status" aria-live="polite">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-      <path d="M20 6 9 17l-5-5" />
-    </svg>
-    <span id="toastText">Đã sao chép vào bộ nhớ tạm!</span>
+        <div class="rounded-2xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-white/5 px-4 py-3">
+          <div class="flex items-center justify-between text-xs font-semibold text-slate-600 dark:text-slate-300"><span>Tiến độ hoàn thiện tổng thể</span><span id="launch-percent" class="tabular-nums">70,00%</span></div>
+          <div id="launch-progress" role="progressbar" aria-valuenow="70" aria-valuemin="0" aria-valuemax="100" aria-label="Tiến độ hoàn thiện website" class="mt-2 h-2 rounded-full bg-slate-200 dark:bg-white/10 overflow-hidden">
+            <div class="launch-bar h-full rounded-full bg-gradient-to-r from-sky-400 to-indigo-600" style="width: 70%"></div>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
-
-  <script>
-    (function () {
-      const htmlEl = document.documentElement;
-      const themeBtn = document.getElementById("themeToggle");
-      const vnClockEl = document.getElementById("vnClock");
-      const spotlightCards = document.querySelectorAll(".spotlight-card");
-      const tiltCards = document.querySelectorAll(".tilt-card");
-      const toastEl = document.getElementById("toast");
-      const toastTextEl = document.getElementById("toastText");
-      let toastTimer = null;
-
-      /* ----------------------------------------------------------------------
-         1. CHUYỂN ĐỔI DARK / LIGHT MODE (LƯU LOCALSTORAGE)
-         ---------------------------------------------------------------------- */
-      function initTheme() {
-        try {
-          const saved = localStorage.getItem("manh_vision_theme");
-          if (saved === "light" || saved === "dark") {
-            htmlEl.setAttribute("data-theme", saved);
-            return;
-          }
-        } catch (e) {}
-        htmlEl.setAttribute("data-theme", "dark");
-      }
-
-      initTheme();
-
-      themeBtn.addEventListener("click", function () {
-        const next = htmlEl.getAttribute("data-theme") === "dark" ? "light" : "dark";
-        htmlEl.setAttribute("data-theme", next);
-        try {
-          localStorage.setItem("manh_vision_theme", next);
-        } catch (e) {}
-      });
-
-      /* ----------------------------------------------------------------------
-         2. ĐỒNG HỒ GIỜ VIỆT NAM THỜI GIAN THỰC (HH:MM:SS)
-         ---------------------------------------------------------------------- */
-      function updateClock() {
-        try {
-          const formatted = new Intl.DateTimeFormat("vi-VN", {
-            timeZone: "Asia/Ho_Chi_Minh",
-            hour: "2-digit",
-            minute: "2-digit",
-            second: "2-digit",
-            hour12: false
-          }).format(new Date());
-          vnClockEl.textContent = formatted;
-        } catch (e) {
-          const d = new Date();
-          vnClockEl.textContent =
-            String(d.getHours()).padStart(2, "0") + ":" +
-            String(d.getMinutes()).padStart(2, "0") + ":" +
-            String(d.getSeconds()).padStart(2, "0");
-        }
-      }
-
-      updateClock();
-      setInterval(updateClock, 1000);
-
-      /* ----------------------------------------------------------------------
-         2b. ĐẾM NGƯỢC ĐẾN NGÀY RA MẮT (0 giờ ngày 01/01/2027, giờ Việt Nam)
-         ---------------------------------------------------------------------- */
-      // #region launch-countdown (pure function, checked by tests/launch-countdown.test.mjs)
-      function launchText(now) {
-        const left = Math.ceil((Date.parse("2027-01-01T00:00:00+07:00") - now) / 1000);
-        if (left <= 0) return "Đã đến ngày ra mắt chính thức!";
-        return "Ra mắt chính thức sau: " + Math.floor(left / 3600) + " giờ " + Math.floor(left / 60) % 60 + " phút " + left % 60 + " giây nữa";
-      }
-      // #endregion launch-countdown
-      const launchEl = document.getElementById("launchCountdown");
-      function updateLaunch() { launchEl.textContent = launchText(Date.now()); }
-
-      updateLaunch();
-      setInterval(updateLaunch, 1000);
-
-      /* ----------------------------------------------------------------------
-         3. SPOTLIGHT & IRIDESCENT BORDER TRACKING + 3D MICRO-TILT (DESKTOP)
-         ---------------------------------------------------------------------- */
-      const isFinePointer = window.matchMedia && window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-
-      spotlightCards.forEach(function (card) {
-        card.addEventListener("mousemove", function (e) {
-          const rect = card.getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          const y = e.clientY - rect.top;
-          card.style.setProperty("--mx", x + "px");
-          card.style.setProperty("--my", y + "px");
-        });
-      });
-
-      if (isFinePointer) {
-        tiltCards.forEach(function (card) {
-          card.addEventListener("mousemove", function (e) {
-            const rect = card.getBoundingClientRect();
-            const px = (e.clientX - rect.left) / rect.width - 0.5;
-            const py = (e.clientY - rect.top) / rect.height - 0.5;
-            const rotateX = (-py * 4.2).toFixed(2);
-            const rotateY = (px * 4.2).toFixed(2);
-            card.style.transform = "perspective(1000px) rotateX(" + rotateX + "deg) rotateY(" + rotateY + "deg) translateZ(2px)";
-          });
-
-          card.addEventListener("mouseleave", function () {
-            card.style.transform = "perspective(1000px) rotateX(0deg) rotateY(0deg) translateZ(0px)";
-          });
-        });
-      }
-
-      /* ----------------------------------------------------------------------
-         4. TOAST KÍNH NỔI
-         ---------------------------------------------------------------------- */
-      function showToast(msg) {
-        toastTextEl.textContent = msg;
-        toastEl.classList.add("show");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-          toastEl.classList.remove("show");
-        }, 2400);
-      }
-
-      /* ----------------------------------------------------------------------
-         4b. GỬI tin NHẮN QUA /api/contact (Worker gửi về Telegram)
-         Không có Worker (mở file trên máy, máy chủ tĩnh) hoặc chưa cấu hình: mở ứng dụng email thay thế.
-         ---------------------------------------------------------------------- */
-      const msgForm = document.getElementById("msgForm");
-      const msgNote = document.getElementById("msgNote");
-      const setNote = function (text, kind) { msgNote.textContent = text; msgNote.className = "msg-note" + (kind ? " " + kind : ""); };
-
-      msgForm.addEventListener("submit", async function (e) {
-        e.preventDefault();
-        const name = msgForm.elements.name.value.trim();
-        const contact = msgForm.elements.contact.value.trim();
-        const message = msgForm.elements.message.value.trim();
-        const empty = [[name, "name"], [contact, "contact"], [message, "message"]].find(function (f) { return !f[0]; });
-        if (empty) {
-          setNote("Vui lòng điền đủ họ tên, cách liên hệ và nội dung.", "err");
-          msgForm.elements[empty[1]].focus();
-          return;
-        }
-        const topic = "tin nhắn từ trang tạm (đang hoàn thiện)";
-        const btn = msgForm.querySelector('button[type="submit"]');
-        const label = btn.querySelector("span");
-        btn.disabled = true;
-        label.textContent = "Đang gửi...";
-        let res = null;
-        try {
-          res = await fetch("/api/contact", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: name, contact: contact, topic: topic, message: message, website: msgForm.elements.website.value })
-          });
-        } catch (err) { /* offline or no Worker: email app below */ }
-        btn.disabled = false;
-        label.textContent = "Gửi tin nhắn";
-
-        if (res && res.ok) {
-          msgForm.reset();
-          setNote("Đã gửi! Cảm ơn " + name + ", MạnhNT sẽ phản hồi qua " + contact + ".", "ok");
-          showToast("Đã gửi tin nhắn");
-          return;
-        }
-        if (res && [404, 405, 501].indexOf(res.status) < 0) {
-          const data = await res.json().catch(function () { return {}; });
-          setNote(data.error || "Chưa gửi được tin nhắn. Vui lòng thử lại sau ít phút.", "err");
-          return;
-        }
-        const subject = "[manh.info.vn] " + topic + " — " + name;
-        const body = message + "\n\n---\nHọ tên: " + name + "\nLiên hệ: " + contact;
-        window.location.href = "mailto:contact@manh.info.vn?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
-        setNote("Đã mở ứng dụng email để bạn gửi tin nhắn.", "ok");
-      });
-
-      /* ----------------------------------------------------------------------
-         5. HTML5 CANVAS KHÔNG GIAN (LUMINOUS DUST + PARALLAX 60FPS)
-         ---------------------------------------------------------------------- */
-      window.addEventListener("load", function () {
-        const canvas = document.getElementById("spatialCanvas");
-        if (!canvas || (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches)) return;
-        const ctx = canvas.getContext("2d");
-        let width = 0;
-        let height = 0;
-        let particles = [];
-        let mouseX = 0;
-        let mouseY = 0;
-        let targetX = 0;
-        let targetY = 0;
-
-        function resizeCanvas() {
-          const dpr = Math.min(window.devicePixelRatio || 1, 2);
-          const sameWidth = width === window.innerWidth && particles.length;
-          width = window.innerWidth;
-          height = window.innerHeight;
-          canvas.width = width * dpr;
-          canvas.height = height * dpr;
-          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-          if (sameWidth) return;
-
-          const count = Math.min(Math.floor((width * height) / 22000), 68);
-          particles = [];
-          for (let i = 0; i < count; i++) {
-            particles.push({
-              x: Math.random() * width,
-              y: Math.random() * height,
-              r: Math.random() * 1.6 + 0.6,
-              vx: (Math.random() - 0.5) * 0.24,
-              vy: (Math.random() - 0.5) * 0.24,
-              depth: Math.random() * 0.8 + 0.2,
-              alpha: Math.random() * 0.5 + 0.25
-            });
-          }
-        }
-
-        window.addEventListener("resize", resizeCanvas);
-        window.addEventListener("mousemove", function (e) {
-          targetX = (e.clientX / width - 0.5) * 28;
-          targetY = (e.clientY / height - 0.5) * 28;
-        });
-
-        resizeCanvas();
-
-        function animate() {
-          ctx.clearRect(0, 0, width, height);
-          mouseX += (targetX - mouseX) * 0.05;
-          mouseY += (targetY - mouseY) * 0.05;
-
-          const isDark = htmlEl.getAttribute("data-theme") === "dark";
-          const dotRgb = isDark ? "147, 197, 253" : "37, 99, 235";
-          const lineRgb = isDark ? "125, 211, 252" : "59, 130, 246";
-
-          for (let i = 0; i < particles.length; i++) {
-            const p = particles[i];
-            p.x += p.vx;
-            p.y += p.vy;
-
-            if (p.x < -10) p.x = width + 10;
-            if (p.x > width + 10) p.x = -10;
-            if (p.y < -10) p.y = height + 10;
-            if (p.y > height + 10) p.y = -10;
-
-            const drawX = p.x + mouseX * p.depth;
-            const drawY = p.y + mouseY * p.depth;
-
-            ctx.beginPath();
-            ctx.arc(drawX, drawY, p.r, 0, Math.PI * 2);
-            ctx.fillStyle = "rgba(" + dotRgb + ", " + (isDark ? p.alpha : p.alpha * 0.55) + ")";
-            ctx.fill();
-
-            // Kết nối chòm sao mảnh giữa các hạt gần nhau
-            for (let j = i + 1; j < particles.length; j++) {
-              const p2 = particles[j];
-              const dx = (p.x + mouseX * p.depth) - (p2.x + mouseX * p2.depth);
-              const dy = (p.y + mouseY * p.depth) - (p2.y + mouseY * p2.depth);
-              const dist = dx * dx + dy * dy;
-              if (dist < 13500) {
-                const lineAlpha = (1 - dist / 13500) * (isDark ? 0.14 : 0.09);
-                ctx.beginPath();
-                ctx.moveTo(drawX, drawY);
-                ctx.lineTo(p2.x + mouseX * p2.depth, p2.y + mouseY * p2.depth);
-                ctx.strokeStyle = "rgba(" + lineRgb + ", " + lineAlpha + ")";
-                ctx.lineWidth = 0.8;
-                ctx.stroke();
-              }
-            }
-          }
-
-          requestAnimationFrame(animate);
-        }
-
-        animate();
-      });
-    })();
-  </script>
+  <script defer src="js/launch.js"></script>
+  <!--/launch-->
 </body>
 </html>

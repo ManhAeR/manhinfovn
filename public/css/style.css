@@ -491,7 +491,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 /* home: under the Tailwind modals (z-50) and toasts */
 :where(html[data-page="home"]) .coffee-fab { z-index: 40; }
 
-/* Trang nằm trong iframe của home.html (main.js gắn class in-home-frame): khung ngoài đã có thanh trên, chân trang, nút mời cà phê */
+/* Trang nằm trong iframe của index.html (main.js gắn class in-home-frame): khung ngoài đã có thanh trên, chân trang, nút mời cà phê */
 html.in-home-frame #main-header, html.in-home-frame #site-footer,
 html.in-home-frame .coffee-fab, html.in-home-frame[data-page="studio"] body > footer { display: none !important; }
 html.in-home-frame body { padding-bottom: 88px; } /* room for the outer footer pill */
@@ -1179,8 +1179,8 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { max-width: 72rem; padding-
 }
 
 /* ==========================================================================
-   KHUNG TRANG CHỦ (home.html, class home-shell): giao diện & hiệu ứng theo index.html
-   Bỏ class home-shell trên <html> của home.html là về giao diện cũ.
+   KHUNG TRANG CHỦ (index.html, class home-shell): giao diện & hiệu ứng theo trang-dang-hoan-thien.html
+   Bỏ class home-shell trên <html> của index.html là về giao diện cũ.
    ========================================================================== */
 html.home-shell {
   --hs-bg: #f0f4fa; --hs-glass: rgba(255, 255, 255, 0.84); --hs-border: rgba(15, 23, 42, 0.08);
@@ -1211,7 +1211,7 @@ html.home-shell body { background-color: var(--hs-bg); transition: background-co
 .hs-dots { position: fixed; inset: 0; z-index: -2; pointer-events: none; background-image: radial-gradient(var(--hs-dot) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); }
 .hs-grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--hs-grain); background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* thanh trên & chân trang: kính lỏng nhiều lớp như index.html */
+/* thanh trên & chân trang: kính lỏng nhiều lớp như trang-dang-hoan-thien.html */
 html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid var(--hs-border); box-shadow: var(--hs-shadow); }
 .hs-reveal { opacity: 0; transform: translateY(18px) scale(0.985); animation: hsRevealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--delay, 0s); }
 @keyframes hsRevealUp { to { opacity: 1; transform: none; } }
@@ -1227,7 +1227,43 @@ html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter
 .hs-coffee:hover { transform: translateY(-1px) scale(1.03); box-shadow: 0 10px 22px -6px rgba(234, 88, 12, 0.65); }
 .hs-coffee:active { transform: scale(0.96); }
 
-/* chuyển trang trong iframe: trang cũ mờ và nhấc lên, trang mới trồi lên như phần tử .reveal của index.html */
+/* cửa sổ đếm ngược (index.html, #launch-gate): chấm xanh nhấp nháy, dòng chữ kính tự đổi màu, form nhắn tin */
+.launch-badge { font-size: clamp(0.5rem, 2.75vw, 0.75rem); line-height: 1rem; } /* một dòng cả trên điện thoại */
+.launch-sonar { position: relative; flex-shrink: 0; width: 8px; height: 8px; border-radius: 50%; background: #10b981; box-shadow: 0 0 12px #10b981; }
+.launch-sonar::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 1.5px solid #10b981; animation: launchSonar 2s cubic-bezier(0.22, 1, 0.36, 1) infinite; }
+@keyframes launchSonar { from { transform: scale(0.8); opacity: 0.85; } to { transform: scale(2.4); opacity: 0; } }
+.launch-glass { --lg-glow: rgba(99, 102, 241, 0.55); --lg-line: rgba(99, 102, 241, 0.28); --lg-a: #0369a1; --lg-b: #4338ca; --lg-c: #a21caf; --lg-d: #be123c; --lg-e: #047857; --lg-tint: 14%; --lg-edge: rgba(255, 255, 255, 0.9); position: relative; overflow: hidden; padding: 0.75rem 1rem 0.9rem; border-radius: 1rem; border: 1px solid var(--lg-line); box-shadow: 0 14px 34px -16px var(--lg-glow), inset 0 1px 0 var(--lg-edge), inset 0 -10px 22px -14px var(--lg-edge); }
+html.dark .launch-glass { --lg-a: #67e8f9; --lg-b: #a5b4fc; --lg-c: #f0abfc; --lg-d: #fda4af; --lg-e: #6ee7b7; --lg-tint: 20%; --lg-edge: rgba(255, 255, 255, 0.22); border-color: rgba(255, 255, 255, 0.16); }
+.launch-glass > * { position: relative; }
+/* khung đếm ngược: cùng hiệu ứng, dải màu vàng - cam - chanh để không lúc nào trùng màu với khung "Một diện mạo mới" */
+.launch-glass.launch-glass-time { --lg-glow: rgba(245, 158, 11, 0.45); --lg-line: rgba(245, 158, 11, 0.32); --lg-a: #b45309; --lg-b: #c2410c; --lg-c: #a16207; --lg-d: #4d7c0f; --lg-e: #9a3412; }
+html.dark .launch-glass.launch-glass-time { --lg-a: #fcd34d; --lg-b: #fdba74; --lg-c: #fde047; --lg-d: #bef264; --lg-e: #fb923c; }
+.launch-glass-title { font-size: clamp(1.15rem, 0.8rem + 1.75vw, 1.9rem); line-height: 1.4; text-wrap: balance; }
+/* cùng một dải màu trôi: nền mờ phía sau (::before) và chữ; màu đầu = màu cuối nên lặp lại không bị giật */
+.launch-glass::before, .launch-glass span { background: linear-gradient(90deg, var(--lg-a), var(--lg-b), var(--lg-c), var(--lg-d), var(--lg-e), var(--lg-a)) 0 50% / 500% 100%; animation: launchHue 14s linear infinite; }
+.launch-glass::before { content: ""; position: absolute; inset: 0; opacity: var(--lg-tint); }
+.launch-glass span { -webkit-background-clip: text; background-clip: text; color: transparent; }
+@keyframes launchHue { to { background-position: 125% 50%; } }
+/* vệt sáng chạy dọc thanh tiến độ */
+.launch-bar { position: relative; overflow: hidden; }
+.launch-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.65), transparent); transform: translateX(-100%); animation: launchBeam 2.4s ease-in-out infinite; }
+@keyframes launchBeam { to { transform: translateX(100%); } }
+.launch-intro { font-size: clamp(0.8125rem, 0.72rem + 0.4vw, 1rem); line-height: 1.65; text-wrap: pretty; }
+@media (prefers-reduced-motion: reduce) { .launch-sonar::after, .launch-glass::before, .launch-glass span, .launch-bar::after { animation: none; } }
+/* từ 768px: ba ô và nút Gửi trên một hàng; hẹp hơn: họ tên, số điện thoại, rồi nội dung + nút */
+.launch-fields { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.625rem 0.5rem; align-items: start; }
+.launch-fields input { grid-column: 1 / -1; }
+@media (min-width: 768px) { .launch-fields { grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) minmax(0, 3fr) auto; } .launch-fields input { grid-column: auto; } }
+.launch-input { display: block; text-overflow: ellipsis; width: 100%; min-width: 0; padding: 0.55rem 0.7rem; border-radius: 0.75rem; border: 1px solid rgba(100, 116, 139, 0.45); background: transparent; color: inherit; font-size: 1rem; font-weight: 400; line-height: 1.5; }
+textarea.launch-input { resize: none; overflow: hidden; }
+.launch-input::placeholder { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.8rem; line-height: 1.5rem; color: #64748b; }
+html.dark .launch-input::placeholder { color: #94a3b8; }
+.launch-input:focus { outline: 2px solid #6366f1; outline-offset: 1px; }
+#launch-note[data-kind] { font-weight: 600; }
+#launch-note[data-kind="ok"] { color: #047857; } html.dark #launch-note[data-kind="ok"] { color: #6ee7b7; }
+#launch-note[data-kind="err"] { color: #be123c; } html.dark #launch-note[data-kind="err"] { color: #fda4af; }
+
+/* chuyển trang trong iframe: trang cũ mờ và nhấc lên, trang mới trồi lên như phần tử .reveal của trang-dang-hoan-thien.html */
 #home-frame { transition: opacity 0.22s ease, transform 0.22s ease, filter 0.22s ease; }
 #home-frame.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(6px); }
 #home-frame.is-entering { animation: hsPageIn 0.7s cubic-bezier(0.22, 1, 0.36, 1); }

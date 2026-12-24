@@ -121,7 +121,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   function sectionPanel(key) {
     const s = S.data.site, F = S.schema.site;
     if (key === 'header') return card('Thanh trên', form(() => s.header, F.header, 'site.header'));
-    if (key === 'tools') return card('Menu Công cụ', h('p', { class: 'text-xs text-slate-500', text: '"Trong khung trang chủ": chỉ trang trong site, mở ở /home#mã. "Tab mới": cho link ngoài (https://…).' }), toolsEditor());
+    if (key === 'tools') return card('Menu Công cụ', h('p', { class: 'text-xs text-slate-500', text: '"Trong khung trang chủ": chỉ trang trong site, mở ở /#mã. "Tab mới": cho link ngoài (https://…).' }), toolsEditor());
     if (key === 'footer') return card('Chân trang', form(() => s.footer, F.footer, 'site.footer'));
     if (key === 'coffee') return card('Mời cà phê', h('p', { class: 'text-xs text-amber-700', text: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' }), form(() => s.coffee, F.coffee, 'site.coffee'));
     if (key === 'notFound') return [card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound')), card('Tiêu đề và mô tả trang 404', form(() => S.data.pages['404'].meta, F.meta, 'pages.404.meta'))];
@@ -256,7 +256,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     }
     const done = () => { if (said.length) setStatus(said.join(' ')); };
     if (name !== 'key' || !now) return done();
-    // a renamed code that is on the web, or that an old code leads to: the old /home#… address keeps working
+    // a renamed code that is on the web, or that an old code leads to: the old /#… address keeps working
     let from = null, to = null, onWeb = false;
     if (seg[0] === 'site' && seg[1] === 'tools') { from = was; to = now; onWeb = S.base.site.tools.some((t) => t.key === was); }
     if (seg[0] === 'pages' && seg[seg.length - 3] === 'items') {
@@ -279,7 +279,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   function redirectsPanel() {
     const map = S.data.redirects || {};
     const rows = Object.entries(map).map(([from, to]) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-sm', 'data-path': `redirects.${from}` },
-      h('code', { class: 'flex-1 min-w-0 break-all', text: `/home#${from}  →  /home#${to}` }),
+      h('code', { class: 'flex-1 min-w-0 break-all', text: `/#${from}  →  /#${to}` }),
       btn('Xóa', () => { delete map[from]; if (!Object.keys(map).length) delete S.data.redirects; changed(); render(); })));
     return card('Chuyển hướng mã',
       h('p', { class: 'text-xs text-slate-500', text: 'Đổi mã một công cụ, dự án hay bài viết đã có trên web thì mã cũ được ghi ở đây, để link cũ (đã chia sẻ) tự mở mã mới. Xóa một dòng thì link cũ đó không còn chuyển.' }),
@@ -387,7 +387,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
       h('span', { class: 'text-[11px] text-slate-500', text: inner ? '' : 'Khối mới đặt dưới khối đang mở, không có thì cuối trang.' })));
   }
 
-  // projects: put a project in the Tools menu, so /home#<key> opens its page in the home frame
+  // projects: put a project in the Tools menu, so /#<key> opens its page in the home frame
   function projectTools(b, p) {
     const items = Array.isArray(b.items) ? b.items : [];
     if (!items.length) return null;
@@ -403,7 +403,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
         const href = prompt('Đường dẫn trang của công cụ (trang phải có sẵn trên web):', `/tools/${key}/`);
         if (!href) return;
         tools.push({ key, name: plain(x.title), desc: plain(x.desc), icon: x.detailIcon || 'sparkles', href: href.trim(), open: 'frame', hidden: false, updatedAt: '' });
-        x.link = { label: 'Mở công cụ', href: `/home#${key}` };
+        x.link = { label: 'Mở công cụ', href: `/#${key}` };
         changed(); render();
         setStatus(`Đã thêm "${plain(x.title)}" vào menu Công cụ. Bấm Lưu để đưa lên web.`);
       })));
@@ -530,9 +530,9 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   async function openPreview() {
     if (!(await sendDraft())) return;
     const names = Object.fromEntries(sections());
-    const pages = [['home.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`home.html#${k}`, names[k]]), ['404.html', 'Trang 404']];
+    const pages = [['index.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`index.html#${k}`, names[k]]), ['404.html', 'Trang 404']];
     const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Trang' }, pages.map(([v, t]) => h('option', { value: v, text: t })));
-    sel.value = S.section === 'notFound' ? '404.html' : S.schema.choices.sections.includes(S.section) ? `home.html#${S.section}` : 'home.html';
+    sel.value = S.section === 'notFound' ? '404.html' : S.schema.choices.sections.includes(S.section) ? `index.html#${S.section}` : 'index.html';
     let width = innerWidth < 640 ? 375 : 1280;
     const frame = h('iframe', { title: 'Xem trước trang', class: 'absolute left-0 top-0 border-0 bg-white origin-top-left' });
     const stage = h('div', { class: 'relative overflow-hidden rounded-lg border border-slate-300 h-[70vh] mx-auto max-w-full' }, frame);

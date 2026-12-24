@@ -1,5 +1,5 @@
 /* =========================================================================
-   BỘ TIỆN ÍCH DỮ LIỆU HÀNH CHÍNH — tools/tien-ich-tra-cuu-vbhc/index.html (khung giống home.html, data-tool="tien-ich-vbhc")
+   BỘ TIỆN ÍCH DỮ LIỆU HÀNH CHÍNH — tools/tien-ich-tra-cuu-vbhc/index.html (khung giống index.html, data-tool="tien-ich-vbhc")
    Chỉ nối giao diện với js/vbhc-core.js (window.VBHC). Bảng lớn (trên BIG dòng) chạy trong Web Worker tools/tien-ich-tra-cuu-vbhc/vbhc-worker.js.
    Không lưu dữ liệu người dùng dán vào; chỉ danh mục xã, bảng chuyển đổi xã (nếu mở tệp), mẫu kiểm tra và phân hệ đang mở được nhớ, nút "Xóa phiên làm việc" xóa hết.
    ========================================================================= */

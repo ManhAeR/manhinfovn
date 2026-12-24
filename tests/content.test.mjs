@@ -12,7 +12,7 @@ test('esc and rich never let markup through', () => {
 });
 
 test('safeHref keeps site links, mail, https and #, drops the rest', () => {
-  for (const ok of ['https://manh.info.vn/home', 'mailto:contact@manh.info.vn', '/tools/pdf-pro/', '#top']) assert.equal(safeHref(ok), ok);
+  for (const ok of ['https://manh.info.vn/#du-an', 'mailto:contact@manh.info.vn', '/tools/pdf-pro/', '#top']) assert.equal(safeHref(ok), ok);
   for (const bad of ['javascript:alert(1)', '//evil.com', 'http://x', ' JavaScript:1', 'data:text/html,1', '/\\evil.com']) assert.equal(safeHref(bad), '#');
 });
 

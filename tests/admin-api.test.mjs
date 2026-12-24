@@ -62,7 +62,7 @@ test('a save goes live, keeps a history copy, and the next save needs the new ve
   assert.deepEqual(JSON.parse(e.kv.get('history-index')), [{ savedAt, email: 'dev@local', note: '', changes: 1 }]);
   assert.equal(JSON.parse(e.kv.get('history:' + savedAt)).email, 'dev@local');
   assert.equal(e.writes, 3);
-  assert.ok((await (await call(e, '/home')).text()).includes('Dòng phụ mới'));
+  assert.ok((await (await call(e, '/')).text()).includes('Dòng phụ mới'));
   assert.equal((await put(e, { version: 'default', data: DEFAULT })).status, 409);
   assert.equal(JSON.parse(e.kv.get('content')).version, version, 'the stale save wrote nothing');
   assert.equal((await put(e, { version, data: DEFAULT })).status, 200);
@@ -164,7 +164,7 @@ test('preview: a draft is shown under /admin/xem-truoc/, never on the site', asy
   const res = await putDraft(e, { data: changed((d) => { d.site.header.tagline = 'NHÁP-123'; d.pages['du-an'].meta.title = 'NHÁP-123 Dự án'; }) });
   assert.equal(res.status, 200, await res.clone().text());
   assert.ok((await res.json()).savedAt);
-  for (const path of ['/admin/xem-truoc/home', '/admin/xem-truoc/home.html', '/admin/xem-truoc/src/du-an.html', '/admin/xem-truoc/404.html']) {
+  for (const path of ['/admin/xem-truoc/', '/admin/xem-truoc/index.html', '/admin/xem-truoc/src/du-an.html', '/admin/xem-truoc/404.html']) {
     const page = await call(e, path);
     assert.equal(page.status, 200, path);
     assert.match(page.headers.get('content-type'), /text\/html/, path);
@@ -172,7 +172,7 @@ test('preview: a draft is shown under /admin/xem-truoc/, never on the site', asy
     assert.equal(page.headers.get('x-robots-tag'), 'noindex', path);
     assert.ok((await page.text()).includes('NHÁP-123'), path);
   }
-  assert.ok(!(await (await call(e, '/home')).text()).includes('NHÁP-123'), 'the site is untouched');
+  assert.ok(!(await (await call(e, '/')).text()).includes('NHÁP-123'), 'the site is untouched');
   assert.equal(JSON.parse(e.kv.get('draft')).data.site.header.tagline, 'NHÁP-123');
   const css = await call(e, '/admin/xem-truoc/css/tailwind.css');
   assert.equal(css.status, 200);
@@ -180,7 +180,7 @@ test('preview: a draft is shown under /admin/xem-truoc/, never on the site', asy
 });
 
 test('preview with no draft yet shows the content in use', async () => {
-  const page = await call(env({}, DEV), '/admin/xem-truoc/home');
+  const page = await call(env({}, DEV), '/admin/xem-truoc/');
   assert.equal(page.status, 200);
   assert.ok((await page.text()).includes(DEFAULT.site.header.tagline));
 });

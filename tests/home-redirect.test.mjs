@@ -1,4 +1,4 @@
-// The code redirects of public/js/main.js (region "home-redirect"): an old #code of /home goes to the new one. Run: node --test tests/
+// The code redirects of public/js/main.js (region "home-redirect"): an old #code of the home page goes to the new one. Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -24,11 +24,13 @@ test('no match, no map, or an inherited name: nothing', () => {
 test('links inside the home frame: the outer address keeps the window part, old codes included', () => {
   const links = src.match(/\/\/ #region home-links [\s\S]*?\/\/ #endregion home-links/);
   const { homeTarget } = new Function(links[0] + '\nreturn { homeTarget };')();
-  const HOME = 'https://manh.info.vn/home', pages = { 'gioi-thieu': 'src/trang-chu.html', 'du-an': 'src/du-an.html', 'pdf-pro': 'tools/pdf-pro/' };
+  const HOME = 'https://manh.info.vn/', pages = { 'gioi-thieu': 'src/trang-chu.html', 'du-an': 'src/du-an.html', 'pdf-pro': 'tools/pdf-pro/' };
   const to = (href, from = 'https://manh.info.vn/src/dich-vu') => homeTarget(href, new URL(href, from).href, HOME, pages);
-  assert.equal(to('/home#du-an/studio'), 'du-an/studio');
-  assert.equal(to('/home#du-an'), 'du-an');
-  assert.equal(to('../home.html'), 'gioi-thieu');
+  assert.equal(to('/#du-an/studio'), 'du-an/studio');
+  assert.equal(to('/#du-an'), 'du-an');
+  assert.equal(to('../'), 'gioi-thieu');
+  assert.equal(to('../index.html'), 'gioi-thieu');
+  for (const [old, now] of [['/home', 'gioi-thieu'], ['../home.html', 'gioi-thieu'], ['/home#du-an/studio', 'du-an/studio']]) assert.equal(to(old), now, 'the address before the home page moved to /');
   assert.equal(to('/home#ma-cu/x'), 'ma-cu/x', 'an old code: the outer page follows its redirect');
   assert.equal(to('/src/du-an#studio'), 'du-an/studio');
   assert.equal(to('/tools/pdf-pro/index.html'), 'pdf-pro');

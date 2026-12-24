@@ -1,16 +1,16 @@
-/* JS riêng của trang chủ home.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
+/* JS riêng của trang chủ index.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
   const { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
 
   /* ======================================================================
-     TRANG CHỦ — home.html (địa chỉ /home; "/" là trang tạm index.html)
+     TRANG CHỦ — index.html (địa chỉ /)
      ====================================================================== */
   function initHome() {
     // Khởi tạo bộ icon Lucide
     lucide.createIcons();
 
-    // Trong iframe của home.html, toast hiện ở khung ngoài; mỗi trang mục giữ cửa sổ nổi của riêng nó (du-an.html, goc-chia-se.html)
+    // Trong iframe của index.html, toast hiện ở khung ngoài; mỗi trang mục giữ cửa sổ nổi của riêng nó (du-an.html, goc-chia-se.html)
     const frame = document.getElementById('home-frame');
     const host = homeHost;
 
@@ -236,7 +236,7 @@
       if (!fromAddress && modalId !== 'coffee-modal') routeWindow('');
     }
 
-    // Cửa sổ dự án / bài viết có địa chỉ riêng trên khung ngoài: /home#du-an/studio, /home#ghi-chu/<bài>.
+    // Cửa sổ dự án / bài viết có địa chỉ riêng trên khung ngoài: /#du-an/studio, /#ghi-chu/<bài>.
     // Mở bằng cách bấm thì thêm một bước lịch sử (nút Back đóng cửa sổ); mở từ link gửi sang thì đóng chỉ xóa phần sau "/".
     let windowPushed = false;
     function routeWindow(sub) {
@@ -468,7 +468,7 @@
 
     if (!frame) { openWindowFromAddress(); window.addEventListener('hashchange', openWindowFromAddress); }
 
-    // Nút Chia sẻ ở chân trang: gửi link file của mục đang xem (ứng dụng chat đọc ảnh xem trước ở đó, người bấm vào được đưa về /home#mục)
+    // Nút Chia sẻ ở chân trang: gửi link file của mục đang xem (ứng dụng chat đọc ảnh xem trước ở đó, người bấm vào được đưa về /#mục)
     async function shareCurrentPage() {
       const key = homeKey(location.hash) || 'gioi-thieu', sub = homeSub(location.hash);
       const url = key === 'gioi-thieu' ? location.origin + location.pathname
@@ -479,7 +479,7 @@
       copyToClipboard(url, 'Đã chép link trang này');
     }
 
-    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong home.html và các trang mục
+    // Các hàm được gọi từ thuộc tính onclick/onsubmit… trong index.html và các trang mục
     // Nút trong HTML ghi việc cần làm ở data-action (CSP chặn onclick="..." viết thẳng trong HTML)
     const ACTIONS = {
       coffee: (cups) => { if (cups) selectCoffeeCups(cups); openCoffeeModal(); },

@@ -18,7 +18,7 @@ export function renderHeader(data, route) {
   const h = data.site.header, home = route.variant === 'home', shell = home || route.shell;
   const nav = h.nav.filter((n) => !n.hidden);
   const tools = data.site.tools.filter((t) => !t.hidden);
-  const navHref = (key) => (home ? `#${key}` : link(route, `home#${key}`));
+  const navHref = (key) => (home ? `#${key}` : link(route, `#${key}`));
   const logo = shell
     ? `<span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">${esc(h.logo)}</span></span>`
     : `<div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
@@ -58,7 +58,7 @@ export function renderHeader(data, route) {
   return `
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
     <nav id="main-navbar" aria-label="${esc(h.navLabel)}" ${shell ? 'style="--delay: 0.05s;" class="hs-reveal ' : 'class="'}liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
-      <a href="${esc(home ? '#top' : link(route, 'home'))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+      <a href="${esc(home ? '#top' : link(route, ''))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
         ${logo}
         <div class="flex flex-col">
           <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">

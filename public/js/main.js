@@ -56,14 +56,14 @@
 
   /* ======================================================================
      TRANG CHỦ DẠNG KHUNG — chạy ở mọi trang
-     home.html giữ thanh trên + chân trang; iframe #home-frame phủ kín màn hình và nạp trang theo #mục trên địa chỉ:
-     /home#du-an → src/du-an.html, /home#pdf-pro → tools/pdf-pro/. Link tới các trang này (kể cả link về home#…
+     index.html giữ thanh trên + chân trang; iframe #home-frame phủ kín màn hình và nạp trang theo #mục trên địa chỉ:
+     /#du-an → src/du-an.html, /#pdf-pro → tools/pdf-pro/. Link tới các trang này (kể cả link về /#…
      trong công cụ) chỉ đổi #mục của khung ngoài, không chuyển cả trang.
      ====================================================================== */
   // site-data: the page's content for the scripts, written by the Worker (src/render/page.js siteData) just before this file
   const site = (() => { try { return JSON.parse(document.getElementById('site-data').textContent); } catch (_) { return { homePages: {}, coffee: null }; } })();
   const HOME_PAGES = site.homePages || {};
-  let homeHost = null; // window của home.html khi trang này đang nằm trong iframe của nó
+  let homeHost = null; // window của index.html khi trang này đang nằm trong iframe của nó
   try { if (window.parent !== window && window.parent.document.getElementById('home-frame')) homeHost = window.parent; } catch (_) { /* file://: the documents can't reach each other */ }
   if (homeHost) document.documentElement.classList.add('in-home-frame'); // css: hide the tool's own header/footer, the frame has them
   const homeKey = (hash) => { try { const k = decodeURIComponent(hash.slice(1)).split('/')[0]; return Object.prototype.hasOwnProperty.call(HOME_PAGES, k) ? k : null; } catch (_) { return null; } };
@@ -81,13 +81,13 @@
     return one ? [one, ...seg.slice(1)].join('/') : null;
   }
   // #endregion home-redirect
-  // home.html: an old #code becomes the new one before the frame picks its page (replaceState fires no hashchange)
+  // index.html: an old #code becomes the new one before the frame picks its page (replaceState fires no hashchange)
   const followRenamed = () => {
     const to = document.getElementById('home-frame') && redirectedHash(hashText(location.hash), site.redirects);
     if (to) history.replaceState(history.state, '', '#' + to);
   };
   window.addEventListener('hashchange', followRenamed);
-  // home.html: the frame gets its page once the HTML is parsed, before the deferred scripts, so /home#pdf-pro never loads trang-chu first
+  // index.html: the frame gets its page once the HTML is parsed, before the deferred scripts, so /#pdf-pro never loads trang-chu first
   document.addEventListener('readystatechange', () => {
     const f = document.readyState === 'interactive' && document.getElementById('home-frame');
     if (f) followRenamed();
@@ -95,15 +95,16 @@
     if (f && !f.getAttribute('src')) f.setAttribute('src', HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'] + (sub ? '#' + encodeURIComponent(sub) : ''));
   });
   // #region home-links (checked by tests/home-redirect.test.mjs)
-  const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /home.html = /home, /tools/pdf-pro/index.html = /tools/pdf-pro/
+  const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /index.html = /, /tools/pdf-pro/index.html = /tools/pdf-pro/
   // the home address (without "#") a link leads to, window part included ("du-an/studio"); null: not a page of the home frame.
-  // Every link to /home is one, also with an old or unknown code: the outer page sorts that out, never a home inside the frame
+  // Every link to it is one, also with an old or unknown code: the outer page sorts that out, never a home inside the frame
   function homeTarget(raw, abs, homeUrl, pages) {
     const text = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
     const u = new URL(abs), home = new URL(homeUrl), sub = text(u.hash);
     if (raw === '#top') return 'top';
     if (raw.charAt(0) === '#') return Object.prototype.hasOwnProperty.call(pages, sub.split('/')[0]) ? sub : null;
-    if (bareUrl(u) === bareUrl(home)) return sub || 'gioi-thieu';
+    // /home: the address of the home page before it moved to /
+    if ([bareUrl(home), bareUrl(home) + 'home'].includes(bareUrl(u))) return sub || 'gioi-thieu';
     const key = Object.keys(pages).find(k => bareUrl(new URL(pages[k], homeUrl)) === bareUrl(u));
     return key ? key + (sub && sub !== 'top' ? '/' + sub : '') : null;
   }

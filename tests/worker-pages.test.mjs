@@ -9,12 +9,13 @@ import { env } from './fixtures/fake-env.mjs';
 
 test('pages are rebuilt from KV content', async () => {
   const d = structuredClone(DEFAULT); d.site.header.brand = 'Tên Mới';
-  const res = await worker.fetch(new Request('https://manh.info.vn/home'), env({ content: { version: 2, data: d } }));
+  const res = await worker.fetch(new Request('https://manh.info.vn/'), env({ content: { version: 2, data: d } }));
   assert.equal(res.status, 200);
   assert.ok((await res.text()).includes('Tên Mới'));
   assert.equal(res.headers.get('etag'), null);
   assert.equal(res.headers.get('content-length'), null);
   assert.equal(res.headers.get('x-test-asset'), '1'); // the other headers of the asset answer are kept
+  assert.equal(res.headers.get('permissions-policy'), 'camera=(self), microphone=(), geolocation=(), payment=()'); // for the tools in its frame
   // a section page asked for by its .html name is rebuilt too
   const d2 = structuredClone(DEFAULT); d2.pages['du-an'].blocks[0].title = 'Dự án mới';
   const r2 = await worker.fetch(new Request('https://manh.info.vn/src/du-an.html'), env({ content: { version: 2, data: d2 } }));
@@ -22,12 +23,12 @@ test('pages are rebuilt from KV content', async () => {
 });
 
 test('non-html, redirects, 304 and HEAD pass through untouched', async () => {
-  for (const [path, init] of [['/js/main.js', {}], ['/tools/pdf-pro', {}], ['/home', { method: 'HEAD' }]]) {
+  for (const [path, init] of [['/js/main.js', {}], ['/tools/pdf-pro', {}], ['/', { method: 'HEAD' }]]) {
     const e = env(), res = await worker.fetch(new Request('https://manh.info.vn' + path, init), e);
     assert.equal(res, e.last, path); // the very answer of ASSETS, not rebuilt
   }
   // If-None-Match is dropped before asking ASSETS: a page built from KV must not get the asset's 304
-  const res = await worker.fetch(new Request('https://manh.info.vn/home', { headers: { 'If-None-Match': '"x"' } }), env());
+  const res = await worker.fetch(new Request('https://manh.info.vn/', { headers: { 'If-None-Match': '"x"' } }), env());
   assert.equal(res.status, 200);
 });
 
@@ -41,7 +42,7 @@ test('unknown path gets the rebuilt 404 page with status 404', async () => {
 test('sitemap lists home, visible in-site tools and the guide', async () => {
   const xml = sitemapXml(DEFAULT);
   assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [
-    'https://manh.info.vn/home', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/', 'https://manh.info.vn/tools/ho-tro-tai/',
+    'https://manh.info.vn/', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/', 'https://manh.info.vn/tools/ho-tro-tai/',
     'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/src/huong-dan-su-dung', 'https://manh.info.vn/update-qlvb/']);
   assert.ok(xml.includes('<lastmod>2026-12-22</lastmod>'));
   const d = structuredClone(DEFAULT);
@@ -57,17 +58,20 @@ test('sitemap lists home, visible in-site tools and the guide', async () => {
 
 test('contact form and old addresses work as before', async () => {
   const e = env();
-  for (const [path, to] of [['/studio-xu-ly-anh-pro', '/tools/studio-xu-ly-anh-pro/'], ['/huong-dan-su-dung.html', '/src/huong-dan-su-dung']]) {
+  for (const [path, to] of [['/studio-xu-ly-anh-pro', '/tools/studio-xu-ly-anh-pro/'], ['/huong-dan-su-dung.html', '/src/huong-dan-su-dung'],
+    ['/home', '/'], ['/home/', '/'], ['/home.html', '/']]) {
     const res = await worker.fetch(new Request('https://manh.info.vn' + path), e);
     assert.equal(res.status, 301);
     assert.equal(new URL(res.headers.get('location')).pathname, to);
   }
+  assert.equal((await worker.fetch(new Request('https://manh.info.vn/home?a=1'), e)).headers.get('location'), 'https://manh.info.vn/?a=1');
   const res = await worker.fetch(new Request('https://manh.info.vn/api/contact', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' }), e);
   assert.equal(res.status, 403);
 });
 
-test('GET / (the index.html page) is served as is', async () => {
-  const e = env(), res = await worker.fetch(new Request('https://manh.info.vn/'), e);
+test('the former temporary page is served as is', async () => {
+  const e = env(), res = await worker.fetch(new Request('https://manh.info.vn/trang-dang-hoan-thien'), e);
+  assert.equal(res.status, 200);
   assert.equal(res, e.last);
 });
 
@@ -75,7 +79,7 @@ test('content that breaks a template falls back to the static page, never an err
   const d = structuredClone(DEFAULT); delete d.site.footer; d.site.header.nav.push(null);
   const logged = [], err = console.error; console.error = (...a) => logged.push(a.join(' '));
   try {
-    const res = await worker.fetch(new Request('https://manh.info.vn/home'), env({ content: { version: 2, data: d } }));
+    const res = await worker.fetch(new Request('https://manh.info.vn/'), env({ content: { version: 2, data: d } }));
     assert.equal(res.status, 200);
     assert.ok((await res.text()).includes('id="main-footer"')); // the static page, footer included
     assert.equal(res.headers.get('etag'), null);

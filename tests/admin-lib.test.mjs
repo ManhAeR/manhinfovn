@@ -90,13 +90,14 @@ test('redirects: a chain of renames ends at the last code, a rename back drops t
 test('tools: what points at a tool — cards and buttons, link fields, words', async () => {
   const { toolRefs, pointsToTool } = await import('../public/js/admin-lib.js');
   const pdf = { key: 'pdf-pro', name: 'PDF Pro', href: '/tools/pdf-pro/' };
-  for (const href of ['/tools/pdf-pro/', '/tools/pdf-pro', '/tools/pdf-pro/index.html', '/home#pdf-pro', 'home#pdf-pro', '/home#pdf-pro/x']) assert.ok(pointsToTool(href, pdf), href);
-  for (const href of ['/tools/pdf-pro-2/', '/home#pdf-pro-2', '#pdf-pro', '', undefined]) assert.ok(!pointsToTool(href, pdf), String(href));
+  for (const href of ['/tools/pdf-pro/', '/tools/pdf-pro', '/tools/pdf-pro/index.html', '/#pdf-pro', '/#pdf-pro/x', '/home#pdf-pro', 'home#pdf-pro', '/home#pdf-pro/x']) assert.ok(pointsToTool(href, pdf), href);
+  for (const href of ['/tools/pdf-pro-2/', '/#pdf-pro-2', '/home#pdf-pro-2', '#pdf-pro', '', undefined]) assert.ok(!pointsToTool(href, pdf), String(href));
   const refs = toolRefs(DEFAULT, DEFAULT.site.tools.find((t) => t.key === 'pdf-pro'));
   const of = (kind) => refs.filter((r) => r.kind === kind).map((r) => r.path);
   assert.deepEqual(of('item'), ['site.notFound.buttons.3', 'pages.du-an.blocks.0.items.1']);
   assert.ok(of('text').length > 0 && of('text').every((p) => !p.startsWith('site.tools') && !p.endsWith('.href')));
-  assert.deepEqual(toolRefs({ site: { tools: [], x: { link: { href: '/home#pdf-pro' } } }, pages: {} }, pdf), [{ path: 'site.x.link', kind: 'link' }]);
+  assert.deepEqual(toolRefs({ site: { tools: [], x: { text: 'manh.info.vn/#pdf-pro' } }, pages: {} }, pdf), [{ path: 'site.x.text', kind: 'text' }]);
+  assert.deepEqual(toolRefs({ site: { tools: [], x: { link: { href: '/#pdf-pro' } } }, pages: {} }, pdf), [{ path: 'site.x.link', kind: 'link' }]);
 });
 
 test('tools: a hidden tool takes its cards and buttons off the pages, and only there', async () => {
@@ -104,7 +105,7 @@ test('tools: a hidden tool takes its cards and buttons off the pages, and only t
   assert.equal(withoutHiddenTools(DEFAULT), DEFAULT, 'nothing hidden: the same object');
   const d = structuredClone(DEFAULT);
   d.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
-  d.site.x = { link: { label: 'Mở', href: '/home#pdf-pro' } };
+  d.site.x = { link: { label: 'Mở', href: '/#pdf-pro' } };
   const shown = withoutHiddenTools(d);
   assert.deepEqual(shown.pages['du-an'].blocks[0].items.map((x) => x.key), ['studio', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
   assert.ok(!shown.site.notFound.buttons.some((b) => b.label === 'PDF Pro'));
@@ -118,11 +119,11 @@ test('tools: a new code or path of a tool is followed by every link to it', asyn
   const d = structuredClone(DEFAULT);
   const before = structuredClone(d.site.tools.find((t) => t.key === 'pdf-pro'));
   const after = { ...before, key: 'pdf', href: '/tools/pdf/' };
-  d.site.x = { link: { href: '/home#pdf-pro/a' } };
+  d.site.x = { link: { href: '/#pdf-pro/a' } };
   assert.equal(retargetTool(d, before, after), 3);
   assert.equal(d.pages['du-an'].blocks[0].items[1].link.href, '/tools/pdf/');
   assert.equal(d.site.notFound.buttons[3].href, '/tools/pdf/');
-  assert.equal(d.site.x.link.href, '/home#pdf/a');
+  assert.equal(d.site.x.link.href, '/#pdf/a');
   assert.equal(retargetTool(d, after, after), 0);
 });
 
@@ -169,7 +170,7 @@ test('one line changed in a 6000-line list is found quickly', () => {
 
 test('a project with a new code: links to its window follow, other links stay', async () => {
   const { renameHomeLinks } = await import('../public/js/admin-lib.js');
-  const d = { site: { a: { href: '/home#du-an/cu' }, b: { href: '/home#du-an/cu-2' }, c: { text: '/home#du-an/cu' } }, pages: { x: { blocks: [{ link: { href: '/home#du-an/cu' } }] } } };
+  const d = { site: { a: { href: '/#du-an/cu' }, b: { href: '/#du-an/cu-2' }, c: { text: '/#du-an/cu' } }, pages: { x: { blocks: [{ link: { href: '/home#du-an/cu' } }] } } };
   assert.equal(renameHomeLinks(d, 'du-an/cu', 'du-an/moi'), 2);
-  assert.deepEqual([d.site.a.href, d.site.b.href, d.site.c.text, d.pages.x.blocks[0].link.href], ['/home#du-an/moi', '/home#du-an/cu-2', '/home#du-an/cu', '/home#du-an/moi']);
+  assert.deepEqual([d.site.a.href, d.site.b.href, d.site.c.text, d.pages.x.blocks[0].link.href], ['/#du-an/moi', '/#du-an/cu-2', '/#du-an/cu', '/home#du-an/moi']);
 });

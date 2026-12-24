@@ -1,7 +1,7 @@
 # Header bảo mật cho mọi file tĩnh (Cloudflare đọc file này, không phục vụ nó ra ngoài).
 # CSP liệt kê đúng các nguồn site đang dùng; thêm thư viện/CDN mới thì phải thêm vào đây, nếu không trình duyệt sẽ chặn.
 #  - script không có 'unsafe-inline': nút trong HTML dùng data-action (js/home.js), không viết onclick="..." hay <script> trong trang.
-#    Riêng trang tạm index.html còn một <script> viết trong trang: cho phép đúng script đó bằng mã băm sha256 bên dưới
+#    Riêng trang tạm cũ trang-dang-hoan-thien.html còn một <script> viết trong trang: cho phép đúng script đó bằng mã băm sha256 bên dưới
 #    (sửa script đó thì chạy node --test tests/: tests/csp.test.mjs in ra mã mới)
 #  - style 'unsafe-inline': nhiều thẻ có style="..." (Tailwind giờ là file css/tailwind.css dựng sẵn)
 #  - cdn.jsdelivr.net: Studio tải heic2any (ảnh HEIC) và JSZip khi cần; worker-src blob: cho heic2any
@@ -34,12 +34,5 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
 
-# Khung trang chủ: iframe #home-frame mở PDF Pro, Dữ liệu hành chính ngay trong trang; trang cha tắt camera thì khung con không bật lại được
-/home
-  ! Permissions-Policy
-  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
-
-/home.html
-  ! Permissions-Policy
-  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
-
+# Trang chủ "/" cũng cần camera=(self) (khung #home-frame mở PDF Pro, Dữ liệu hành chính ngay trong trang): src/index.js đặt,
+# vì viết quy tắc "/" ở đây thì giá trị camera=() của "/*" vẫn bị nối thêm vào sau

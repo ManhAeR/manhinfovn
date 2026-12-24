@@ -43,7 +43,7 @@ test('/update-qlvb/ is rebuilt from content and looks like the home shell', asyn
   const d = structuredClone(DEFAULT); d.site.header.brand = 'Tên Mới';
   const html = await (await worker.fetch(new Request('https://manh.info.vn/update-qlvb/'), env({ content: { version: 2, data: d } }))).text();
   assert.ok(html.includes('Tên Mới'));
-  assert.ok(html.includes('href="../home#gioi-thieu"') && !html.includes('href="#gioi-thieu"'), 'the menu leads back to the home page');
+  assert.ok(html.includes('href="../#gioi-thieu"') && !html.includes('href="#gioi-thieu"'), 'the menu leads back to the home page');
   assert.ok(html.includes('logo-spin-wrap'), 'the logo of the home page');
   assert.match(html, /<footer id="main-footer" class="fixed bottom-4/, 'the floating footer of the home page');
 });

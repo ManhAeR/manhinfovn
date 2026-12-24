@@ -117,7 +117,7 @@ export function replaceText(data, path, needle, replacement, matchCase) {
   return n;
 }
 
-// old → new code of a /home#… address (a tool "pdf-pro", or "du-an/studio" for a project on its page), kept when a code is
+// old → new code of a /#… address (a tool "pdf-pro", or "du-an/studio" for a project on its page), kept when a code is
 // renamed: earlier renames follow to the new code, and renaming back to an old code drops its line (no loop)
 export function addRedirect(map, from, to) {
   if (from === to) return map;
@@ -129,7 +129,8 @@ export function addRedirect(map, from, to) {
 }
 
 // ---------- a tool of the Tools menu and what points at it ----------
-const homeLink = (href, key) => href === `/home#${key}` || href === `home#${key}` || href.startsWith(`/home#${key}/`) || href.startsWith(`home#${key}/`);
+// /home: the address of the home page before it moved to /
+const homeLink = (href, key) => ['/#', '/home#', 'home#'].some((p) => href === p + key || href.startsWith(`${p}${key}/`));
 const pageLinks = (tool) => {
   const h = String(tool.href || '');
   if (!h.startsWith('/') || h === '/') return [h];
@@ -145,12 +146,12 @@ const ownsPage = (data, tool, self) => !(data.site.tools || []).some((x) => x &&
 
 // { path, kind } of everything on the pages and the rest of the site that points at the tool:
 // item = a card, button or menu entry linking to it (an element of a list); link = a link field ({ label, href }) outside a list;
-// text = words naming it (its name, its page or /home#code) that someone has to rewrite by hand.
+// text = words naming it (its name, its page or /#code) that someone has to rewrite by hand.
 // self: the tool in data when tool is an earlier state of it (retargetTool)
 export function toolRefs(data, tool, self = tool) {
   const out = [], byPage = ownsPage(data, tool, self);
   const name = String(tool.name || '').trim().toLowerCase();
-  const words = [tool.href && tool.href.length > 1 && tool.href.startsWith('/') ? tool.href.toLowerCase() : null, `home#${tool.key}`, Array.from(name).length >= 3 ? name : null].filter(Boolean);
+  const words = [tool.href && tool.href.length > 1 && tool.href.startsWith('/') ? tool.href.toLowerCase() : null, `/#${tool.key}`, `home#${tool.key}`, Array.from(name).length >= 3 ? name : null].filter(Boolean);
   const walk = (v, path, inList) => {
     if (typeof v === 'string') {
       if (!path.endsWith('.href') && words.some((w) => v.toLowerCase().includes(w))) out.push({ path, kind: 'text' });
@@ -202,7 +203,7 @@ export function renameHomeLinks(data, from, to) {
   return n;
 }
 
-// a tool got a new code or page: every link to it follows (keeping what comes after /home#code/); returns how many changed
+// a tool got a new code or page: every link to it follows (keeping what comes after /#code/); returns how many changed
 export function retargetTool(data, before, after) {
   let n = 0;
   for (const r of toolRefs(data, before, after)) {

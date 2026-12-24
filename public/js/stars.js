@@ -1,4 +1,4 @@
-// Nền sao: các hạt sáng trôi chậm, nối nhau khi gần, lệch theo chuột. Dùng ở /home và /admin, vẽ vào <canvas id="home-canvas">.
+// Nền sao: các hạt sáng trôi chậm, nối nhau khi gần, lệch theo chuột. Dùng ở trang chủ và /admin, vẽ vào <canvas id="home-canvas">.
 (() => {
   function initHomeCanvas(canvas) {
     if (!canvas || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;

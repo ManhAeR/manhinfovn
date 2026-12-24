@@ -28,13 +28,13 @@ test('broken markers leave the page untouched', () => {
 });
 
 test('routeFor maps served paths and 404s', () => {
-  assert.equal(routeFor('/home', 200).file, 'home.html');
-  assert.equal(routeFor('/home.html', 200).file, 'home.html');
+  assert.equal(routeFor('/', 200).file, 'index.html');
+  assert.equal(routeFor('/index.html', 200).file, 'index.html');
   assert.equal(routeFor('/src/du-an.html', 200).page, 'du-an');
   assert.equal(routeFor('/src/goc-chia-se', 200).page, 'ghi-chu');
   assert.equal(routeFor('/tools/pdf-pro/', 200).self, 'tools/pdf-pro/');
   assert.equal(routeFor('/khong-co', 404).file, '404.html');
-  assert.equal(routeFor('/', 200), null);
+  assert.equal(routeFor('/trang-dang-hoan-thien', 200), null);
   assert.equal(routeFor('/js/main.js', 200), null);
 });
 
@@ -48,19 +48,19 @@ test('every public page is in sync with default.json', () => {
 test('header follows nav order, hides hidden items and an empty tools menu', () => {
   const d = structuredClone(DEFAULT);
   d.site.header.nav.reverse(); d.site.header.nav[0].hidden = true;
-  const h = renderHeader(d, routeFor('/home', 200));
+  const h = renderHeader(d, routeFor('/', 200));
   const order = [...h.matchAll(/href="#([a-z-]+)"/g)].map(m => m[1]);
   assert.ok(!order.includes(d.site.header.nav[0].key));
   assert.ok(order.indexOf(d.site.header.nav[1].key) < order.indexOf(d.site.header.nav[2].key));
   assert.ok(h.includes('nav-tools-btn'));
   d.site.tools.forEach(t => t.hidden = true);
-  const empty = renderHeader(d, routeFor('/home', 200));
+  const empty = renderHeader(d, routeFor('/', 200));
   assert.ok(!empty.includes('nav-tools-btn') && !empty.includes('tools/pdf-pro/'));
 });
 
 test('tool pages link to themselves with ./ and to home with their base', () => {
   const h = renderHeader(DEFAULT, routeFor('/tools/pdf-pro/', 200));
-  assert.ok(h.includes('href="../../home#du-an"') && h.includes('href="./"') && h.includes('href="../studio-xu-ly-anh-pro/"'));
+  assert.ok(h.includes('href="../../#du-an"') && h.includes('href="./"') && h.includes('href="../studio-xu-ly-anh-pro/"'));
   assert.ok(renderHeader(DEFAULT, routeFor('/x', 404)).includes('href="/tools/pdf-pro/"'));
 });
 
@@ -68,7 +68,7 @@ test('a tool opened in a new tab gets target=_blank rel=noopener, a bad link get
   const d = structuredClone(DEFAULT);
   d.site.tools.push({ key: 'ngoai', name: 'N <b>', desc: 'D', icon: 'link', href: 'https://example.com/', open: 'tab', hidden: false },
                     { key: 'xau', name: 'X', desc: '', icon: 'link', href: 'javascript:alert(1)', open: 'tab', hidden: false });
-  const h = renderHeader(d, routeFor('/home', 200));
+  const h = renderHeader(d, routeFor('/', 200));
   assert.match(h, /href="https:\/\/example\.com\/" target="_blank" rel="noopener"/);
   assert.ok(!h.includes('javascript:') && h.includes('N &lt;b&gt;'));
 });
@@ -76,20 +76,20 @@ test('a tool opened in a new tab gets target=_blank rel=noopener, a bad link get
 test('coffee window and QR follow the data', () => {
   const d = structuredClone(DEFAULT);
   Object.assign(d.site.coffee, { price: 25000, account: '0123456789', holder: 'TEN MOI', bankCode: 'VCB' });
-  for (const p of ['/home', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/']) {
+  for (const p of ['/', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/']) {
     const c = renderCoffee(d, routeFor(p, 200));
     assert.ok(c.includes('25.000 VNĐ') && c.includes('0123456789') && c.includes('TEN MOI'), p);
     assert.ok(!c.includes('0973032890'), p);
   }
-  assert.ok(renderCoffee(d, routeFor('/home', 200)).includes('VCB-0123456789'));
-  assert.deepEqual(siteData(routeFor('/home', 200), d).coffee, d.site.coffee);
+  assert.ok(renderCoffee(d, routeFor('/', 200)).includes('VCB-0123456789'));
+  assert.deepEqual(siteData(routeFor('/', 200), d).coffee, d.site.coffee);
   d.site.footer.email = 'moi@example.com';
   assert.equal(siteData(routeFor('/x', 404), d).email, 'moi@example.com');
 });
 
 test('empty github link hides the button', () => {
   const d = structuredClone(DEFAULT); d.site.footer.github = '';
-  for (const p of ['/home', '/tools/pdf-pro/']) assert.ok(!renderFooter(d, routeFor(p, 200)).includes('GitHub'), p);
+  for (const p of ['/', '/tools/pdf-pro/']) assert.ok(!renderFooter(d, routeFor(p, 200)).includes('GitHub'), p);
 });
 
 test('main.js keeps no account number of its own', () => {
@@ -120,15 +120,15 @@ test('meta follows the page data and stays escaped', () => {
   assert.ok(m.includes('property="og:description" content="Mô tả &amp; thêm"'));
   assert.ok(!m.includes('name="description"'), 'a section page has no meta description (noindex), only og:description');
   d.pages.home.meta.description = 'Trang & chủ';
-  assert.ok(renderMeta(d, routeFor('/home', 200)).includes('name="description" content="Trang &amp; chủ"'));
+  assert.ok(renderMeta(d, routeFor('/', 200)).includes('name="description" content="Trang &amp; chủ"'));
 });
 
 test('404 page text and buttons follow the data', () => {
   const d = structuredClone(DEFAULT);
   d.site.notFound.title = 'Lạc <đường>';
-  d.site.notFound.buttons = [{ label: 'Về nhà', icon: 'house', href: '/home', primary: true }, { label: 'Xấu', icon: 'x', href: 'javascript:x' }];
+  d.site.notFound.buttons = [{ label: 'Về nhà', icon: 'house', href: '/', primary: true }, { label: 'Xấu', icon: 'x', href: 'javascript:x' }];
   const h = renderNotFound(d, routeFor('/x', 404));
-  assert.ok(h.includes('Lạc &lt;đường&gt;') && h.includes('href="/home"') && h.includes('Về nhà'));
+  assert.ok(h.includes('Lạc &lt;đường&gt;') && h.includes('href="/"') && h.includes('Về nhà'));
   assert.ok(!h.includes('javascript:') && !h.includes('Studio ảnh'));
   d.site.notFound.buttons[1].hidden = true;
   assert.ok(!renderNotFound(d, routeFor('/x', 404)).includes('Xấu'), 'a hidden button is left out');
@@ -269,9 +269,9 @@ test('a project without a detail window has no detail button', () => {
 
 test('the home page carries the code redirects for js/main.js; other pages do not', () => {
   const d = { ...structuredClone(DEFAULT), redirects: { 'pdf-cu': 'pdf-pro' } };
-  assert.deepEqual(siteData(routeFor('/home', 200), d).redirects, { 'pdf-cu': 'pdf-pro' });
+  assert.deepEqual(siteData(routeFor('/', 200), d).redirects, { 'pdf-cu': 'pdf-pro' });
   assert.equal(siteData(routeFor('/src/du-an', 200), d).redirects, undefined);
-  assert.equal(siteData(routeFor('/home', 200), DEFAULT).redirects, undefined);
+  assert.equal(siteData(routeFor('/', 200), DEFAULT).redirects, undefined);
 });
 
 test('a hidden tool: its project card is not on the page; shown again, it is back', () => {

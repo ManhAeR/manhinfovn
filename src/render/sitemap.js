@@ -9,7 +9,7 @@ export function sitemapXml(data) {
   const tools = (data.site.tools || []).filter((t) => !t.hidden && inSite(t.href));
   const studio = (data.site.tools || []).find((t) => String(t.href).startsWith('/tools/studio-xu-ly-anh-pro'));
   const urls = [
-    ['/home', data.pages.home.updatedAt],
+    ['/', data.pages.home.updatedAt],
     ...[...new Map(tools.map((t) => [t.href, [t.href, t.updatedAt]])).values()], // two tools on one page: one entry
     ...(studio && !studio.hidden ? [['/src/huong-dan-su-dung', studio.updatedAt]] : []), // the guide is Studio's: it changes and goes with it
     ['/update-qlvb/'],

@@ -1,9 +1,9 @@
-// The countdown to the launch on the temporary root page (public/index.html, region "launch-countdown"). Run: node --test tests/
+// The countdown to the launch on the former temporary page (public/trang-dang-hoan-thien.html, region "launch-countdown"). Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const region = readFileSync(new URL('../public/index.html', import.meta.url), 'utf8').match(/\/\/ #region launch-countdown[\s\S]*?\/\/ #endregion launch-countdown/);
+const region = readFileSync(new URL('../public/trang-dang-hoan-thien.html', import.meta.url), 'utf8').match(/\/\/ #region launch-countdown[\s\S]*?\/\/ #endregion launch-countdown/);
 const { launchText } = region ? new Function(region[0] + '\nreturn { launchText };')() : {};
 const at = (s) => launchText(Date.parse(s));
 

@@ -4,7 +4,7 @@
   const { site } = window.MNT;
 
   /* ======================================================================
-     TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống home.html, data-tool="ho-tro-tai")
+     TRANG HỖ TRỢ TẢI VIDEO — tools/ho-tro-tai/index.html (khung giống index.html, data-tool="ho-tro-tai")
      ====================================================================== */
   // #region video-helpers (pure functions, checked by tests/video-tool.test.mjs)
   // same link patterns as the Windows app (YTB-TT-Download/app.py: YT_RE, TT_RE, FB_RE)

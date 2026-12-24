@@ -4,7 +4,7 @@
   const { loadScriptOnce, copyText } = window.MNT;
 
   /* ======================================================================
-     PDF PRO — tools/pdf-pro/index.html (khung giống home.html, data-tool="pdf-pro")
+     PDF PRO — tools/pdf-pro/index.html (khung giống index.html, data-tool="pdf-pro")
      Chạy sau initHome(): dùng chung thanh trên, chân trang, Mời cà phê, theme và toast của trang chủ.
      ====================================================================== */
   // #region pdf-helpers (pure functions, checked by tests/pdf-pro.test.mjs)

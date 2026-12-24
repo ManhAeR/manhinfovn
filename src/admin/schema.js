@@ -17,7 +17,7 @@ export const SITE_FIELDS = {
     { name: 'toolsMenu', kind: 'group', label: 'Nút Công cụ', fields: [t('label'), { name: 'icon', kind: 'icon' }, { name: 'after', kind: 'choice', label: 'Đứng sau mục', options: SECTION_KEYS }] },
   ],
   tool: [
-    t('key', 'Mã (địa chỉ /home#mã)'), t('name', 'Tên'), t('desc'), { name: 'icon', kind: 'icon' }, { name: 'href', kind: 'href', label: 'Đường dẫn' },
+    t('key', 'Mã (địa chỉ /#mã)'), t('name', 'Tên'), t('desc'), { name: 'icon', kind: 'icon' }, { name: 'href', kind: 'href', label: 'Đường dẫn' },
     { name: 'open', kind: 'choice', label: 'Cách mở', options: ['frame', 'tab'] }, { ...t('updatedAt', 'Cập nhật lần cuối'), readonly: true },
   ],
   footer: [

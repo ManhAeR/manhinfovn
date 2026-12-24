@@ -1,10 +1,10 @@
 // Tailwind dựng sẵn thành public/css/tailwind.css (trước đây là CDN tự dựng trong trình duyệt mỗi lần mở trang).
 // Sửa class trong các trang dưới đây thì dựng lại:
 //   npx tailwindcss@3.4.17 -c tailwind.config.js -o public/css/tailwind.css --minify
-// Studio và trang hướng dẫn không dùng Tailwind (CSS riêng trong css/style.css), index.html tự chứa CSS.
+// Studio và trang hướng dẫn không dùng Tailwind (CSS riêng trong css/style.css), trang-dang-hoan-thien.html tự chứa CSS.
 module.exports = {
   content: [
-    './public/home.html',
+    './public/index.html',
     './public/404.html',
     './public/src/{trang-chu,nang-luc,hanh-trinh,du-an,dich-vu,goc-chia-se,lien-he}.html',
     './public/update-qlvb/index.html',

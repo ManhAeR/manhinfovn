@@ -66,7 +66,7 @@ npx wrangler secret put ADMIN_EMAIL
 npx wrangler deploy
 ```
 
-Mở `https://manh.info.vn/admin`, nhập email, nhập mã Cloudflare gửi tới. Sửa thử một chữ (ví dụ dòng phụ ở Thanh trên), bấm **Lưu**, đợi khoảng 1 phút rồi mở `/home`.
+Mở `https://manh.info.vn/admin`, nhập email, nhập mã Cloudflare gửi tới. Sửa thử một chữ (ví dụ dòng phụ ở Thanh trên), bấm **Lưu**, đợi khoảng 1 phút rồi mở trang chủ `/`.
 Mỗi lần lưu, Telegram (bot của form liên hệ) báo một tin; đổi giá hoặc tài khoản Mời cà phê thì có dòng cảnh báo ghi giá trị cũ → mới.
 
 **Đăng nhập Cloudflare xong mà trang báo "Không có quyền vào trang quản trị":** Worker không nhận vé. Chạy lệnh dưới, tải lại `/admin`, đọc dòng `admin: không cho vào: …`: nó nói biến nào không khớp (ACCESS_TEAM_DOMAIN, ACCESS_AUD hay ADMIN_EMAIL), rồi đặt lại biến đó bằng `npx wrangler secret put`. Team domain dán kiểu nào cũng được (`manh`, `manh.cloudflareaccess.com`, có hoặc không `https://`).
@@ -85,7 +85,7 @@ npx wrangler tail --format pretty
 
 ## Đổi mã, ẩn, xóa, sửa công cụ
 
-- **Đổi mã** một công cụ, dự án hay bài viết đã có trên web: mã cũ tự ghi vào mục **Chuyển hướng mã**, link cũ đã chia sẻ (`/home#pdf-pro`, `/home#du-an/studio`) vẫn mở đúng mã mới. Xóa một dòng ở mục đó thì link cũ thôi chuyển.
+- **Đổi mã** một công cụ, dự án hay bài viết đã có trên web: mã cũ tự ghi vào mục **Chuyển hướng mã**, link cũ đã chia sẻ (`/#pdf-pro`, `/#du-an/studio`) vẫn mở đúng mã mới. Xóa một dòng ở mục đó thì link cũ thôi chuyển.
 - **Ẩn công cụ** trong Menu Công cụ: trên web ẩn luôn mọi thẻ dự án, nút và mục trỏ tới công cụ đó (nút "Liên quan" liệt kê chúng). Hiện lại thì tất cả có lại. Trang của công cụ (`/tools/…`) vẫn mở được bằng link trực tiếp.
 - **Xóa công cụ**: hộp liệt kê mọi chỗ liên quan, chọn "Xóa cả các mục liên quan" hoặc "Chỉ gỡ nút liên kết" (thẻ dự án giữ lại, mất nút).
 - **Sửa công cụ** (nút Sửa): đổi đường dẫn hay mã thì mọi link trỏ tới công cụ đổi theo; đổi tên thì được hỏi có mở Tìm & thay để sửa các chỗ còn ghi tên cũ không.

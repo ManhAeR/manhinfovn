@@ -12,11 +12,12 @@
 import { renderPage } from './qlvb-version.js';
 import { routeFor } from './render/routes.js';
 import { sitemapXml } from './render/sitemap.js';
+import { launchGate } from './launch.js';
 import { loadContent } from './content.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
 
-// public/src/*.html: các trang mục của trang chủ (nạp trong iframe của home.html) và trang hướng dẫn
+// public/src/*.html: các trang mục của trang chủ (nạp trong iframe của index.html) và trang hướng dẫn
 const isHtmlAsIs = (p) => p.startsWith('/src/') && p.endsWith('.html');
 
 export default {
@@ -39,6 +40,8 @@ export default {
     if (url.pathname === '/huong-dan-su-dung' || url.pathname === '/huong-dan-su-dung.html') {
       return Response.redirect(new URL('/src/huong-dan-su-dung' + url.search, url), 301);
     }
+    // the home page moved from /home to /: links shared before the move keep working (the browser carries the #section over)
+    if (/^\/home(\/|\.html)?$/.test(url.pathname)) return Response.redirect(new URL('/' + url.search, url), 301);
     if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
       const xml = sitemapXml(await loadContent(env));
       return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
@@ -46,6 +49,9 @@ export default {
     return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env);
   },
 };
+
+// the home frame opens PDF Pro and the data tool, which use the camera: a page that turns it off turns it off for its frames too
+const HOME_PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=()';
 
 // the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
 async function servePage(request, pathname, env) {
@@ -70,6 +76,12 @@ async function servePage(request, pathname, env) {
   const headers = new Headers(res.headers);
   headers.delete('etag');
   headers.delete('content-length');
+  if (route.variant === 'home') {
+    headers.set('permissions-policy', HOME_PERMISSIONS);
+    const gate = launchGate(html, Date.now());
+    html = gate.html;
+    if (gate.waiting) headers.set('cache-control', 'no-store'); // Back or a restored tab must not show an old time left, nor the window after the launch
+  }
   return new Response(html, { status: res.status, headers });
 }
 

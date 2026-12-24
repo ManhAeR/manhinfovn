@@ -41,7 +41,7 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
   }).replaceAll(QLVB_TOKEN, qlvb);
 }
 
-// #<key> of home.html → the page its frame loads: every section page (hidden from the menu too, so old links still open)
+// #<key> of index.html → the page its frame loads: every section page (hidden from the menu too, so old links still open)
 // and every tool shown in the frame (a tool named like a section never replaces it)
 export function homePages(data) {
   const pages = {};

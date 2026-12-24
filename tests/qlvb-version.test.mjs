@@ -28,7 +28,7 @@ test('every page that names the version shows the one on GitHub', async () => {
 });
 
 test('a page without the version does not ask GitHub', async () => {
-  await get('/home');
+  await get('/');
   await get('/src/lien-he');
   assert.deepEqual(asked, []);
 });

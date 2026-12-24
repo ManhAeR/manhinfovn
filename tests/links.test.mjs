@@ -1,5 +1,5 @@
 // Every internal link / asset on the site's pages points at a file that exists in public/ (no server needed).
-// Addresses resolve the way Cloudflare serves the assets: /home → home.html, /tools/pdf-pro/ → tools/pdf-pro/index.html.
+// Addresses resolve the way Cloudflare serves the assets: /trang-dang-hoan-thien → trang-dang-hoan-thien.html, /tools/pdf-pro/ → tools/pdf-pro/index.html.
 // Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

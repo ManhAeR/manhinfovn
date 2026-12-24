@@ -6,6 +6,7 @@ import { DEFAULT, isContent, SECTION_KEYS } from '../content.js';
 import { sendTelegram } from '../telegram.js';
 import { adminEmail } from './access.js';
 import { schema } from './schema.js';
+import { withoutLaunchGate } from '../launch.js';
 import { validate, framePaths } from './validate.js';
 import { diffContent } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
@@ -113,7 +114,7 @@ async function preview(request, env, url) {
   let data = null;
   try { const d = env.CONTENT && (await env.CONTENT.get('draft', 'json')); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
   if (!data) data = ((env.CONTENT && (await current(env))) || { data: DEFAULT }).data;
-  let html = await res.text();
+  let html = withoutLaunchGate(await res.text()); // the editor sees the page itself, not the countdown over it
   try { html = await renderPage(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
   headers.delete('etag');
   headers.delete('content-length');
@@ -174,7 +175,7 @@ const vnDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const without = (o, k) => { const c = { ...o }; delete c[k]; return c; };
 
-// sitemap lastmod: a tool that changed, and /home when the home page or a section page changed
+// sitemap lastmod: a tool that changed, and / when the home page or a section page changed
 function stampDates(old, data) {
   const day = vnDay();
   for (const t of data.site.tools) {
