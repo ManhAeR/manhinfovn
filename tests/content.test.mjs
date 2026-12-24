@@ -25,7 +25,11 @@ test('jsonScript cannot close its own tag', () => {
 
 test('loadContent falls back to default.json', async () => {
   assert.equal(await loadContent({}), DEFAULT);
-  assert.equal(await loadContent({ CONTENT: { get: async () => { throw new Error('kv down'); } } }), DEFAULT);
+  // nothing read at all: the default text, but no bank account (the saved one may be another)
+  const down = await loadContent({ CONTENT: { get: async () => { throw new Error('kv down'); } } });
+  assert.equal(down.site.coffee, null);
+  assert.equal(down.pages, DEFAULT.pages);
+  assert.ok(DEFAULT.site.coffee.account);
   assert.equal(await loadContent({ CONTENT: { get: async () => ({ data: { site: {} } }) } }), DEFAULT);
   assert.equal(await loadContent({ CONTENT: { get: async () => null } }), DEFAULT);
   const good = structuredClone(DEFAULT);

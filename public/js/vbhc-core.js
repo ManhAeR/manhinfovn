@@ -27,8 +27,8 @@
     P('15', 'Tỉnh Lào Cai', 'Tỉnh', R2, [O('Lào Cai', '010', ['24']), O('Yên Bái', '015', ['21'])], 13257, 1778785),
     P('19', 'Tỉnh Thái Nguyên', 'Tỉnh', R2, [O('Bắc Kạn', '006', ['97']), O('Thái Nguyên', '019', ['20'])], 8375.3, 1799489),
     P('20', 'Tỉnh Lạng Sơn', 'Tỉnh', R2, [O('Lạng Sơn', '020', ['12'])], 8310.18, 881384),
-    P('22', 'Tỉnh Quảng Ninh', 'Tỉnh', R1, [O('Quảng Ninh', '022', ['14'])], 6207.93, 1497447),
-    P('24', 'Tỉnh Bắc Ninh', 'Tỉnh', R1, [O('Bắc Giang', '024', ['98']), O('Bắc Ninh', '027', ['99'])], 4718.6, 3619433),
+    P('22', 'Thành phố Quảng Ninh', 'TP TW', R1, [O('Quảng Ninh', '022', ['14'])], 6231.27, 1523400),
+    P('24', 'Thành phố Bắc Ninh', 'TP TW', R1, [O('Bắc Giang', '024', ['98']), O('Bắc Ninh', '027', ['99'])], 4713.75, 3989623),
     P('25', 'Tỉnh Phú Thọ', 'Tỉnh', R2, [O('Hòa Bình', '017', ['28']), O('Vĩnh Phúc', '026', ['88']), O('Phú Thọ', '025', ['19'])], 9361.4, 4022638),
     P('31', 'Thành phố Hải Phòng', 'TP TW', R1, [O('Hải Dương', '030', ['34']), O('Hải Phòng', '031', ['15', '16'])], 3194.7, 4664124),
     P('33', 'Tỉnh Hưng Yên', 'Tỉnh', R1, [O('Thái Bình', '034', ['17']), O('Hưng Yên', '033', ['89'])], 2514.8, 3567943),
@@ -44,7 +44,7 @@
     P('56', 'Tỉnh Khánh Hòa', 'Tỉnh', R4, [O('Ninh Thuận', '058', ['85']), O('Khánh Hòa', '056', ['79'])], 8555.9, 2243554),
     P('66', 'Tỉnh Đắk Lắk', 'Tỉnh', R4, [O('Phú Yên', '054', ['78']), O('Đắk Lắk', '066', ['47'])], 18096.4, 3346853),
     P('68', 'Tỉnh Lâm Đồng', 'Tỉnh', R4, [O('Đắk Nông', '067', ['48']), O('Bình Thuận', '060', ['86']), O('Lâm Đồng', '068', ['49'])], 24233.1, 3872999),
-    P('75', 'Tỉnh Đồng Nai', 'Tỉnh', R5, [O('Bình Phước', '070', ['93']), O('Đồng Nai', '075', ['39', '60'])], 12737.2, 4491408),
+    P('75', 'Thành phố Đồng Nai', 'TP TW', R5, [O('Bình Phước', '070', ['93']), O('Đồng Nai', '075', ['39', '60'])], 12737.2, 4491408),
     P('79', 'Thành phố Hồ Chí Minh', 'TP TW', R5, [O('Bình Dương', '074', ['61']), O('Bà Rịa - Vũng Tàu', '077', ['72']),
       O('Hồ Chí Minh', '079', ['41', '50', '51', '52', '53', '54', '55', '56', '57', '58', '59'])], 6772.6, 14002598),
     P('80', 'Tỉnh Tây Ninh', 'Tỉnh', R5, [O('Long An', '080', ['62']), O('Tây Ninh', '072', ['70'])], 8536.5, 3254170),
@@ -197,7 +197,7 @@
   /* =====================================================================
      5. VIẾT HOA THEO NĐ 30/2020, ĐỊA CHỈ 2 CẤP (Luật 72/2025/QH15), CƠ QUAN, VIỆN DẪN VĂN BẢN
      ===================================================================== */
-  const capWord = (w) => w.split('-').map(p => (p ? upperVi(p[0]) + lowerVi(p.slice(1)) : '')).join('-');
+  const capWord = (w) => w.split(/([-'’])/).map(p => (p ? upperVi(p[0]) + lowerVi(p.slice(1)) : '')).join(''); // Ê-đê, H'Hen
   const titleCaseVN = (s) => s.split(' ').map(capWord).join(' ');
   const ADMIN_PREFIXES = ['tỉnh', 'thành phố', 'quận', 'huyện', 'thị xã', 'phường', 'xã', 'thị trấn', 'đặc khu', 'thôn', 'xóm', 'ấp', 'bản', 'làng',
     'buôn', 'tổ', 'tổ dân phố', 'khu phố', 'khu dân cư', 'khóm', 'đường', 'phố', 'đại lộ', 'ngõ', 'ngách', 'hẻm', 'kiệt', 'số', 'nhà', 'tầng', 'tòa nhà',
@@ -212,6 +212,8 @@
   function capAdminSegment(part) {
     let p = lowerVi(part.trim()).replace(/(?<![\p{L}])(hcm|tphcm|sài gòn)(?![\p{L}])/gu, 'hồ chí minh');
     const out = [];
+    const house = p.match(/^\d[\p{L}\d/\-]*(?=\s)/u); // "12 đường lê lợi": số nhà đứng đầu, không có chữ "số"
+    if (house) { out.push(upperVi(house[0])); p = p.slice(house[0].length).trim(); }
     // "số 12 đường lê lợi": tiền tố + số nhà + tiền tố + tên riêng; chỉ tên riêng viết hoa
     while (p) {
       const pre = ADMIN_PREFIXES.find(x => p === x || p.startsWith(x + ' '));
@@ -333,6 +335,8 @@
     for (const m of MERGED_OLD) {
       if (wordRe(lowerVi(m.old), 'u').test(s) && new RegExp('(tỉnh|thành phố|tp\\.?)\\s*' + reEscape(lowerVi(m.old)), 'u').test(s)) warns.push(`"${m.old}" đã sáp nhập: nay thuộc ${m.now}`);
     }
+    // tỉnh lên thành phố trực thuộc Trung ương mà giữ tên (Bắc Ninh, Quảng Ninh, Đồng Nai)
+    for (const p of PROVINCES) if (p.type === 'TP TW' && new RegExp('tỉnh\\s+' + reEscape(lowerVi(shortName(p))) + '(?![\\p{L}])', 'u').test(s)) warns.push(`"Tỉnh ${shortName(p)}" nay là ${p.name}`);
     if (/thừa thiên\s*-?\s*huế/u.test(s)) warns.push('"Thừa Thiên Huế" nay là Thành phố Huế');
     const cw = communeWarning(addr, communes);
     if (cw) warns.push(cw);
@@ -776,6 +780,10 @@
     if (t === 'date') { const d = parseVNDate(s); return d.ok ? `**/**/${d.y}` : '**/**/****'; }
     if (t === 'name') { const n = splitName(titleCaseVN(s.replace(/\s+/g, ' '))); return [n.ho, ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
     if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + parts.slice(-2).map(x => x.trim()).join(', ') : '***'; }
+    if (t === 'skip') { // cột không đánh dấu: giữ chữ, chỉ che email, SĐT và dãy từ 9 số trở lên (CMND, CCCD, tài khoản)
+      return s.replace(/[^\s@]+@[^\s@]+/g, e => maskValue(e, 'email'))
+        .replace(/(?<!\d)(?:\+84|0)[ .-]?\d{2,3}[ .-]\d{3}[ .-]\d{3,4}(?!\d)/g, p => maskValue(p, 'phone')).replace(/\d{9,}/g, d => keep(d, 3, 3));
+    }
     return keep(s, 1, 1);
   }
 
@@ -794,19 +802,24 @@
   }
   // Đọc số nguyên không âm (tới hàng tỷ tỷ) thành chữ: 1.250.000 → "một triệu hai trăm năm mươi nghìn"
   function numberToWords(num) {
-    let n = BigInt(String(num).replace(/\D/g, '') || '0');
+    const n = BigInt(String(num).replace(/\D/g, '') || '0');
     if (n === 0n) return 'không';
-    const UNITS = ['', 'nghìn', 'triệu', 'tỷ'];
-    const groups = [];
-    while (n > 0n) { groups.push(Number(n % 1000n)); n /= 1000n; }
-    const parts = [];
-    for (let i = groups.length - 1; i >= 0; i--) {
-      const g = groups[i];
-      if (!g) { if (i % 3 === 0 && i > 0 && parts.length && !/tỷ$/.test(parts[parts.length - 1])) parts.push('tỷ'); continue; }
-      const unit = i === 0 ? '' : i % 3 === 0 ? 'tỷ' : UNITS[i % 3] + (i > 3 ? ' tỷ'.repeat(Math.floor(i / 3)) : '');
-      parts.push((read3(g, i !== groups.length - 1) + (unit ? ' ' + unit : '')).trim());
-    }
-    return parts.join(' ').replace(/\s+/g, ' ').replace(/(tỷ)( tỷ)+/g, '$1');
+    const UNITS = ['', ' nghìn', ' triệu'];
+    // đọc phần dưới 1 tỷ; full: đứng sau phần tỷ nên nhóm trăm đọc đủ "không trăm"
+    const below = (x, full) => {
+      const parts = [];
+      for (let i = 2; i >= 0; i--) {
+        const g = Math.floor(x / 1000 ** i) % 1000;
+        if (g) parts.push(read3(g, full || parts.length > 0) + UNITS[i]);
+      }
+      return parts.join(' ');
+    };
+    // 1.500 tỷ là "một nghìn năm trăm tỷ": đọc số tỷ như một số riêng rồi mới thêm chữ "tỷ"
+    const read = (x, full) => {
+      const high = x / 1000000000n, low = Number(x % 1000000000n);
+      return [high ? read(high, full) + ' tỷ' : '', low ? below(low, full || high > 0n) : ''].filter(Boolean).join(' ');
+    };
+    return read(n, false);
   }
   function moneyToWords(amount) {
     const w = numberToWords(amount);
@@ -985,7 +998,7 @@
     .replace(/&#x([0-9a-f]+);/gi, (m, h) => String.fromCodePoint(parseInt(h, 16))).replace(/&amp;/g, '&');
   const colIndex = (ref) => { let n = 0; for (const ch of ref.replace(/\d+$/, '')) n = n * 26 + ch.charCodeAt(0) - 64; return n - 1; };
   const colName = (i) => { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; };
-  const DATE_FMT_IDS = new Set([14, 15, 16, 17, 22, 27, 30, 36, 45, 46, 47, 50, 57]);
+  const DATE_FMT_IDS = new Set([14, 15, 16, 17, 22, 27, 30, 36, 50, 57]); // 45–47 là giờ:phút:giây, không phải ngày
   // Mở tệp .xlsx: danh sách trang tính (sheet) và hàm đọc từng trang thành mảng dòng (chuỗi). Ô ngày đổi thành DD/MM/YYYY.
   async function openXlsx(buf) {
     const z = await unzip(buf);
@@ -1002,12 +1015,13 @@
     })).filter(x => x.path && z.names.includes(x.path));
     if (!sheets.length) sheets = z.names.filter(n => /^xl\/worksheets\/sheet\d+\.xml$/.test(n)).sort().map((path, i) => ({ name: 'Sheet' + (i + 1), hidden: false, path }));
     if (!sheets.length) throw new Error('Tệp .xlsx không có trang tính');
+    const base = /<workbookPr\b[^>]*\bdate1904="(1|true)"/.test(wb) ? 1462 : 0; // Excel cho Mac đếm ngày từ 1904
     let common = null; // chuỗi dùng chung và kiểu ô: đọc một lần cho mọi trang
     const first = Math.max(0, sheets.findIndex(x => !x.hidden));
     return { sheets: sheets.map(x => ({ name: x.name, hidden: x.hidden })), first, read: async (i = first) => {
       if (!sheets[i]) throw new Error('Không có trang tính số ' + (i + 1));
       if (!common) common = await readCommon(z);
-      return readSheet(await z.text(sheets[i].path), common);
+      return readSheet(await z.text(sheets[i].path), { ...common, base });
     } };
   }
   async function readXlsx(buf, index) { const x = await openXlsx(buf); return x.read(index == null ? x.first : index); }
@@ -1023,7 +1037,7 @@
     const isDateStyle = (s) => { const id = xfs[s]; return id != null && (DATE_FMT_IDS.has(id) || customDate.has(id)); };
     return { sst, isDateStyle };
   }
-  function readSheet(xml, { sst, isDateStyle }) {
+  function readSheet(xml, { sst, isDateStyle, base }) {
     const rows = [];
     for (const rm of xml.matchAll(/<row\b[^>]*?(?:\sr="(\d+)")?[^>]*>([\s\S]*?)<\/row>/g)) {
       const r = rm[1] ? +rm[1] - 1 : rows.length;
@@ -1040,7 +1054,7 @@
         else if (t === 'b') val = v === '1' ? 'TRUE' : 'FALSE';
         else if (v != null) {
           val = xmlUnescape(v);
-          if (t !== 'str' && t !== 'e' && isDateStyle(s) && /^\d+(\.\d+)?$/.test(val)) { const d = serialToDate(Math.floor(+val)); val = formatVNDate(d.y, d.m, d.d); }
+          if (t !== 'str' && t !== 'e' && isDateStyle(s) && /^\d+(\.\d+)?$/.test(val)) { const d = serialToDate(Math.floor(+val) + base); val = formatVNDate(d.y, d.m, d.d); }
           else if (/^-?\d+\.\d{10,}$/.test(val)) val = String(+(+val).toFixed(10)); // 0.1+0.2 kiểu Excel
         }
         row[ref ? colIndex(ref) : row.length] = val;
@@ -1252,7 +1266,7 @@
   }
   function lookupPlate(raw) {
     const s = upperVi(stripInvisible(raw)).replace(/[\s.\-]/g, '');
-    const m = s.match(/^(\d{2})([A-Z]{1,2}\d?)(\d{4,5})?$/);
+    const m = s.match(/^(\d{2})(?:[A-ZĐ]{1,2}\d?(?:\d{4,5})?)?$/);
     if (!m) return { ok: false, msg: 'Biển số dạng 29A-123.45 hoặc 2 số đầu (29, 51…)' };
     const e = PLATE_MAP[m[1]];
     if (!e) return { ok: false, msg: `Ký hiệu ${m[1]} không thuộc địa phương nào` };
@@ -1338,20 +1352,25 @@
   const isoDate = (x) => { const [y, m, d] = x.split('-').map(Number); return new Date(Date.UTC(y, m - 1, d)); };
   const addDays = (x, n) => new Date(isoDate(x).getTime() + n * 86400000).toISOString().slice(0, 10);
   const weekday = (x) => isoDate(x).getUTCDay();
-  // Ngày nghỉ lễ, Tết theo Điều 112 Bộ luật Lao động 2019. Lịch cụ thể từng năm (Tết, Quốc khánh) do Thủ tướng quyết định: sửa danh sách theo thông báo.
+  // Ngày nghỉ lễ, Tết theo Điều 112 Bộ luật Lao động 2019 và các lần sửa: thêm 24/11 từ năm 2026 (Nghị quyết 28/2026/QH16), 27/7 từ năm 2027.
+  // Tết nghỉ mấy ngày trước mùng 1 và ngày liền kề 2/9 do Thủ tướng quyết định từng năm: có thông báo thì thêm một dòng vào LICH_NGHI.
+  // Năm chưa có thông báo tạm tính 1 ngày trước Tết và ngày 1/9; người dùng sửa được danh sách ngay trên trang.
+  const LICH_NGHI = { 2027: { truocTet: 2, quocKhanh: 3 } };
   function holidaysOfYear(y) {
     const out = [];
     const add = (date, name) => out.push({ date, name });
     add(isoOf(y, 1, 1), 'Tết Dương lịch');
     const t = lunarToSolar(1, 1, y), tet = isoOf(t.year, t.month, t.day);
-    add(addDays(tet, -1), 'Tết Âm lịch (ngày cuối năm)');
-    for (let i = 0; i < 4; i++) add(addDays(tet, i), `Tết Âm lịch (mùng ${i + 1})`);
+    const { truocTet, quocKhanh } = { truocTet: 1, quocKhanh: 1, ...LICH_NGHI[y] };
+    for (let i = -truocTet; i < 5 - truocTet; i++) add(addDays(tet, i), i < 0 ? 'Tết Âm lịch (ngày cuối năm)' : `Tết Âm lịch (mùng ${i + 1})`);
     const g = lunarToSolar(10, 3, y);
     add(isoOf(g.year, g.month, g.day), 'Giỗ Tổ Hùng Vương (10/3 âm lịch)');
     add(isoOf(y, 4, 30), 'Ngày Chiến thắng (30/4)');
     add(isoOf(y, 5, 1), 'Ngày Quốc tế Lao động (1/5)');
-    add(isoOf(y, 9, 1), 'Quốc khánh (ngày liền kề)');
+    if (y >= 2027) add(isoOf(y, 7, 27), 'Ngày Tổ quốc tri ân – Thương binh, liệt sĩ (27/7)');
+    add(isoOf(y, 9, quocKhanh), 'Quốc khánh (ngày liền kề)');
     add(isoOf(y, 9, 2), 'Quốc khánh (2/9)');
+    if (y >= 2026) add(isoOf(y, 11, 24), 'Ngày Văn hóa Việt Nam (24/11)');
     return out.sort((p, q) => p.date.localeCompare(q.date));
   }
   // opts: saturday (thứ Bảy vẫn làm việc), holidays (danh sách ISO, mặc định theo luật); lễ rơi vào ngày nghỉ tuần thì nghỉ bù,
@@ -1407,7 +1426,7 @@
     { id: 'mask', label: 'Ẩn danh hóa (che CCCD, SĐT, email, tên)' },
   ];
   const PRESETS = {
-    names: { label: 'Danh sách họ tên', steps: { legacy: 1, clean: 1, case: 'name', dedup: 'fuzzy', sort: 'name' } },
+    names: { label: 'Danh sách họ tên', steps: { legacy: 1, clean: 1, case: 'name', dedup: 'exact', sort: 'name' } },
     phones: { label: 'Danh sách số điện thoại', steps: { clean: 1, phone: 1, dedup: 'exact' } },
     addresses: { label: 'Địa chỉ theo 2 cấp', steps: { legacy: 1, clean: 1, case: 'address', dedup: 'exact' } },
     share: { label: 'Chia sẻ an toàn (ẩn danh)', steps: { clean: 1, mask: 1 } },

@@ -206,7 +206,18 @@ const vnd = (n) => `${Number(n).toLocaleString('vi-VN')} VNĐ`;
 const COPY_SVG = '<svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 export function renderCoffee(data, route) {
-  const c = data.site.coffee, L = c.labels, one = coffeeTransfer(c, 1), H = route.coffeeH || 'h3';
+  const c = data.site.coffee, H = route.coffeeH || 'h3';
+  // no account to show (src/content.js could not read the saved content): Studio's button goes to the home page, the others open this note
+  if (!c) return route.variant === 'studio' ? '' : `
+  <div id="coffee-modal" role="dialog" aria-modal="true" aria-labelledby="modal-coffee-title" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/65 backdrop-blur-md">
+    <div class="relative w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 text-center">
+      <${H} id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">Chưa lấy được thông tin chuyển khoản</${H}>
+      <p class="mt-4 text-sm leading-relaxed text-slate-800 dark:text-slate-100">Máy chủ đang gián đoạn. Bạn tải lại trang sau ít phút nhé.</p>
+      <button type="button" data-action="close" data-arg="coffee-modal" class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity">Đóng</button>
+    </div>
+  </div>
+  `;
+  const L = c.labels, one = coffeeTransfer(c, 1);
   if (route.variant === 'studio') return `
   <div id="coffeeModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="coffeeTitle">
     <div class="modal-box coffee-box">
@@ -232,8 +243,8 @@ export function renderCoffee(data, route) {
   </div>
   `;
   const wide = route.variant === 'home' || route.shell;
-  const cupBtn = (n, i) => `
-        <button type="button" data-cups="${esc(n)}" aria-pressed="${i === 0}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
+  const cupBtn = (n) => `
+        <button type="button" data-cups="${esc(n)}" aria-pressed="${n === 1}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
   const fallback = `https://placehold.co/320x320/ffffff/0f172a?text=${encodeURIComponent(`${c.bankShort}\n${c.account}`).replace(/%20/g, '+')}`;
   return `
   <div
@@ -286,6 +297,7 @@ ${wide ? `
       <div class="${wide ? 'mb-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center' : 'my-5 mx-auto w-72 h-72 sm:w-80 sm:h-80'} rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
         <img
           id="vietqr-image"
+          loading="lazy"
           src="${esc(one.src)}"
           alt="Mã VietQR ${esc(c.bankShort)} - ${esc(c.account)}"
           class="w-full h-full object-contain rounded-2xl"

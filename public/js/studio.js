@@ -842,8 +842,9 @@
         }
         const imgData = ctx.getImageData(0, 0, w, h), d = imgData.data, orig = new Uint8ClampedArray(d);
         if (fxId === 'docscan') {
-          const bgC = document.createElement('canvas'); bgC.width = Math.max(8, Math.round(w / 18)); bgC.height = Math.max(8, Math.round(h / 18));
-          bgC.getContext('2d').drawImage(src, 0, 0, bgC.width, bgC.height);
+          const bgC = document.createElement('canvas'); const cell = Math.max(1, Math.max(w, h) / 40); // paper colour: cells wide enough that bold strokes and stamps are averaged out
+          bgC.width = Math.max(1, Math.round(w / cell)); bgC.height = Math.max(1, Math.round(h / cell));
+          const bx = bgC.getContext('2d'); bx.imageSmoothingQuality = 'high'; bx.drawImage(src, 0, 0, bgC.width, bgC.height);
           const upC = document.createElement('canvas'); upC.width = w; upC.height = h; upC.getContext('2d').drawImage(bgC, 0, 0, w, h);
           const bg = upC.getContext('2d').getImageData(0, 0, w, h).data;
           for (let i = 0; i < d.length; i += 4) {
@@ -981,6 +982,8 @@
       const bState = { src: null, prev: null, scale: 1, out: null, mask: null, undo: [], redo: [], tool: 'none', view: 'after', drawing: false, debounceId: null, raf: 0 };
       const bMask = () => ({ data: bState.mask, w: bState.prev.width, h: bState.prev.height });
       function setBgSource(c) {
+        const under = c.getContext('2d'); // see-through parts read as black: put white paper under them, or black ink goes with the background
+        under.globalCompositeOperation = 'destination-over'; under.fillStyle = '#ffffff'; under.fillRect(0, 0, c.width, c.height); under.globalCompositeOperation = 'source-over';
         bState.src = c; bState.prev = downscaleCanvas(c, PREVIEW_MAX); bState.scale = bState.prev.width / c.width;
         bState.mask = new Int8Array(bState.prev.width * bState.prev.height); bState.undo = []; bState.redo = []; updateBgUndoUI();
       }

@@ -334,7 +334,7 @@
           <div class="sub-card mb-3">
             <div id="m-sig" class="ptab-panel active">
               <h3 class="h4">1. Chữ ký, con dấu (Tách mực khỏi giấy)</h3>
-              <p>Giữ nét chữ mềm mượt trên nền trong suốt. Bật <strong>Chỉ giữ một màu mực</strong> rồi bấm trực tiếp vào nét mực đỏ để tách riêng con dấu đỏ khỏi chữ đánh máy đen. Thông số gợi ý: Độ rộng màu nền <code>35–55</code>, Viền mềm <code>10–18</code>, Xóa đốm bụi <code>10–30 px</code>.</p>
+              <p>Giữ nét chữ mềm mượt trên nền trong suốt. Nhận cả ảnh PNG đã có nền trong suốt. Bật <strong>Chỉ giữ một màu mực</strong> rồi bấm trực tiếp vào nét mực đỏ để tách riêng con dấu đỏ khỏi chữ đánh máy đen. Thông số gợi ý: Độ rộng màu nền <code>35–55</code>, Viền mềm <code>10–18</code>, Xóa đốm bụi <code>10–30 px</code>.</p>
             </div>
             <div id="m-logo" class="ptab-panel">
               <h3 class="h4">2. Logo, chữ trên nền trơn</h3>
@@ -600,7 +600,7 @@ try {
           <div class="grid-3 mb-3">
             <div class="sub-card">
               <h3 class="h4">Tab Scan</h3>
-              <p>Bộ lọc <em>Tăng nét, tẩy nền</em>, <em>Đen trắng</em>, <em>Thang xám</em>; chỉnh sáng, tương phản, cắt mép, chỉnh nghiêng. <strong>Giả lập bản scan</strong> tạo nền giấy, hạt nhiễu và độ nghiêng nhẹ khác nhau ở từng trang. Ô bố cục cuối tab đặt 2 trang (A4 ngang) hoặc 4 trang (A4 dọc) lên một tờ.</p>
+              <p>Bộ lọc <em>Tăng nét, tẩy nền</em>, <em>Đen trắng</em>, <em>Thang xám</em>; chỉnh sáng, tương phản, cắt mép, chỉnh nghiêng. <strong>Giả lập bản scan</strong> tạo nền giấy, hạt nhiễu và độ nghiêng nhẹ khác nhau ở từng trang. Ô bố cục cuối tab đặt 2 trang (A4 ngang) hoặc 4 trang (A4 dọc) lên một tờ; trang có ô đã điền, dấu hay ghi chú đính kèm thì được chuyển thành ảnh để không mất nội dung đó.</p>
             </div>
             <div class="sub-card">
               <h3 class="h4">Ký tên &amp; đánh dấu</h3>
@@ -643,7 +643,7 @@ try {
               <h3 class="h4">Xuất PDF</h3>
               <ul class="clean-list">
                 <li><strong>Tải PDF (tất cả trang)</strong> hoặc <strong>Tách trang đang chọn thành 1 PDF</strong>. Đặt tên file ở ô đầu tab Xuất.</li>
-                <li><strong>Đưa mọi trang về khổ A4</strong>, căn giữa. <strong>Mục lục</strong> thêm trang đầu liệt kê từng file gốc kèm số trang; <strong>Bookmark</strong> tạo dấu trang để bấm nhảy tới từng file trong trình đọc PDF.</li>
+                <li><strong>Đưa mọi trang về khổ A4</strong>, căn giữa, ô đã điền đi theo trang. <strong>Mục lục</strong> thêm trang đầu liệt kê từng file gốc kèm số trang; <strong>Bookmark</strong> tạo dấu trang để bấm nhảy tới từng file trong trình đọc PDF.</li>
                 <li><strong>Nén:</strong> chọn 150 DPI (cân bằng), 110 DPI (gửi email / Zalo) hoặc 72 DPI (bản xem tham khảo). Khi nén, mọi trang thành ảnh nên không còn bôi đen chép chữ được, trừ khi bật ô đọc chữ bên dưới.</li>
                 <li><strong>Nén xuống dưới số MB tự đặt:</strong> dùng khi nơi nộp giới hạn dung lượng. Gõ số MB, PDF Pro thử từ nét đến nhẹ và dừng ở mức nét nhất vừa đủ; file vốn đã nhẹ thì giữ nguyên chữ. Khi tách nhiều file, giới hạn tính cho từng file.</li>
                 <li><strong>Bản scan tìm và chép được chữ:</strong> đánh dấu ô này để máy đọc chữ rồi gắn lớp chữ vô hình lên trang ảnh. Hình trang không đổi, chỗ đã che không bị đọc. Mỗi trang mất vài giây, lần đầu cần mạng; chữ mờ hoặc viết tay có thể đọc sai.</li>
@@ -715,21 +715,21 @@ try {
             <table>
               <thead><tr><th>Tab</th><th>Việc làm được</th></tr></thead>
               <tbody>
-                <tr><td><strong>Kiểm tra bảng</strong></td><td>Đoán loại từng cột theo tiêu đề, báo ô sai (đỏ) và cần xem (vàng), đối chiếu CCCD với năm sinh và giới tính, tìm số trùng trong cột. Bấm vào ô để sửa tay; <strong>Sửa theo gợi ý</strong> sửa hàng loạt; <kbd>Ctrl+Z</kbd> hoặc nút <strong>Hoàn tác</strong> để quay lại. <strong>Điền từ CCCD</strong> điền giới tính còn trống và thêm cột năm sinh. <strong>Địa chỉ sang 2 cấp</strong> bỏ cấp huyện, đổi tỉnh cũ sang tỉnh mới. <strong>Thống kê</strong> đếm theo giới tính, nhóm tuổi, nơi khai sinh. Xuất .xlsx tô màu đúng các ô có vấn đề, hoặc bản ẩn danh để gửi người khác.</td></tr>
+                <tr><td><strong>Kiểm tra bảng</strong></td><td>Đoán loại từng cột theo tiêu đề, báo ô sai (đỏ) và cần xem (vàng), đối chiếu CCCD với năm sinh và giới tính, tìm số trùng trong cột. Bấm vào ô để sửa tay; <strong>Sửa theo gợi ý</strong> sửa hàng loạt; <kbd>Ctrl+Z</kbd> hoặc nút <strong>Hoàn tác</strong> để quay lại. <strong>Điền từ CCCD</strong> điền giới tính còn trống và thêm cột năm sinh. <strong>Địa chỉ sang 2 cấp</strong> bỏ cấp huyện, đổi tỉnh cũ sang tỉnh mới. <strong>Thống kê</strong> đếm theo giới tính, nhóm tuổi, nơi khai sinh. Xuất .xlsx tô màu đúng các ô có vấn đề, hoặc bản ẩn danh để gửi người khác: mỗi cột được che theo loại đã chọn, cột chưa chọn loại chỉ che số giấy tờ, số điện thoại, email, nên hãy xem lại trước khi gửi.</td></tr>
                 <tr><td><strong>Mẫu kiểm tra</strong></td><td>Mở <em>Quy tắc</em> dưới từng cột để đặt: bắt buộc nhập, tối đa bao nhiêu ký tự, chỉ nhận một số giá trị (ví dụ dân tộc: <code>Kinh; Tày; Thái</code>). Bấm <strong>Lưu thành mẫu</strong>; lần sau mở bảng có cùng tên cột thì chọn mẫu rồi <strong>Áp dụng</strong>.</td></tr>
                 <tr><td><strong>Trộn vào mẫu Word</strong></td><td>Mục cuối tab Kiểm tra bảng. Trong mẫu Word, gõ tên cột giữa hai dấu ngoặc nhọn, ví dụ <code>{{Họ và tên}}</code>, lưu dạng .docx rồi chọn mẫu. Mỗi dòng của bảng ra một bản: chung một tệp Word để in, hoặc mỗi dòng một tệp trong .zip. Mẫu có ô điền ở đầu trang, chân trang thì dùng kiểu .zip.</td></tr>
                 <tr><td><strong>Quét mã QR trên CCCD</strong></td><td>Cắm máy quét 2D, bấm vào ô <em>Quét mã QR</em> rồi quét lần lượt từng thẻ: mỗi thẻ thêm một dòng (số định danh, họ tên, ngày sinh, giới tính, nơi thường trú, ngày cấp). Điện thoại có camera và trình duyệt hỗ trợ thì hiện thêm nút camera (lần đầu trình duyệt sẽ hỏi quyền dùng camera).</td></tr>
-                <tr><td><strong>Trùng lặp</strong></td><td>Lọc trùng một danh sách (cả gần đúng, ví dụ "Nguyễn Văn An" và "Nguyen Van An"), so hai danh sách A và B. Thẻ <strong>Đối chiếu 2 bảng theo cột khóa</strong> tìm người chỉ có ở bảng cũ, chỉ có ở bảng mới và người đổi số điện thoại, địa chỉ…; xuất .xlsx có cột Trạng thái và ghi chú giá trị cũ → mới.</td></tr>
+                <tr><td><strong>Trùng lặp</strong></td><td>Lọc trùng một danh sách (cả gần đúng, ví dụ "Nguyễn Văn An" và "Nguyen Van An"; nên soát lại vì hai người khác nhau có thể có tên rất giống), so hai danh sách A và B. Thẻ <strong>Đối chiếu 2 bảng theo cột khóa</strong> tìm người chỉ có ở bảng cũ, chỉ có ở bảng mới và người đổi số điện thoại, địa chỉ…; xuất .xlsx có cột Trạng thái và ghi chú giá trị cũ → mới.</td></tr>
                 <tr><td><strong>Văn bản &amp; viết hoa</strong></td><td>Viết hoa tên người, địa chỉ, cơ quan theo Nghị định 30/2020; tách, ghép họ đệm tên; đổi TCVN3, VNI sang Unicode. Chế độ <strong>Đổi địa chỉ cũ sang 2 cấp</strong> bỏ huyện và đổi tỉnh; muốn đổi luôn tên xã thì mở bảng chuyển đổi xã cũ → xã mới của tỉnh (cần cột tên xã cũ và xã mới).</td></tr>
-                <tr><td><strong>Tiền, lịch &amp; hạn</strong></td><td>Đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch, tính <strong>hạn giải quyết theo ngày làm việc</strong> (bỏ thứ Bảy, Chủ nhật, lễ, Tết, nghỉ bù) và đếm số ngày làm việc giữa hai ngày. Danh sách ngày nghỉ lập sẵn theo luật, sửa được cho khớp thông báo nghỉ Tết từng năm.</td></tr>
-                <tr><td><strong>Tra cứu</strong></td><td>34 tỉnh, thành phố và các tỉnh cũ, biển số xe, giải mã CCCD, tính chữ số kiểm tra MST. Mở tệp danh mục xã (mã 5 số) thì tra được mã xã và cột địa chỉ được soát xem tên xã có thuộc tỉnh đó không.</td></tr>
+                <tr><td><strong>Tiền, lịch &amp; hạn</strong></td><td>Đọc số tiền thành chữ, đổi âm lịch ↔ dương lịch, tính <strong>hạn giải quyết theo ngày làm việc</strong> (bỏ thứ Bảy, Chủ nhật, lễ, Tết, nghỉ bù) và đếm số ngày làm việc giữa hai ngày. Danh sách ngày nghỉ lập sẵn theo luật (có ngày 24/11 từ năm 2026, ngày 27/7 từ năm 2027; Tết và Quốc khánh 2027 theo lịch đã công bố), sửa được khi có thông báo mới.</td></tr>
+                <tr><td><strong>Tra cứu</strong></td><td>34 tỉnh, thành phố (Quảng Ninh, Bắc Ninh, Đồng Nai nay là thành phố trực thuộc Trung ương) và các tỉnh cũ, biển số xe (gõ cả biển hoặc 2 số đầu), giải mã CCCD, tính chữ số kiểm tra MST. Mở tệp danh mục xã (mã 5 số) thì tra được mã xã và cột địa chỉ được soát xem tên xã có thuộc tỉnh đó không.</td></tr>
               </tbody>
             </table>
           </div>
 
           <ul class="clean-list">
             <li><strong>Trang không kèm sẵn danh mục 3.321 xã và bảng chuyển đổi xã cũ → mới:</strong> hãy dùng tệp chính thức của cơ quan bạn. Hai tệp này được nhớ trên máy; nút <strong>Xóa phiên làm việc</strong> xóa hết, cả mẫu kiểm tra.</li>
-            <li><strong>Bảng rất lớn</strong> (từ 3.000 dòng) được kiểm tra trong luồng riêng nên trang không bị đơ; bảng chỉ hiện 500 dòng đầu, tệp xuất có đủ mọi dòng.</li>
+            <li><strong>Bảng rất lớn</strong> (từ 3.000 dòng) và phép so gần đúng (trên 300 dòng) chạy trong luồng riêng nên trang không bị đơ; bảng chỉ hiện 500 dòng đầu, tệp xuất có đủ mọi dòng.</li>
             <li><strong>Nút Tự kiểm tra</strong> chạy các bài thử của chính công cụ, tiện xem trình duyệt của bạn có tính đúng không.</li>
           </ul>
         </section>

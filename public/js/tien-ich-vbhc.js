@@ -59,8 +59,8 @@
       const arr = Array.isArray(data) ? data : Object.values(data).find(Array.isArray) || [];
       if (!arr.length) return [];
       if (Array.isArray(arr[0])) return arr.map(r => r.map(String));
-      const keys = Object.keys(arr[0]);
-      return [keys, ...arr.map(o => keys.map(k => String(o[k] ?? '')))];
+      const keys = [...new Set(arr.flatMap(o => Object.keys(o || {})))]; // dòng sau có thể có trường mà dòng đầu không có
+      return [keys, ...arr.map(o => keys.map(k => String(o?.[k] ?? '')))];
     }
     return V.parseDelimited(text);
   }
@@ -561,9 +561,10 @@
   $('tb-csv').addEventListener('click', () => { if (!tb.result) return; const { head, rows } = exportRows(); saveCsv(baseName(), head, rows); });
   $('tb-mask').addEventListener('click', () => {
     if (!tb.rows.length) return;
-    const rows = tb.rows.map(row => row.map((v, c) => (tb.types[c] === 'skip' || tb.types[c] === 'gender' ? v : V.maskValue(v, tb.types[c]))));
+    const rows = tb.rows.map(row => row.map((v, c) => (tb.types[c] === 'gender' ? v : V.maskValue(v, tb.types[c]))));
     download(`du-lieu-an-danh-${localDate()}.xlsx`, new Blob([V.writeXlsx([tb.headers, ...rows], [], 'An danh')], { type: XLSX_TYPE }));
-    toast('Đã xuất bản ẩn danh: CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ được che bớt');
+    const open = tb.headers.filter((h, c) => tb.types[c] === 'skip');
+    toast('Đã xuất bản ẩn danh.' + (open.length ? ` Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email, hãy xem lại: ${open.slice(0, 5).join(', ')}${open.length > 5 ? '…' : ''}` : ' CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ đã được che bớt.'), open.length ? 'info' : undefined);
   });
 
   // kiểm tra nhanh 1 giá trị
@@ -625,7 +626,7 @@
     const keys = items.map(it => keyCols.map(c => V.matchKey(it.cells[c] || '', o)).join(' | '));
     const f = +$('dd-fuzzy').value;
     let groups;
-    if (f > 69) groups = await compute('fuzzyGroups', [keys, f / 100], items.length > 1500 ? BIG : 0);
+    if (f > 69) groups = await compute('fuzzyGroups', [keys, f / 100], items.length > 300 ? BIG : 0); // so từng cặp: 1.500 dòng là hơn 1 triệu lần so
     else { const m = new Map(); keys.forEach((k, i) => { (m.get(k) || m.set(k, []).get(k)).push(i); }); groups = [...m.values()]; }
     groups.sort((a, b) => a[0] - b[0]);
     let pick;

@@ -318,3 +318,73 @@ test('Word template: many people in one file, each on a new page, one section at
   const head = await V.openDocx(docx('<w:p>' + run('a') + '</w:p>', { 'word/header1.xml': '<w:hdr><w:p>' + run('{{Tên}}') + '</w:p></w:hdr>' }));
   assert.throws(() => head.fillAll([{ 'Tên': 'x' }, { 'Tên': 'y' }]), /đầu trang/); // one file has one header for everybody
 });
+
+test('money in words: thousands of billions are one group', () => {
+  const w = (n) => { const s = V.moneyToWords(n).replace(/ đồng$/, ''); return s[0].toLowerCase() + s.slice(1); };
+  assert.equal(w(1_500_000_000_000), 'một nghìn năm trăm tỷ');
+  assert.equal(w(1_005_000_000_000), 'một nghìn không trăm linh năm tỷ');
+  assert.equal(w(1_000_000_000_001), 'một nghìn tỷ không trăm linh một');
+  assert.equal(w(2_350_400_000), 'hai tỷ ba trăm năm mươi triệu bốn trăm nghìn');
+  assert.equal(w(12_000_000_050_000), 'mười hai nghìn tỷ không trăm năm mươi nghìn');
+  assert.equal(w(1_000_000_000), 'một tỷ');
+});
+
+test('house number before the street, names with an apostrophe', () => {
+  assert.equal(V.normalizeAddress('12 đường lê lợi, phường hồng bàng, tp hải phòng'), '12 đường Lê Lợi, phường Hồng Bàng, thành phố Hải Phòng');
+  assert.equal(V.normalizeAddress('12a/3 ngõ 5 phố huế'), '12A/3 ngõ 5 phố Huế');
+  assert.equal(V.normalizeAddress('12 lê lợi'), '12 Lê Lợi');
+  assert.equal(V.titleCaseVN("h'hen niê"), "H'Hen Niê");
+  assert.equal(V.titleCaseVN('y’moan ê-nuôl'), 'Y’Moan Ê-Nuôl');
+});
+
+test('xlsx saved by Excel for Mac (1904 dates), time cells are not dates', async () => {
+  const enc = new TextEncoder(), sheet = '<worksheet><sheetData><row r="1"><c r="A1" s="1"><v>44565</v></c><c r="B1" s="2"><v>0.5</v></c></row></sheetData></worksheet>';
+  const file = (pr) => V.zipStore(Object.entries({
+    'xl/workbook.xml': `<workbook>${pr}<sheets><sheet name="A" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/styles.xml': '<styleSheet><cellXfs count="3"><xf numFmtId="0"/><xf numFmtId="14"/><xf numFmtId="45"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': sheet,
+  }).map(([name, t]) => ({ name, data: enc.encode(t) }))).buffer;
+  assert.deepEqual(await V.readXlsx(file('<workbookPr date1904="1"/>')), [['05/01/2026', '0.5']]);
+  assert.deepEqual(await V.readXlsx(file('<workbookPr/>')), [['04/01/2022', '0.5']]);
+});
+
+test('Quảng Ninh, Bắc Ninh, Đồng Nai are cities under the central government', () => {
+  const tw = V.PROVINCES.filter(p => p.type === 'TP TW').map(p => p.name);
+  assert.equal(tw.length, 9);
+  for (const n of ['Thành phố Quảng Ninh', 'Thành phố Bắc Ninh', 'Thành phố Đồng Nai']) assert.ok(tw.includes(n));
+  assert.equal(V.SPECIAL_ZONES.find(z => z.name === 'Vân Đồn').province, 'Thành phố Quảng Ninh');
+  assert.equal(V.convertAddress('xã Mẫu, huyện Tân Yên, tỉnh Bắc Giang').text, 'Xã Mẫu, thành phố Bắc Ninh');
+  assert.equal(V.checkAddress('phường Mẫu, tỉnh Đồng Nai').length, 1); // nay là thành phố
+  assert.equal(V.checkAddress('phường Mẫu, thành phố Đồng Nai').length, 0);
+});
+
+test('public holidays: 24/11 from 2026, 27/7 from 2027, Tết and Quốc khánh 2027 as announced', () => {
+  const names = (y) => V.holidaysOfYear(y).map(h => h.date);
+  assert.ok(!names(2025).includes('2025-11-24') && names(2026).includes('2026-11-24'));
+  assert.ok(!names(2026).includes('2026-07-27') && names(2027).includes('2027-07-27'));
+  assert.deepEqual(V.holidaysOfYear(2027).filter(h => h.name.startsWith('Tết Âm')).map(h => h.date), ['2027-02-04', '2027-02-05', '2027-02-06', '2027-02-07', '2027-02-08']);
+  assert.equal(V.workingDeadline('2027-01-28', 5).end, '2027-02-11'); // 9 và 10/02 nghỉ bù
+  assert.equal(V.workingDeadline('2026-11-20', 3).end, '2026-11-26');
+  assert.equal(V.workingDeadline('2027-07-26', 1).end, '2027-07-28');
+  assert.equal(V.workingDeadline('2027-08-31', 1).end, '2027-09-01');
+  assert.equal(V.workingDeadline('2027-09-01', 1).end, '2027-09-06'); // 2 và 3/9 nghỉ, rồi cuối tuần
+});
+
+test('the ready-made name list only drops exact repeats', () => {
+  const names = ['Nguyễn Văn An', 'Nguyễn Văn Ân', 'Trần Thị Hoa', 'Trần Thị Hòa', 'Trần Thị Hoa'];
+  assert.equal(V.runPipeline(names, V.PRESETS.names.steps).lines.length, 4);
+});
+
+test('plates: two digits alone, plates with Đ, junk refused', () => {
+  assert.equal(V.lookupPlate('29').newName, 'Thành phố Hà Nội');
+  assert.equal(V.lookupPlate('29-MĐ1 123.45').newName, 'Thành phố Hà Nội');
+  for (const bad of ['00', '12345', '2', 'A29']) assert.equal(V.lookupPlate(bad).ok, false);
+});
+
+test('anonymised copy: ID numbers, phones and emails are covered in columns nobody typed', () => {
+  assert.equal(V.maskValue('123456789', 'skip'), '123***789'); // số CMND cũ trong QR của CCCD
+  assert.equal(V.maskValue('Liên hệ 0912 345 678 hoặc an@gmail.com', 'skip'), 'Liên hệ 0912***678 hoặc a***@gmail.com');
+  assert.equal(V.maskValue('+84 912 345 678', 'skip'), '0912***678');
+  for (const v of ['Tổ 3', '12', '12/05/1995', '1.250.000', '']) assert.equal(V.maskValue(v, 'skip'), v);
+});

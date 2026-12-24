@@ -202,21 +202,15 @@
     --------------------------------------------------------------------- */
     let selectedCups = 1;
 
-    function updateCoffeeUI(cups) {
-      const parsed = Math.max(1, Math.min(100, parseInt(cups, 10) || 1));
-      selectedCups = parsed;
+    function selectCoffeeCups(cups) {
+      selectedCups = Math.max(1, Math.min(100, parseInt(cups, 10) || 1));
       document.querySelectorAll('.coffee-modal-cup').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cups === selectedCups)));
       const modalCustom = document.getElementById('coffee-modal-custom');
       if (modalCustom && document.activeElement !== modalCustom) modalCustom.value = (site.coffee?.cups || []).includes(selectedCups) ? '' : selectedCups;
     }
 
-    const selectedCoffeeCups = () => selectedCups;
-
-    function selectCoffeeCups(cups) {
-      updateCoffeeUI(cups);
-    }
-
     function openCoffeeModal() {
+      if (!site.coffee) return placeModal(document.getElementById('coffee-modal'), true); // the window then holds a note only (src/render/chrome.js)
       const { amount: totalAmount, note: finalNote, src } = coffeeQr(selectedCups);
 
       document.getElementById('qr-amount-display').textContent = `${totalAmount.toLocaleString('vi-VN')} VNĐ`;
@@ -382,8 +376,8 @@
         showToast('Đã gửi lời nhắn thành công');
         return;
       }
-      // 404/405: function not deployed, 501: not configured yet — otherwise it is a real error the visitor can fix or retry
-      if (!site.email || (res && ![404, 405, 501].includes(res.status))) {
+      // 404/405: function not deployed — otherwise it is a real error the visitor can fix or retry
+      if (!site.email || (res && ![404, 405].includes(res.status))) {
         const data = (await res?.json().catch(() => null)) || {};
         window.turnstile?.reset();
         successBox.classList.add('hidden');
@@ -502,7 +496,7 @@
     });
     // ô "số ly khác" trong hộp mời cà phê
     document.addEventListener('input', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') { selectCoffeeCups(e.target.value); openCoffeeModal(); } });
-    document.addEventListener('change', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') e.target.value = selectedCoffeeCups(); });
+    document.addEventListener('change', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') e.target.value = selectedCups; });
     // ảnh QR không tải được (mất mạng, VietQR lỗi): đổi sang ảnh dự phòng; lỗi ảnh không nổi bọt nên nghe ở pha capture
     const useFallback = (img) => { const u = img.dataset?.fallback; if (u && img.getAttribute('src') !== u) img.src = u; };
     document.addEventListener('error', (e) => useFallback(e.target), true);

@@ -66,6 +66,8 @@ npx wrangler secret put ADMIN_EMAIL
 npx wrangler deploy
 ```
 
+Trước khi đưa lên, wrangler tự chạy hết test (mục `build` trong `wrangler.jsonc`), cả khi Cloudflare tự triển khai sau `git push`. Test hỏng thì dừng, web giữ bản đang chạy; xem lý do ở nhật ký build trên Cloudflare.
+
 Mở `https://manh.info.vn/admin`, nhập email, nhập mã Cloudflare gửi tới. Sửa thử một chữ (ví dụ dòng phụ ở Thanh trên), bấm **Lưu**, đợi khoảng 1 phút rồi mở trang chủ `/`.
 Mỗi lần lưu, Telegram (bot của form liên hệ) báo một tin; đổi giá hoặc tài khoản Mời cà phê thì có dòng cảnh báo ghi giá trị cũ → mới.
 
@@ -98,7 +100,7 @@ npx wrangler tail --format pretty
 - **Số tài khoản nhận tiền Mời cà phê sửa được ở trang này**, nên hộp thư dùng để đăng nhập Access là chìa khóa duy nhất: dùng hộp thư riêng của bạn và bật xác minh 2 bước cho hộp thư đó.
 - Hai tab cùng sửa: tab lưu sau được báo "đã đổi ở tab khác", không ghi đè. Bản đang sửa dở luôn được giữ trong trình duyệt; mở lại trang sẽ được hỏi khôi phục.
 - Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian sau khi đổi tiêu đề, mô tả.
-- Kho lỗi hoặc nội dung lưu bị hỏng thì web tự dùng nội dung mặc định trong `content/default.json`, không trắng trang.
+- Kho lỗi hoặc nội dung lưu bị hỏng thì web tự dùng nội dung mặc định trong `content/default.json`, không trắng trang. Lúc không đọc được kho, khung Mời cà phê chỉ hiện lời nhắn thử lại, không hiện số tài khoản (số trong `default.json` có thể đã cũ).
 
 ## Chạy thử trên máy
 

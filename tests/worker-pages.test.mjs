@@ -32,6 +32,21 @@ test('non-html, redirects, 304 and HEAD pass through untouched', async () => {
   assert.equal(res.status, 200);
 });
 
+test('while KV cannot be read, no page shows a bank account', async () => {
+  for (const path of ['/', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/', '/src/huong-dan-su-dung', '/update-qlvb/', '/khong-co']) {
+    const html = await (await worker.fetch(new Request('https://manh.info.vn' + path), env({}, { CONTENT: { get: async () => { throw new Error('kv down'); } } }))).text();
+    assert.ok(!html.includes(DEFAULT.site.coffee.account), path);
+    assert.ok(!html.includes('img.vietqr.io'), path);
+    assert.ok(html.includes('"coffee":null'), path); // rebuilt, not the static page
+  }
+});
+
+test('the cup shown as chosen is the one the QR is for', async () => {
+  const d = structuredClone(DEFAULT); d.site.coffee.cups = [2, 1, 5];
+  const html = await (await worker.fetch(new Request('https://manh.info.vn/tools/pdf-pro/'), env({ content: { version: 2, data: d } }))).text();
+  assert.deepEqual([...html.matchAll(/data-cups="(\d+)" aria-pressed="true"/g)].map((m) => m[1]), ['1']);
+});
+
 test('unknown path gets the rebuilt 404 page with status 404', async () => {
   const d = structuredClone(DEFAULT); d.site.notFound.title = 'Lạc rồi';
   const res = await worker.fetch(new Request('https://manh.info.vn/khong-co'), env({ content: { version: 2, data: d } }));

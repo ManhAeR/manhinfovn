@@ -103,6 +103,13 @@
     pages.forEach(p => { if (!p.node.Contents()) p.pushOperators(); });
     return pages;
   }
+  // positions in a list of page numbers, split so that no round holds the same page twice (pdf-lib would hand back one shared page)
+  function pdfCopyRounds(indexes) {
+    const rounds = [], seen = new Map();
+    indexes.forEach((x, at) => { const n = seen.get(x) || 0; seen.set(x, n + 1); (rounds[n] ||= []).push(at); });
+    return rounds;
+  }
+  const pdfScaledRect = (r, k, dx, dy) => r.map((v, i) => v * k + (i % 2 ? dy : dx));
   // #endregion pdf-helpers
 
   function initPdfPro() {
@@ -1565,6 +1572,12 @@
     function canvasBytes(canvas, type, q) {
       return new Promise((res, rej) => canvas.toBlob(b => (b ? b.arrayBuffer().then(res, rej) : rej(new Error('Trang quá lớn, trình duyệt không tạo được ảnh'))), type, q));
     }
+    function pageAnnots(pg) {
+      const list = pg.node.Annots();
+      return list ? Array.from({ length: list.size() }, (_, i) => list.lookup(i)).filter(a => a instanceof PDFLib.PDFDict) : [];
+    }
+    // filled fields, stamps, notes: lost when the page is placed on a shared sheet as a drawing
+    const hasMarks = (pg) => pageAnnots(pg).some(a => !['/Link', '/Popup'].includes(String(a.lookup(PDFLib.PDFName.of('Subtype')))));
     function fitToA4(pg) {
       const box = pg.getMediaBox();
       const rot = ((pg.getRotation().angle % 360) + 360) % 360;
@@ -1572,8 +1585,13 @@
       const [tvw, tvh] = vw > vh ? [A4[1], A4[0]] : A4;
       const [tw, th] = rot % 180 ? [tvh, tvw] : [tvw, tvh];
       const k = Math.min(tw / box.width, th / box.height);
+      const dx = (tw - box.width * k) / 2 - box.x * k, dy = (th - box.height * k) / 2 - box.y * k;
       pg.scaleContent(k, k);
-      pg.translateContent((tw - box.width * k) / 2 - box.x * k, (th - box.height * k) / 2 - box.y * k);
+      pg.translateContent(dx, dy);
+      for (const a of pageAnnots(pg)) { // filled fields, stamps, links: drawn over the page, they do not follow its content
+        const key = PDFLib.PDFName.of('Rect'), r = a.lookup(key);
+        if (r instanceof PDFLib.PDFArray && r.size() === 4) a.set(key, pg.doc.context.obj(pdfScaledRect([0, 1, 2, 3].map(i => r.lookup(i, PDFLib.PDFNumber).asNumber()), k, dx, dy)));
+      }
       pg.setMediaBox(0, 0, tw, th);
       pg.setCropBox(0, 0, tw, th);
     }
@@ -1662,20 +1680,31 @@
       const tocCount = toc && groups.length ? Math.ceil(groups.length / 26) : 0;
       if (tocCount) await drawTocPages(outDoc, groups, tocCount, nup);
 
+      // copy the pages of one file in one go: a font or picture shared by its pages is then stored once, not once per page
+      const copies = new Map(), bySource = new Map(); // page uid → copied page
+      for (const p of pageList) {
+        const src = state.sources.get(p.sourceId), lib = !needsRaster(p) && await copyableDoc(src);
+        if (!lib || (nup > 1 && hasMarks(lib.getPage(p.pageIndex)))) continue;
+        (bySource.get(lib) || bySource.set(lib, []).get(lib)).push(p);
+      }
+      for (const [lib, list] of bySource) for (const round of pdfCopyRounds(list.map(p => p.pageIndex))) {
+        const copied = await outDoc.copyPages(lib, round.map(at => list[at].pageIndex));
+        round.forEach((at, i) => copies.set(list[at].uid, copied[i]));
+      }
+
       const canvas = document.createElement('canvas');
       for (let i = 0; i < pageList.length; i++) {
         const pct = progressFrom + Math.round(((i + 1) / pageList.length) * (progressTo - progressFrom));
         showProgress(`${squeeze ? `Đang nén (${dpi} DPI)` : 'Đang xuất'} trang ${i + 1}/${pageList.length}...`, pct);
         const p = pageList[i], src = state.sources.get(p.sourceId);
-        const lib = !needsRaster(p) && await copyableDoc(src);
-        if (lib) {
-          const [copied] = await outDoc.copyPages(lib, [p.pageIndex]);
+        const copied = copies.get(p.uid);
+        if (copied) {
           if (p.rotation) copied.setRotation(degrees((copied.getRotation().angle + p.rotation) % 360));
           if (normA4) fitToA4(copied);
           outDoc.addPage(copied);
         }
-        const area = lib ? null : await rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas);
-        if (addText && (lib ? (await pageTextLayer(p)).length < 3 : src.type !== 'blank' || p.annotations?.length)) {
+        const area = copied ? null : await rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas);
+        if (addText && (copied ? (await pageTextLayer(p)).length < 3 : src.type !== 'blank' || p.annotations?.length)) {
           if (!texts.has(p.uid)) showProgress(`Đang đọc chữ trang ${i + 1}/${pageList.length}...`, pct, 'Lần đầu cần tải bộ đọc chữ (cần mạng)');
           await addTextLayer(outDoc, outDoc.getPages().at(-1), p, texts, area);
         }

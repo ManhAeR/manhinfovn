@@ -34,5 +34,9 @@
   ! Permissions-Policy
   Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=()
 
+# pdf.js, pdf-lib (cỡ 1,9 MB): số phiên bản không đổi theo web, để trình duyệt giữ 30 ngày khỏi hỏi lại. Nâng phiên bản thì đổi tên tệp.
+/js/vendor/pdf*
+  Cache-Control: public, max-age=2592000
+
 # Trang chủ "/" cũng cần camera=(self) (khung #home-frame mở PDF Pro, Dữ liệu hành chính ngay trong trang): src/index.js đặt,
 # vì viết quy tắc "/" ở đây thì giá trị camera=() của "/*" vẫn bị nối thêm vào sau

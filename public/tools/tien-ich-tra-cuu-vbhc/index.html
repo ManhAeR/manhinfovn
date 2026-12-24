@@ -333,7 +333,7 @@
             <button type="button" id="tb-stats" class="vb-btn"><i data-lucide="chart-bar" class="w-4 h-4"></i> Thống kê</button>
             <button type="button" id="tb-xlsx" class="vb-btn vb-btn-primary"><i data-lucide="file-down" class="w-4 h-4"></i> Xuất .xlsx tô màu</button>
             <button type="button" id="tb-csv" class="vb-btn"><i data-lucide="file-text" class="w-4 h-4"></i> Xuất CSV</button>
-            <button type="button" id="tb-mask" class="vb-btn"><i data-lucide="eye-off" class="w-4 h-4"></i> Xuất bản ẩn danh</button>
+            <button type="button" id="tb-mask" class="vb-btn" title="Che theo loại của từng cột. Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email"><i data-lucide="eye-off" class="w-4 h-4"></i> Xuất bản ẩn danh</button>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào ô để sửa tay, bấm ra ngoài là kiểm tra lại; <kbd>Ctrl+Z</kbd> để hoàn tác. Ô đỏ: lỗi, ô vàng: cảnh báo; rê chuột lên ô để xem lý do. Tệp .xlsx giữ nguyên số 0 đầu và tô đúng các ô này.</p>
           <div id="tb-statsbox" class="hidden"></div>
@@ -689,7 +689,7 @@
               <button type="button" id="dl-reset" class="vb-btn vb-btn-sm">Lập lại theo luật</button>
             </div>
             <textarea id="dl-hol" class="vb-input" rows="12" spellcheck="false"></textarea>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Mỗi dòng một ngày (YYYY-MM-DD hoặc DD/MM/YYYY, sau đó ghi chú tùy ý). Lập sẵn theo Điều 112 Bộ luật Lao động 2019; Tết Âm lịch mặc định nghỉ 1 ngày cuối năm và 4 ngày đầu năm. Ngày nghỉ cụ thể từng năm do Thủ tướng thông báo: sửa danh sách cho khớp. Lễ rơi vào thứ Bảy, Chủ nhật thì tự nghỉ bù ngày làm việc kế tiếp; danh sách đã có sẵn ngày bù thì ghi chú chữ "nghỉ bù" sau ngày đó để không cộng thêm lần nữa.</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Mỗi dòng một ngày (YYYY-MM-DD hoặc DD/MM/YYYY, sau đó ghi chú tùy ý). Lập sẵn theo Điều 112 Bộ luật Lao động 2019 và các lần sửa: có thêm ngày 24/11 từ năm 2026, ngày 27/7 từ năm 2027. Tết và Quốc khánh năm 2027 theo lịch đã công bố; năm chưa có thông báo thì tạm tính Tết nghỉ 1 ngày cuối năm và 4 ngày đầu năm, Quốc khánh nghỉ ngày 1/9 và 2/9: hãy sửa danh sách cho khớp khi có thông báo. Lễ rơi vào thứ Bảy, Chủ nhật thì tự nghỉ bù ngày làm việc kế tiếp; danh sách đã có sẵn ngày bù thì ghi chú chữ "nghỉ bù" sau ngày đó để không cộng thêm lần nữa.</p>
           </div>
         </div>
       </div>
@@ -702,7 +702,7 @@
         <div class="bento-card rounded-3xl p-5 sm:p-6">
           <div class="relative z-10 space-y-2">
             <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Biển số xe</h2>
-            <label for="lk-plate" class="text-sm text-slate-600 dark:text-slate-300">Biển số hoặc 2 số đầu</label>
+            <label for="lk-plate" class="text-sm text-slate-600 dark:text-slate-300">Biển số hoặc 2 số đầu (ví dụ 29)</label>
             <input id="lk-plate" type="text" autocomplete="off" class="vb-input" placeholder="34A-123.45" />
             <div id="lk-plate-out" class="text-sm" role="status" aria-live="polite"></div>
           </div>
@@ -730,7 +730,7 @@
           <div class="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">34 đơn vị hành chính cấp tỉnh (từ 01/07/2025)</h2>
-              <p class="text-xs text-slate-500 dark:text-slate-400">Theo Nghị quyết 202/2025/QH15; mã tỉnh theo Quyết định 19/2025/QĐ-TTg. Mã CCCD là mã tỉnh cũ nơi đăng ký khai sinh, không đổi khi sáp nhập.</p>
+              <p class="text-xs text-slate-500 dark:text-slate-400">Theo Nghị quyết 202/2025/QH15; mã tỉnh theo Quyết định 19/2025/QĐ-TTg. Quảng Ninh, Bắc Ninh, Đồng Nai nay là thành phố trực thuộc Trung ương; mã tỉnh, mã CCCD, biển số không đổi. Mã CCCD là mã tỉnh cũ nơi đăng ký khai sinh, không đổi khi sáp nhập.</p>
             </div>
             <label class="block text-sm">Tìm tỉnh, tỉnh cũ, mã, biển số
               <input id="lk-q" type="search" autocomplete="off" class="vb-input mt-1" placeholder="Hải Dương, 030, 34…" />
@@ -746,7 +746,7 @@
           <div class="relative z-10 space-y-3">
             <h2 class="font-display text-lg font-bold text-slate-900 dark:text-white">Tra mã xã, phường, đặc khu (mã 5 số)</h2>
             <p class="text-sm text-slate-600 dark:text-slate-300">
-              Cả nước có 3.321 đơn vị cấp xã (2.621 xã, 687 phường, 13 đặc khu). Trang không kèm sẵn danh mục này: bạn mở tệp danh mục đang dùng (.xlsx, .csv hoặc .json có cột mã 5 số và tên),
+              Sau đợt sắp xếp 01/07/2025, cả nước có 3.321 đơn vị cấp xã (2.621 xã, 687 phường, 13 đặc khu). Trang không kèm sẵn danh mục này: bạn mở tệp danh mục đang dùng (.xlsx, .csv hoặc .json có cột mã 5 số và tên),
               trang nhớ trên máy này để tra lần sau và dùng để soát tên xã trong cột địa chỉ ở tab Kiểm tra bảng. "Xóa phiên làm việc" sẽ xóa luôn.
             </p>
             <div class="flex flex-wrap items-center gap-2">
@@ -774,7 +774,7 @@
             <div class="vb-rule"><b>Số định danh (CCCD) 12 số</b> 3 số đầu: tỉnh cũ nơi khai sinh. Số thứ 4: thế kỷ và giới tính (0 nam, 1 nữ thế kỷ 20; 2 nam, 3 nữ thế kỷ 21). Số 5–6: 2 số cuối năm sinh.</div>
             <div class="vb-rule"><b>Mã số thuế</b> Tổ chức 10 số, số thứ 10 là chữ số kiểm tra (trọng số 31, 29, 23, 19, 17, 13, 7, 5, 3; chia 11). Đơn vị phụ thuộc thêm -001…-999. Từ 01/07/2025 cá nhân, hộ kinh doanh dùng số định danh 12 số (TT 86/2024/TT-BTC).</div>
             <div class="vb-rule"><b>Mã BHXH</b> 10 số cũ vẫn được nhận; đang chuyển sang dùng số định danh cá nhân (KH 3115).</div>
-            <div class="vb-rule"><b>Địa chỉ 2 cấp</b> Từ 01/07/2025 không còn cấp huyện (Luật 72/2025/QH15): ghi số nhà, đường, thôn/tổ, xã/phường/đặc khu, tỉnh/thành phố. Trang cảnh báo khi còn quận, huyện, thị xã, thị trấn hoặc tên tỉnh đã sáp nhập.</div>
+            <div class="vb-rule"><b>Địa chỉ 2 cấp</b> Từ 01/07/2025 không còn cấp huyện (Luật 72/2025/QH15): ghi số nhà, đường, thôn/tổ, xã/phường/đặc khu, tỉnh/thành phố. Trang cảnh báo khi còn quận, huyện, thị xã, thị trấn, tên tỉnh đã sáp nhập, hoặc ghi "tỉnh" cho nơi đã lên thành phố trực thuộc Trung ương.</div>
             <div class="vb-rule"><b>Viết hoa (NĐ 30/2020)</b> Viết hoa tên riêng, không viết hoa danh từ chung chỉ cấp hành chính: "xã An Lão", "thành phố Hải Phòng"; riêng "Thành phố Hồ Chí Minh" viết hoa cả chữ Thành.</div>
             <div class="vb-rule"><b>Ngày tháng (NĐ 30/2020)</b> Ngày dưới 10 và tháng 1, 2 thêm số 0: "ngày 05 tháng 01 năm 2026", "ngày 15 tháng 3 năm 2026".</div>
           </div>
@@ -913,6 +913,7 @@
       <div class="my-5 mx-auto w-72 h-72 sm:w-80 sm:h-80 rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
         <img
           id="vietqr-image"
+          loading="lazy"
           src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&amp;addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&amp;accountName=NGUYEN%20TIEN%20MANH"
           alt="Mã VietQR MB Bank - 0973032890"
           class="w-full h-full object-contain rounded-2xl"

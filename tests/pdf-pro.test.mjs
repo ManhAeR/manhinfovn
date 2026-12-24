@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -148,4 +148,13 @@ test('squeeze to a size: skips levels that cannot be enough, never goes back, en
   for (let i = 0; i < last; i++) assert.ok(pdfSqueezeNext(i, 5e6, 4.9e6) > i);
   assert.equal(pdfSqueezeNext(last, 5e6, 1e6), -1);
   PDF_SQUEEZE.slice(1).forEach(([dpi, q], i) => assert.ok(dpi < PDF_SQUEEZE[i][0] && q < PDF_SQUEEZE[i][1]));
+});
+
+test('pages of one file are copied together; a page used twice goes in another round', () => {
+  assert.deepEqual(pdfCopyRounds([3, 1, 3, 2, 3]), [[0, 1, 3], [2], [4]]);
+  assert.deepEqual(pdfCopyRounds([]), []);
+});
+
+test('form fields and notes move with the page when it is fitted to A4', () => {
+  assert.deepEqual(pdfScaledRect([10, 20, 110, 40], 0.5, 5, 7), [10, 17, 60, 27]);
 });

@@ -19,7 +19,8 @@ export async function loadContent(env) {
     const saved = await env.CONTENT.get('content', 'json');
     return saved && isContent(saved.data) ? saved.data : DEFAULT;
   } catch (err) {
-    console.error('content: KV read failed, using default.json', String(err));
-    return DEFAULT;
+    // the saved bank account is unknown now, and the one in default.json may be out of date: show none (renderCoffee)
+    console.error('content: KV read failed, using default.json without the coffee part', String(err));
+    return { ...DEFAULT, site: { ...DEFAULT.site, coffee: null } };
   }
 }

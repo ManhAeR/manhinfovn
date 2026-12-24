@@ -2,6 +2,8 @@
   "name": "manhinfovn",
   "main": "src/index.js",
   "compatibility_date": "2026-12-20",
+  // chạy hết test trước mỗi lần đưa lên web (cả khi Cloudflare tự triển khai sau git push): test hỏng thì dừng, web giữ bản đang chạy
+  "build": { "command": "node --test \"tests/*.test.mjs\"" },
   // contact form: at most 3 messages a minute from one address (src/index.js, CONTACT_LIMIT)
   // nội dung do trang quản trị lưu (src/content.js, src/admin/api.js). Không ghi id: wrangler deploy tự tạo kho lần đầu và gắn vào Worker.
   "kv_namespaces": [{ "binding": "CONTENT" }],

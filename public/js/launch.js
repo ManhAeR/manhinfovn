@@ -69,7 +69,7 @@
     } catch { /* offline, or no Worker: the words below */ }
     btn.disabled = false;
     label.textContent = 'Gửi';
-    if (!res || !res.ok) return say(data.error || 'Chưa gửi được tin nhắn. Bạn thử lại sau ít phút hoặc gửi email tới contact@manh.info.vn.', 'err');
+    if (!res || !res.ok) return say(data.error || 'Chưa gửi được tin nhắn. Bạn thử lại sau ít phút hoặc gửi email tới ' + (window.MNT?.site.email || 'contact@manh.info.vn') + '.', 'err');
     say(`Đã gửi! Cảm ơn ${value('name')}, MạnhNT sẽ phản hồi qua ${value('contact')}.`, 'ok');
     form.reset();
     fit();
