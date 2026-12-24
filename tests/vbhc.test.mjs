@@ -397,3 +397,11 @@ test('anonymised copy: numbers are covered however their digits are grouped', ()
   assert.equal(m('123.456.789'), '123***789'); // số tiền hay số giấy tờ: không chắc thì che
   for (const v of ['1.250.000.000 đ', 'từ 12.05.1995 - 13.06.2001', '2026-12-24 2026-12-25']) assert.equal(m(v), v);
 });
+
+test('anonymised copy: a number is not left open because part of it looks like a date or money', () => {
+  const m = (v) => V.maskValue(v, 'skip');
+  for (const v of ['84.912.345.678', '0912 - 345 - 678', '(091) - 234 5678', '0912\u200b345\u200b678', '0912—345—678']) assert.equal(m(v), '0912***678', v);
+  assert.equal(m('10-10-2012-345678'), '101********678');
+  assert.equal(m('2012-10-10-12345'), '201*******345');
+  for (const v of ['12.05.1995 - 13.06.2001', '1.250.000.000 - 2.500.000.000 đ']) assert.equal(m(v), v);
+});
