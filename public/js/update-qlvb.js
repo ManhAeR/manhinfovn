@@ -31,7 +31,7 @@
       a.removeAttribute('target');
       a.querySelector('span').textContent = `Tải bản ${rel.version}${size}`;
     });
-    const day = new Date(rel.date);
-    if (!isNaN(day)) document.getElementById('qlvb-release').textContent = `Bản mới nhất, phát hành ngày ${day.toLocaleDateString('vi-VN')}. Tệp .zip cho Windows.`;
+    const at = new Date(rel.date), vn = { timeZone: 'Asia/Ho_Chi_Minh' };
+    if (!isNaN(at)) document.getElementById('qlvb-release').textContent = `Bản mới nhất, phát hành ngày ${at.toLocaleDateString('vi-VN', vn)} lúc ${at.toLocaleTimeString('vi-VN', { ...vn, hour: '2-digit', minute: '2-digit' })}. Tệp ".zip" cho Windows.`;
   });
 })();
