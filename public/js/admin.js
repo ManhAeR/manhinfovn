@@ -102,7 +102,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     const nav = h('nav', { class: 'flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0 md:w-52 shrink-0', 'aria-label': 'Các phần' },
       sections().map(([key, text]) => h('button', {
         type: 'button', text,
-        class: `whitespace-nowrap text-left px-3 py-2 rounded-lg text-sm font-semibold ${key === S.section ? 'bg-indigo-600 text-white' : 'text-slate-700 hover:bg-slate-200'}`,
+        class: `whitespace-nowrap text-left px-3 py-2 rounded-lg border text-sm font-semibold ${key === S.section ? 'border-transparent bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`,
         onclick: () => switchTo(key),
       })));
     const panel = h('main', { class: 'flex-1 min-w-0 space-y-4' }, sectionPanel(S.section));
@@ -462,13 +462,22 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   }
 
   // ---------- save bar ----------
-  const status = h('p', { class: 'flex-1 min-w-0 text-xs text-slate-600', role: 'status' });
+  const status = h('p', { class: 'w-full min-h-4 text-right text-xs text-slate-600', role: 'status' });
   const saveBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50', text: 'Lưu (Ctrl+S)', onclick: () => save() });
   const discardBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40', text: 'Hủy thay đổi', onclick: () => discard(true) });
   const problemsBox = h('div', { class: 'max-h-48 overflow-y-auto space-y-1' });
   const bar = h('div', { class: 'fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 space-y-2' },
-    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, h('div', { class: 'flex flex-wrap gap-1.5 w-full sm:w-auto' }, btn('Xem trước', openPreview), btn('Tìm & thay', () => openFind()), btn('Lịch sử', showHistory), btn('Tải bản sao lưu', downloadBackup), btn('Nạp bản sao lưu', () => backupInput.click())), status, discardBtn, saveBtn));
-  function setStatus(text, error) { status.textContent = text; status.className = `flex-1 min-w-0 text-xs ${error ? 'text-rose-700 font-semibold' : 'text-slate-600'}`; }
+    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, h('div', { class: 'flex flex-wrap gap-1.5 w-full sm:w-auto' }, btn('Xem trước', openPreview), btn('Tìm & thay', () => openFind()), btn('Lịch sử', showHistory), btn('Tải bản sao lưu', downloadBackup), btn('Nạp bản sao lưu', () => backupInput.click())),
+      h('div', { class: 'w-full sm:w-auto sm:flex-1 sm:min-w-0 space-y-1.5' }, h('div', { class: 'flex flex-wrap justify-end gap-3' }, discardBtn, saveBtn), status)));
+  const toast = h('div', { class: 'adm-toast', role: 'status' });
+  document.body.append(toast);
+  let toastTimer = 0;
+  function showToast(text) {
+    toast.textContent = text; toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
+  }
+  function setStatus(text, error) { status.textContent = text; status.className = `w-full min-h-4 text-right text-xs ${error ? 'text-rose-700 font-semibold' : 'text-slate-600'}`; }
   function updateBar() {
     if (!S.data) return;
     const n = dirty();
@@ -790,6 +799,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
         S.note = '';
         showProblems([]);
         if (typed) changed(); else render();
+        showToast('Lưu thành công');
         setStatus(`Đã lưu lúc ${new Date(body.savedAt).toLocaleTimeString('vi-VN')}. Web đổi trong khoảng 1 phút.${typed ? ' Phần vừa gõ trong lúc lưu chưa lên web, bấm Lưu lần nữa.' : ''}`);
         return !typed;
       }

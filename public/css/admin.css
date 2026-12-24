@@ -171,3 +171,13 @@ body.adm {
 .adm .text-amber-700 { color: var(--warn); }
 .adm dialog { background: var(--dialog-bg); color: var(--text-primary); border: 1px solid var(--glass-border); backdrop-filter: blur(24px); }
 .adm h1, .adm h2 { font-family: "Plus Jakarta Sans", "Be Vietnam Pro", sans-serif; letter-spacing: -0.01em; }
+
+/* ---------- 4. thông báo "Lưu thành công" ---------- */
+.adm-toast {
+  position: fixed; top: 84px; left: 50%; z-index: 30; display: flex; align-items: center; gap: 8px; padding: 12px 20px; border-radius: 9999px;
+  background: #047857; color: #fff; font-size: 0.9rem; font-weight: 700; white-space: nowrap; box-shadow: 0 16px 36px -12px rgba(4, 120, 87, 0.7);
+  opacity: 0; visibility: hidden; transform: translate(-50%, -12px); transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s; pointer-events: none;
+}
+.adm-toast::before { content: "✓" / ""; }
+.adm-toast.show { opacity: 1; visibility: visible; transform: translate(-50%, 0); }
+@media (prefers-reduced-motion: reduce) { .adm-toast { transition: none; } }
