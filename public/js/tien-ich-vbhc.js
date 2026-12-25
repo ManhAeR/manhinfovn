@@ -127,7 +127,7 @@
      ======================================================================= */
   const TYPE_OPTIONS = [['skip', 'Bỏ qua'], ['name', 'Họ tên'], ['cccd', 'CCCD / số định danh'], ['mst', 'Mã số thuế'], ['bhxh', 'Mã BHXH'], ['phone', 'Số điện thoại'],
     ['email', 'Email'], ['date', 'Ngày tháng'], ['gender', 'Giới tính'], ['address', 'Địa chỉ'], ['text', 'Chữ (chỉ theo quy tắc)']];
-  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0 }; // run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
+  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0, kept: new Set() }; // kept: cột người dùng tự chọn "Bỏ qua"; run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
   // các dòng → tiêu đề, dữ liệu và loại cột, theo ô "dòng đầu là tiêu đề"
   function setTable(all) {
     const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
@@ -135,7 +135,7 @@
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
     tb.rows = hasHead ? all.slice(1) : all;
-    tb.types = V.guessColTypes(tb.headers, tb.rows, hasHead);
+    tb.types = V.guessColTypes(tb.headers, tb.rows, hasHead); tb.kept = new Set();
   }
   function loadTable(all, source, fileName) {
     clearTimeout(tbTimer); tbTimer = 0;
@@ -174,7 +174,7 @@
     const t = e.target, c = t.dataset.col;
     if (c == null) return;
     if (t.dataset.rule) setRule(+c, t.dataset.rule, t.type === 'checkbox' ? t.checked : t.value);
-    else tb.types[+c] = t.value;
+    else { tb.types[+c] = t.value; tb.kept[t.value === 'skip' ? 'add' : 'delete'](tb.headers[+c]); }
     if (tb.result) validate(); else renderCols();
   });
   // mẫu kiểm tra: loại dữ liệu và quy tắc theo tên cột, lưu trên máy
@@ -566,10 +566,12 @@
   $('tb-csv').addEventListener('click', () => { if (!tb.result) return; const { head, rows } = exportRows(); saveCsv(baseName(), head, rows); });
   $('tb-mask').addEventListener('click', () => {
     if (!tb.rows.length) return;
-    const rows = tb.rows.map(row => row.map((v, c) => (tb.types[c] === 'gender' ? v : V.maskValue(v, tb.types[c]))));
+    const types = V.maskTypes(tb.headers, tb.rows, tb.types, tb.kept);
+    const rows = tb.rows.map(row => row.map((v, c) => (types[c] === 'gender' ? v : V.maskValue(v, types[c]))));
     download(`du-lieu-an-danh-${localDate()}.xlsx`, new Blob([V.writeXlsx([tb.headers, ...rows], [], 'An danh')], { type: XLSX_TYPE }));
-    const open = tb.headers.filter((h, c) => tb.types[c] === 'skip');
-    toast('Đã xuất bản ẩn danh.' + (open.length ? ` Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email, hãy xem lại: ${open.slice(0, 5).join(', ')}${open.length > 5 ? '…' : ''}` : ' CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ đã được che bớt.'), open.length ? 'info' : undefined);
+    const open = tb.headers.filter((h, c) => types[c] === 'skip'), asName = tb.headers.filter((h, c) => types[c] !== tb.types[c]);
+    toast('Đã xuất bản ẩn danh.' + (open.length ? ` Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email, hãy xem lại: ${open.slice(0, 5).join(', ')}${open.length > 5 ? '…' : ''}.` : ' CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ đã được che bớt.')
+      + (asName.length ? ` Cột giống họ tên nên đã che: ${asName.slice(0, 5).join(', ')}${asName.length > 5 ? '…' : ''}. Muốn giữ chữ thì chọn loại khác cho cột rồi chọn lại "Bỏ qua".` : ''), open.length || asName.length ? 'info' : undefined);
   });
 
   // kiểm tra nhanh 1 giá trị

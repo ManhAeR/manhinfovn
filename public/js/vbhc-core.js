@@ -615,6 +615,12 @@
       return hasHead && (best === 'name' || best === 'gender') ? 'skip' : best;
     });
   }
+  // loại dùng khi ẩn danh: cột để "bỏ qua" mà giá trị giống họ tên thì che như họ tên, thà che thừa còn hơn lộ tên.
+  // kept: tiêu đề các cột người dùng đã tự chọn "Bỏ qua"
+  function maskTypes(headers, rows, types, kept = new Set()) {
+    const byValue = guessColTypes(headers, rows, false);
+    return types.map((t, c) => (t === 'skip' && byValue[c] === 'name' && !kept.has(headers[c]) ? 'name' : t));
+  }
   // cột ngày sinh: cột ngày có chữ "sinh"; không có thì cột ngày đầu tiên không phải ngày cấp, ngày hết hạn, ngày ký…; -1 = không có
   function dobCol(headers, types) {
     const cols = types.map((t, c) => (t === 'date' ? c : -1)).filter(c => c >= 0), h = (c) => fold(headers[c] || '');
@@ -1597,7 +1603,7 @@
     parseVNDate, formatVNDate, VN_DAYS,
     titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,
-    decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, validateTable,
+    decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, maskTypes, validateTable,
     fuzzyGroups, matchKey, fixLegacy, fixLegacyLines,
     maskValue, moneyToWords, parseMoney, moneyNote, formatVND,
     solarToLunar, lunarToSolar, yearCanChi, dayCanChi, monthCanChi,

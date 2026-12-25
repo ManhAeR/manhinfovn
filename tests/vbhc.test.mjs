@@ -485,3 +485,13 @@ test('money: a negative amount is not read as a positive one, dropped decimals a
   assert.match(V.moneyNote('12.345,67'), /phần lẻ/);
   for (const s of ['12.345,00', '1.234.567đ', '2tr5', '1,5 triệu', 'abc']) assert.equal(V.moneyNote(s), '', s);
 });
+
+test('an anonymous copy hides names in columns whose header nobody knows', () => {
+  const heads = ['Họ và tên', 'Người liên hệ', 'Số con', 'Giới', 'Ghi chú'];
+  const rows = [['Nguyễn Văn An', 'Trần Thị Bình', '1', 'Nam', 'Lê Văn Cường'], ['Phạm Thị Dung', 'Hoàng Văn Em', '2', 'Nữ', 'Đỗ Thị Giang']];
+  const types = V.guessColTypes(heads, rows, true);
+  assert.equal(types[1], 'skip');
+  assert.deepEqual(V.maskTypes(heads, rows, types), ['name', 'name', 'skip', types[3], 'name']);
+  assert.deepEqual(V.maskTypes(heads, rows, types, new Set(['Ghi chú'])), ['name', 'name', 'skip', types[3], 'skip']); // the user chose to keep this one
+  assert.deepEqual(V.maskTypes([V.MERGE_FROM], [['Danh sach xa A']], ['skip']), ['skip']); // the file name column of a merge
+});
