@@ -94,7 +94,8 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     return [
       ['header', 'Thanh trên'], ['titles', 'Tiêu đề trình duyệt'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'],
       ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
-      ['redirects', 'Chuyển hướng mã'],
+      ...Object.keys(S.schema.texts).map((k) => [k, `Trang ${pageName(k)}`]),
+      ['files', 'Ảnh & tệp'], ['redirects', 'Chuyển hướng mã'],
     ];
   }
 
@@ -127,6 +128,8 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     if (key === 'notFound') return card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound'));
     if (key === 'redirects') return redirectsPanel();
     if (key === 'titles') return titlesPanel();
+    if (key === 'files') return filesPanel();
+    if (S.schema.texts[key]) return S.schema.texts[key].map((g) => card(g.label, form((create) => (create ? (S.data.pages[key].text[g.name] ??= {}) : S.data.pages[key].text[g.name]), g.fields, `pages.${key}.text.${g.name}`)));
     const page = S.data.pages[key];
     return card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false));
   }
@@ -176,6 +179,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     }
     if (f.kind === 'number') input = h('input', { ...common, type: 'number', value: v ?? '', oninput: (e) => set(e.target.value === '' ? 0 : Number(e.target.value)) });
     else if (['icon', 'accent', 'illustration', 'choice'].includes(f.kind)) input = picker(f, v, common, set);
+    else if (f.kind === 'image') input = imageField(f, v, path, set);
     else {
       const long = f.kind === 'rich' || String(v || '').length > 80;
       let before = v ?? ''; // the value at the last commit (blur), for what follows a rename
@@ -189,7 +193,97 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       input.addEventListener('input', show); show();
     }
     const hint = f.kind === 'rich' ? h('p', { class: 'text-[11px] text-slate-500 mt-1', text: 'Viết **chữ** để in đậm. Xuống dòng được giữ.' }) : null;
-    return h('div', {}, lab, input, count, hint);
+    const files = f.upload ? h('div', { class: 'mt-1' }, btn('Chọn hoặc tải tệp lên', () => openFiles((x) => { input.value = x; input.dispatchEvent(new Event('input')); }, {}))) : null;
+    return h('div', {}, lab, input, count, files, hint);
+  }
+
+  // ---------- uploaded pictures and files (KV, served at /tep/…): stored at once, used on the web only when Saved ----------
+  const FILES = API.replace('content', 'files');
+  const isPic = (x) => /\.(jpg|png|webp)$/.test(x);
+  const PIC = 'shrink-0 w-28 h-16 rounded-lg overflow-hidden flex items-center justify-center border border-slate-200 bg-slate-100';
+  const thumb = (v) => h('span', { class: PIC }, !v ? h('span', { class: 'text-slate-400 text-xs', text: '—' })
+    : v.startsWith('/') ? (isPic(v) ? h('img', { src: v, alt: '', loading: 'lazy', class: 'w-full h-full object-contain' }) : h('span', { class: 'text-xs font-bold text-slate-600 uppercase', text: v.split('.').pop() })) : preview('illustration', v));
+  const kb = (n) => (n < 1048576 ? `${Math.max(1, Math.round(n / 1024))} KB` : `${(n / 1048576).toFixed(1).replace('.', ',')} MB`);
+
+  // a photo is drawn again before it is sent: cut to size (share picture, avatar) or at most 2000 px, and without
+  // what the phone wrote into it (the place it was taken). PNG and WebP with no size asked are sent as they are.
+  async function smaller(file, size) {
+    if (!size && !/\.jpe?g$/i.test(file.name)) return file;
+    const img = await createImageBitmap(file, { imageOrientation: 'from-image' });
+    const [w, hgt] = size || [img.width, img.height].map((n) => Math.round(n * Math.min(1, 2000 / Math.max(img.width, img.height))));
+    const k = Math.max(w / img.width, hgt / img.height), c = h('canvas', { width: w, height: hgt }), g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, hgt);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(img, (w - img.width * k) / 2, (hgt - img.height * k) / 2, img.width * k, img.height * k);
+    return new File([await new Promise((r) => c.toBlob(r, 'image/jpeg', 0.9))], file.name.replace(/\.\w+$/, '') + '.jpg');
+  }
+  async function sendFile(file, size) {
+    let body;
+    try { body = await smaller(file, size); } catch { return { error: 'Trình duyệt không mở được ảnh này. Đổi sang JPG hoặc PNG rồi tải lại.' }; }
+    try {
+      const res = await fetch(`${FILES}?name=${encodeURIComponent(body.name)}`, { method: 'POST', body: await body.arrayBuffer() });
+      const x = await res.json().catch(() => ({}));
+      return res.ok ? { item: x } : { error: x.error || `Lỗi ${res.status}, chưa tải lên được.` };
+    } catch { return { error: 'Chưa tải lên được: mất mạng hoặc phiên đăng nhập đã hết hạn.' }; }
+  }
+
+  // the list of uploaded files with an upload button; pick: a click on one chooses it (else each has Copy, Open and Delete)
+  function filesList({ pick, images, size } = {}) {
+    const msg = h('p', { class: 'text-xs text-slate-600', role: 'status', text: 'Đang tải danh sách…' });
+    const list = h('div', { class: pick ? 'space-y-2 max-h-[45vh] overflow-y-auto pr-1' : 'space-y-2' });
+    let items = [];
+    const say = (t, bad) => { msg.textContent = t; msg.classList.toggle('text-rose-700', !!bad); msg.classList.toggle('text-slate-600', !bad); };
+    const row = (x) => h('div', { class: 'flex flex-wrap items-center gap-3 rounded-lg border border-slate-200 p-2' }, thumb(x.href),
+      h('div', { class: 'flex-1 min-w-[8rem] text-xs' }, h('div', { class: 'font-semibold break-words', text: x.name }), h('div', { class: 'text-slate-500', text: [kb(x.size), x.at ? new Date(x.at).toLocaleString('vi-VN') : ''].filter(Boolean).join(' · ') })),
+      pick ? btn('Dùng tệp này', () => pick(x.href)) : [
+        btn('Chép link', async () => { try { await navigator.clipboard.writeText(location.origin + x.href); say('Đã chép link.'); } catch { prompt('Chép link này:', location.origin + x.href); } }),
+        btn('Mở', () => window.open(x.href, '_blank', 'noopener')),
+        btn('Xóa', async () => {
+          if (JSON.stringify(S.data).includes(`"${x.href}"`)) return say(`"${x.name}" đang dùng trong nội dung. Bỏ ở đó, bấm Lưu, rồi xóa.`, true);
+          if (!confirm(`Xóa hẳn "${x.name}"? Không lấy lại được; link đã chia sẻ và bản lưu cũ dùng tệp này sẽ thiếu tệp.`)) return;
+          try {
+            const res = await fetch(FILES + x.href.slice(4), { method: 'DELETE' });
+            if (!res.ok) return say((await res.json().catch(() => ({}))).error || `Lỗi ${res.status}, chưa xóa.`, true);
+          } catch { return say('Chưa xóa được: mất mạng hoặc phiên đăng nhập đã hết hạn.', true); }
+          items = items.filter((y) => y !== x); paint(`Đã xóa "${x.name}".`);
+        })]);
+    const paint = (t) => { const some = items.filter((x) => !images || isPic(x.href)); list.replaceChildren(...some.map(row)); say(t || (some.length ? `${some.length} tệp.` : 'Chưa có tệp nào.')); };
+    const input = h('input', { type: 'file', class: 'hidden', accept: images ? 'image/jpeg,image/png,image/webp' : '.jpg,.jpeg,.png,.webp,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip', onchange: async () => {
+      const file = input.files[0]; input.value = '';
+      if (!file) return;
+      up.disabled = true; say(`Đang tải "${file.name}" lên…`);
+      const { item, error } = await sendFile(file, size);
+      up.disabled = false;
+      if (error) return say(error, true);
+      items = [item, ...items.filter((x) => x.href !== item.href)];
+      paint(`Đã tải "${item.name}" lên.`);
+      if (pick) pick(item.href);
+    } });
+    const up = btn(images ? 'Tải ảnh lên' : 'Tải tệp lên', () => input.click());
+    (async () => {
+      try {
+        const res = await fetch(FILES, { cache: 'no-store' }), body = await res.json();
+        if (!res.ok) throw new Error();
+        items = [...items, ...body.items.filter((x) => !items.some((y) => y.href === x.href))]; paint();
+      } catch { say('Không tải được danh sách tệp (mất mạng hoặc phiên đăng nhập đã hết hạn).', true); }
+    })();
+    return h('div', { class: 'space-y-3' }, h('div', { class: 'flex flex-wrap items-center gap-3' }, up, input, msg), list);
+  }
+  const filesPanel = () => card('Ảnh & tệp',
+    h('p', { class: 'text-xs text-slate-500', text: 'Ảnh JPG, PNG, WebP và tệp PDF, Word, Excel, PowerPoint, ZIP, mỗi tệp tối đa 10 MB. Tải lên là có link ngay, ai có link đều mở được: đừng tải tài liệu mật hay có thông tin cá nhân. Ảnh JPG được thu về tối đa 2000 px và bỏ vị trí chụp.' }), filesList());
+  function openFiles(pick, { images, size, options = [] }) {
+    const choose = (v) => { box.close(); pick(v); };
+    openBox(images ? 'Chọn ảnh' : 'Chọn tệp',
+      options.length ? h('div', { class: 'space-y-1' }, h('p', { class: 'text-xs font-bold text-slate-600', text: 'Ảnh có sẵn' }),
+        h('div', { class: 'flex flex-wrap gap-2' }, options.map((o) => h('button', { type: 'button', title: o, 'aria-label': `Dùng ảnh ${o}`, class: 'rounded-lg hover:ring-2 hover:ring-indigo-500', onclick: () => choose(o) }, thumb(o))))) : null,
+      h('p', { class: 'text-xs text-slate-500', text: size ? `Ảnh tải lên được cắt giữa về ${size[0]} × ${size[1]} px. Tệp tải lên ai có link cũng mở được.` : 'Tệp tải lên ai có link cũng mở được: đừng tải tài liệu mật hay có thông tin cá nhân.' }),
+      filesList({ pick: choose, images, size }));
+  }
+  function imageField(f, v, path, set) {
+    const el = h('div', { class: 'flex flex-wrap items-center gap-3', 'data-path': path });
+    const paint = (x) => el.replaceChildren(thumb(x), btn('Đổi ảnh', () => openFiles((y) => { set(y); paint(y); }, { images: true, size: f.size, options: f.options })));
+    paint(v);
+    return el;
   }
 
   const CHOICE_TEXT = { frame: 'Trong khung trang chủ', tab: 'Tab mới', top: 'Cả trang', cards: 'Mỗi số một thẻ', list: 'Danh sách', offers: 'Hàng thẻ dịch vụ', grid: 'Lưới 2 cột' };
@@ -514,7 +608,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   function goTo(path) {
     if (!path) return;
     const seg = path.split('.');
-    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? seg[1] : seg[2] === 'meta' || !S.data.pages[seg[1]]?.blocks ? 'titles' : seg[1];
+    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? seg[1] : seg[2] === 'text' ? seg[1] : seg[2] === 'meta' || !S.data.pages[seg[1]]?.blocks ? 'titles' : seg[1];
     let cur = S.data;
     for (const k of seg) { if (cur && typeof cur === 'object') S.opened.add(cur); cur = cur == null ? cur : cur[k]; } // blocks and list items on the way
     if (cur && typeof cur === 'object') S.opened.add(cur);
@@ -560,9 +654,9 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   async function openPreview() {
     if (!(await sendDraft())) return;
     const names = Object.fromEntries(sections());
-    const pages = [['index.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`index.html#${k}`, names[k]]), ['404.html', 'Trang 404']];
+    const pages = [['index.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`index.html#${k}`, names[k]]), ...S.schema.titles.filter((x) => S.schema.texts[x.page]).map((x) => [x.path.slice(1), pageName(x.page)]), ['404.html', 'Trang 404']];
     const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Trang' }, pages.map(([v, t]) => h('option', { value: v, text: t })));
-    sel.value = S.section === 'notFound' ? '404.html' : S.schema.choices.sections.includes(S.section) ? `index.html#${S.section}` : 'index.html';
+    sel.value = S.section === 'notFound' ? '404.html' : S.schema.texts[S.section] ? S.schema.titles.find((x) => x.page === S.section).path.slice(1) : S.schema.choices.sections.includes(S.section) ? `index.html#${S.section}` : 'index.html';
     let width = innerWidth < 640 ? 375 : 1280;
     const frame = h('iframe', { title: 'Xem trước trang', class: 'absolute left-0 top-0 border-0 bg-white origin-top-left' });
     const stage = h('div', { class: 'relative overflow-hidden rounded-lg border border-slate-300 h-[70vh] mx-auto max-w-full' }, frame);
@@ -713,7 +807,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     else out.push(seg[0] === 'redirects' ? `Chuyển hướng mã › #${seg[1]}` : seg[0]);
     let cur = root && root[seg[0]] && root[seg[0]][seg[1]];
     // the fields of the part we are in, for their labels
-    let fields = seg[0] === 'pages' ? [{ name: 'meta', kind: 'group', label: 'Tiêu đề và mô tả', fields: S.schema.site.meta }] : seg[1] === 'tools' ? null : S.schema.site[seg[1]];
+    let fields = seg[0] === 'pages' ? [{ name: 'meta', kind: 'group', label: 'Tiêu đề và mô tả', fields: S.schema.site.meta }, { name: 'text', kind: 'group', label: 'Nội dung', fields: S.schema.texts[seg[1]] || [] }] : seg[1] === 'tools' ? null : S.schema.site[seg[1]];
     let itemFields = seg[1] === 'tools' ? S.schema.site.tool : null;
     for (const k of seg.slice(2)) {
       if (Array.isArray(cur) && /^\d+$/.test(k)) {

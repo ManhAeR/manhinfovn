@@ -3,6 +3,7 @@
 import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } from './chrome.js';
 import { ROUTES } from './routes.js';
 import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
+import { textRegions } from './texts.js';
 import { jsonScript } from './util.js';
 import { withoutHiddenTools } from '../../public/js/admin-lib.js';
 
@@ -38,6 +39,7 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
     notfound: () => renderNotFound(data, route),
     blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
     modals: () => renderModals(data.pages[route.page]),
+    ...textRegions(route.page, data.pages[route.page]?.text),
   }).replaceAll(QLVB_TOKEN, qlvb);
 }
 

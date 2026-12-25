@@ -14,6 +14,7 @@ import { routeFor } from './render/routes.js';
 import { sitemapXml } from './render/sitemap.js';
 import { launchGate } from './launch.js';
 import { loadContent } from './content.js';
+import { serveFile } from './files.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
 
@@ -27,6 +28,11 @@ export default {
     if (admin) return admin;
     if (url.pathname === '/api/contact' && request.method === 'POST') {
       return handleContactForm(request, env);
+    }
+    if (url.pathname.startsWith('/tep/')) {
+      // an uploaded file; KV down: the 404 page, not an error page
+      const file = await serveFile(request, env, url.pathname).catch((err) => { console.error('files: KV read failed', String(err)); return null; });
+      if (file) return file;
     }
     // Pages linked by their .html name (so they also open on a plain local server): serve them as is,
     // instead of the asset layer's 307 to the extensionless URL (the home iframe loads one of its section pages on every visit).

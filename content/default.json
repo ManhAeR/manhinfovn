@@ -202,7 +202,9 @@
       "meta": {
         "title": "MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web",
         "description": "Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng.",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web",
+        "image": "/og/og-home.jpg",
+        "siteName": "MạnhNT"
       }
     },
     "gioi-thieu": {
@@ -353,7 +355,9 @@
     "nang-luc": {
       "meta": {
         "title": "Năng lực — MạnhNT",
-        "description": "Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc."
+        "description": "Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -456,7 +460,9 @@
     "hanh-trinh": {
       "meta": {
         "title": "Hành trình — MạnhNT",
-        "description": "Những việc mình đã làm từ 2024 đến 2026: website manh.info.vn, phần mềm theo dõi văn bản đến, số hóa hồ sơ và mẫu bảng tính dùng chung."
+        "description": "Những việc mình đã làm từ 2024 đến 2026: website manh.info.vn, phần mềm theo dõi văn bản đến, số hóa hồ sơ và mẫu bảng tính dùng chung.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -562,7 +568,9 @@
     "du-an": {
       "meta": {
         "title": "Dự án — MạnhNT",
-        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng."
+        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng.",
+        "image": "/og/og-du-an.jpg",
+        "imageAlt": "Dự án của MạnhNT: những thứ mình đã làm"
       },
       "grid": {
         "bp": "lg"
@@ -934,7 +942,9 @@
     "dich-vu": {
       "meta": {
         "title": "Dịch vụ — MạnhNT",
-        "description": "Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân."
+        "description": "Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -1050,7 +1060,9 @@
     "ghi-chu": {
       "meta": {
         "title": "Góc chia sẻ — MạnhNT",
-        "description": "Mỗi bài là một việc cụ thể mình đã làm, có các bước để bạn làm theo."
+        "description": "Mỗi bài là một việc cụ thể mình đã làm, có các bước để bạn làm theo.",
+        "image": "/og/og-ghi-chu.jpg",
+        "imageAlt": "Góc chia sẻ của MạnhNT: ghi chú từ việc thật"
       },
       "grid": {
         "bp": "lg"
@@ -1129,7 +1141,9 @@
     "lien-he": {
       "meta": {
         "title": "Liên hệ — MạnhNT",
-        "description": "Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây."
+        "description": "Hỏi về công cụ, nhờ làm việc gì hay chỉ muốn làm quen, bạn cứ nhắn ở đây.",
+        "image": "/og/og-lien-he.jpg",
+        "imageAlt": "Liên hệ MạnhNT: nhắn cho mình"
       },
       "grid": {
         "bp": "lg"
@@ -1204,37 +1218,290 @@
     "studio": {
       "meta": {
         "title": "Studio Xử Lý Ảnh Toàn Diện — Pro",
-        "description": "Nén ảnh nộp hồ sơ, đổi cỡ hàng loạt, scan tài liệu, tách chữ ký & con dấu, che thông tin, ghép PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không tải lên máy chủ nào."
+        "description": "Nén ảnh nộp hồ sơ, đổi cỡ hàng loạt, scan tài liệu, tách chữ ký & con dấu, che thông tin, ghép PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không tải lên máy chủ nào.",
+        "image": "/og/og-studio.jpg",
+        "imageAlt": "Studio Xử Lý Ảnh Pro — xử lý ảnh 100% trên trình duyệt"
       }
     },
     "pdf-pro": {
       "meta": {
         "title": "PDF Pro — Ghép, tách, ký và đóng dấu PDF ngay trên trình duyệt — MạnhNT",
-        "description": "Ghép, tách, xoay, cắt đôi trang A3, đánh số trang, ký tên, đóng dấu giáp lai, che thông tin, nén và OCR tiếng Việt. File xử lý ngay trên máy bạn, không tải lên máy chủ."
+        "description": "Ghép, tách, xoay, cắt đôi trang A3, đánh số trang, ký tên, đóng dấu giáp lai, che thông tin, nén và OCR tiếng Việt. File xử lý ngay trên máy bạn, không tải lên máy chủ.",
+        "image": "/og/og-pdf.jpg",
+        "imageAlt": "PDF Pro của MạnhNT — xử lý PDF ngay trên trình duyệt"
       }
     },
     "tien-ich": {
       "meta": {
         "title": "Chuẩn hóa & tra cứu dữ liệu hành chính: CCCD, MST, BHXH, 34 tỉnh — MạnhNT",
-        "description": "Kiểm tra CCCD, mã số thuế, mã BHXH, số điện thoại, ngày sinh; lọc trùng gần đúng; viết hoa tên, địa chỉ theo Nghị định 30; đổi TCVN3, VNI sang Unicode; tra 34 tỉnh, biển số. Xử lý ngay trên máy."
+        "description": "Kiểm tra CCCD, mã số thuế, mã BHXH, số điện thoại, ngày sinh; lọc trùng gần đúng; viết hoa tên, địa chỉ theo Nghị định 30; đổi TCVN3, VNI sang Unicode; tra 34 tỉnh, biển số. Xử lý ngay trên máy.",
+        "image": "/og/og-vbhc.jpg",
+        "imageAlt": "Bộ tiện ích dữ liệu hành chính: kiểm tra CCCD, MST, BHXH, lọc trùng, tra 34 tỉnh"
       }
     },
     "video": {
       "meta": {
         "title": "Hỗ trợ tải video YouTube, Facebook, TikTok — MạnhNT",
-        "description": "Phần mềm Windows tải video YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư). Chạy ngay trên máy của bạn."
+        "description": "Phần mềm Windows tải video YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư). Chạy ngay trên máy của bạn.",
+        "image": "/og/og-video.jpg",
+        "imageAlt": "Phần mềm tải video YouTube, Facebook, TikTok của MạnhNT"
+      },
+      "text": {
+        "hero": {
+          "badge": "Phần mềm cho Windows 10/11",
+          "title": "Tải video YouTube, Facebook, TikTok về máy",
+          "desc": "YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư mà bạn xem được). Phần mềm chạy ngay trên máy bạn: video tải thẳng từ nền tảng về máy, không qua máy chủ nào khác.",
+          "download": "Tải phần mềm",
+          "how": "Cách dùng"
+        },
+        "platforms": {
+          "title": "Tải được gì",
+          "items": [
+            {
+              "icon": "circle-play",
+              "title": "YouTube",
+              "lines": [
+                "Chọn chất lượng từ 360p đến 4K, thấy trước dung lượng tệp.",
+                "Lấy riêng âm thanh thành MP3.",
+                "Máy không mở được bản 2K/4K thì chọn dòng \"chuyển sang H.264\"."
+              ]
+            },
+            {
+              "icon": "music-2",
+              "title": "TikTok",
+              "lines": [
+                "Luôn tải bản không logo.",
+                "Nhận cả link rút gọn kiểu vt.tiktok.com.",
+                "Bản 1080p không mở được thì chọn dòng \"chuyển sang H.264\"."
+              ]
+            },
+            {
+              "icon": "users",
+              "title": "Facebook",
+              "lines": [
+                "Video và reel công khai: bản SD hoặc HD.",
+                "Video riêng tư bạn xem được: dùng nút \"Tải video FB riêng tư\" (dán mã nguồn trang).",
+                "Mã nguồn trang chỉ được xử lý trên máy, không lưu, không gửi đi."
+              ]
+            }
+          ]
+        },
+        "how": {
+          "title": "Cách dùng",
+          "steps": [
+            "Mở video trên YouTube, TikTok hoặc Facebook, bấm **Chia sẻ → Sao chép liên kết**.",
+            "Trong phần mềm, bấm **Dán** (hoặc Ctrl + V vào ô link) rồi bấm **Lấy video**.",
+            "Chọn chất lượng và bấm **Tải xuống**. Dung lượng hiện cạnh nút, tiến trình hiện bên dưới.",
+            "Chọn nơi lưu, hoặc để phần mềm tự lưu vào thư mục **Video-Download** trên Desktop. Tải xong, thư mục tự mở."
+          ]
+        },
+        "install": {
+          "title": "Cài đặt",
+          "note": "Cần Windows 10/11 64-bit và có Internet. Báo lỗi: chuột phải biểu tượng ở khay → **Xem nhật ký**, chụp màn hình lỗi và gửi kèm link video.",
+          "contact": "Liên hệ nhận bản cài",
+          "source": "Mã nguồn trên GitHub",
+          "steps": [
+            "Tải file ZIP, giải nén ra một thư mục (đừng chạy thẳng trong file ZIP).",
+            "Bấm đúp **Video-Downloader.exe**. Lần đầu, phần mềm hỏi để tự tải Python, yt-dlp và ffmpeg (khoảng 80 MB).",
+            "Phần mềm mở giao diện trong trình duyệt và chạy ẩn dưới khay hệ thống.",
+            "Gỡ cài đặt: chuột phải biểu tượng ở khay hệ thống → **Gỡ cài đặt...**"
+          ]
+        },
+        "why": {
+          "title": "Vì sao là phần mềm, không phải trang web?",
+          "paragraphs": [
+            "YouTube, TikTok và Facebook chặn trình duyệt tải video trực tiếp từ trang khác, và thường chặn cả máy chủ đám mây. Phần mềm dùng mạng nhà bạn và các công cụ mã nguồn mở yt-dlp, ffmpeg nên tải được bản chất lượng cao, ghép hình với tiếng và đổi định dạng ngay trên máy.",
+            "**Tôn trọng quyền tác giả:** chỉ tải video của bạn hoặc video người đăng cho phép tải lại."
+          ]
+        }
       }
     },
     "huong-dan": {
       "meta": {
         "title": "Hướng dẫn sử dụng — Studio ảnh, PDF Pro & Dữ liệu hành chính",
-        "description": "Hướng dẫn Studio Xử Lý Ảnh Pro (nén ảnh nộp hồ sơ, scan, tách chữ ký, ảnh thẻ), PDF Pro (ghép, tách, ký, đánh số trang, giáp lai, OCR) và bộ tiện ích dữ liệu hành chính (CCCD, MST, BHXH)."
+        "description": "Hướng dẫn Studio Xử Lý Ảnh Pro (nén ảnh nộp hồ sơ, scan, tách chữ ký, ảnh thẻ), PDF Pro (ghép, tách, ký, đánh số trang, giáp lai, OCR) và bộ tiện ích dữ liệu hành chính (CCCD, MST, BHXH).",
+        "image": "/og/og-studio.jpg",
+        "imageAlt": "Hướng dẫn Studio Xử Lý Ảnh Pro và PDF Pro"
       }
     },
     "update-qlvb": {
       "meta": {
         "title": "Phần mềm Quản lý văn bản đến — MạnhNT",
-        "description": "Phần mềm vào sổ văn bản đến, giao việc, nhắc hạn và tra cứu, chạy trong mạng nội bộ cơ quan. Tải bản mới nhất và gói cập nhật tại đây."
+        "description": "Phần mềm vào sổ văn bản đến, giao việc, nhắc hạn và tra cứu, chạy trong mạng nội bộ cơ quan. Tải bản mới nhất và gói cập nhật tại đây.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+      },
+      "text": {
+        "hero": {
+          "badge": "Phần mềm cho Windows",
+          "title": "Quản lý văn bản đến",
+          "desc": "Vào sổ văn bản đến, giao người xử lý, nhắc hạn và tra cứu lại khi cần. Cả cơ quan dùng chung một sổ, thay cho sổ giấy và các tệp Excel rời.",
+          "download": "Tải bản mới nhất",
+          "usb": "Cập nhật bằng USB",
+          "release": "Tệp \".zip\" cho Windows, dùng cho cả cài mới và cập nhật."
+        },
+        "features": {
+          "title": "Làm được gì",
+          "items": [
+            {
+              "icon": "book-open",
+              "accent": "indigo",
+              "title": "Vào sổ nhanh",
+              "lines": [
+                "Số đến tự tăng theo năm, sửa được khi cần.",
+                "Nhập cả danh sách từ tệp Excel mẫu, xem trước rồi mới vào sổ.",
+                "Báo khi trùng số ký hiệu và cơ quan ban hành."
+              ]
+            },
+            {
+              "icon": "users",
+              "accent": "sky",
+              "title": "Giao việc rõ người",
+              "lines": [
+                "Người đứng đầu là chủ trì, những người sau phối hợp.",
+                "Biết ai đã mở văn bản, ai đã xong phần của mình.",
+                "Trao đổi ý kiến ngay trong văn bản."
+              ]
+            },
+            {
+              "icon": "clock",
+              "accent": "amber",
+              "title": "Nhắc hạn bằng màu",
+              "lines": [
+                "Đỏ: quá hạn hoặc còn 24 giờ trở xuống.",
+                "Vàng: còn 72 giờ trở xuống. Xanh: còn trên 72 giờ.",
+                "Gia hạn có lý do, giữ lại mọi lần đổi hạn."
+              ]
+            },
+            {
+              "icon": "search",
+              "accent": "emerald",
+              "title": "Tìm lại dễ",
+              "lines": [
+                "Gõ không dấu vẫn ra: \"bao cao\" tìm được \"Báo cáo\".",
+                "Tìm cả chữ trong tệp PDF đính kèm (trừ bản scan ảnh và PDF có mật khẩu).",
+                "Lọc theo năm, loại văn bản, trạng thái và hạn."
+              ]
+            },
+            {
+              "icon": "printer",
+              "accent": "indigo",
+              "title": "In sổ, thống kê",
+              "lines": [
+                "In sổ đăng ký văn bản đến 9 cột theo Nghị định 30/2020/NĐ-CP.",
+                "Thống kê theo tháng và theo người xử lý, có tỷ lệ đúng hạn.",
+                "Xuất danh sách và thống kê ra Excel."
+              ]
+            },
+            {
+              "icon": "save",
+              "accent": "emerald",
+              "title": "Sao lưu tự động",
+              "lines": [
+                "Sao lưu mỗi ngày và mỗi khi tắt máy chủ, giữ 30 bản gần nhất.",
+                "Chép thêm sang ổ đĩa khác hoặc USB.",
+                "Văn bản xóa nhầm còn trong Thùng rác 30 ngày."
+              ]
+            }
+          ]
+        },
+        "roles": {
+          "title": "Ba vai trò, mỗi người thấy đúng phần việc",
+          "items": [
+            {
+              "title": "Quản trị viên",
+              "desc": "Toàn quyền: tài khoản, xóa và khôi phục văn bản, sao lưu, nhật ký, cập nhật phần mềm."
+            },
+            {
+              "title": "Văn thư",
+              "desc": "Vào sổ, sửa văn bản, đính kèm tệp và giao người xử lý."
+            },
+            {
+              "title": "Cán bộ xử lý",
+              "desc": "Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp."
+            }
+          ]
+        },
+        "install": {
+          "title": "Cài lần đầu",
+          "note": "Địa chỉ máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → **Thông tin máy chủ và nhật ký**. Hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.",
+          "steps": [
+            "Trên máy làm máy chủ, tải tệp .zip và **giải nén** ra một thư mục cố định.",
+            "Bấm đúp **Quản lý văn bản đến.exe**, chọn **Máy chủ**. Phần mềm hỏi mở tường lửa thì bấm **Có**.",
+            "Tạo tài khoản quản trị, nhập tên cơ quan, rồi tạo tài khoản cho văn thư và cán bộ.",
+            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên, chọn **Máy trạm** và nhập địa chỉ máy chủ."
+          ]
+        },
+        "update": {
+          "title": "Cập nhật máy chủ không có Internet",
+          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo khi có bản mới, bấm **Cập nhật ngay** là xong. Máy trạm tự lấy bản mới từ máy chủ.",
+          "steps": [
+            "Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.",
+            "Chép tệp .zip vào USB. **Không giải nén.**",
+            "Cắm USB vào máy chủ, đăng nhập bằng tài khoản quản trị viên, mở **☰ Khác → Cập nhật phần mềm**.",
+            "Bấm **Cài từ tệp** và chọn tệp .zip trên USB. Chờ khoảng 1 phút, phần mềm tự mở lại."
+          ]
+        },
+        "faq": {
+          "title": "Câu hỏi thường gặp",
+          "items": [
+            {
+              "q": "Phần mềm có cần Internet không?",
+              "a": "Không. Các máy chỉ cần chung mạng nội bộ. Máy chủ có Internet thì phần mềm tự báo khi có bản mới.",
+              "open": true
+            },
+            {
+              "q": "Cập nhật có mất dữ liệu không?",
+              "a": "Không. Phần mềm tự sao lưu trước khi cập nhật. Bản mới không chạy được thì tự quay về bản cũ, dữ liệu giữ nguyên.",
+              "open": false
+            },
+            {
+              "q": "Đang dùng bản cũ hơn 1.0.1 thì cập nhật thế nào?",
+              "a": "Bản đó chưa có nút \"Cài từ tệp\" nên cần chép tay một lần: tắt máy chủ, giải nén tệp .zip đè vào thư mục phần mềm, **không xóa thư mục data**. Trên mỗi máy trạm, chép đè tệp \"Quản lý văn bản đến.exe\".",
+              "open": false
+            },
+            {
+              "q": "Phần mềm diệt virus chặn tệp mới thì sao?",
+              "a": "Bản cũ vẫn chạy bình thường. Thêm thư mục phần mềm vào danh sách loại trừ của phần mềm diệt virus rồi cập nhật lại.",
+              "open": false
+            }
+          ]
+        },
+        "needs": {
+          "title": "Yêu cầu máy",
+          "lines": [
+            "**Windows 10, 11:** dùng được ngay.",
+            "**Windows 7, 8:** có thể cần cài .NET Framework 4.5 trở lên, máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.",
+            "**Mạng:** các máy chung mạng nội bộ với máy chủ."
+          ]
+        },
+        "help": {
+          "title": "Cần hỗ trợ?",
+          "desc": "Gặp lỗi khi cài, khi cập nhật hoặc muốn góp ý tính năng, bạn nhắn cho mình.",
+          "button": "Gửi lời nhắn"
+        },
+        "points": {
+          "items": [
+            {
+              "icon": "server",
+              "accent": "indigo",
+              "title": "Chạy trong mạng nội bộ",
+              "desc": "Một máy làm máy chủ, các máy khác trong cơ quan mở phần mềm để dùng chung một sổ."
+            },
+            {
+              "icon": "lock",
+              "accent": "emerald",
+              "title": "Dữ liệu ở lại máy chủ",
+              "desc": "Văn bản và tệp đính kèm không gửi ra ngoài. Phần mềm chỉ ra Internet để xem có bản mới, và tắt được."
+            },
+            {
+              "icon": "package",
+              "accent": "sky",
+              "title": "Không cài thêm gì",
+              "desc": "Windows 10 và 11 có sẵn mọi thành phần cần dùng. Giải nén là chạy."
+            }
+          ]
+        }
       }
     }
   }

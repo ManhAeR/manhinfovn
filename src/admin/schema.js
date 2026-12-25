@@ -5,6 +5,8 @@ import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS, svgIcon } from '../render/svgs.js';
 import { SECTION_KEYS } from '../content.js';
 import { ROUTES } from '../render/routes.js';
+import { PAGE_TEXTS } from '../render/texts.js';
+import { OG_IMAGES } from '../render/images.js';
 import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
 
 const t = (name, label) => ({ name, kind: 'text', ...(label ? { label } : {}) });
@@ -41,7 +43,7 @@ export const SITE_FIELDS = {
     t('code', 'Mã lỗi'), t('title'), t('message', 'Lời nhắn'),
     { name: 'buttons', kind: 'list', fields: [...btn, { name: 'primary', kind: 'bool', label: 'Nút chính' }] },
   ],
-  meta: [{ ...t('title', 'Tiêu đề trình duyệt'), max: MAX_TITLE }, { ...t('description', 'Mô tả (Google, Facebook, Zalo)'), max: MAX_DESC }, t('imageAlt', 'Mô tả ảnh chia sẻ')],
+  meta: [{ ...t('title', 'Tiêu đề trình duyệt'), max: MAX_TITLE }, { ...t('description', 'Mô tả (Google, Facebook, Zalo)'), max: MAX_DESC }, { name: 'image', kind: 'image', label: 'Ảnh khi chia sẻ link', options: OG_IMAGES, size: [1200, 630] }, t('imageAlt', 'Mô tả ảnh chia sẻ (cho người không xem được ảnh)'), t('siteName', 'Tên site khi chia sẻ link (dùng cho mọi trang)')],
 };
 
 // the pages without a section of their own in the admin menu
@@ -49,7 +51,7 @@ const PAGE_NAMES = { home: 'Trang chủ', 404: 'Trang 404', studio: 'Studio ản
 // every page with the head fields it carries: a field its head has no tag for would change nothing
 const titles = () => [...ROUTES].sort((a, b) => (a.page === '404') - (b.page === '404')).map((r) => ({
   page: r.page, name: PAGE_NAMES[r.page] || '', path: r.variant === 'section' ? `/#${r.page}` : r.paths[0],
-  fields: SITE_FIELDS.meta.filter((f) => r.metaTags.includes(f.name) || (f.name === 'description' && r.metaTags.includes('og'))),
+  fields: SITE_FIELDS.meta.filter((f) => r.metaTags.includes(f.name) || (r.metaTags.includes('og') && (f.name !== 'siteName' || r.page === 'home'))),
 }));
 
 // labels by field name, for fields without their own
@@ -74,6 +76,7 @@ export function schema() {
     blocks: Object.fromEntries(Object.entries(BLOCK_TYPES).map(([type, b]) => [type, { label: b.label, fields: b.fields }])),
     site: SITE_FIELDS,
     titles: titles(),
+    texts: Object.fromEntries(Object.entries(PAGE_TEXTS).map(([page, x]) => [page, x.fields])),
     labels: LABELS,
     choices: {
       icons: ICON_NAMES, svgIcons: Object.keys(SVGS).map((n) => 'svg:' + n), accents: Object.keys(ACCENTS),
@@ -122,6 +125,7 @@ export function shapeProblems(data) {
   walk(s.notFound, SITE_FIELDS.notFound, 'notFound');
   for (const [key, pg] of Object.entries(data.pages)) {
     walk(pg.meta, SITE_FIELDS.meta, `${key}.meta`);
+    if (Object.hasOwn(PAGE_TEXTS, key)) walk(pg.text, PAGE_TEXTS[key].fields, `${key}.text`);
     for (const b of pg.blocks || []) block(b);
   }
   return problems;

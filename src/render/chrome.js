@@ -2,6 +2,7 @@
 // The markup is the one the pages had before they were built from data (same classes, same ids, same data-action),
 // so css/ and js/ work unchanged.
 import { esc, rich, safeHref } from './util.js';
+import { OG_IMAGES } from './images.js';
 import { icon } from './icon.js';
 import { link } from './routes.js';
 
@@ -365,8 +366,9 @@ export function renderMeta(data, route) {
   const m = data.pages[route.page].meta, t = route.metaTags || ['title'];
   const tags = [`<title>${esc(m.title)}</title>`];
   if (t.includes('description')) tags.push(`<meta name="description" content="${esc(m.description)}" />`);
-  if (t.includes('og')) tags.push(`<meta property="og:title" content="${esc(m.title)}" />`, `<meta property="og:description" content="${esc(m.description)}" />`);
-  if (t.includes('imageAlt')) tags.push(`<meta property="og:image:alt" content="${esc(m.imageAlt)}" />`);
+  // every share picture is 1200×630: those in public/og/, and the uploaded ones (js/admin.js cuts them to that size)
+  const og = { title: m.title, description: m.description, site_name: data.pages.home.meta.siteName || 'MạnhNT', image: 'https://manh.info.vn' + (m.image || OG_IMAGES[0]), 'image:width': 1200, 'image:height': 630, 'image:alt': m.imageAlt };
+  if (t.includes('og')) tags.push(...Object.entries(og).map(([k, v]) => `<meta property="og:${k}" content="${esc(v)}" />`));
   return '\n  ' + tags.join('\n  ') + '\n  ';
 }
 

@@ -131,3 +131,11 @@ test('framePaths also lists the template files of this site, also inside a stack
   b.items[0].file = 'javascript:alert(1)';
   at(validate(d), `pages.dich-vu.blocks.${i}.items.0.file`);
 });
+
+test('texts of the software pages and share pictures: wrong values are named by their path', () => {
+  at(bad((d) => { d.pages['update-qlvb'].text.points.items[0].icon = 'khong-co'; }), 'pages.update-qlvb.text.points.items.0.icon');
+  at(bad((d) => { d.pages.video.text.hero.la = 'x'; }), '');
+  at(bad((d) => { d.pages.video.text.how.steps = 'x'; }), '');
+  at(bad((d) => { d.pages['du-an'].meta.image = 'https://evil.vn/a.jpg'; }), 'pages.du-an.meta.image');
+  assert.deepEqual(bad((d) => { d.pages['du-an'].meta.image = '/tep/anh-moi-12ab34cd.jpg'; d.pages.home.meta.image = '/og/og-pdf.jpg'; }), []);
+});

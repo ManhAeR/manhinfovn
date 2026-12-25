@@ -7,10 +7,12 @@ import { sendTelegram } from '../telegram.js';
 import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { withoutLaunchGate } from '../launch.js';
-import { validate, framePaths } from './validate.js';
+import { validate, framePaths, uploadRefs } from './validate.js';
+import { storeFile, listFiles, fileExists, deleteFile } from '../files.js';
 import { diffContent, fillPages } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
 import { routeFor } from '../render/routes.js';
+import { UPLOAD } from '../render/images.js';
 
 const MAX_BODY = 512 * 1024;
 const KEEP = 20, MAX_NOTE = 200;
@@ -45,6 +47,7 @@ export async function handleAdmin(request, env, ctx) {
   }
   if (path === '/api/admin/draft') return request.method === 'PUT' ? putDraft(request, env, url) : json(405, { error: 'Không hỗ trợ.' });
   if (path === '/api/admin/history') return get ? json(200, { items: await historyIndex(env) }) : json(405, { error: 'Không hỗ trợ.' });
+  if (path === '/api/admin/files' || path.startsWith('/api/admin/files/')) return files(request, env, url);
   const copy = path.match(/^\/api\/admin\/history\/([^/]+)$/);
   if (copy) {
     if (!get) return json(405, { error: 'Không hỗ trợ.' });
@@ -68,6 +71,27 @@ async function current(env) {
     console.error('admin: KV read failed', String(err));
     return null;
   }
+}
+
+// GET: the uploaded files; POST ?name=: a new one (the body is the file); DELETE /<name>: one the saved content does not use
+async function files(request, env, url) {
+  const id = url.pathname.slice('/api/admin/files/'.length), href = '/tep/' + id;
+  try {
+    if (!id && request.method === 'GET') return json(200, { items: await listFiles(env) });
+    if (request.method !== (id ? 'DELETE' : 'POST')) return json(405, { error: 'Không hỗ trợ.' });
+    if (request.headers.get('Origin') !== url.origin) return json(403, { error: 'Yêu cầu không đến từ trang quản trị.' });
+    if (!id) {
+      const out = await storeFile(env, url.searchParams.get('name'), request);
+      return out.item ? json(200, out.item) : json(out.status, { error: out.error });
+    }
+    if (!UPLOAD.test(href)) return json(404, { error: 'Không có tệp này.' });
+    const cur = await current(env);
+    if (!cur) return json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
+    const used = uploadRefs(cur.data).filter((r) => r.href === href);
+    if (used.length) return json(409, { error: `Tệp đang dùng ở ${used.length} chỗ trên web. Bỏ ở đó, bấm Lưu, rồi xóa.`, paths: used.map((r) => r.path) });
+    await deleteFile(env, href);
+    return json(200, {});
+  } catch (err) { return kvBusy('files', err); }
 }
 
 // the JSON object a write sends, or the answer refusing it (another site, too big, not JSON)
@@ -144,6 +168,11 @@ async function save(request, env, ctx, who, url) {
       if (to) problems.push({ path, msg: `Trang này nằm ở ${new URL(to, url).pathname}, sửa đường dẫn thành vậy.` });
       else if (res.status !== 200) problems.push({ path, msg: `${file ? 'Tệp' : 'Trang'} ${href} chưa có trên web.` });
     }
+  }
+  if (!problems.length) {
+    try {
+      for (const { path, href } of uploadRefs(data)) if (!(await fileExists(env, href))) problems.push({ path, msg: `Tệp ${href} chưa có trong kho Ảnh & tệp (vừa tải lên thì đợi 1 phút).` });
+    } catch (err) { return kvBusy('files', err); }
   }
   if (problems.length) return json(400, { error: `Chưa lưu: còn ${problems.length} lỗi.`, problems });
 

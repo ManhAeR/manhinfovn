@@ -91,9 +91,28 @@ Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô t�
 
 - Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
 - `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
-- Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả.
-- Ảnh chia sẻ và tên site khi chia sẻ link chưa sửa được ở đây.
-- Bản sao lưu và lịch sử cũ chưa có tiêu đề của công cụ: nạp vào thì các tiêu đề đó giữ như đang dùng.
+- Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả và ảnh chia sẻ.
+- **Ảnh khi chia sẻ link**: chọn một trong 8 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
+- **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
+- Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ hai trang phần mềm): nạp vào thì các phần đó giữ như đang dùng.
+
+## Trang Hỗ trợ tải video và Quản lý văn bản đến
+
+Hai mục cuối menu trái sửa chữ của `/tools/ho-tro-tai/` và `/update-qlvb/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
+
+- Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
+- Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
+- Ô dán link và nút Kiểm tra link của trang tải video gắn với mã nên không sửa ở đây.
+
+## Ảnh & tệp
+
+Mục **Ảnh & tệp** tải ảnh (JPG, PNG, WebP) và tệp (PDF, Word, Excel, PowerPoint, ZIP) lên, mỗi tệp tối đa 10 MB. Chọn tệp ngay tại chỗ dùng cũng được: ảnh đại diện (Giới thiệu → Thẻ giới thiệu), ảnh chia sẻ (Tiêu đề trình duyệt), tệp tải thẳng (khối Tài nguyên tặng).
+
+- **Tải lên là có link `/tep/…` ngay, ai có link đều mở được.** Đừng tải tài liệu mật hay có thông tin cá nhân. Còn việc dùng tệp trên trang thì phải bấm Lưu.
+- Ảnh JPG được thu về tối đa 2000 px và bỏ thông tin vị trí chụp; PNG, WebP giữ nguyên, trừ khi dùng làm ảnh đại diện hay ảnh chia sẻ. Không nhận tệp có macro (`.xlsm`, `.docm`), `.svg`, `.html`, `.exe`.
+- Tệp đang dùng trên web thì không xóa được: bỏ ở chỗ dùng, Lưu, rồi xóa. Xóa xong, người đã mở link vẫn có thể thấy bản trong bộ nhớ đệm đến khoảng 1 ngày.
+- Bản sao lưu `.json` **không gồm** ảnh và tệp: hãy giữ bản gốc trên máy. Khôi phục bản cũ dùng tệp đã xóa thì khi Lưu sẽ báo thiếu tệp.
+- Tệp nằm trong kho KV `CONTENT` (gói miễn phí chứa tổng cộng 1 GB).
 
 ## Đổi mã, ẩn, xóa, sửa công cụ
 

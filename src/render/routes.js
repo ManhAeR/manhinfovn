@@ -8,7 +8,7 @@ const FULL = ['title', 'description', 'og'];
 const tool = (dir, page, extra = {}) => ({ file: `tools/${dir}/index.html`, paths: [`/tools/${dir}/`, `/tools/${dir}/index.html`], page, variant: 'page', base: '../../', self: `tools/${dir}/`, metaTags: FULL, ...extra });
 
 export const ROUTES = [
-  { file: 'index.html', paths: ['/', '/index.html'], page: 'home', variant: 'home', base: '', metaTags: [...FULL, 'imageAlt'] },
+  { file: 'index.html', paths: ['/', '/index.html'], page: 'home', variant: 'home', base: '', metaTags: FULL },
   { file: '404.html', paths: ['/404.html'], page: '404', variant: 'page', base: '/', coffeeH: 'h2', metaTags: ['title'] },
   section('trang-chu', 'gioi-thieu', ['title']),
   section('nang-luc', 'nang-luc'),

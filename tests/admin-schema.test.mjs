@@ -27,11 +27,11 @@ test('the titles panel lists every page once, with only the fields its head carr
   const { titles } = schema();
   assert.deepEqual(titles.map((x) => x.page).sort(), Object.keys(DEFAULT.pages).sort());
   const fields = Object.fromEntries(titles.map((x) => [x.page, x.fields.map((f) => f.name)]));
-  assert.deepEqual(fields.home, ['title', 'description', 'imageAlt']);
+  assert.deepEqual(fields.home, ['title', 'description', 'image', 'imageAlt', 'siteName']);
   assert.deepEqual(fields['404'], ['title']);
   assert.deepEqual(fields['gioi-thieu'], ['title']);
-  assert.deepEqual(fields['du-an'], ['title', 'description']);
-  assert.deepEqual(fields['pdf-pro'], ['title', 'description']);
+  assert.deepEqual(fields['du-an'], ['title', 'description', 'image', 'imageAlt']);
+  assert.deepEqual(fields['pdf-pro'], ['title', 'description', 'image', 'imageAlt']);
   assert.ok(titles.every((x) => x.path.startsWith('/')));
 });
 

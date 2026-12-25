@@ -198,7 +198,7 @@
       history.replaceState(null, '', location.pathname + location.hash);
       check();
     }
-    if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* no offline copy, page still works */ });
+    if ('serviceWorker' in navigator && location.protocol !== 'file:' && !location.pathname.startsWith('/admin/')) navigator.serviceWorker.register('sw.js').catch(() => { /* no offline copy, page still works */ });
 
     renderHistory();
   }

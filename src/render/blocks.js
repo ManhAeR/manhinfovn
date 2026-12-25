@@ -7,6 +7,7 @@
 import { esc, rich, cls, own, safeHref } from './util.js';
 import { icon } from './icon.js';
 import { PICTURES, ILLUSTRATIONS } from './svgs.js';
+import { UPLOAD_IMAGE } from './images.js';
 import { siteLink } from './chrome.js';
 
 // written out whole so Tailwind (tailwind.config.js scans src/render/) keeps every class an editor can pick
@@ -81,7 +82,7 @@ export const BLOCK_TYPES = {
   profile: {
     label: 'Thẻ giới thiệu',
     fields: [
-      { name: 'status', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'avatar', kind: 'illustration' },
+      { name: 'status', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'avatar', kind: 'image', options: ['avatar'], size: [400, 400] },
       { name: 'badge', kind: 'text' }, { name: 'badgeTitle', kind: 'text' }, { name: 'greeting', kind: 'text' },
       { name: 'name', kind: 'text' }, { name: 'nickname', kind: 'text' }, { name: 'role', kind: 'text' }, { name: 'intro', kind: 'rich' },
       { name: 'buttons', kind: 'list', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }, { name: 'icon', kind: 'icon' }, { name: 'target', kind: 'choice', options: ['', 'top'] }] },
@@ -107,7 +108,7 @@ export const BLOCK_TYPES = {
                 <div class="absolute -inset-1.5 rounded-[28px] bg-gradient-to-tr from-indigo-600 via-sky-400 to-amber-400 opacity-45 blur-md group-hover/avatar:opacity-75 transition-opacity"></div>
                 <div class="relative w-20 h-20 sm:w-24 sm:h-24 rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-0.5 shadow-xl shadow-indigo-500/25">
                   <div class="w-full h-full rounded-[22px] bg-slate-900 flex items-center justify-center overflow-hidden relative">
-                    ${own(PICTURES, b.avatar) || ''}
+                    ${UPLOAD_IMAGE.test(b.avatar) ? `<img src="${esc(b.avatar)}" alt="${esc(b.name)}" width="400" height="400" class="w-full h-full object-cover" />` : own(PICTURES, b.avatar) || ''}
                   </div>
                 </div>
                 <div class="absolute -bottom-1.5 -right-1.5 w-8 h-8 rounded-2xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-white/10 shadow-md flex items-center justify-center text-base" title="${esc(b.badgeTitle)}">
@@ -442,7 +443,7 @@ export const BLOCK_TYPES = {
     fields: [
       { name: 'eyebrow', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'note', kind: 'text' },
       { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'buttonLabel', kind: 'text' }, { name: 'downloadLabel', kind: 'text' }, { name: 'message', kind: 'text' }, { name: 'toast', kind: 'text' },
-      { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'file', kind: 'href' }, { name: 'name', kind: 'text' }, { name: 'topic', kind: 'text' }] },
+      { name: 'items', kind: 'list', fields: [{ name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' }, { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'file', kind: 'href', upload: true }, { name: 'name', kind: 'text' }, { name: 'topic', kind: 'text' }] },
     ],
     render: (b, ctx) => {
       const fill = (t, x) => String(t ?? '').replaceAll('{name}', x.name ?? '');

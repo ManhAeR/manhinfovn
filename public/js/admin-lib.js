@@ -79,16 +79,23 @@ export function looksLikeContent(x, base) {
   return Object.keys(base.pages).every((k) => isObj(p[k]) && (!Array.isArray(base.pages[k].blocks) || Array.isArray(p[k].blocks)));
 }
 
-// a copy made before a page of only a title and description was added (a tool, the guide) gets that page from base;
-// home and the pages with blocks are never filled in: without them the copy is not one of this site
+// a copy made before a page, its texts or a field of its head could be edited takes them from base; home and the pages
+// with blocks are never filled in whole: without them the copy is not one of this site. The same object when nothing is missing
 export function fillPages(data, base) {
   if (!isObj(data) || !isObj(data.pages)) return data;
-  const missing = Object.keys(base.pages).filter((k) => k !== 'home' && !base.pages[k].blocks && !(k in data.pages));
-  return missing.length ? { ...data, pages: { ...data.pages, ...Object.fromEntries(missing.map((k) => [k, structuredClone(base.pages[k])])) } } : data;
+  const pages = {};
+  for (const [k, b] of Object.entries(base.pages)) {
+    const pg = data.pages[k];
+    if (pg === undefined) { if (k !== 'home' && !b.blocks) pages[k] = structuredClone(b); continue; }
+    if (!isObj(pg) || !isObj(pg.meta)) continue;
+    const text = b.text && !pg.text, meta = Object.keys(b.meta).some((f) => !(f in pg.meta));
+    if (text || meta) pages[k] = { ...pg, meta: { ...b.meta, ...pg.meta }, ...(text ? { text: structuredClone(b.text) } : {}) };
+  }
+  return Object.keys(pages).length ? { ...data, pages: { ...data.pages, ...pages } } : data;
 }
 
 // find & replace: the fields that hold names and addresses for the code, not words for readers
-const MACHINE = new Set(['id', 'key', 'href', 'type', 'width', 'icon', 'accent', 'illustration', 'open', 'updatedAt', 'category']);
+const MACHINE = new Set(['id', 'key', 'href', 'type', 'width', 'icon', 'accent', 'illustration', 'open', 'updatedAt', 'category', 'image', 'avatar', 'file']);
 const pattern = (needle, matchCase) => new RegExp(needle.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), matchCase ? 'gu' : 'giu');
 const tail = (s, n) => Array.from(s).slice(-n).join(''), head = (s, n) => Array.from(s).slice(0, n).join('');
 

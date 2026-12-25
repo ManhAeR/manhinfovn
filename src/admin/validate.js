@@ -4,6 +4,8 @@ import { isContent, SECTION_KEYS } from '../content.js';
 import { safeHref, own } from '../render/util.js';
 import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS } from '../render/svgs.js';
+import { PAGE_TEXTS } from '../render/texts.js';
+import { UPLOAD_IMAGE } from '../render/images.js';
 import { SITE_FIELDS, MAX_TITLE, MAX_DESC, shapeProblems } from './schema.js';
 import { renderHtml } from '../render/page.js';
 import { ROUTES } from '../render/routes.js';
@@ -20,10 +22,20 @@ const len = (s) => Array.from(s).length;
 // the shown tools whose page, and the shown templates whose file, is on this site: it must exist (the Worker asks ASSETS before saving)
 export function framePaths(data) {
   const files = (blocks, at) => (blocks || []).flatMap((b, i) => (b.hidden ? [] : b.type === 'resources'
-    ? (b.items || []).flatMap((x, j) => (!x.hidden && IN_SITE.test(x.file) ? [{ path: `${at}.${i}.items.${j}.file`, href: x.file, file: true }] : []))
+    ? (b.items || []).flatMap((x, j) => (!x.hidden && IN_SITE.test(x.file) && !x.file.startsWith('/tep/') ? [{ path: `${at}.${i}.items.${j}.file`, href: x.file, file: true }] : []))
     : files(b.blocks, `${at}.${i}.blocks`)));
   return [...data.site.tools.flatMap((t, i) => (!t.hidden && IN_SITE.test(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : [])),
     ...Object.entries(data.pages).flatMap(([page, pg]) => files(pg.blocks, `pages.${page}.blocks`))];
+}
+
+// every place that names an uploaded file: { path, href }
+export function uploadRefs(data) {
+  const out = [];
+  const walk = (v, path) => {
+    if (typeof v === 'string') { if (v.startsWith('/tep/')) out.push({ path, href: v }); } else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) walk(x, path ? `${path}.${k}` : k);
+  };
+  walk(data, '');
+  return out;
 }
 
 // an imported copy may lack a part the checks or the pages read: say so instead of throwing
@@ -53,6 +65,7 @@ function check(data) {
     if (f.kind === 'icon' && v !== '' && !(v.startsWith('svg:') ? own(SVGS, v.slice(4)) : ICONS.has(v))) bad(p, `Không có biểu tượng "${v}".`);
     if (f.kind === 'accent' && v !== '' && !own(ACCENTS, v)) bad(p, `Không có màu "${v}".`);
     if (f.kind === 'illustration' && v !== '' && !own(PICTURES, v) && !own(ILLUSTRATIONS, v)) bad(p, `Không có hình "${v}".`);
+    if (f.kind === 'image' && v !== '' && !f.options.includes(v) && !UPLOAD_IMAGE.test(v)) bad(p, 'Chỉ chọn ảnh có sẵn hoặc ảnh đã tải lên.');
     if (f.kind === 'choice' && !f.options.includes(v)) bad(p, `Chỉ chọn một trong: ${f.options.filter(Boolean).join(', ')}.`);
   };
   const visit = (obj, fields, path) => {
@@ -125,6 +138,7 @@ function check(data) {
     const title = String(pg.meta.title || '').trim();
     if (!title || len(title) > MAX_TITLE) bad(`${p}.meta.title`, `Tiêu đề trang cần có, tối đa ${MAX_TITLE} ký tự.`);
     if (len(pg.meta.description || '') > MAX_DESC) bad(`${p}.meta.description`, `Mô tả trang tối đa ${MAX_DESC} ký tự.`);
+    if (own(PAGE_TEXTS, key)) visit(pg.text, PAGE_TEXTS[key].fields, `${p}.text`);
     ids = new Set(); count = {};
     (pg.blocks || []).forEach((b, i) => block(b, `${p}.blocks.${i}`));
     for (const t of ONE_A_PAGE) if (count[t] > 1) bad(`${p}.blocks`, `Mỗi trang chỉ có một khối "${BLOCK_TYPES[t].label}".`);

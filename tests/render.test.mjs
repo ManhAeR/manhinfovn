@@ -134,6 +134,37 @@ test('every page of the site takes its title from the content', () => {
   }
 });
 
+test('every text of the two software pages comes from the content, escaped, without the hidden items', () => {
+  for (const r of ROUTES.filter((x) => DEFAULT.pages[x.page].text)) {
+    const d = structuredClone(DEFAULT), marks = [];
+    const mark = (v) => { if (typeof v === 'string') { marks.push('CHỮ-' + marks.length + '-<i>'); return marks.at(-1); } return v; };
+    const walk = (o) => { for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') walk(o[k]); else if (k !== 'icon' && k !== 'accent') o[k] = mark(o[k]); };
+    walk(d.pages[r.page].text);
+    const html = renderHtml(readPage(r.file), r, d);
+    assert.ok(marks.length > 25);
+    for (const m of marks) assert.ok(html.includes(m.replace('<i>', '&lt;i&gt;')), r.file + ': ' + m);
+    assert.ok(!html.includes('-<i>'));
+    const list = Object.values(d.pages[r.page].text).find((g) => g.items).items;
+    list[0].hidden = true;
+    assert.ok(!renderHtml(readPage(r.file), r, d).includes(list[0].title.replace('<i>', '&lt;i&gt;')));
+  }
+});
+
+test('the share picture, its text and the site name follow the content', () => {
+  const d = structuredClone(DEFAULT);
+  d.pages.home.meta.siteName = 'Site "mới"';
+  Object.assign(d.pages['du-an'].meta, { image: '/tep/anh-12345678.jpg', imageAlt: 'Ảnh <mới>' });
+  const m = renderMeta(d, routeFor('/src/du-an', 200));
+  assert.ok(m.includes('og:image" content="https://manh.info.vn/tep/anh-12345678.jpg"'), m);
+  assert.ok(m.includes('og:image:alt" content="Ảnh &lt;mới&gt;"') && m.includes('og:site_name" content="Site &quot;mới&quot;"'));
+  d.pages['du-an'].meta.image = '';
+  assert.ok(renderMeta(d, routeFor('/src/du-an', 200)).includes('https://manh.info.vn/og/og-home.jpg'));
+  for (const r of ROUTES.filter((x) => x.metaTags.includes('og'))) {
+    const html = readPage(r.file);
+    for (const tag of ['og:image', 'og:image:width', 'og:image:height', 'og:image:alt', 'og:site_name']) assert.equal(html.split(`property="${tag}"`).length, 2, r.file + ' ' + tag);
+  }
+});
+
 test('404 page text and buttons follow the data', () => {
   const d = structuredClone(DEFAULT);
   d.site.notFound.title = 'Lạc <đường>';
@@ -161,7 +192,7 @@ test('blocks follow order, width, hidden; unknown types are skipped', () => {
 test('every block type declares its fields', () => {
   for (const [type, t] of Object.entries(BLOCK_TYPES)) {
     assert.ok(t.label && Array.isArray(t.fields), type);
-    for (const f of t.fields) assert.ok(['text', 'rich', 'href', 'icon', 'accent', 'illustration', 'number', 'bool', 'choice', 'list', 'group', 'blocks'].includes(f.kind), `${type}.${f.name}`);
+    for (const f of t.fields) assert.ok(['text', 'rich', 'href', 'icon', 'accent', 'illustration', 'image', 'number', 'bool', 'choice', 'list', 'group', 'blocks'].includes(f.kind), `${type}.${f.name}`);
   }
 });
 

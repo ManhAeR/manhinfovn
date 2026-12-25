@@ -187,5 +187,12 @@ test('a copy from before the tool pages had titles takes theirs from the content
   const cut = structuredClone(DEFAULT); delete cut.pages['du-an'];
   assert.ok(!('du-an' in fillPages(cut, base).pages));
   assert.equal(fillPages(base, base), base);
+  // a page kept from before its texts and share picture could be edited
+  const half = structuredClone(DEFAULT); delete half.pages['update-qlvb'].text; delete half.pages['du-an'].meta.image; half.pages['du-an'].meta.imageAlt = '';
+  const whole = fillPages(half, base);
+  assert.deepEqual(whole.pages['update-qlvb'].text, base.pages['update-qlvb'].text);
+  assert.equal(whole.pages['du-an'].meta.image, base.pages['du-an'].meta.image);
+  assert.equal(whole.pages['du-an'].meta.imageAlt, '');
+  assert.ok(!('text' in half.pages['update-qlvb']) && !('image' in half.pages['du-an'].meta));
   for (const x of [null, 'x', {}, { pages: null }]) assert.equal(fillPages(x, base), x);
 });
