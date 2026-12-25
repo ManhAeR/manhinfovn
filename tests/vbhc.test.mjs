@@ -521,3 +521,20 @@ test('names, numbers and emails glued together without a space are hidden too', 
   assert.equal(V.maskValue('an@so-noi-vu.hanoi.gov.vn', 'email'), 'a***@so-noi-vu.hanoi.gov.vn');
   assert.equal(V.maskValue('Lê Thị Hoàng Yến', 'name'), 'Lê T. H. Y.');
 });
+
+test('two pieces of personal data joined by any sign never stay readable', () => {
+  const parts = ['an.nguyen@gmail.com', 'binh.tran@hanoi.gov.vn', '0912345678', '030095001234', 'nguyenvanbinh', 'Trần Thị Bình'];
+  const seps = ['', ' ', '/', '|', '-', '.', ',', ';', ':', '_', '+', '(', ')', '<', '>', '"', "'", '=', '*', '#', '&', ' - ', '\n', '\t'];
+  const leaks = [];
+  for (const a of parts) for (const b of parts) for (const sep of seps) {
+    const v = a + sep + b;
+    // "…@gmail.com.nguyenvanbinh" and "…@gmail.comnguyenvanbinh" read as one correct address: no rule can tell
+    if (a.includes('@') && b === 'nguyenvanbinh' && (sep === '' || sep === '.')) continue;
+    const outs = { auto: V.maskValue(v, 'auto'), name: V.maskValue(v, 'name'), email: V.maskValue(v, 'email'), table: V.maskTable(['Liên hệ'], [[v]], ['skip']).rows[0][0] };
+    for (const [k, out] of Object.entries(outs)) if (/nguyen|tran|binh|Thị|Bình|345|5001/i.test(out)) leaks.push(`${k}: ${JSON.stringify(v)} -> ${out}`);
+    const kept = V.maskValue(v, 'skip'); // a column the user chose to keep: its words stay, numbers and emails do not
+    if (/an\.nguyen|binh\.tran/i.test(kept)) leaks.push(`skip: ${JSON.stringify(v)} -> ${kept}`);
+  }
+  assert.deepEqual(leaks, []);
+  for (const v of ['an.nguyen/hn@gmail.com', 'an.nguyen(hn)@gmail.com']) assert.doesNotMatch(V.maskValue(v, 'skip'), /nguyen/);
+});

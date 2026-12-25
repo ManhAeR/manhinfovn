@@ -822,17 +822,18 @@
     if (t === 'cccd' || t === 'bhxh') return keep(digitsOnly(s), 3, 3);
     if (t === 'mst') { const d = digitsOnly(s); return keep(d, 2, 2); }
     if (t === 'phone') return keep(normalizePhone(s), 4, 3);
-    if (t === 'email' && !/^[^\s@,;/|()<>]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+$/i.test(s)) return maskValue(s, 'name'); // còn chữ hay số khác ngoài email
-    if (t === 'email') { const [u, d] = s.split('@'); return (u ? u[0] + '***' : '') + (d ? '@' + d : ''); }
+    if (t === 'email' && !/^[^\s@,;/|()<>]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(s)) return maskValue(s, 'name'); // còn chữ hay số khác ngoài email
+    if (t === 'email') { const [u, d] = s.split('@'); return (u ? u[0] + '***' : '') + (d ? '@' + maskValue(d, 'skip') : ''); }
     if (t === 'date') { const d = parseVNDate(s); return d.ok ? `**/**/${d.y}` : '**/**/****'; }
-    if (t === 'name') { const n = splitName(titleCaseVN(maskValue(s, 'skip').replace(/\s+/g, ' '))); return [/^[\p{L}\p{M}\s]+$|^[\d*]+$/u.test(n.ho) ? n.ho : n.ho.slice(0, 1) + (n.ho && '.'), ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
+    // họ chỉ được giữ khi là chữ và mỗi tiếng dài tối đa 7 chữ cái ("nghiêng" là tiếng dài nhất): "nguyenvanbinh" hay chữ dính số, email thì rút gọn
+    if (t === 'name') { const n = splitName(titleCaseVN(maskValue(s, 'skip').replace(/\s+/g, ' '))); return [/^\p{L}{1,7}(?:\s\p{L}{1,7})*$|^[\d*]+$/u.test(n.ho.normalize('NFC')) ? n.ho : n.ho.slice(0, 1) + (n.ho && '.'), ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
     if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + maskValue(parts.slice(-2).map(x => x.trim()).join(', '), 'skip') : '***'; }
     if (t === 'skip') { // cột không đánh dấu: giữ chữ, chỉ che email, SĐT và dãy từ 9 số trở lên (CMND, CCCD, tài khoản)
       // lấy trọn dãy số dù viết tách nhóm kiểu nào; chỉ để nguyên khi cả dãy là ngày hoặc số tiền từ 1 tỷ (1.250.000.000)
       const SEP = '[\\s.\\-‐‑–—()]', DATE = '(?:0?[1-9]|[12]\\d|3[01])[.-](?:0?[1-9]|1[0-2])[.-](?:19|20)\\d{2}|(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])';
       const ITEM = `(?:${DATE}|(?!84(?:\\.\\d{3}){3}(?!\\.?\\d))[1-9]\\d?(?:\\.\\d{3}){3,})`; // 84.912.345.678 là SĐT
       const plain = new RegExp(`^${ITEM}(?:${SEP}{1,5}${ITEM})*$`);
-      return stripInvisible(s).replace(/[^\s@,;/|()<>]+(?=@)/g, u => u[0] + '***').replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
+      return stripInvisible(s).replace(/[^\s@,;]+(?=@)/g, u => u[0] + '***').replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
         if (plain.test(x)) return x;
         const d = digitsOnly(x);
         return d.length === 12 ? maskValue(d, 'cccd') : /^(?:0|84)\d{9}$/.test(d) ? maskValue(d, 'phone') : keep(d, 3, 3);
