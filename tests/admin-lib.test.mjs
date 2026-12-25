@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
+import { SHOWN } from './fixtures/fake-env.mjs';
 import { diffContent, looksLikeContent, findText, replaceText, fillPages } from '../public/js/admin-lib.js';
 
 test('a moved block is one move, not a change of every field', () => {
@@ -102,8 +103,8 @@ test('tools: what points at a tool — cards and buttons, link fields, words', a
 
 test('tools: a hidden tool takes its cards and buttons off the pages, and only there', async () => {
   const { withoutHiddenTools } = await import('../public/js/admin-lib.js');
-  assert.equal(withoutHiddenTools(DEFAULT), DEFAULT, 'nothing hidden: the same object');
-  const d = structuredClone(DEFAULT);
+  assert.equal(withoutHiddenTools(SHOWN), SHOWN, 'nothing hidden: the same object');
+  const d = structuredClone(SHOWN);
   d.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
   d.site.x = { link: { label: 'Mở', href: '/#pdf-pro' } };
   const shown = withoutHiddenTools(d);
@@ -129,7 +130,7 @@ test('tools: a new code or path of a tool is followed by every link to it', asyn
 
 test('tools: a copy of a tool never takes the links of the original', async () => {
   const { retargetTool, withoutHiddenTools } = await import('../public/js/admin-lib.js');
-  const d = structuredClone(DEFAULT);
+  const d = structuredClone(SHOWN);
   const pdf = d.site.tools.find((t) => t.key === 'pdf-pro');
   const copy = { ...structuredClone(pdf), key: 'pdf-pro-2' };
   d.site.tools.push(copy);

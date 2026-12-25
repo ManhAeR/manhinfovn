@@ -196,13 +196,13 @@ test('a draft is refused from another site, without content, or too big', async 
 
 test('saving changes the updatedAt of the tools and home pages that changed', async () => {
   const e = env({}, DEV);
-  await put(e, { version: 'default', data: changed((d) => { d.site.tools[1].name = 'Tải video mới'; d.pages['du-an'].meta.title = 'Dự án'; }) });
+  await put(e, { version: 'default', data: changed((d) => { d.site.tools[1].name = 'PDF mới'; d.pages['du-an'].meta.title = 'Dự án'; }) });
   const d = JSON.parse(e.kv.get('content')).data;
   const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
   assert.equal(d.site.tools[1].updatedAt, today);
   assert.equal(d.site.tools[0].updatedAt, DEFAULT.site.tools[0].updatedAt);
   assert.equal(d.pages.home.updatedAt, today);
-  assert.ok(!d.pages['update-qlvb'].updatedAt);
+  assert.equal(d.pages['update-qlvb'].updatedAt, DEFAULT.pages['update-qlvb'].updatedAt);
 });
 
 test('a tool page, the guide or the document software whose words changed gets a date of its own; an old copy without the date keeps it', async () => {

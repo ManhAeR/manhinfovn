@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
+import { SHOWN } from './fixtures/fake-env.mjs';
 import { validate, framePaths } from '../src/admin/validate.js';
 
 const bad = (change) => { const d = structuredClone(DEFAULT); change(d); return validate(d); };
@@ -78,9 +79,9 @@ test('markup typed into a text is not a problem: the pages escape it', () => {
 });
 
 test('framePaths lists the shown tools that open in the frame', () => {
-  assert.deepEqual(framePaths(DEFAULT).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/ho-tro-tai/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/']);
-  assert.equal(framePaths(DEFAULT)[2].path, 'site.tools.2.href');
-  const d = structuredClone(DEFAULT); d.site.tools[0].hidden = true;
+  assert.deepEqual(framePaths(SHOWN).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/ho-tro-tai/']);
+  assert.equal(framePaths(SHOWN)[2].path, 'site.tools.2.href');
+  const d = structuredClone(SHOWN); d.site.tools[0].hidden = true;
   assert.equal(framePaths(d).length, 3);
 });
 
@@ -120,7 +121,7 @@ test('a project code cannot be the name of a built-in property', () => {
 });
 
 test('framePaths also lists the template files of this site, also inside a stack, never hidden ones or other sites', () => {
-  const d = structuredClone(DEFAULT), page = d.pages['dich-vu'];
+  const d = structuredClone(SHOWN), page = d.pages['dich-vu'];
   const i = page.blocks.findIndex((b) => b.type === 'resources'), b = page.blocks[i];
   b.items[0].file = '/mau-bieu/a.xlsx'; b.items[1].file = 'https://example.com/b.xlsx'; b.items[2].file = '/mau-bieu/c.pdf'; b.items[2].hidden = true;
   const files = () => framePaths(d).slice(4);

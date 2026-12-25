@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import worker from '../src/index.js';
 import { DEFAULT } from '../src/content.js';
 import { sitemapXml } from '../src/render/sitemap.js';
-import { env } from './fixtures/fake-env.mjs';
+import { env, SHOWN } from './fixtures/fake-env.mjs';
 
 test('pages are rebuilt from KV content', async () => {
   const d = structuredClone(DEFAULT); d.site.header.brand = 'Tên Mới';
@@ -55,20 +55,20 @@ test('unknown path gets the rebuilt 404 page with status 404', async () => {
 });
 
 test('sitemap lists home, visible in-site tools and the guide', async () => {
-  const xml = sitemapXml(DEFAULT);
+  const xml = sitemapXml(SHOWN);
   assert.deepEqual([...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]), [
-    'https://manh.info.vn/', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/', 'https://manh.info.vn/tools/ho-tro-tai/',
-    'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/src/huong-dan-su-dung', 'https://manh.info.vn/update-qlvb/']);
+    'https://manh.info.vn/', 'https://manh.info.vn/tools/studio-xu-ly-anh-pro/',
+    'https://manh.info.vn/tools/pdf-pro/', 'https://manh.info.vn/tools/tien-ich-tra-cuu-vbhc/', 'https://manh.info.vn/tools/ho-tro-tai/', 'https://manh.info.vn/src/huong-dan-su-dung', 'https://manh.info.vn/update-qlvb/']);
   assert.ok(xml.includes('<lastmod>2026-12-22</lastmod>'));
-  const d = structuredClone(DEFAULT);
-  d.site.tools[1].hidden = true; d.site.tools[2].href = 'https://example.com/x'; d.site.tools[3].updatedAt = 'hôm qua';
+  const d = structuredClone(SHOWN);
+  d.site.tools[3].hidden = true; d.site.tools[1].href = 'https://example.com/x'; d.site.tools[2].updatedAt = 'hôm qua';
   const x2 = sitemapXml(d);
   assert.ok(!x2.includes('ho-tro-tai') && !x2.includes('example.com') && !x2.includes('hôm qua'));
-  const d3 = structuredClone(DEFAULT); d3.site.tools.push({ ...d3.site.tools[2], key: 'pdf-2' });
+  const d3 = structuredClone(SHOWN); d3.site.tools.push({ ...d3.site.tools[1], key: 'pdf-2' });
   assert.equal(sitemapXml(d3).split('/tools/pdf-pro/<').length, 2, 'two tools on one page: one <url>');
   const res = await worker.fetch(new Request('https://manh.info.vn/sitemap.xml'), env());
   assert.equal(res.headers.get('content-type'), 'application/xml; charset=utf-8');
-  assert.equal(await res.text(), xml);
+  assert.equal(await res.text(), sitemapXml(DEFAULT));
 });
 
 test('contact form and old addresses work as before', async () => {

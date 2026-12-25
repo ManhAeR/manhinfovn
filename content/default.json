@@ -71,16 +71,6 @@
         "updatedAt": "2026-12-21"
       },
       {
-        "key": "ho-tro-tai",
-        "name": "Tải video",
-        "desc": "YouTube, Facebook, TikTok",
-        "icon": "svg:ho-tro-tai",
-        "href": "/tools/ho-tro-tai/",
-        "open": "frame",
-        "hidden": false,
-        "updatedAt": "2026-12-21"
-      },
-      {
         "key": "pdf-pro",
         "name": "PDF Pro",
         "desc": "Ghép, tách, ký hồ sơ PDF",
@@ -99,6 +89,16 @@
         "open": "frame",
         "hidden": false,
         "updatedAt": "2026-12-22"
+      },
+      {
+        "key": "ho-tro-tai",
+        "name": "Tải video",
+        "desc": "YouTube, Facebook, TikTok",
+        "icon": "svg:ho-tro-tai",
+        "href": "/tools/ho-tro-tai/",
+        "open": "frame",
+        "hidden": true,
+        "updatedAt": "2026-12-23"
       }
     ],
     "footer": {
@@ -106,8 +106,8 @@
       "coffeeHint": "Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!",
       "year": "2026",
       "owner": "MạnhNT",
-      "fullName": "Nguyễn Tiến Mạnh",
-      "place": "(manh.info.vn). Làm tại Hải Phòng.",
+      "fullName": "Nguyễn Mạnh",
+      "place": "(manh.info.vn) - TP Hải Phòng.",
       "intro": "Muốn trao đổi về việc văn phòng, bảng tính hay làm web, bạn liên hệ qua email hoặc các kênh bên dưới.",
       "email": "contact@manh.info.vn",
       "website": "https://manh.info.vn/",
@@ -139,7 +139,7 @@
       "title": "Cảm ơn bạn đã mời cà phê!",
       "studioTitle": "☕ Mời MạnhNT một ly cà phê",
       "cupsText": "(Tương đương {cups} ly cà phê gửi MạnhNT)",
-      "invite": "**Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm tải video đều dùng miễn phí. Ảnh, file PDF và bảng dữ liệu được xử lý ngay trên máy bạn, không gửi đi đâu cả.** Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này, và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.",
+      "invite": "**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính và phần mềm Quản lý văn bản đều dùng miễn phí. Ảnh, file PDF và Bảng dữ liệu được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.",
       "thanks": "Cảm ơn bạn rất nhiều! ☕",
       "labels": {
         "amount": "Số tiền",
@@ -198,18 +198,20 @@
       }
     },
     "home": {
-      "updatedAt": "2026-12-21",
+      "updatedAt": "2026-12-25",
       "meta": {
-        "title": "MạnhNT — Chuyên viên Hành chính & Phát triển Ứng dụng Web",
-        "description": "Website cá nhân của Nguyễn Tiến Mạnh (MạnhNT) — Chuyên viên Hành chính - Tổng hợp, Đam mê Công nghệ & Phát triển ứng dụng Web tại Hải Phòng.",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web",
+        "title": "MạnhNT — Chuyên viên hành chính & Phát triển ứng dụng Website",
+        "description": "Đây là website cá nhân của Nguyễn Mạnh (MạnhNT) — Chuyên viên hành chính - Tổng hợp, Đam mê công nghệ & Phát triển ứng dụng tại TP Hải Phòng.",
+        "imageAlt": "MạnhNT — Chuyên viên hành chính và phát triển ứng dụng website",
         "image": "/og/og-home.jpg",
         "siteName": "MạnhNT"
       }
     },
     "gioi-thieu": {
       "meta": {
-        "title": "Giới thiệu — MạnhNT"
+        "title": "Giới thiệu — MạnhNT",
+        "description": "",
+        "imageAlt": ""
       },
       "grid": {
         "bp": "md"
@@ -220,16 +222,16 @@
           "type": "profile",
           "width": 8,
           "hidden": false,
-          "status": "Nhận góp ý và hợp tác ngoài giờ",
+          "status": "Nhận góp ý 24/7 và hợp tác ngoài giờ",
           "tag": "@MạnhNT • Portfolio 2026",
           "avatar": "avatar",
           "badge": "🚀",
-          "badgeTitle": "Đam mê công nghệ",
-          "greeting": "Xin chào, mình là",
-          "name": "Nguyễn Tiến Mạnh",
+          "badgeTitle": "Đam mê công nghệ & Phát triển ứng dụng",
+          "greeting": "Xin chào, mình là:",
+          "name": "Nguyễn Mạnh",
           "nickname": "(MạnhNT)",
-          "role": "Chuyên viên Hành chính – Tổng hợp • Tự viết công cụ web cho việc văn phòng",
-          "intro": "Mình làm hành chính – tổng hợp và tự viết công cụ cho chính công việc đó: **theo dõi văn bản đến, soát danh sách, xử lý ảnh và PDF hồ sơ**. Việc gì tuần nào cũng phải làm tay, mình tìm cách để máy làm thay.",
+          "role": "Chuyên viên hành chính – Tổng hợp • Tự viết công cụ web phục vụ cho việc văn phòng hằng ngày",
+          "intro": "Mình làm hành chính tổng hợp và tự viết công cụ cho chính công việc đó: **theo dõi văn bản đến, soát danh sách, xử lý ảnh và PDF hồ sơ**. Việc gì tuần nào cũng phải làm tay, mình tìm cách để máy làm thay.",
           "buttons": [
             {
               "label": "Xem dự án",
@@ -240,7 +242,8 @@
               "label": "Studio xử lý ảnh Pro",
               "href": "/tools/studio-xu-ly-anh-pro/",
               "icon": "image",
-              "target": "top"
+              "target": "top",
+              "hidden": true
             }
           ],
           "email": "contact@manh.info.vn",
@@ -277,13 +280,15 @@
               "items": [
                 {
                   "value": "{so-du-an}",
-                  "label": "Dự án cá nhân đã làm",
-                  "accent": "indigo"
+                  "label": "là số Dự án cá nhân mình đã làm",
+                  "accent": "indigo",
+                  "icon": ""
                 },
                 {
                   "value": "0 đ",
-                  "label": "Mọi công cụ ở đây: không mất phí",
-                  "accent": "sky"
+                  "label": "Mọi công cụ ở đây: đều không mất phí",
+                  "accent": "sky",
+                  "icon": ""
                 }
               ]
             }
@@ -294,12 +299,12 @@
           "type": "text",
           "width": 7,
           "hidden": false,
-          "eyebrow": "Vì sao mình viết code",
+          "eyebrow": "Vì sao mình phát triển các ứng dụng có trên đây",
           "icon": "sparkles",
           "accent": "indigo",
           "title": "Từ việc giấy tờ đến những công cụ nhỏ",
           "paragraphs": [
-            "Việc hằng ngày của mình là văn bản, số liệu và báo cáo phải nộp đúng hạn. Có những thao tác tuần nào cũng lặp lại: chép số liệu từ file này sang file khác, dò xem văn bản nào sắp đến hạn, nén ảnh cho vừa dung lượng nộp hồ sơ. Mình tự học lập trình web để làm công cụ cho chính những việc đó.",
+            "Việc hằng ngày hiện tại của mình là văn bản, số liệu và báo cáo phải nộp đúng hạn. Có những thao tác tuần nào cũng lặp lại: chép số liệu từ file này sang file khác, dò xem văn bản nào sắp đến hạn, nén ảnh cho vừa dung lượng nộp hồ sơ. Mình tự học lập trình để làm công cụ cho chính những việc đó.",
             "Mình nghĩ một công cụ tốt không cần to. Nó cần **mở ra là dùng được, chạy nhanh và khó bấm nhầm**."
           ],
           "pillars": [
@@ -338,7 +343,7 @@
             {
               "emoji": "🛡️",
               "title": "Dữ liệu ở lại trên máy",
-              "desc": "Ảnh, file PDF và bảng tính được xử lý ngay trên trình duyệt, không gửi lên máy chủ, nên dùng được cho giấy tờ nội bộ.",
+              "desc": "Tất cả các công cụ mình chia sẻ được xử lý ngay trên trình duyệt, không gửi lên bất cứ máy chủ nào hoặc tự động lưu trữ, nên dùng được cho văn bản giấy tờ nội bộ.",
               "accent": "emerald"
             },
             {
@@ -357,7 +362,7 @@
         "title": "Năng lực — MạnhNT",
         "description": "Nghiệp vụ hành chính – tổng hợp, cộng với đủ kỹ năng web để tự làm công cụ cho công việc.",
         "image": "/og/og-home.jpg",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+        "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -460,9 +465,9 @@
     "hanh-trinh": {
       "meta": {
         "title": "Hành trình — MạnhNT",
-        "description": "Những việc mình đã làm từ 2024 đến 2026: website manh.info.vn, phần mềm theo dõi văn bản đến, số hóa hồ sơ và mẫu bảng tính dùng chung.",
+        "description": "Những việc mình đã làm từ 2021 đến 2026: Website manh.info.vn, phần mềm Quản lý văn bản đến, số hóa hồ sơ và mẫu bảng tính dùng chung.",
         "image": "/og/og-home.jpg",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+        "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -476,34 +481,43 @@
           "eyebrow": "Các mốc",
           "icon": "milestone",
           "accent": "indigo",
-          "title": "Mình đã làm gì (2024 – 2026)",
+          "title": "Mình đã làm gì (từ 2021 đến hiện tại)",
           "items": [
             {
-              "year": "2026",
+              "year": "",
               "yearNote": "Hiện tại",
-              "accent": "indigo",
-              "tag": "Website & công cụ",
+              "accent": "rose",
+              "tag": "Website & các Công cụ hỗ trợ",
               "tagAccent": "emerald",
-              "title": "Đưa manh.info.vn lên mạng, làm Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, trang tải video và hoàn thiện phần mềm Quản lý văn bản đến",
-              "desc": "Website **manh.info.vn** chạy trên Cloudflare Workers, form liên hệ gửi lời nhắn thẳng về Telegram. Mình cũng dùng AI để hỗ trợ phân tích và tóm tắt dữ liệu hành chính."
+              "title": "Xây dựng, đưa Website [manh.info.vn] lên Internet, chia sẻ những bộ công cụ tiện ích cho dữ liệu hành chính và hoàn thiện phần mềm Quản lý văn bản đến",
+              "desc": "Hoàn thiện và đưa toàn bộ hệ thống vào vận hành thực tế: phần mềm Quản lý văn bản đến sử dụng mạng LAN nội bộ đạt độ ổn định cao với phân quyền và sao lưu tự động, song song với việc đưa website **manh.info.vn** lên Internet làm kênh giới thiệu và cập nhật tập trung. Từ đây, các bộ công cụ chuyển đổi tài liệu và chuẩn hóa dữ liệu hành chính được đóng gói, chia sẻ gọn gàng để phục vụ công việc nhanh và đồng bộ hơn."
             },
             {
-              "year": "2025",
+              "year": "08/2025 - 12/2026",
               "yearNote": "",
               "accent": "sky",
-              "tag": "Phần mềm",
+              "tag": "Triển khai Phần mềm",
               "tagAccent": "sky",
               "title": "Viết phần mềm Quản lý văn bản đến",
-              "desc": "Phần mềm để vào sổ văn bản đến, giao người xử lý và nhắc hạn, thay cho cuốn sổ theo dõi và các file Excel rời. Phiên bản hiện tại: {phien-ban-qlvb}."
+              "desc": "Bắt đầu lên xây dựng bố cục chính và tính năng cho phần mềm **Quản lý văn bản đến** dựa trên hỗ trợ của Chat GPT và Claude Code. Đây là phần mềm dành cho văn thư và cán bộ chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Phần mềm chạy trong mạng nội bộ, dữ liệu nằm trên máy chủ của cơ quan. \nPhiên bản hiện tại của phần mềm là ** {phien-ban-qlvb}** và sẽ còn cập nhật, bổ sung, nâng cao thêm các tính năng mới hơn theo góp ý của người sử dụng."
             },
             {
-              "year": "2024",
+              "year": "01/2022 - 08/2025",
+              "yearNote": "",
+              "accent": "fuchsia",
+              "tag": "Phát triển các Ứng dụng, công cụ hỗ trợ",
+              "tagAccent": "fuchsia",
+              "title": "Ứng dụng, công cụ hỗ trợ",
+              "desc": "Biến những \"điểm nghẽn\" trong công việc hàng ngày thành động lực sáng tạo, tôi tự nghiên cứu, góp nhặt ý tưởng, thiết kế và phát triển loạt ứng dụng, công cụ hỗ trợ cho môi trường hành chính. Với nguyên tắc ưu tiên an toàn dữ liệu và tính độc lập, tất cả đều vận hành mượt mà trên mạng LAN nội bộ hoặc xử lý trực tiếp trên trình duyệt của máy tính, giúp công việc giấy tờ trở nên nhẹ nhàng và chính xác hơn."
+            },
+            {
+              "year": "07/2021 - 01/2022",
               "yearNote": "",
               "accent": "amber",
               "tag": "Chuyển đổi số & Đề án 06",
               "tagAccent": "amber",
-              "title": "Tham gia Đề án 06, chuẩn hóa dữ liệu hành chính – tổng hợp",
-              "desc": "Số hóa hồ sơ, chuẩn hóa dữ liệu phục vụ chuyển đổi số hành chính và dựng các mẫu bảng tính dùng chung."
+              "title": "Đề án 06 & Chuyển đổi số",
+              "desc": "Đây là cột mốc đáng nhớ mở ra với hành trình bắt đầu từ Đề án 06 và Chuyển đổi số tại cơ quan của tôi. Việc của tôi khi ấy nghe rất bình thường: tiếp nhận, xử lý văn bản, số hóa hồ sơ, chuẩn hóa dữ liệu của cơ quan. Nhưng phải ngồi làm ngày này qua ngày khác mới biết quy trình thủ công ngốn bao nhiêu công sức. Có thông tin phải nhập đi nhập lại. Có văn bản muốn biết đang ở khâu nào thì phải đi hỏi, đi tìm.\nTôi bắt đầu từ một ý nghĩ đơn giản: việc gì lặp lại thì tìm cách để máy làm thay. Những công cụ nhỏ đầu tiên ra đời như thế, dựng trên mấy bảng tính quen thuộc, mỗi cái đỡ cho tôi một việc. Làm xong cái này, tôi lại nghĩ đến cái tiếp theo.\nRồi cũng đến lúc bảng tính không theo kịp công việc. Vá từng chỗ mãi không ổn, tôi muốn làm hẳn một phần mềm **quản lý văn bản**, viết theo đúng cách đơn vị mình đang làm. Hồ sơ lưu về một nơi, việc đến đâu mở ra là thấy và anh em trong cơ quan có thể lấy lại được những thời gian lâu nay phải tốn công mất việc bằng các cách làm tay thủ công."
             }
           ]
         },
@@ -544,19 +558,19 @@
               "icon": "cloud",
               "title": "Cloudflare Workers & DNS",
               "tag": "Edge Deployment",
-              "desc": "Đưa manh.info.vn lên mạng bằng Wrangler, quản lý DNS, HTTPS và khóa bí mật cho form liên hệ.",
+              "desc": "Đưa **manh.info.vn** lên Internet bằng Wrangler, quản lý DNS, HTTPS và khóa bí mật cho form liên hệ.",
               "accent": "orange"
             },
             {
               "icon": "palette",
               "title": "Lucide Icons & Glassmorphism UI",
               "tag": "Visual System",
-              "desc": "Biểu tượng vector và giao diện kính mờ, dùng thống nhất cho trang chủ, Studio và trang hướng dẫn.",
+              "desc": "Biểu tượng vector và giao diện kính mờ, dùng thống nhất cho toàn bộ website.",
               "accent": "violet"
             },
             {
               "icon": "server",
-              "title": "Linux / Debian Terminal",
+              "title": "Terminal",
               "tag": "System & CLI",
               "desc": "Làm việc với dòng lệnh: chạy script, sao lưu dữ liệu và quản lý vài dịch vụ mạng nhỏ.",
               "accent": "rose"
@@ -568,7 +582,7 @@
     "du-an": {
       "meta": {
         "title": "Dự án — MạnhNT",
-        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, phần mềm tải video và phần mềm Quản lý văn bản đến cho việc văn phòng.",
+        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và phần mềm Quản lý văn bản đến cho việc văn phòng.",
         "image": "/og/og-du-an.jpg",
         "imageAlt": "Dự án của MạnhNT: những thứ mình đã làm"
       },
@@ -766,10 +780,6 @@
               "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Chạy trong mạng nội bộ, không cần Internet.",
               "features": [],
               "note": "Phiên bản {phien-ban-qlvb}",
-              "link": {
-                "label": "Giới thiệu & tải về",
-                "href": "/update-qlvb/"
-              },
               "detailLabel": "Xem chi tiết",
               "detailIcon": "arrow-right",
               "detail": {
@@ -788,6 +798,10 @@
                   "Lưu dữ liệu trên máy",
                   "Giao diện văn phòng"
                 ]
+              },
+              "link": {
+                "label": "Giới thiệu & tải về",
+                "href": "/update-qlvb/"
               }
             },
             {
@@ -857,7 +871,7 @@
                 }
               ],
               "title": "Website Cá nhân MạnhNT (manh.info.vn)",
-              "desc": "Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
+              "desc": "Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro và bộ tiện ích dữ liệu hành chính cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
               "features": [],
               "note": "manh.info.vn • Cloudflare",
               "detailLabel": "Xem chi tiết",
@@ -865,10 +879,10 @@
               "detail": {
                 "badge": "Website cá nhân • manh.info.vn",
                 "title": "Website Cá nhân MạnhNT (manh.info.vn)",
-                "desc": "Trang giới thiệu của Nguyễn Tiến Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
+                "desc": "Trang giới thiệu của Nguyễn Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
                 "features": [
                   "Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.",
-                  "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và trang tải video mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
+                  "Studio ảnh, PDF Pro và bộ tiện ích dữ liệu hành chính mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
                   "Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.",
                   "Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.",
                   "Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt."
@@ -944,7 +958,7 @@
         "title": "Dịch vụ — MạnhNT",
         "description": "Nhận làm ngoài giờ cho cá nhân và bộ phận văn phòng: bảng tính, công cụ web nội bộ, trang giới thiệu cá nhân.",
         "image": "/og/og-home.jpg",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+        "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "grid": {
         "bp": "lg"
@@ -1035,7 +1049,7 @@
               "title": "Mẫu Excel theo dõi văn bản đến, tự tô màu khi sắp đến hạn (.xlsx)",
               "desc": "Dòng nào còn dưới 24 giờ đến hạn sẽ tự đổi màu; có sẵn bảng thống kê theo tháng.",
               "name": "Mẫu Excel theo dõi văn bản đến (.xlsx)",
-              "topic": "Tự động hóa Excel & Báo cáo"
+              "topic": "Quản trị văn phòng, tự động hóa & Báo cáo"
             },
             {
               "icon": "bar-chart-3",
@@ -1043,7 +1057,7 @@
               "title": "Mẫu đánh giá KPI cá nhân và phòng ban",
               "desc": "Nhập kết quả từng việc, bảng tự tính tỷ lệ hoàn thành và xếp loại thi đua, có biểu đồ đi kèm.",
               "name": "Mẫu đánh giá KPI",
-              "topic": "Tự động hóa Excel & Báo cáo"
+              "topic": "Quản trị văn phòng, tự động hóa & Báo cáo"
             },
             {
               "icon": "book-marked",
@@ -1051,7 +1065,7 @@
               "title": "Checklist đưa website tĩnh lên Cloudflare từ A đến Z",
               "desc": "Từng bước trỏ tên miền, bật HTTPS và kiểm tra tốc độ tải trang.",
               "name": "Checklist đưa website lên Cloudflare",
-              "topic": "Hợp tác dự án & Thiết kế Web"
+              "topic": "Hợp tác dự án & Thiết kế Website"
             }
           ]
         }
@@ -1086,7 +1100,7 @@
           "hidden": false,
           "readLabel": "Đọc toàn văn",
           "authorLabel": "Tác giả:",
-          "author": "Nguyễn Tiến Mạnh (MạnhNT)",
+          "author": "Nguyễn Mạnh (MạnhNT)",
           "closeLabel": "Đóng bài viết",
           "items": [
             {
@@ -1161,8 +1175,8 @@
           "desc": "Những câu mình hay được hỏi.",
           "items": [
             {
-              "q": "Mình có thể xin mẫu biểu Excel tự động hóa hoặc trao đổi về phần mềm Quản lý văn bản đến không?",
-              "a": "Được. Mình gửi mẫu biểu, công thức Excel hoặc trao đổi cách làm luồng quản lý văn bản đến cho anh chị em làm hành chính – văn phòng. Bạn để lại lời nhắn ở form bên cạnh hoặc gửi email cho mình.",
+              "q": "Mình có thể nhận các mẫu biểu Tự động hóa hoặc trao đổi về phần mềm Quản lý văn bản đến không?",
+              "a": "Được. Nếu bạn cần mình sẽ gửi mẫu biểu tự động hóa hoặc trao đổi cách làm luồng quản lý văn bản đến cho anh chị em làm hành chính – văn phòng. Bạn để lại lời nhắn ở form bên cạnh hoặc gửi email cho mình.",
               "open": true
             },
             {
@@ -1177,7 +1191,7 @@
             },
             {
               "q": "Thời gian phản hồi khi gửi liên hệ trực tiếp qua website là bao lâu?",
-              "a": "Lời nhắn gửi qua form đến thẳng Telegram của mình, còn hộp thư **contact@manh.info.vn** mình đọc mỗi ngày. Thường mình trả lời trong 2 – 12 giờ làm việc. Việc gấp thì bạn ghi rõ ở chủ đề để mình xem trước.",
+              "a": "Lời nhắn gửi qua form đến thẳng Telegram của mình, còn hộp thư **contact@manh.info.vn** mình đọc mỗi ngày. Thường mình trả lời từ 2 đến 12 giờ làm việc. Việc gấp thì bạn ghi rõ ở chủ đề hoặc trực tiếp qua hộp thư để mình xem trước.",
               "open": false
             }
           ]
@@ -1199,16 +1213,16 @@
             "message": "Nội dung lời nhắn *"
           },
           "placeholders": {
-            "name": "Nguyễn Văn A",
-            "contact": "ban@domain.vn",
-            "message": "Nhập nội dung bạn muốn trao đổi với MạnhNT..."
+            "name": "Họ tên của bạn",
+            "contact": "Địa chỉ email của bạn",
+            "message": "Nhập nội dung bạn muốn trao đổi với mình..."
           },
           "topics": [
-            "Hợp tác dự án & Thiết kế Web",
-            "Trao đổi về phần mềm Quản lý văn bản đến & Quản trị văn phòng",
-            "Tự động hóa Excel & Báo cáo",
-            "Góp ý, báo lỗi công cụ (Studio, PDF Pro, Dữ liệu hành chính, Tải video)",
-            "Kết nối giao lưu & Góp ý"
+            "Hợp tác dự án & Thiết kế Website",
+            "Trao đổi về phần mềm Quản lý văn bản đến",
+            "Quản trị văn phòng, tự động hóa & Báo cáo",
+            "Góp ý, báo lỗi của các công cụ khác",
+            "Kết nối giao lưu ..."
           ],
           "submitLabel": "Gửi lời nhắn",
           "successTitle": "Đã gửi lời nhắn!"
@@ -1329,7 +1343,7 @@
         "title": "Phần mềm Quản lý văn bản đến — MạnhNT",
         "description": "Phần mềm vào sổ văn bản đến, giao việc, nhắc hạn và tra cứu, chạy trong mạng nội bộ cơ quan. Tải bản mới nhất và gói cập nhật tại đây.",
         "image": "/og/og-home.jpg",
-        "imageAlt": "MạnhNT — Nguyễn Tiến Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+        "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
       "text": {
         "hero": {
@@ -1502,7 +1516,8 @@
             }
           ]
         }
-      }
+      },
+      "updatedAt": "2026-12-25"
     }
   }
 }

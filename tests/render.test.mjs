@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spliceRegions, renderHtml, siteData, homePages } from '../src/render/page.js';
 import { ROUTES, routeFor } from '../src/render/routes.js';
 import { DEFAULT } from '../src/content.js';
+import { SHOWN } from './fixtures/fake-env.mjs';
 import { BLOCK_TYPES, renderBlocks } from '../src/render/blocks.js';
 import { shapeProblems } from '../src/admin/schema.js';
 import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } from '../src/render/chrome.js';
@@ -98,12 +99,12 @@ test('main.js keeps no account number of its own', () => {
 });
 
 test('homePages is today\'s list, and follows the tools', () => {
-  assert.deepEqual(homePages(DEFAULT), {
+  assert.deepEqual(homePages(SHOWN), {
     'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
     'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
     'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/', 'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/',
   });
-  const d = structuredClone(DEFAULT);
+  const d = structuredClone(SHOWN);
   d.site.tools.push({ key: 'moi', name: 'M', desc: '', icon: 'link', href: '/tools/moi/', open: 'frame', hidden: false },
                     { key: 'ngoai', name: 'N', desc: '', icon: 'link', href: 'https://x.vn/', open: 'tab', hidden: false });
   d.site.tools[0].hidden = true;
@@ -166,14 +167,14 @@ test('the share picture, its text and the site name follow the content', () => {
 });
 
 test('{so-du-an} counts the projects shown on the web: not the hidden ones, nor those of a hidden tool', () => {
-  const d = structuredClone(DEFAULT);
+  const d = structuredClone(SHOWN);
   const intro = routeFor('/src/trang-chu', 200);
   const items = d.pages['du-an'].blocks[0].items;
   const shown = (n) => { const h = renderHtml(readPage(intro.file), intro, d); assert.ok(!h.includes('{so-du-an}')); assert.match(h, new RegExp('>\\s*' + n + '\\s*<[\\s\\S]{0,200}Dự án cá nhân')); };
   shown(items.length);
   items[4].hidden = true; shown(items.length - 1);
   d.site.tools.find((t) => t.key === 'ho-tro-tai').hidden = true; shown(items.length - 2);
-  assert.equal(siteData(intro, d).owner, DEFAULT.site.footer.owner);
+  assert.equal(siteData(intro, d).owner, SHOWN.site.footer.owner);
 });
 
 test('404 page text and buttons follow the data', () => {
@@ -212,7 +213,7 @@ test('timeline and skills render items in data order', () => {
   const tl = d.pages['hanh-trinh'].blocks.find(b => b.type === 'timeline');
   tl.items.reverse();
   const html = renderHtml(readPage('src/hanh-trinh.html'), routeFor('/src/hanh-trinh', 200), d);
-  const years = [...html.matchAll(/data-year="(\d{4})"/g)].map(m => m[1]);
+  const years = [...html.matchAll(/data-year="([^"]*)"/g)].map(m => m[1]);
   assert.deepEqual(years, tl.items.map(i => i.year));
   const sk = d.pages['nang-luc'].blocks.find(b => b.type === 'skills');
   sk.groups[0].items.reverse();
@@ -223,9 +224,9 @@ test('timeline and skills render items in data order', () => {
 
 test('projects page: filters, cards and modal data come from one block', () => {
   const r = routeFor('/src/du-an', 200);
-  const sd = siteData(r, DEFAULT);
+  const sd = siteData(r, SHOWN);
   assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
-  const d = structuredClone(DEFAULT);
+  const d = structuredClone(SHOWN);
   const pb = d.pages['du-an'].blocks.find(b => b.type === 'projects');
   pb.items[0].detail.features = ['<img src=x onerror=alert(1)>'];
   const html = renderHtml(readPage('src/du-an.html'), r, d);

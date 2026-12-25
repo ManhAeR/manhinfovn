@@ -1,4 +1,5 @@
 // A Worker env for tests: ASSETS answers from public/ the way Cloudflare does, CONTENT is an in-memory KV.
+import { DEFAULT } from '../../src/content.js';
 import { readFileSync, existsSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -44,3 +45,7 @@ export function env(kv = {}, extra = {}) {
   };
   return e;
 }
+
+// content/default.json with every tool shown: it follows what the site hides at the moment, tests must not
+export const SHOWN = structuredClone(DEFAULT);
+for (const t of SHOWN.site.tools) t.hidden = false;
