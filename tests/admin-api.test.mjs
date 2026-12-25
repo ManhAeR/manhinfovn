@@ -202,6 +202,21 @@ test('saving changes the updatedAt of the tools and home pages that changed', as
   assert.equal(d.site.tools[1].updatedAt, today);
   assert.equal(d.site.tools[0].updatedAt, DEFAULT.site.tools[0].updatedAt);
   assert.equal(d.pages.home.updatedAt, today);
+  assert.ok(!d.pages['update-qlvb'].updatedAt);
+});
+
+test('a tool page, the guide or the document software whose words changed gets a date of its own; an old copy without the date keeps it', async () => {
+  const e = env({}, DEV);
+  const today = new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+  const next = changed((d) => { d.pages['update-qlvb'].text.hero.title = 'Mới'; d.pages['pdf-pro'].meta.title = 'PDF mới'; });
+  const { version, data } = await (await put(e, { version: 'default', data: next })).json();
+  assert.equal(data.pages['update-qlvb'].updatedAt, today);
+  assert.equal(data.pages['pdf-pro'].updatedAt, today);
+  assert.ok(!data.pages.video.updatedAt);
+  assert.equal(data.pages.home.updatedAt, DEFAULT.pages.home.updatedAt);
+  const again = structuredClone(next); again.site.footer.owner = 'Mạnh';
+  const second = await (await put(e, { version, data: again })).json();
+  assert.equal(second.data.pages['update-qlvb'].updatedAt, today);
 });
 
 test('a real login sends Telegram, with old → new for the coffee account; Telegram failing does not fail the save', async () => {

@@ -83,7 +83,7 @@
         if (!ok) msg = (await res.json().catch(() => ({}))).error || '';
       } catch (_) { /* offline or no Worker (local test server) */ }
       window.turnstile?.reset(); // a token is good for one send only
-      if (ok) { reported.add(link.url); btn.textContent = 'Đã báo lỗi, cảm ơn bạn!'; showToast('Đã gửi link lỗi cho MạnhNT, cảm ơn bạn!'); }
+      if (ok) { reported.add(link.url); btn.textContent = 'Đã báo lỗi, cảm ơn bạn!'; showToast(`Đã gửi link lỗi cho ${site.owner || 'MạnhNT'}, cảm ơn bạn!`); }
       else { btn.disabled = false; showToast(msg || (site.email ? `Chưa gửi được. Bạn gửi link qua email ${site.email} giúp mình nhé.` : 'Chưa gửi được. Bạn thử lại sau nhé.'), 'error'); }
     }
 

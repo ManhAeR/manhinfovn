@@ -165,6 +165,17 @@ test('the share picture, its text and the site name follow the content', () => {
   }
 });
 
+test('{so-du-an} counts the projects shown on the web: not the hidden ones, nor those of a hidden tool', () => {
+  const d = structuredClone(DEFAULT);
+  const intro = routeFor('/src/trang-chu', 200);
+  const items = d.pages['du-an'].blocks[0].items;
+  const shown = (n) => { const h = renderHtml(readPage(intro.file), intro, d); assert.ok(!h.includes('{so-du-an}')); assert.match(h, new RegExp('>\\s*' + n + '\\s*<[\\s\\S]{0,200}Dự án cá nhân')); };
+  shown(items.length);
+  items[4].hidden = true; shown(items.length - 1);
+  d.site.tools.find((t) => t.key === 'ho-tro-tai').hidden = true; shown(items.length - 2);
+  assert.equal(siteData(intro, d).owner, DEFAULT.site.footer.owner);
+});
+
 test('404 page text and buttons follow the data', () => {
   const d = structuredClone(DEFAULT);
   d.site.notFound.title = 'Lạc <đường>';

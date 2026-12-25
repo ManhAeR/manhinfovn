@@ -26,6 +26,10 @@ export function spliceRegions(html, renderers) {
 // stands for the version of the document software in any text of the content; src/qlvb-version.js finds the number
 export const QLVB_TOKEN = '{phien-ban-qlvb}';
 
+// stands for the number of projects shown on the web, in any text of the content
+const PROJECTS_TOKEN = '{so-du-an}';
+const projectCount = (data) => Object.values(data.pages).flatMap((p) => blocksOfType(p, 'projects')).flatMap((b) => (b.items || []).filter((x) => !x.hidden)).length;
+
 // the regions every route may have; a file without a region's markers simply keeps that part as it is
 // qlvb: the version to show; the static files (and a visit while GitHub is down) say "mới nhất"
 export function renderHtml(html, route, data, qlvb = 'mới nhất') {
@@ -40,7 +44,7 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
     blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
     modals: () => renderModals(data.pages[route.page]),
     ...textRegions(route.page, data.pages[route.page]?.text),
-  }).replaceAll(QLVB_TOKEN, qlvb);
+  }).replaceAll(QLVB_TOKEN, qlvb).replaceAll(PROJECTS_TOKEN, () => projectCount(data));
 }
 
 // #<key> of index.html → the page its frame loads: every section page (hidden from the menu too, so old links still open)
@@ -60,7 +64,7 @@ function renderModals(page) {
 
 // what js/main.js and js/home.js read from <script id="site-data">
 export function siteData(route, data) {
-  const out = { homePages: homePages(data), coffee: data.site.coffee, email: data.site.footer.email };
+  const out = { homePages: homePages(data), coffee: data.site.coffee, email: data.site.footer.email, owner: data.site.footer.owner };
   if (route.variant === 'home' && data.redirects && Object.keys(data.redirects).length) out.redirects = data.redirects; // renamed codes, js/main.js
   const page = route.variant === 'section' ? data.pages[route.page] : null;
   const projects = blocksOfType(page, 'projects').flatMap((b) => (b.items || []).filter((x) => !x.hidden));

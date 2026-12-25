@@ -204,7 +204,7 @@ const vnDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10)
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 const without = (o, k) => { const c = { ...o }; delete c[k]; return c; };
 
-// sitemap lastmod: a tool that changed, and / when the home page or a section page changed
+// sitemap lastmod: a tool that changed, / when the home page or a section page changed, and any other page of its own
 function stampDates(old, data) {
   const day = vnDay();
   for (const t of data.site.tools) {
@@ -212,6 +212,12 @@ function stampDates(old, data) {
     if (!before || !same(without(before, 'updatedAt'), without(t, 'updatedAt'))) t.updatedAt = day;
   }
   if (!['home', ...SECTION_KEYS].every((k) => same(without(old.pages[k], 'updatedAt'), without(data.pages[k], 'updatedAt')))) data.pages.home.updatedAt = day;
+  for (const [k, pg] of Object.entries(data.pages)) {
+    if (['home', '404', ...SECTION_KEYS].includes(k)) continue;
+    const before = old.pages[k];
+    if (!before || !same(without(before, 'updatedAt'), without(pg, 'updatedAt'))) pg.updatedAt = day;
+    else if (before.updatedAt) pg.updatedAt = before.updatedAt; // a copy from before the date existed
+  }
 }
 
 const COFFEE = { price: 'Giá một ly', bankCode: 'Mã ngân hàng', account: 'Số tài khoản', holder: 'Chủ tài khoản' };

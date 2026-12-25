@@ -102,6 +102,16 @@ test('content that breaks a template falls back to the static page, never an err
   } finally { console.error = err; }
 });
 
+test('the sitemap date of a tool or a software page is the last change of its card or its own words', () => {
+  const d = structuredClone(DEFAULT);
+  d.pages['pdf-pro'].updatedAt = '2030-01-02'; d.pages['update-qlvb'].updatedAt = '2030-01-03'; d.pages.studio.updatedAt = '2001-01-01';
+  const xml = sitemapXml(d);
+  const date = (p) => xml.match(new RegExp(p + '</loc><lastmod>([^<]*)'))?.[1];
+  assert.equal(date('/tools/pdf-pro/'), '2030-01-02');
+  assert.equal(date('/update-qlvb/'), '2030-01-03');
+  assert.equal(date('/tools/studio-xu-ly-anh-pro/'), DEFAULT.site.tools[0].updatedAt);
+});
+
 test('the Studio guide leaves the sitemap with the Studio', () => {
   const d = structuredClone(DEFAULT);
   d.site.tools.find((t) => t.key === 'studio').hidden = true;

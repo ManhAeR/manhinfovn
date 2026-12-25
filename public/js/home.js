@@ -371,7 +371,7 @@
         form.reset();
         window.turnstile?.reset();
         successTitle.textContent = 'Đã gửi lời nhắn!';
-        successDetail.textContent = `Cảm ơn ${name}! MạnhNT sẽ phản hồi qua ${contactInfo} sớm nhất có thể.`;
+        successDetail.textContent = `Cảm ơn ${name}! ${site.owner || 'MạnhNT'} sẽ phản hồi qua ${contactInfo} sớm nhất có thể.`;
         successBox.classList.remove('hidden');
         showToast('Đã gửi lời nhắn thành công');
         return;

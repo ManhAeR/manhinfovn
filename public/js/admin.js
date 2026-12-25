@@ -909,7 +909,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
         const typed = !same(sent, S.data);
         S.version = body.version; S.savedAt = body.savedAt; S.base = body.data;
         for (const t of S.data.site.tools) { const x = body.data.site.tools.find((y) => y.key === t.key); if (x) t.updatedAt = x.updatedAt; }
-        S.data.pages.home.updatedAt = body.data.pages.home.updatedAt;
+        for (const [k, pg] of Object.entries(body.data.pages)) if (pg.updatedAt && S.data.pages[k]) S.data.pages[k].updatedAt = pg.updatedAt;
         clearTimeout(draftTimer);
         localStorage.removeItem(DRAFT);
         S.note = '';
