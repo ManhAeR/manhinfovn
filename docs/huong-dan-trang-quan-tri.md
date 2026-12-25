@@ -85,6 +85,16 @@ npx wrangler tail --format pretty
 - **Lịch sử**: 20 lần lưu gần nhất (giờ, ghi chú, số thay đổi). "Nạp bản này để sửa" đưa bản cũ vào ô sửa; xem lại rồi bấm Lưu là khôi phục. Bản đang dùng vẫn còn trong lịch sử.
 - **Tải bản sao lưu / Nạp bản sao lưu**: tải bản đang dùng trên web thành tệp `.json`; nạp lại tệp đó (hoặc `content/default.json`) thì nó thành bản đang sửa, bấm Lưu mới lên web. Tệp sai dạng bị từ chối, không đổi gì.
 
+## Tiêu đề trình duyệt
+
+Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 15 trang: Trang chủ, 7 trang mục, 4 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến và trang 404.
+
+- Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
+- `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
+- Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả.
+- Ảnh chia sẻ và tên site khi chia sẻ link chưa sửa được ở đây.
+- Bản sao lưu và lịch sử cũ chưa có tiêu đề của công cụ: nạp vào thì các tiêu đề đó giữ như đang dùng.
+
 ## Đổi mã, ẩn, xóa, sửa công cụ
 
 - **Đổi mã** một công cụ, dự án hay bài viết đã có trên web: mã cũ tự ghi vào mục **Chuyển hướng mã**, link cũ đã chia sẻ (`/#pdf-pro`, `/#du-an/studio`) vẫn mở đúng mã mới. Xóa một dòng ở mục đó thì link cũ thôi chuyển.

@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
-import { diffContent, looksLikeContent, findText, replaceText } from '../public/js/admin-lib.js';
+import { diffContent, looksLikeContent, findText, replaceText, fillPages } from '../public/js/admin-lib.js';
 
 test('a moved block is one move, not a change of every field', () => {
   const a = { blocks: [{ id: 'x', t: 1 }, { id: 'y', t: 2 }] }, b = { blocks: [{ id: 'y', t: 2 }, { id: 'x', t: 1 }] };
@@ -173,4 +173,19 @@ test('a project with a new code: links to its window follow, other links stay', 
   const d = { site: { a: { href: '/#du-an/cu' }, b: { href: '/#du-an/cu-2' }, c: { text: '/#du-an/cu' } }, pages: { x: { blocks: [{ link: { href: '/home#du-an/cu' } }] } } };
   assert.equal(renameHomeLinks(d, 'du-an/cu', 'du-an/moi'), 2);
   assert.deepEqual([d.site.a.href, d.site.b.href, d.site.c.text, d.pages.x.blocks[0].link.href], ['/#du-an/moi', '/#du-an/cu-2', '/#du-an/cu', '/home#du-an/moi']);
+});
+
+test('a copy from before the tool pages had titles takes theirs from the content in use; a missing section page stays missing', () => {
+  const old = structuredClone(DEFAULT); delete old.pages['pdf-pro']; old.pages.home.meta.title = 'Cũ';
+  const base = structuredClone(DEFAULT); base.pages['pdf-pro'].meta.title = 'PDF đang dùng';
+  const full = fillPages(old, base);
+  assert.equal(full.pages['pdf-pro'].meta.title, 'PDF đang dùng');
+  assert.equal(full.pages.home.meta.title, 'Cũ');
+  assert.ok(looksLikeContent(full, base));
+  assert.ok(!('pdf-pro' in old.pages), 'the copy given is left as it is');
+  full.pages['pdf-pro'].meta.title = 'x'; assert.equal(base.pages['pdf-pro'].meta.title, 'PDF đang dùng');
+  const cut = structuredClone(DEFAULT); delete cut.pages['du-an'];
+  assert.ok(!('du-an' in fillPages(cut, base).pages));
+  assert.equal(fillPages(base, base), base);
+  for (const x of [null, 'x', {}, { pages: null }]) assert.equal(fillPages(x, base), x);
 });

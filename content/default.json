@@ -1200,6 +1200,42 @@
           "successTitle": "Đã gửi lời nhắn!"
         }
       ]
+    },
+    "studio": {
+      "meta": {
+        "title": "Studio Xử Lý Ảnh Toàn Diện — Pro",
+        "description": "Nén ảnh nộp hồ sơ, đổi cỡ hàng loạt, scan tài liệu, tách chữ ký & con dấu, che thông tin, ghép PDF A4 và làm ảnh thẻ 300 DPI. Ảnh không tải lên máy chủ nào."
+      }
+    },
+    "pdf-pro": {
+      "meta": {
+        "title": "PDF Pro — Ghép, tách, ký và đóng dấu PDF ngay trên trình duyệt — MạnhNT",
+        "description": "Ghép, tách, xoay, cắt đôi trang A3, đánh số trang, ký tên, đóng dấu giáp lai, che thông tin, nén và OCR tiếng Việt. File xử lý ngay trên máy bạn, không tải lên máy chủ."
+      }
+    },
+    "tien-ich": {
+      "meta": {
+        "title": "Chuẩn hóa & tra cứu dữ liệu hành chính: CCCD, MST, BHXH, 34 tỉnh — MạnhNT",
+        "description": "Kiểm tra CCCD, mã số thuế, mã BHXH, số điện thoại, ngày sinh; lọc trùng gần đúng; viết hoa tên, địa chỉ theo Nghị định 30; đổi TCVN3, VNI sang Unicode; tra 34 tỉnh, biển số. Xử lý ngay trên máy."
+      }
+    },
+    "video": {
+      "meta": {
+        "title": "Hỗ trợ tải video YouTube, Facebook, TikTok — MạnhNT",
+        "description": "Phần mềm Windows tải video YouTube đến 4K, TikTok bản không logo, Facebook SD/HD (cả video riêng tư). Chạy ngay trên máy của bạn."
+      }
+    },
+    "huong-dan": {
+      "meta": {
+        "title": "Hướng dẫn sử dụng — Studio ảnh, PDF Pro & Dữ liệu hành chính",
+        "description": "Hướng dẫn Studio Xử Lý Ảnh Pro (nén ảnh nộp hồ sơ, scan, tách chữ ký, ảnh thẻ), PDF Pro (ghép, tách, ký, đánh số trang, giáp lai, OCR) và bộ tiện ích dữ liệu hành chính (CCCD, MST, BHXH)."
+      }
+    },
+    "update-qlvb": {
+      "meta": {
+        "title": "Phần mềm Quản lý văn bản đến — MạnhNT",
+        "description": "Phần mềm vào sổ văn bản đến, giao việc, nhắc hạn và tra cứu, chạy trong mạng nội bộ cơ quan. Tải bản mới nhất và gói cập nhật tại đây."
+      }
     }
   }
 }

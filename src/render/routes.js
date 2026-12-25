@@ -4,10 +4,11 @@
 // shell: a page of its own with the look of index.html (spinning logo, floating footer, wide coffee window).
 // metaTags: the head tags of the page that carry its text (a page without a tag keeps going without it)
 const section = (file, page, metaTags = ['title', 'og']) => ({ file: `src/${file}.html`, paths: [`/src/${file}`, `/src/${file}.html`], page, variant: 'section', base: '../', metaTags });
-const tool = (dir, extra = {}) => ({ file: `tools/${dir}/index.html`, paths: [`/tools/${dir}/`, `/tools/${dir}/index.html`], page: null, variant: 'page', base: '../../', self: `tools/${dir}/`, ...extra });
+const FULL = ['title', 'description', 'og'];
+const tool = (dir, page, extra = {}) => ({ file: `tools/${dir}/index.html`, paths: [`/tools/${dir}/`, `/tools/${dir}/index.html`], page, variant: 'page', base: '../../', self: `tools/${dir}/`, metaTags: FULL, ...extra });
 
 export const ROUTES = [
-  { file: 'index.html', paths: ['/', '/index.html'], page: 'home', variant: 'home', base: '', metaTags: ['title', 'description', 'og', 'imageAlt'] },
+  { file: 'index.html', paths: ['/', '/index.html'], page: 'home', variant: 'home', base: '', metaTags: [...FULL, 'imageAlt'] },
   { file: '404.html', paths: ['/404.html'], page: '404', variant: 'page', base: '/', coffeeH: 'h2', metaTags: ['title'] },
   section('trang-chu', 'gioi-thieu', ['title']),
   section('nang-luc', 'nang-luc'),
@@ -16,12 +17,12 @@ export const ROUTES = [
   section('dich-vu', 'dich-vu'),
   section('goc-chia-se', 'ghi-chu'),
   section('lien-he', 'lien-he'),
-  tool('ho-tro-tai'),
-  tool('pdf-pro'),
-  tool('tien-ich-tra-cuu-vbhc'),
-  tool('studio-xu-ly-anh-pro', { variant: 'studio', coffeeH: 'h2' }),
-  { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: null, variant: 'studio', base: '../' },
-  { file: 'update-qlvb/index.html', paths: ['/update-qlvb/', '/update-qlvb/index.html'], page: null, variant: 'page', shell: true, base: '../' }, // the document software prints this address: keep it
+  tool('ho-tro-tai', 'video'),
+  tool('pdf-pro', 'pdf-pro'),
+  tool('tien-ich-tra-cuu-vbhc', 'tien-ich'),
+  tool('studio-xu-ly-anh-pro', 'studio', { variant: 'studio', coffeeH: 'h2' }),
+  { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: 'huong-dan', variant: 'studio', base: '../', metaTags: FULL },
+  { file: 'update-qlvb/index.html', paths: ['/update-qlvb/', '/update-qlvb/index.html'], page: 'update-qlvb', variant: 'page', shell: true, base: '../', metaTags: FULL }, // the document software prints this address: keep it
 ];
 
 const BY_PATH = new Map(ROUTES.flatMap((r) => r.paths.map((p) => [p, r])));

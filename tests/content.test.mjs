@@ -36,6 +36,14 @@ test('loadContent falls back to default.json', async () => {
   assert.equal(await loadContent({ CONTENT: { get: async () => ({ version: 3, data: good }) } }), good);
 });
 
+test('content saved before the tool pages had titles still loads, with their default titles', async () => {
+  const old = structuredClone(DEFAULT); delete old.pages['update-qlvb']; old.pages.home.meta.title = 'Đã sửa';
+  const got = await loadContent({ CONTENT: { get: async () => ({ version: 3, data: old }) } });
+  assert.equal(got.pages.home.meta.title, 'Đã sửa');
+  assert.ok(got.pages['update-qlvb'].meta.title);
+  assert.deepEqual(got.pages['update-qlvb'], DEFAULT.pages['update-qlvb']);
+});
+
 test('isContent rejects missing pages and non-array blocks', () => {
   assert.ok(isContent(DEFAULT));
   const d = structuredClone(DEFAULT); delete d.pages['du-an']; assert.ok(!isContent(d));

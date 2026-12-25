@@ -123,6 +123,17 @@ test('meta follows the page data and stays escaped', () => {
   assert.ok(renderMeta(d, routeFor('/', 200)).includes('name="description" content="Trang &amp; chủ"'));
 });
 
+test('every page of the site takes its title from the content', () => {
+  for (const r of ROUTES) {
+    const d = structuredClone(DEFAULT);
+    d.pages[r.page].meta.title = 'TIÊU ĐỀ THỬ'; d.pages[r.page].meta.description = 'MÔ TẢ THỬ';
+    const html = renderHtml(readPage(r.file), r, d);
+    assert.deepEqual([...html.matchAll(/<title>(.*?)<\/title>/g)].map((m) => m[1]), ['TIÊU ĐỀ THỬ'], r.file);
+    for (const tag of ['name="description"', 'property="og:title"', 'property="og:description"']) assert.ok(html.split(tag).length <= 2, `${r.file}: ${tag} twice`);
+    if (r.variant !== 'section' && r.page !== '404') assert.ok(html.includes('name="description" content="MÔ TẢ THỬ"') && html.includes('og:title" content="TIÊU ĐỀ THỬ"'), r.file);
+  }
+});
+
 test('404 page text and buttons follow the data', () => {
   const d = structuredClone(DEFAULT);
   d.site.notFound.title = 'Lạc <đường>';

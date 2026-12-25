@@ -4,10 +4,13 @@
 import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS, svgIcon } from '../render/svgs.js';
 import { SECTION_KEYS } from '../content.js';
+import { ROUTES } from '../render/routes.js';
 import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
 
 const t = (name, label) => ({ name, kind: 'text', ...(label ? { label } : {}) });
 const btn = [t('label'), { name: 'icon', kind: 'icon' }, { name: 'href', kind: 'href' }];
+
+export const MAX_TITLE = 80, MAX_DESC = 200;
 
 export const SITE_FIELDS = {
   header: [
@@ -38,8 +41,16 @@ export const SITE_FIELDS = {
     t('code', 'Mã lỗi'), t('title'), t('message', 'Lời nhắn'),
     { name: 'buttons', kind: 'list', fields: [...btn, { name: 'primary', kind: 'bool', label: 'Nút chính' }] },
   ],
-  meta: [t('title', 'Tiêu đề trang (tab trình duyệt)'), t('description', 'Mô tả trang'), t('imageAlt', 'Mô tả ảnh chia sẻ')],
+  meta: [{ ...t('title', 'Tiêu đề trình duyệt'), max: MAX_TITLE }, { ...t('description', 'Mô tả (Google, Facebook, Zalo)'), max: MAX_DESC }, t('imageAlt', 'Mô tả ảnh chia sẻ')],
 };
+
+// the pages without a section of their own in the admin menu
+const PAGE_NAMES = { home: 'Trang chủ', 404: 'Trang 404', studio: 'Studio ảnh', 'pdf-pro': 'PDF Pro', 'tien-ich': 'Dữ liệu hành chính', video: 'Hỗ trợ tải video', 'huong-dan': 'Hướng dẫn sử dụng', 'update-qlvb': 'Quản lý văn bản đến' };
+// every page with the head fields it carries: a field its head has no tag for would change nothing
+const titles = () => [...ROUTES].sort((a, b) => (a.page === '404') - (b.page === '404')).map((r) => ({
+  page: r.page, name: PAGE_NAMES[r.page] || '', path: r.variant === 'section' ? `/#${r.page}` : r.paths[0],
+  fields: SITE_FIELDS.meta.filter((f) => r.metaTags.includes(f.name) || (f.name === 'description' && r.metaTags.includes('og'))),
+}));
 
 // labels by field name, for fields without their own
 export const LABELS = {
@@ -62,6 +73,7 @@ export function schema() {
   return {
     blocks: Object.fromEntries(Object.entries(BLOCK_TYPES).map(([type, b]) => [type, { label: b.label, fields: b.fields }])),
     site: SITE_FIELDS,
+    titles: titles(),
     labels: LABELS,
     choices: {
       icons: ICON_NAMES, svgIcons: Object.keys(SVGS).map((n) => 'svg:' + n), accents: Object.keys(ACCENTS),

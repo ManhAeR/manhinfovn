@@ -79,6 +79,14 @@ export function looksLikeContent(x, base) {
   return Object.keys(base.pages).every((k) => isObj(p[k]) && (!Array.isArray(base.pages[k].blocks) || Array.isArray(p[k].blocks)));
 }
 
+// a copy made before a page of only a title and description was added (a tool, the guide) gets that page from base;
+// home and the pages with blocks are never filled in: without them the copy is not one of this site
+export function fillPages(data, base) {
+  if (!isObj(data) || !isObj(data.pages)) return data;
+  const missing = Object.keys(base.pages).filter((k) => k !== 'home' && !base.pages[k].blocks && !(k in data.pages));
+  return missing.length ? { ...data, pages: { ...data.pages, ...Object.fromEntries(missing.map((k) => [k, structuredClone(base.pages[k])])) } } : data;
+}
+
 // find & replace: the fields that hold names and addresses for the code, not words for readers
 const MACHINE = new Set(['id', 'key', 'href', 'type', 'width', 'icon', 'accent', 'illustration', 'open', 'updatedAt', 'category']);
 const pattern = (needle, matchCase) => new RegExp(needle.normalize('NFC').replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), matchCase ? 'gu' : 'giu');

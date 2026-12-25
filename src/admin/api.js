@@ -8,7 +8,7 @@ import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { withoutLaunchGate } from '../launch.js';
 import { validate, framePaths } from './validate.js';
-import { diffContent } from '../../public/js/admin-lib.js';
+import { diffContent, fillPages } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
 import { routeFor } from '../render/routes.js';
 
@@ -62,7 +62,7 @@ const SAVED_AT = /^\d{4}-\d\d-\d\dT[\d:.]+Z$/;
 async function current(env) {
   try {
     const saved = await env.CONTENT.get('content', 'json');
-    if (saved && isContent(saved.data)) return { version: String(saved.version), savedAt: saved.savedAt || null, data: saved.data };
+    if (saved && isContent(saved.data)) return { version: String(saved.version), savedAt: saved.savedAt || null, data: fillPages(saved.data, DEFAULT) };
     return { version: 'default', savedAt: null, data: DEFAULT };
   } catch (err) {
     console.error('admin: KV read failed', String(err));
@@ -133,7 +133,7 @@ async function save(request, env, ctx, who, url) {
   // shortcut: version check then write is not atomic in KV; enough for one editor, use a Durable Object for several
   if (String(body.version) !== cur.version) return json(409, { error: 'Nội dung đã đổi ở tab khác (hoặc máy khác) từ lúc bạn mở. Tải lại để lấy bản mới rồi sửa tiếp.' });
 
-  const data = body.data;
+  const data = fillPages(body.data, cur.data); // a tab opened before a page was added
   const problems = validate(data);
   if (!problems.length) {
     for (const { path, href, tab, file } of framePaths(data)) {

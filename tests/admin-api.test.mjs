@@ -272,3 +272,14 @@ test('a tool that opens a page of this site in a new tab needs that page too', a
   assert.deepEqual((await res.json()).problems.map((p) => p.path), ['site.tools.2.href']);
   assert.equal((await put(e, { version: 'default', data: tab('/tools/pdf-pro') })).status, 200, 'a tab may follow a redirect');
 });
+
+test('content saved before the tool pages had titles: the editor gets them all, and a tab opened before the update can still save', async () => {
+  const old = changed((d) => { delete d.pages['pdf-pro']; });
+  const e = env({}, DEV);
+  await e.CONTENT.put('content', JSON.stringify({ version: 'v1', savedAt: '2026-12-20T00:00:00.000Z', data: old }));
+  const got = await (await call(e, '/api/admin/content')).json();
+  assert.equal(got.data.pages['pdf-pro'].meta.title, DEFAULT.pages['pdf-pro'].meta.title);
+  const res = await put(e, { version: 'v1', data: old });
+  assert.equal(res.status, 200);
+  assert.ok((await res.json()).data.pages['pdf-pro']);
+});

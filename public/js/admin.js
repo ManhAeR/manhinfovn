@@ -1,7 +1,7 @@
 // Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
-import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
+import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
 
 (() => {
   'use strict';
@@ -80,7 +80,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
       if (draft && draft.data && !same(draft.data, S.data)) {
         const when = new Date(draft.at).toLocaleString('vi-VN');
         const newer = draft.version !== S.version ? '\n\nLưu ý: trên web đã có bản lưu mới hơn từ lúc đó. Khôi phục thì khi Lưu sẽ được báo "đã đổi ở tab khác".' : '';
-        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = draft.data; S.version = draft.version; }
+        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = fillPages(draft.data, S.base); S.version = draft.version; }
         else localStorage.removeItem(DRAFT);
       }
     }
@@ -92,7 +92,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   function sections() {
     const navLabel = (k) => (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
     return [
-      ['header', 'Thanh trên'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'], ['home', 'Trang chủ'],
+      ['header', 'Thanh trên'], ['titles', 'Tiêu đề trình duyệt'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'],
       ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
       ['redirects', 'Chuyển hướng mã'],
     ];
@@ -124,13 +124,29 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     if (key === 'tools') return card('Menu Công cụ', h('p', { class: 'text-xs text-slate-500', text: '"Trong khung trang chủ": chỉ trang trong site, mở ở /#mã. "Tab mới": cho link ngoài (https://…).' }), toolsEditor());
     if (key === 'footer') return card('Chân trang', form(() => s.footer, F.footer, 'site.footer'));
     if (key === 'coffee') return card('Mời cà phê', h('p', { class: 'text-xs text-amber-700', text: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' }), form(() => s.coffee, F.coffee, 'site.coffee'));
-    if (key === 'notFound') return [card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound')), card('Tiêu đề và mô tả trang 404', form(() => S.data.pages['404'].meta, F.meta, 'pages.404.meta'))];
+    if (key === 'notFound') return card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound'));
     if (key === 'redirects') return redirectsPanel();
-    if (key === 'home') return card('Trang chủ: tiêu đề và mô tả', metaHint(), form(() => S.data.pages.home.meta, F.meta, 'pages.home.meta'));
+    if (key === 'titles') return titlesPanel();
     const page = S.data.pages[key];
-    return [card('Tiêu đề và mô tả trang', metaHint(), form(() => page.meta, F.meta, `pages.${key}.meta`)), card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false))];
+    return card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false));
   }
-  const metaHint = () => h('p', { class: 'text-xs text-slate-500', text: 'Tiêu đề tối đa 70 ký tự, mô tả tối đa 200 (nên dưới 160). Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian.' });
+  const pageName = (k) => S.schema.titles.find((x) => x.page === k)?.name || (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
+  // the title and description of every page, each under a drawing of its browser tab
+  function titlesPanel() {
+    return [
+      card('Tiêu đề trình duyệt', h('p', { class: 'text-xs text-slate-500', text: 'Tiêu đề hiện trên tab trình duyệt, trên Google và khi chia sẻ link. Nên dưới 60 ký tự, dài hơn dễ bị cắt; mô tả nên dưới 160. Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian.' })),
+      ...S.schema.titles.map(({ page, path, fields }) => {
+        const meta = () => S.data.pages[page].meta;
+        const tab = h('span', { class: 'truncate text-xs font-medium text-slate-700', text: meta().title });
+        const el = card(pageName(page),
+          h('p', { class: 'text-[11px] text-slate-500 font-mono', text: page === '404' ? 'mọi địa chỉ không có trên web' : 'manh.info.vn' + path }),
+          h('div', { class: 'flex items-center gap-2 w-60 max-w-full rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 px-3 py-2', 'aria-hidden': 'true' }, h('img', { src: '/favicon.svg', alt: '', class: 'w-4 h-4 shrink-0' }), tab),
+          form(meta, fields, `pages.${page}.meta`));
+        el.addEventListener('input', () => { tab.textContent = meta().title; });
+        return el;
+      }),
+    ];
+  }
 
   // ---------- generic form ----------
   // get(create) returns the object being edited; with create = true it makes a missing group first
@@ -167,8 +183,13 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
         placeholder: f.kind === 'href' ? 'https://… , mailto:… , #… hoặc /trang-trong-site' : undefined, oninput: (e) => set(e.target.value),
         onchange: (e) => { const was = before; before = e.target.value; committed(path, was, before); } });
     }
+    const count = f.max ? h('p', { class: 'text-[11px] mt-1' }) : null;
+    if (count) {
+      const show = () => { const n = Array.from(input.value).length; count.textContent = `${n}/${f.max} ký tự`; count.classList.toggle('text-rose-700', n > f.max); count.classList.toggle('text-slate-500', n <= f.max); };
+      input.addEventListener('input', show); show();
+    }
     const hint = f.kind === 'rich' ? h('p', { class: 'text-[11px] text-slate-500 mt-1', text: 'Viết **chữ** để in đậm. Xuống dòng được giữ.' }) : null;
-    return h('div', {}, lab, input, hint);
+    return h('div', {}, lab, input, count, hint);
   }
 
   const CHOICE_TEXT = { frame: 'Trong khung trang chủ', tab: 'Tab mới', top: 'Cả trang', cards: 'Mỗi số một thẻ', list: 'Danh sách', offers: 'Hàng thẻ dịch vụ', grid: 'Lưới 2 cột' };
@@ -493,7 +514,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   function goTo(path) {
     if (!path) return;
     const seg = path.split('.');
-    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? (seg[1] === 'tools' ? 'tools' : seg[1]) : seg[1] === '404' ? 'notFound' : seg[1];
+    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? seg[1] : seg[2] === 'meta' || !S.data.pages[seg[1]]?.blocks ? 'titles' : seg[1];
     let cur = S.data;
     for (const k of seg) { if (cur && typeof cur === 'object') S.opened.add(cur); cur = cur == null ? cur : cur[k]; } // blocks and list items on the way
     if (cur && typeof cur === 'object') S.opened.add(cur);
@@ -513,7 +534,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
   function useCopy(data, note, msg) {
     const n = dirty();
     if (n && !confirm(`Bỏ ${n} thay đổi chưa lưu để nạp bản này?`)) return false;
-    S.data = clone(data); S.note = note; S.opened = new WeakSet();
+    S.data = fillPages(clone(data), S.base); S.note = note; S.opened = new WeakSet();
     showProblems([]); changed(); render(); setStatus(msg);
     return true;
   }
@@ -623,6 +644,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     let x;
     try { x = JSON.parse(await file.text()); } catch { return refuse(); }
     if (x && x.data && !x.pages) x = x.data; // the wrapper downloadBackup writes
+    x = fillPages(x, S.base);
     if (!looksLikeContent(x, S.base)) return refuse();
     useCopy(x, `Nạp bản sao lưu ${file.name}`.slice(0, 200), `Đã nạp ${file.name}. Xem thay đổi rồi bấm Lưu để đưa lên web.`);
   } });
@@ -687,11 +709,11 @@ import { renameHomeLinks, diffContent, looksLikeContent, findText, replaceText, 
     const seg = path.split('.'), out = [];
     const names = Object.fromEntries(sections());
     if (seg[0] === 'site') out.push(names[seg[1] === 'tools' ? 'tools' : seg[1]] || seg[1]);
-    else if (seg[0] === 'pages') out.push(seg[1] === '404' ? 'Trang 404' : names[seg[1]] || seg[1]);
+    else if (seg[0] === 'pages') out.push(pageName(seg[1]));
     else out.push(seg[0] === 'redirects' ? `Chuyển hướng mã › #${seg[1]}` : seg[0]);
     let cur = root && root[seg[0]] && root[seg[0]][seg[1]];
     // the fields of the part we are in, for their labels
-    let fields = seg[0] === 'pages' ? [{ name: 'meta', kind: 'group', label: 'Tiêu đề và mô tả trang', fields: S.schema.site.meta }] : seg[1] === 'tools' ? null : S.schema.site[seg[1]];
+    let fields = seg[0] === 'pages' ? [{ name: 'meta', kind: 'group', label: 'Tiêu đề và mô tả', fields: S.schema.site.meta }] : seg[1] === 'tools' ? null : S.schema.site[seg[1]];
     let itemFields = seg[1] === 'tools' ? S.schema.site.tool : null;
     for (const k of seg.slice(2)) {
       if (Array.isArray(cur) && /^\d+$/.test(k)) {

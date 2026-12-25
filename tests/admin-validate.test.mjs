@@ -50,7 +50,9 @@ test('how a block looks and where a button opens: only the listed choices, older
 
 test('fields: icon, length, menu, coffee', () => {
   at(bad((d) => { d.site.header.toolsMenu.icon = 'khong-co'; }), 'site.header.toolsMenu.icon');
-  at(bad((d) => { d.pages['du-an'].meta.title = 'x'.repeat(71); }), 'pages.du-an.meta.title');
+  at(bad((d) => { d.pages['du-an'].meta.title = 'x'.repeat(81); }), 'pages.du-an.meta.title');
+  assert.deepEqual(bad((d) => { d.pages['du-an'].meta.title = 'x'.repeat(80); }), []);
+  at(bad((d) => { d.pages['pdf-pro'].meta.title = ''; }), 'pages.pdf-pro.meta.title');
   at(bad((d) => { d.pages['du-an'].meta.description = 'x'.repeat(201); }), 'pages.du-an.meta.description');
   at(bad((d) => { d.site.header.nav = d.site.header.nav.filter((n) => n.key !== 'lien-he'); }), 'site.header.nav');
   at(bad((d) => { d.site.coffee.account = '09abc'; }), 'site.coffee.account');

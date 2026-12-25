@@ -426,12 +426,16 @@
         } catch (_) { /* file://: the page inside cannot be reached, the browser asks */ }
         return true;
       };
+      const baseTitle = document.title;
+      // tab title follows the section ("Dự án — MạnhNT"); the plain address keeps the site title
+      const setTitle = () => { try { document.title = homeKey(location.hash) && frame.contentDocument.title || baseTitle; } catch (_) {} };
       const show = (animate) => {
         const page = HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'];
         const sub = homeSub(location.hash);
         const url = new URL(page, location.href).href + (sub ? '#' + encodeURIComponent(sub) : '');
         if (page === shown) {
           shownHash = location.hash;
+          setTitle();
           const w = frame.contentWindow;
           if (w.location.href !== 'about:blank' && hashText(w.location.hash) !== sub) w.location.replace(url.split('#')[0] + '#' + encodeURIComponent(sub)); // absolute: a relative URL would resolve against this page
           return;
@@ -445,10 +449,8 @@
         frame.classList.add('is-leaving');
         leaveTimer = setTimeout(() => load(url), 220);
       };
-      const baseTitle = document.title;
       frame.addEventListener('load', () => {
-        // tab title follows the section ("Dự án — MạnhNT"); Giới thiệu keeps the site title
-        try { document.title = homeKey(location.hash) && homeKey(location.hash) !== 'gioi-thieu' && frame.contentDocument.title || baseTitle; } catch (_) {}
+        setTitle();
         frame.classList.remove('is-leaving', 'is-entering');
         void frame.offsetWidth; // restart the enter animation
         if (!calm) frame.classList.add('is-entering');

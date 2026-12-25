@@ -1,6 +1,7 @@
 // Content shown on the site: the saved copy in KV (binding CONTENT, key "content": { version, savedAt, data }) when it reads
 // and looks right, otherwise content/default.json bundled with the Worker. A broken save never blanks the site.
 import DEFAULT from '../content/default.json' with { type: 'json' };
+import { fillPages } from '../public/js/admin-lib.js';
 
 export { DEFAULT };
 export const SECTION_KEYS = ['gioi-thieu', 'nang-luc', 'hanh-trinh', 'du-an', 'dich-vu', 'ghi-chu', 'lien-he'];
@@ -17,7 +18,7 @@ export async function loadContent(env) {
   if (!env || !env.CONTENT) return DEFAULT;
   try {
     const saved = await env.CONTENT.get('content', 'json');
-    return saved && isContent(saved.data) ? saved.data : DEFAULT;
+    return saved && isContent(saved.data) ? fillPages(saved.data, DEFAULT) : DEFAULT;
   } catch (err) {
     // the saved bank account is unknown now, and the one in default.json may be out of date: show none (renderCoffee)
     console.error('content: KV read failed, using default.json without the coffee part', String(err));

@@ -4,7 +4,7 @@ import { isContent, SECTION_KEYS } from '../content.js';
 import { safeHref, own } from '../render/util.js';
 import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS } from '../render/svgs.js';
-import { SITE_FIELDS, shapeProblems } from './schema.js';
+import { SITE_FIELDS, MAX_TITLE, MAX_DESC, shapeProblems } from './schema.js';
 import { renderHtml } from '../render/page.js';
 import { ROUTES } from '../render/routes.js';
 import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
@@ -14,7 +14,7 @@ const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scri
 const ID = /^(?!__)[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
 const HASH_CODE = /^[a-z0-9_-]{1,40}(\/[a-z0-9_-]{1,40})?$/, MAX_REDIRECTS = 200;
 const EMAIL = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/;
-const MAX_TEXT = 5000, MAX_TITLE = 70, MAX_DESC = 200;
+const MAX_TEXT = 5000;
 const len = (s) => Array.from(s).length;
 
 // the shown tools whose page, and the shown templates whose file, is on this site: it must exist (the Worker asks ASSETS before saving)
@@ -30,14 +30,14 @@ export function framePaths(data) {
 export function validate(data) {
   try {
     const out = check(data);
-    if (!out.length) for (const route of ROUTES) renderHtml(route.page ? REGIONS : SHARED, route, data); // every region of every page can be built
+    if (!out.length) for (const route of ROUTES) renderHtml(REGIONS, route, data); // every region of every page can be built
     return out;
   } catch (err) {
     return [{ path: '', msg: `Nội dung thiếu phần mà trang web cần để dựng (${String(err && err.message).slice(0, 120)}).` }];
   }
 }
 const marks = (...names) => names.map((n) => `<!--c:${n}--><!--/c:${n}-->`).join('');
-const SHARED = marks('data', 'header', 'footer', 'coffee', 'notfound'), REGIONS = SHARED + marks('meta', 'blocks', 'modals');
+const REGIONS = marks('data', 'header', 'footer', 'coffee', 'notfound', 'meta', 'blocks', 'modals');
 
 function check(data) {
   if (!isContent(data)) return [{ path: '', msg: 'Nội dung thiếu phần chính (thanh trên, menu, các trang).' }];

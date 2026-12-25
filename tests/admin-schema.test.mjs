@@ -23,6 +23,18 @@ test('an undeclared key or a wrong kind in the site parts is found', () => {
   assert.ok(p.some((x) => x.includes('meta.extra: no field')), p.join('\n'));
 });
 
+test('the titles panel lists every page once, with only the fields its head carries', () => {
+  const { titles } = schema();
+  assert.deepEqual(titles.map((x) => x.page).sort(), Object.keys(DEFAULT.pages).sort());
+  const fields = Object.fromEntries(titles.map((x) => [x.page, x.fields.map((f) => f.name)]));
+  assert.deepEqual(fields.home, ['title', 'description', 'imageAlt']);
+  assert.deepEqual(fields['404'], ['title']);
+  assert.deepEqual(fields['gioi-thieu'], ['title']);
+  assert.deepEqual(fields['du-an'], ['title', 'description']);
+  assert.deepEqual(fields['pdf-pro'], ['title', 'description']);
+  assert.ok(titles.every((x) => x.path.startsWith('/')));
+});
+
 test('schema() is plain JSON and lists every block type', () => {
   const s = schema();
   assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
