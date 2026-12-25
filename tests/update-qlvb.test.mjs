@@ -11,7 +11,7 @@ import { env } from './fixtures/fake-env.mjs';
 
 const js = new URL('../public/js/update-qlvb.js', import.meta.url);
 const region = (existsSync(js) ? readFileSync(js, 'utf8') : '').match(/\/\/ #region qlvb-helpers[\s\S]*?\/\/ #endregion qlvb-helpers/);
-const { pickQlvbRelease } = region ? new Function(region[0] + '\nreturn { pickQlvbRelease };')() : {};
+const { pickQlvbRelease, qlvbHistory } = region ? new Function(region[0] + '\nreturn { pickQlvbRelease, qlvbHistory };')() : {};
 
 const rel = (v, extra = {}, file = {}) => ({
   tag_name: `qlvb-v${v}`, published_at: '2026-12-24T05:21:11Z',
@@ -36,6 +36,20 @@ test('no usable release: null (the button keeps its own link)', () => {
   assert.equal(pickQlvbRelease([]), null);
   assert.equal(pickQlvbRelease({ message: 'API rate limit exceeded' }), null);
   assert.equal(pickQlvbRelease([null, {}, rel('1.0.0', {}, { browser_download_url: 'https://evil.example/x.zip' })]), null);
+});
+
+test('the history: what changed in every published version, newest first', () => {
+  const got = qlvbHistory([
+    rel('1.0.9', { body: '- Một\r\n* **Hai** `x`\r\n\r\nBa - bốn' }), rel('1.0.10', { body: '- Mới' }),
+    rel('3.0.0', { draft: true, body: '- Nháp' }), rel('2.0.0', { prerelease: true, body: '- Thử' }), rel('1.0.2', { body: null }), rel('1.0.1', { body: '- Gói đã gỡ', assets: [] }),
+    { tag_name: 'v2.0.0', body: '- Dự án khác' }, { tag_name: 'qlvb-moi-nhat', body: 'Phần mềm tự đọc' }, null,
+  ]);
+  assert.deepEqual(got.map((x) => x.version), ['1.0.10', '1.0.9', '1.0.1']);
+  assert.deepEqual(got[1].lines, ['Một', 'Hai x', 'Ba - bốn']);
+  assert.equal(got[1].date, '2026-12-24T05:21:11Z');
+  assert.deepEqual(qlvbHistory(['1.0.1', '1.0.2', '1.0.3', '1.0.4', '1.0.5', '1.0.6', '1.0.7'].map((v) => rel(v, { body: v === '1.0.6' ? '' : '- x' }))).map((x) => x.version),
+    ['1.0.7', '1.0.5', '1.0.4', '1.0.3', '1.0.2'], 'the last five that say something');
+  assert.deepEqual(qlvbHistory({ message: 'API rate limit exceeded' }), []);
 });
 
 test('/update-qlvb/ is rebuilt from content and looks like the home shell', async () => {

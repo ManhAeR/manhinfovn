@@ -1,29 +1,60 @@
 /* JS riêng của trang giới thiệu phần mềm Quản lý văn bản đến (update-qlvb/), chạy sau home.js.
-   Nút tải: hỏi GitHub Releases bản mới nhất rồi trỏ thẳng vào gói .zip; không hỏi được thì giữ link trang phát hành trong HTML. */
+   Nút tải: hỏi GitHub Releases bản mới nhất rồi trỏ thẳng vào gói .zip; không hỏi được thì giữ link trang phát hành trong HTML.
+   Lịch sử cập nhật: ghi chú của từng bản phát hành, cùng câu trả lời đó. */
 (function () {
-  // #region qlvb-helpers (pure function, checked by tests/update-qlvb.test.mjs)
-  // highest published version of the document software (the repo also holds other projects, each with its own tag prefix)
+  // #region qlvb-helpers (pure functions, checked by tests/update-qlvb.test.mjs)
+  // published versions of the document software, highest first (the repo also holds other projects, each with its own tag prefix)
+  function qlvbReleases(list) {
+    return (Array.isArray(list) ? list : [])
+      .filter(r => r && !r.draft && !r.prerelease && /^qlvb-v\d+\.\d+\.\d+$/.test(r.tag_name || ''))
+      .map(r => ({ ...r, version: r.tag_name.slice(6) }))
+      .sort((a, b) => b.version.localeCompare(a.version, 'en', { numeric: true }));
+  }
+  // the highest one with its package
   function pickQlvbRelease(list) {
-    let best = null;
-    for (const r of Array.isArray(list) ? list : []) {
-      const v = r && !r.draft && !r.prerelease && /^qlvb-v(\d+)\.(\d+)\.(\d+)$/.exec(r.tag_name || '');
-      if (!v) continue;
-      const version = v.slice(1).join('.');
-      const zip = (Array.isArray(r.assets) ? r.assets : []).find(a => a.name === `quan-ly-van-ban-den-${version}.zip`);
-      if (!zip || !/^https:\/\/github\.com\//.test(zip.browser_download_url || '')) continue;
-      if (best && version.localeCompare(best.version, 'en', { numeric: true }) <= 0) continue;
-      best = { version, url: zip.browser_download_url, size: zip.size || 0, date: r.published_at || '' };
+    for (const r of qlvbReleases(list)) {
+      const zip = (Array.isArray(r.assets) ? r.assets : []).find(a => a.name === `quan-ly-van-ban-den-${r.version}.zip`);
+      if (zip && /^https:\/\/github\.com\//.test(zip.browser_download_url || '')) return { version: r.version, url: zip.browser_download_url, size: zip.size || 0, date: r.published_at || '' };
     }
-    return best;
+    return null;
+  }
+  // what changed in the last five versions: the lines of its release notes, without the Markdown marks
+  function qlvbHistory(list) {
+    return qlvbReleases(list).map(r => ({
+      version: r.version, date: r.published_at || '',
+      lines: String(r.body || '').split(/\r?\n/).map(s => s.replace(/^\s*([-*]|#+)\s+/, '').replace(/\*\*|`/g, '').trim()).filter(Boolean),
+    })).filter(x => x.lines.length).slice(0, 5);
   }
   // #endregion qlvb-helpers
 
+  const vn = { timeZone: 'Asia/Ho_Chi_Minh' };
+
+  // one row a version, opened and closed like the questions below it (home.js, data-action="faq"); the newest is open
+  function showHistory(history) {
+    if (!history.length) return; // the link to GitHub stays
+    const row = document.getElementById('qlvb-history-row');
+    document.getElementById('qlvb-history').replaceChildren(...history.map((x, i) => {
+      const el = row.content.firstElementChild.cloneNode(true), at = new Date(x.date);
+      el.querySelector('span').textContent = `Phiên bản ${x.version}${isNaN(at) ? '' : ` (${at.toLocaleDateString('vi-VN', vn)})`}`;
+      el.querySelector('ul').append(...x.lines.map(s => Object.assign(document.createElement('li'), { textContent: s })));
+      if (!i) {
+        el.querySelector('button').setAttribute('aria-expanded', 'true');
+        el.querySelector('.faq-content').classList.remove('hidden');
+        el.querySelector('.faq-icon').classList.add('rotate-180');
+      }
+      return el;
+    }));
+    if (window.lucide) window.lucide.createIcons();
+  }
+
   document.addEventListener('DOMContentLoaded', async () => {
-    let rel = null;
+    let list = null;
     try {
       const res = await fetch('https://api.github.com/repos/ManhAeR/cac-du-an-cua-toi/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
-      if (res.ok) rel = pickQlvbRelease(await res.json());
+      if (res.ok) list = await res.json();
     } catch (_) { /* no network or GitHub down: the buttons keep the releases page */ }
+    showHistory(qlvbHistory(list));
+    const rel = pickQlvbRelease(list);
     if (!rel) return;
     const size = rel.size ? ` (${(rel.size / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB)` : '';
     document.querySelectorAll('[data-qlvb-download]').forEach(a => {
@@ -31,7 +62,7 @@
       a.removeAttribute('target');
       a.querySelector('span').textContent = `Tải bản ${rel.version}${size}`;
     });
-    const at = new Date(rel.date), vn = { timeZone: 'Asia/Ho_Chi_Minh' };
+    const at = new Date(rel.date);
     if (!isNaN(at)) document.getElementById('qlvb-release').textContent = `Bản mới nhất, phát hành ngày ${at.toLocaleDateString('vi-VN', vn)} lúc ${at.toLocaleTimeString('vi-VN', { ...vn, hour: '2-digit', minute: '2-digit' })}. Tệp ".zip" cho Windows.`;
   });
 })();
