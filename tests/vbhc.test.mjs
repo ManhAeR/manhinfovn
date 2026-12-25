@@ -512,3 +512,12 @@ test('a cell with a name and a number or an email hides them all', () => {
   assert.equal(V.maskValue('an@gmail.com', 'email'), 'a***@gmail.com');
   assert.doesNotMatch(V.maskValue('12 Lê Lợi, xã An Lão, 0912345678', 'address'), /345/);
 });
+
+test('names, numbers and emails glued together without a space are hidden too', () => {
+  for (const v of ['an.nguyen@gmail.com/binh.tran@gmail.com', 'an.nguyen@gmail.com|0912345678', 'an.nguyen@gmail.com-binh.tran@gmail.com', 'an.nguyen@gmail.com/TrầnBình gọi', '0912345678-Bình gọi', 'an.nguyen@gmail.com(Bình) gọi']) {
+    for (const out of [V.maskTable(['Liên hệ'], [[v]], ['skip']).rows[0][0], V.maskValue(v, 'name'), V.maskValue(v, 'email'), V.maskValue(v, 'auto')]) assert.doesNotMatch(out, /Bình|binh|345|nguyen|tran/i, v + ' -> ' + out);
+  }
+  assert.doesNotMatch(V.maskValue('Zalo an.nguyen@gmail.com/binh.tran@gmail.com', 'skip'), /nguyen|tran/); // a column the user chose to keep
+  assert.equal(V.maskValue('an@so-noi-vu.hanoi.gov.vn', 'email'), 'a***@so-noi-vu.hanoi.gov.vn');
+  assert.equal(V.maskValue('Lê Thị Hoàng Yến', 'name'), 'Lê T. H. Y.');
+});
