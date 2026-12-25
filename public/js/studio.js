@@ -97,6 +97,7 @@
         else if (edge < L.blurEdge) issues.push('Có thể bị mờ');
         return { issues, mean: Math.round(mean), range, edge };
       }
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       // "Đặt tên theo danh sách": one name per line in paste order; Excel rows (tab-separated) are joined
       function parseNameList(text) {
         const rows = String(text || '').replace(/\r/g, '').split('\n').map(r => r.split('\t').map(x => x.trim()).filter(Boolean).join(' '));
@@ -109,6 +110,7 @@
         while (used.has(n)) n = `${stem}-${k++}${ext}`;
         used.add(n); return n;
       }
+      // #endregion studio-helpers
       // toBlob hands back null when the image is too big for memory: turn that into an error the user sees
       function canvasToBlob(canvas, type = 'image/png', quality = 0.9) {
         if (type === 'image/jpeg') { // JPEG has no transparency: see-through parts become white, not black
@@ -192,6 +194,7 @@
         return { img, url, srcBlob };
       }
 
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       /* Pure-JS EXIF/GPS Detector */
       function detectExifGps(arrayBuffer) {
         const view = new DataView(arrayBuffer);
@@ -252,6 +255,7 @@
         } catch (_) { /* truncated file: treat as unsafe below */ }
         return true;
       }
+      // #endregion studio-helpers
 
       /* Theme: shared site theme (setSiteTheme) — this page only syncs its sun/moon icons */
       const syncThemeIcons = () => { const t = document.documentElement.getAttribute('data-theme'); $('#icoSun').classList.toggle('hidden', t === 'light'); $('#icoMoon').classList.toggle('hidden', t === 'dark'); };
@@ -583,6 +587,7 @@
         return { blob: best, canvas: cur };
       }
 
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       function formatBatchName(tpl, origName, idx, start, pad, w, h, mime, listName = '') {
         const base = slugifyVN(origName.replace(/\.[^/.]+$/, '')) || 'anh';
         const stt = String(start + idx).padStart(pad, '0');
@@ -592,6 +597,7 @@
         const ext = mime === 'image/png' ? 'png' : (mime === 'image/webp' ? 'webp' : 'jpg');
         return `${slugifyVN(raw) || 'anh'}.${ext}`;
       }
+      // #endregion studio-helpers
 
       function updateNameListInfo() {
         const names = parseNameList($('#rNameList').value), n = rState.items.length, info = $('#rNameListInfo');
@@ -826,7 +832,12 @@
         { id: 'cool', name: 'Tông lạnh' }, { id: 'cartoon', name: 'Hoạt hình' }
       ];
       // orig/base are full resolution (used for downloads); pOrig/pBase/pOut are the on-screen preview copies
-      const eState = { orig: null, base: null, pOrig: null, pBase: null, pOut: null, pScale: 1, fx: 'docscan', view: 'after', stack: 0, debounceId: null };
+      const eState = { orig: null, base: null, pOrig: null, pBase: null, pOut: null, pScale: 1, fx: 'docscan', kept: '', view: 'after', stack: 0, debounceId: null };
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
+      // the effect is now part of the picture: choose none, or it would run a second time; its name stays for the file
+      function keepEffect(st) { if (st.fx !== 'none') st.kept = st.fx; st.fx = 'none'; st.stack++; }
+      const effectFileName = (st, ext) => `hieu-ung-${st.fx === 'none' && st.kept ? st.kept : st.fx}.${ext}`;
+      // #endregion studio-helpers
       bindDropZone('#eDropZone', '#eFileInput', { multiple: false, maxMB: 20, maxCount: 1, label: 'Tab 2', onFiles: async ([f]) => loadEffectFile(f) });
 
       // pxScale keeps pixel-sized effects (blur radius) looking the same on a downscaled preview;
@@ -927,7 +938,7 @@
         eState.base = base; eState.pBase = downscaleCanvas(base, PREVIEW_MAX); eState.pScale = eState.pBase.width / base.width; eState.pOut = null;
       }
       function setEffectSource(c) {
-        eState.orig = c; eState.pOrig = downscaleCanvas(c, PREVIEW_MAX); eState.stack = 0; setEffectBase(cloneCanvas(c));
+        eState.orig = c; eState.pOrig = downscaleCanvas(c, PREVIEW_MAX); eState.stack = 0; eState.kept = ''; setEffectBase(cloneCanvas(c));
         renderEffectGridThumbs(); renderEffectPreview();
       }
       // full-resolution result, computed only when the user downloads / sends / stacks
@@ -946,16 +957,16 @@
         clearTimeout(eState.debounceId); eState.debounceId = setTimeout(renderEffectPreview, 80);
       });
       $('#eKeepStackBtn').addEventListener('click', () => {
-        if (!eState.base) return; setEffectBase(effectFullOutput()); eState.stack++;
+        if (!eState.base) return; setEffectBase(effectFullOutput()); keepEffect(eState);
         renderEffectGridThumbs(); renderEffectPreview(); toast('Đã giữ hiệu ứng hiện tại!');
       });
       $('#eResetBtn').addEventListener('click', () => {
-        if (!eState.orig) return; setEffectBase(cloneCanvas(eState.orig)); eState.stack = 0;
+        if (!eState.orig) return; setEffectBase(cloneCanvas(eState.orig)); eState.stack = 0; eState.kept = '';
         renderEffectGridThumbs(); renderEffectPreview();
       });
       $('#eRemoveBtn').addEventListener('click', () => {
         clearTimeout(eState.debounceId);
-        Object.assign(eState, { orig: null, base: null, pOrig: null, pBase: null, pOut: null, stack: 0 });
+        Object.assign(eState, { orig: null, base: null, pOrig: null, pBase: null, pOut: null, stack: 0, kept: '' });
         $('#eFileInput').value = ''; $('#eStackBadge').textContent = '0 lớp';
         clearStage(['eCanvas'], ['eEmpty'], ['eResetBtn', 'eKeepStackBtn', 'eRemoveBtn', 'eDownloadBtn', 'eSendTab1Btn']);
         renderEffectGridThumbs(); toast('Đã xóa ảnh khỏi Tab 2.');
@@ -967,11 +978,11 @@
       $('#eSplitRange').addEventListener('input', () => renderEffectPreview(false));
       $('#eDownloadBtn').addEventListener('click', async () => {
         if (!eState.base) return; const b = await canvasToBlob(effectFullOutput(), $('#eFormat').value, 0.92);
-        downloadBlob(b, `hieu-ung-${eState.fx}.${{ 'image/png': 'png', 'image/webp': 'webp' }[b.type] || 'jpg'}`); // Safari cannot write WEBP and hands back a PNG
+        downloadBlob(b, effectFileName(eState, { 'image/png': 'png', 'image/webp': 'webp' }[b.type] || 'jpg')); // Safari cannot write WEBP and hands back a PNG
       });
       $('#eSendTab1Btn').addEventListener('click', async () => {
         if (!eState.base) return; const b = await canvasToBlob(effectFullOutput(), 'image/png');
-        await addTab1Files([new File([b], `hieu-ung-${eState.fx}.png`, { type: 'image/png' })]); toast('Đã đưa ảnh sang Tab 1!');
+        await addTab1Files([new File([b], effectFileName(eState, 'png'), { type: 'image/png' })]); toast('Đã đưa ảnh sang Tab 1!');
       });
 
       /* =====================================================================
@@ -1101,6 +1112,7 @@
         return out;
       }
 
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       const CRC_TABLE = (() => {
         const t = new Uint32Array(256);
         for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1); t[n] = c >>> 0; }
@@ -1124,6 +1136,7 @@
         res.set(buf.subarray(0, 33), 0); res.set(chunk, 33); res.set(buf.subarray(33), 33 + chunk.length);
         return new Blob([res], { type: 'image/png' });
       }
+      // #endregion studio-helpers
 
       function getBgOpts(allowTrim = true) {
         const rc = $('#bRecolor').value;
@@ -1524,6 +1537,7 @@
       });
       ['idSize', 'idBgColor', 'idRemoveWhite'].forEach(id => $('#' + id).addEventListener('change', renderIdPreview));
       ['idZoom', 'idPanX', 'idPanY'].forEach(id => $('#' + id).addEventListener('input', () => { $('#' + id + 'Val').textContent = $('#' + id).value + (id === 'idZoom' ? 'x' : ''); renderIdPreview(); }));
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       // Browsers write JFIF density "1:1, no unit"; print apps then guess 72/96 DPI and print ID photos at the wrong size.
       async function jpegWithDpi(blob, dpi) {
         const b = new Uint8Array(await blob.arrayBuffer());
@@ -1532,6 +1546,7 @@
         b[13] = 1; b[14] = dpi >> 8; b[15] = dpi & 0xFF; b[16] = dpi >> 8; b[17] = dpi & 0xFF; // units = dots per inch
         return new Blob([b], { type: 'image/jpeg' });
       }
+      // #endregion studio-helpers
       $('#idDownloadSingleBtn').addEventListener('click', async () => downloadBlob(await jpegWithDpi(await canvasToBlob($('#idCanvas'), 'image/jpeg', 0.95), 300), `anh-the-${$('#idSize').value}.jpg`));
       $('#idDownloadSheetBtn').addEventListener('click', async () => downloadBlob(await jpegWithDpi(await canvasToBlob($('#idSheetCanvas'), 'image/jpeg', 0.95), 300), `trang-in-10x15-${$('#idSize').value}.jpg`));
 

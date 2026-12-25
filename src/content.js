@@ -14,14 +14,19 @@ export function isContent(d) {
   return SECTION_KEYS.every((k) => p[k] && Array.isArray(p[k].blocks));
 }
 
+// a saved copy exists but cannot be used: its bank account is unknown and the one in default.json may be out of date, so show none (renderCoffee)
+const withoutAccount = () => ({ ...DEFAULT, site: { ...DEFAULT.site, coffee: null } });
+
 export async function loadContent(env) {
   if (!env || !env.CONTENT) return DEFAULT;
   try {
     const saved = await env.CONTENT.get('content', 'json');
-    return saved && isContent(saved.data) ? fillPages(saved.data, DEFAULT) : DEFAULT;
+    if (!saved) return DEFAULT;
+    if (isContent(saved.data)) return fillPages(saved.data, DEFAULT);
+    console.error('content: the saved copy lacks a main part, using default.json without the coffee part');
+    return withoutAccount();
   } catch (err) {
-    // the saved bank account is unknown now, and the one in default.json may be out of date: show none (renderCoffee)
     console.error('content: KV read failed, using default.json without the coffee part', String(err));
-    return { ...DEFAULT, site: { ...DEFAULT.site, coffee: null } };
+    return withoutAccount();
   }
 }

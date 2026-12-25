@@ -4,7 +4,7 @@ import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound, r
 import { ROUTES } from './routes.js';
 import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
 import { textRegions } from './texts.js';
-import { jsonScript } from './util.js';
+import { jsonScript, inSite } from './util.js';
 import { withoutHiddenTools } from '../../public/js/admin-lib.js';
 
 // Regions whose markers are missing, repeated or out of order are left as they are: a page edited by hand never gets cut in the wrong place.
@@ -53,7 +53,7 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
 export function homePages(data) {
   const pages = {};
   for (const r of ROUTES) if (r.variant === 'section') pages[r.page] = r.file;
-  for (const t of data.site.tools) if (!t.hidden && t.open === 'frame' && /^\/(?![/\\])/.test(t.href) && !Object.hasOwn(pages, t.key)) pages[t.key] = t.href.slice(1);
+  for (const t of data.site.tools) if (!t.hidden && t.open === 'frame' && inSite(t.href) && !Object.hasOwn(pages, t.key)) pages[t.key] = t.href.slice(1);
   return pages;
 }
 

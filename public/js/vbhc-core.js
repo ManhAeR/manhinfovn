@@ -86,8 +86,9 @@
   const reEscape = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   // \b của JS chỉ hiểu chữ ASCII: "Đ", "ủy" không có ranh giới. Dùng ranh giới theo chữ Unicode.
   const wordRe = (word, flags = 'giu') => new RegExp('(?<![\\p{L}\\p{N}])' + reEscape(word) + '(?![\\p{L}\\p{N}])', flags);
-  const lowerVi = (s) => s.toLocaleLowerCase('vi');
-  const upperVi = (s) => s.toLocaleUpperCase('vi');
+  // tiếng Việt không có luật hoa thường riêng nên giống toLocaleLowerCase('vi') mà nhanh hơn nhiều
+  const lowerVi = (s) => s.toLowerCase();
+  const upperVi = (s) => s.toUpperCase();
   const digitsOnly = (s) => String(s).replace(/\D/g, '');
 
   /* =====================================================================
@@ -99,9 +100,10 @@
     for (const ch of firstLine) { if (ch === '"') q = !q; else if (!q && ch in counts) counts[ch]++; }
     return counts['\t'] ? '\t' : counts[';'] > counts[','] ? ';' : counts[','] ? ',' : '\t';
   }
-  function parseDelimited(text, sep) {
+  // at: nhận số thứ tự của từng dòng trả về, tính cả dòng trống
+  function parseDelimited(text, sep, at) {
     const src = String(text).replace(/^\uFEFF/, '');
-    if (!sep) sep = detectSep(src.split(/\r?\n/, 1)[0] || '');
+    if (!sep) sep = detectSep(src.replace(/^\s*\n/, '').split(/\r?\n/, 1)[0]);
     const rows = [];
     let row = [], cell = '', q = false;
     for (let i = 0; i < src.length; i++) {
@@ -119,7 +121,7 @@
     if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
     // ="0912..." là cách Excel giữ số 0 đầu: bỏ vỏ khi đọc lại
     // dấu ' mà csvCell thêm trước ô dạng công thức cũng bỏ khi đọc lại tệp do trang xuất ra
-    return rows.filter(r => r.some(c => c.trim() !== '')).map(r => r.map(c => c.replace(/^="(.*)"$/s, '$1').replace(/^'(?=[=+\-@])/, '').trim()));
+    return rows.filter((r, i) => r.some(c => c.trim() !== '') && (!at || at.push(i + 1))).map(r => r.map(c => c.replace(/^="(.*)"$/s, '$1').replace(/^'(?=[=+\-@])/, '').trim()));
   }
   // Ô CSV cho Excel: số dài hoặc có số 0 đầu bọc ="..." để Excel không xóa số 0 / đổi sang 1E+11
   function csvCell(val) {
@@ -159,21 +161,26 @@
     const dt = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
     return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
   }
+  // sau ngày chỉ được có giờ: "08:30", "8:30:00 SA", "T08:30:00.000Z", "8h30", "8 giờ 30 phút". Còn chữ khác ("họp", "đến 7/3") thì không phải ô ngày, đổi là mất chữ
+  const TIME_TAIL = '(?:[T\\s]\\s*\\d{1,2}(?::\\d{2}){1,2}(?:\\.\\d+)?\\s*(?:[ap]m|sa|ch|z|[+-]\\d{2}:?\\d{2})?|\\s+\\d{1,2}\\s*(?:h|giờ)\\s*(?:\\d{1,2}(?:\\s*phút)?)?)?$';
+  const DATE_ISO = new RegExp('^(\\d{4})[/\\-.](\\d{1,2})[/\\-.](\\d{1,2})' + TIME_TAIL, 'iu'), DATE_DMY = new RegExp('^(\\d{1,2})[/\\-.](\\d{1,2})[/\\-.](\\d{4}|\\d{2})' + TIME_TAIL, 'iu');
+  const DATE_WORDS = new RegExp('(?:ng[aà]y\\s*)?(\\d{1,2})\\s*(?:th[aá]ng|thg)\\s*(\\d{1,2})(?!\\d)[,\\s/]*(?:n[aă]m\\s*)?(\\d{2,4})' + TIME_TAIL, 'iu');
   function parseVNDate(raw, amb = 'DMY', pivot = 35) {
-    const s = stripInvisible(raw).normalize('NFC').trim();
+    // "thứ Hai, ngày 5/3/2026.": bỏ tên thứ, chữ "ngày" và dấu cuối câu
+    const cell = stripInvisible(raw).normalize('NFC').trim(), s = cell.replace(/^(?:(?:thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật)[,\s]+)?(?:ng[aà]y[\s:]*)?(?=\d)/iu, '').replace(/\s*[.,;]+$/, '');
     if (!s) return { ok: false, kind: 'Trống', err: 'Dòng trống' };
     const done = (y, m, d, kind) => (isValidDate(y, m, d) ? { ok: true, y, m, d, kind } : { ok: false, kind, err: `Ngày không có trên lịch (${d}/${m}/${y})` });
     let m1;
-    if (/^\d{5}$/.test(s)) { // số ngày kiểu Excel: 46027 = 05/01/2026
+    if (/^\d{5}$/.test(cell)) { // số ngày kiểu Excel: 46027 = 05/01/2026; "15000." thì không phải
       const n = +s;
       if (n >= 1 && n <= 80000) { const r = serialToDate(n); return { ok: true, ...r, kind: 'Số ngày Excel' }; }
     }
     if ((m1 = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return done(+m1[1], +m1[2], +m1[3], 'YYYYMMDD');
-    if ((m1 = s.match(/^(\d{4})[/\-.](\d{1,2})[/\-.](\d{1,2})(?:[T\s].*)?$/))) return done(+m1[1], +m1[2], +m1[3], 'ISO (YYYY-MM-DD)');
-    if ((m1 = s.match(/(?:ng[aà]y\s*)?(\d{1,2})\s*(?:th[aá]ng|thg)\s*(\d{1,2})[,\s]*(?:n[aă]m\s*)?(\d{2,4})/i))) return done(expandYear(+m1[3], pivot), +m1[2], +m1[1], 'Chữ tiếng Việt');
+    if ((m1 = s.match(DATE_ISO))) return done(+m1[1], +m1[2], +m1[3], 'ISO (YYYY-MM-DD)');
+    if ((m1 = s.match(DATE_WORDS))) return done(expandYear(+m1[3], pivot), +m1[2], +m1[1], 'Chữ tiếng Việt');
     if ((m1 = s.match(/^(\d{1,2})\s+([a-z]{3,9})\.?[,\s]+(\d{4})$/i)) && EN_MONTHS[m1[2].toLowerCase()]) return done(+m1[3], EN_MONTHS[m1[2].toLowerCase()], +m1[1], 'Tiếng Anh');
     if ((m1 = s.match(/^([a-z]{3,9})\.?\s+(\d{1,2})[,\s]+(\d{4})$/i)) && EN_MONTHS[m1[1].toLowerCase()]) return done(+m1[3], EN_MONTHS[m1[1].toLowerCase()], +m1[2], 'Tiếng Anh');
-    if ((m1 = s.match(/^(\d{1,2})[/\-.](\d{1,2})[/\-.](\d{2}|\d{4})(?:\s.*)?$/))) {
+    if ((m1 = s.match(DATE_DMY))) {
       const a = +m1[1], b = +m1[2], y = expandYear(+m1[3], pivot);
       let d, m;
       if (a > 12 && b <= 12) { d = a; m = b; } else if (b > 12 && a <= 12) { d = b; m = a; } else if (amb === 'MDY') { m = a; d = b; } else { d = a; m = b; }
@@ -203,7 +210,9 @@
   const titleCaseVN = (s) => s.split(' ').map(capWord).join(' ');
   const ADMIN_PREFIXES = ['tỉnh', 'thành phố', 'quận', 'huyện', 'thị xã', 'phường', 'xã', 'thị trấn', 'đặc khu', 'thôn', 'xóm', 'ấp', 'bản', 'làng',
     'buôn', 'tổ', 'tổ dân phố', 'khu phố', 'khu dân cư', 'khóm', 'đường', 'phố', 'đại lộ', 'ngõ', 'ngách', 'hẻm', 'kiệt', 'số', 'nhà', 'tầng', 'tòa nhà',
-    'căn hộ', 'lô', 'khu đô thị', 'khu công nghiệp'].sort((a, b) => b.length - a.length);
+    'căn hộ', 'lô', 'khu đô thị', 'khu công nghiệp', 'số nhà', 'chung cư', 'khu tập thể', 'tiểu khu', 'khu vực'].sort((a, b) => b.length - a.length);
+  // chỉ là từ chung khi có số theo sau: "Đội Cấn", "đường Tỉnh Đội" là tên riêng
+  const NUMBERED = /^(?:(?:đường )?(?:quốc|tỉnh|huyện|hương) lộ|đường (?:tỉnh|huyện)|khu|đội|cụm)(?= (?:số )?\p{L}?\d)/u;
   // T., H., X., Đ. còn là chữ đệm viết tắt trong tên đường ("Nguyễn T. Minh Khai"): chỉ mở khi đứng đầu một đoạn; X., Đ. cả khi đứng ngay sau số ("12 Đ. Lê Lợi")
   const ADDRESS_ABBR = [ // [mẫu viết tắt, cụm đầy đủ]; mẫu so khớp có ranh giới chữ Unicode
     [/(?<![\p{L}\p{N}])TP\.?\s*(?=\p{L})/giu, 'thành phố '], [/(?<![\p{L}\p{N}])TT\.?\s+/gu, 'thị trấn '], [/(?<![\p{L}\p{N}])TX\.?\s+/gu, 'thị xã '],
@@ -212,6 +221,11 @@
     [/(?<![\p{L}\p{N}])Q\.\s*/giu, 'quận '], [/(?<![\p{L}\p{N}])Q\s+(?=\p{L}|\d)/gu, 'quận '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\.\s*/giu, 'huyện '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\s+(?=\p{L})/gu, 'huyện '],
     [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\.\s*/giu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\s+(?=\p{L})/gu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*|\d[\p{L}\d/\-]*\s+)Đ\.\s*/giu, 'đường '],
   ];
+  // "P5", "Q3", "P 12" đứng riêng một đoạn; P501 là số phòng. Địa chỉ đã ghi phường, quận bằng chữ thì P12, Q3 là số phòng, tên tòa nhà: [đã ghi, mẫu, cụm đầy đủ]
+  const NUMBER_ABBR = [
+    [/(?<!\p{L})(?:phường|(?<!thị )xã(?! đàn)|thị trấn|đặc khu)\s/iu, /(?<=(?:^|[,;]|\s[-–]\s)\s*)P\s*(?=\d{1,2}(?![\p{L}\p{N}/]))/giu, 'phường '],
+    [/(?<!\p{L})(?:quận|huyện)\s/iu, /(?<=(?:^|[,;]|\s[-–]\s|phường \d{1,2})\s*)Q\s*(?=\d{1,2}(?![\p{L}\p{N}/]))/giu, 'quận '],
+  ];
   function capAdminSegment(part) {
     let p = lowerVi(part.trim()).replace(/(?<![\p{L}])(hcm|tphcm|sài gòn)(?![\p{L}])/gu, 'hồ chí minh');
     const out = [];
@@ -219,10 +233,11 @@
     if (house) { out.push(upperVi(house[0])); p = p.slice(house[0].length).trim(); }
     // "số 12 đường lê lợi": tiền tố + số nhà + tiền tố + tên riêng; chỉ tên riêng viết hoa
     while (p) {
-      const pre = ADMIN_PREFIXES.find(x => p === x || p.startsWith(x + ' '));
+      const pre = (p.match(NUMBERED) || [])[0] || ADMIN_PREFIXES.find(x => p === x || p.startsWith(x + ' '));
       if (!pre) { out.push(titleCaseVN(p)); break; }
       out.push(pre);
       p = p.slice(pre.length).trim();
+      if (/^số \p{L}?\d/u.test(p)) { out.push('số'); p = p.slice(3).trim(); } // "tổ dân phố số 7"
       const num = p.match(/^[\p{L}\d/\-]*\d[\p{L}\d/\-]*(?=\s|$)/u);
       if (!num) { if (p) out.push(titleCaseVN(p)); break; } // sau tiền tố không có số: phần còn lại là tên riêng ('thành phố buôn ma thuột')
       out.push(upperVi(num[0])); p = p.slice(num[0].length).trim();
@@ -231,7 +246,10 @@
   }
   function normalizeAddress(line, expandAbbr = true, capFirst = false) {
     let s = line;
-    if (expandAbbr) ADDRESS_ABBR.forEach(([re, full]) => { s = s.replace(re, full); });
+    if (expandAbbr) {
+      ADDRESS_ABBR.forEach(([re, full]) => { s = s.replace(re, full); });
+      NUMBER_ABBR.forEach(([named, re, full]) => { if (!named.test(s)) s = s.replace(re, full); });
+    }
     const bits = s.split(/\s*([,;]|\s[-–]\s)\s*/); // đoạn, dấu ngăn, đoạn, …
     let out = '';
     for (let i = 0; i < bits.length; i += 2) {
@@ -245,13 +263,10 @@
   // Cảnh báo địa chỉ còn theo 3 cấp cũ: từ 01/07/2025 chỉ còn tỉnh và xã/phường/đặc khu (Luật 72/2025/QH15)
   // tên tỉnh cũ hoặc mới, có hay không "tỉnh"/"thành phố" → { now: tỉnh mới, old: tên tỉnh cũ hoặc null }
   const provKey = (s) => fold(s).replace(/^(tinh|thanh pho|tp)\.?\s+/, '').replace(/^thua thien\s*-?\s*/, '');
-  function provinceOf(name) {
-    const k = provKey(name);
-    if (!k) return null;
-    for (const p of PROVINCES) if (provKey(shortName(p)) === k) return { now: p, old: null };
-    for (const p of PROVINCES) { const o = p.old.find(x => provKey(x.name) === k); if (o) return { now: p, old: o.name }; }
-    return null;
-  }
+  const PROV_BY_KEY = new Map(); // tên đang dùng xếp trước tên cũ
+  for (const p of PROVINCES) PROV_BY_KEY.set(provKey(shortName(p)), { now: p, old: null });
+  for (const p of PROVINCES) for (const o of p.old) { const k = provKey(o.name); if (!PROV_BY_KEY.has(k)) PROV_BY_KEY.set(k, { now: p, old: o.name }); }
+  const provinceOf = (name) => PROV_BY_KEY.get(provKey(name)) || null;
   // tách địa chỉ thành các đoạn và chỉ ra đoạn xã, huyện, tỉnh
   function addressParts(addr) {
     const segs = normalizeAddress(stripInvisible(addr).replace(/\s+/g, ' ').trim(), true, false).split(',').map(x => x.trim()).filter(Boolean);
@@ -264,21 +279,26 @@
     let xa = -1, huyen = -1;
     segs.forEach((seg, i) => {
       if (i === tinh) return;
-      const k = (lowerVi(seg).match(/^(xã|phường|thị trấn|đặc khu|quận|huyện|thị xã|thành phố)\s/) || [])[1];
+      const k = (lowerVi(seg).match(/^(xã|phường|thị trấn|đặc khu|quận|huyện(?! lộ(?!\p{L}))|thị xã|thành phố)\s/u) || [])[1];
       if (k === 'xã' || k === 'phường' || k === 'thị trấn' || k === 'đặc khu') xa = i;
       else if (k) huyen = i;
     });
     return { segs, tinh, prov, xa, huyen };
   }
+  const communeSets = new WeakMap();
   // xã ghi trong địa chỉ có trong danh mục xã của tỉnh đó không (khi đã mở danh mục)
   function communeWarning(addr, communes) {
     if (!communes || !communes.length) return null;
     const a = addressParts(addr);
     if (a.xa < 0 || !a.prov || a.prov.old) return null;
-    const list = communes.filter(c => c.provinceCode === a.prov.now.code);
-    if (!list.length) return null;
-    const k = stripLevel(a.segs[a.xa]); // danh mục có thể ghi "Ba Đình" và để cấp ở cột riêng
-    return list.some(c => stripLevel(c.name) === k) ? null : `Không thấy "${a.segs[a.xa]}" trong danh mục xã của ${a.prov.now.name}`;
+    if (!communeSets.has(communes)) { // danh mục hơn 3.000 xã: chia theo tỉnh một lần cho cả bảng
+      const sets = new Map();
+      for (const c of communes) { if (!sets.has(c.provinceCode)) sets.set(c.provinceCode, new Set()); sets.get(c.provinceCode).add(stripLevel(c.name)); }
+      communeSets.set(communes, sets);
+    }
+    const names = communeSets.get(communes).get(a.prov.now.code);
+    return !names || names.has(stripLevel(a.segs[a.xa])) ? null // danh mục có thể ghi "Ba Đình" và để cấp ở cột riêng
+      : `Không thấy "${a.segs[a.xa]}" trong danh mục xã của ${a.prov.now.name}`;
   }
   const stripLevel = (x) => fold(x).replace(/^(xa|phuong|thi tran|dac khu|quan|huyen|thi xa|thanh pho|tinh|tp)\.?\s+/, '');
   // Bảng chuyển đổi xã cũ → xã mới (người dùng mở tệp của tỉnh): cần cột xã cũ và xã mới; huyện cũ, tỉnh cũ, tỉnh mới nếu có
@@ -333,18 +353,21 @@
     if (text) text = upperVi(text[0]) + text.slice(1);
     return { text, notes };
   }
+  // mẫu so khớp tên tỉnh dựng sẵn một lần: bảng nghìn dòng không phải dựng lại ở từng dòng
+  const OLD_PROV_RE = MERGED_OLD.map(m => ({ ...m, word: wordRe(lowerVi(m.old), 'u'), withLevel: new RegExp('(tỉnh|thành phố|tp\\.?)\\s*' + reEscape(lowerVi(m.old)), 'u') }));
+  const CITY_RE = PROVINCES.filter(p => p.type === 'TP TW').map(p => ({ p, re: new RegExp('tỉnh\\s+' + reEscape(lowerVi(shortName(p))) + '(?![\\p{L}])', 'u') }));
   function checkAddress(addr, communes) {
     const s = lowerVi(stripInvisible(addr));
     const warns = [];
-    const level = s.match(/(?<![\p{L}])(quận|huyện|thị xã)\s+[\p{L}\d]/u);
+    const level = s.match(/(?<![\p{L}])(?<!đường )(quận|huyện(?! lộ(?!\p{L}))|thị xã)\s+[\p{L}\d]/u);
     if (level) warns.push(`Còn cấp huyện ("${level[1]}"): từ 01/07/2025 bỏ cấp huyện (Luật 72/2025/QH15), địa chỉ chỉ ghi xã/phường/đặc khu và tỉnh/thành phố`);
     if (/(?<![\p{L}])thị trấn\s+\p{L}/u.test(s)) warns.push('"Thị trấn" không còn: nay là xã (hoặc phường) sau sắp xếp');
     if (/(?<![\p{L}])thành phố\s+[\p{L} ]+,\s*tỉnh\s+\p{L}/u.test(s)) warns.push('"Thành phố thuộc tỉnh" là cấp huyện cũ: nay bỏ, chỉ ghi phường/xã và tỉnh');
-    for (const m of MERGED_OLD) {
-      if (wordRe(lowerVi(m.old), 'u').test(s) && new RegExp('(tỉnh|thành phố|tp\\.?)\\s*' + reEscape(lowerVi(m.old)), 'u').test(s)) warns.push(`"${m.old}" đã sáp nhập: nay thuộc ${m.now}`);
+    for (const m of OLD_PROV_RE) {
+      if (m.word.test(s) && m.withLevel.test(s)) warns.push(`"${m.old}" đã sáp nhập: nay thuộc ${m.now}`);
     }
     // tỉnh lên thành phố trực thuộc Trung ương mà giữ tên (Bắc Ninh, Quảng Ninh, Đồng Nai)
-    for (const p of PROVINCES) if (p.type === 'TP TW' && new RegExp('tỉnh\\s+' + reEscape(lowerVi(shortName(p))) + '(?![\\p{L}])', 'u').test(s)) warns.push(`"Tỉnh ${shortName(p)}" nay là ${p.name}`);
+    for (const { p, re } of CITY_RE) if (re.test(s)) warns.push(`"Tỉnh ${shortName(p)}" nay là ${p.name}`);
     if (/thừa thiên\s*-?\s*huế/u.test(s)) warns.push('"Thừa Thiên Huế" nay là Thành phố Huế');
     const cw = communeWarning(addr, communes);
     if (cw) warns.push(cw);
@@ -366,10 +389,10 @@
     ['trường đại học', 'Trường Đại học'], ['trường trung học phổ thông', 'Trường Trung học phổ thông'], ['trường trung học cơ sở', 'Trường Trung học cơ sở'],
     ['trường tiểu học', 'Trường Tiểu học'], ['trường mầm non', 'Trường Mầm non'], ['bệnh viện đa khoa', 'Bệnh viện Đa khoa'],
     ['trung tâm y tế', 'Trung tâm Y tế'], ['trung tâm phục vụ hành chính công', 'Trung tâm Phục vụ hành chính công'], ['công an', 'Công an'],
-  ].sort((a, b) => b[0].length - a[0].length);
+  ].sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [wordRe(k), v]);
   function orgCase(line) {
     let low = lowerVi(line);
-    for (const [k, v] of ORG_DICT) low = low.replace(wordRe(k), v);
+    for (const [re, v] of ORG_DICT) low = low.replace(re, v);
     // tên riêng sau danh từ chỉ đơn vị hành chính: "thành phố hải phòng" → "thành phố Hải Phòng"
     // "xã hội" là một từ ("bảo trợ xã hội"), trừ khi là tên xã đứng sau cơ quan của xã: "ủy ban nhân dân xã hội sơn"
     low = low.replace(/(?<![\p{L}])(tỉnh|thành phố|phường|(?<=(?:nhân dân|Công an|đảng ủy|đảng bộ|chi bộ|tổ quốc|nông dân|phụ nữ|cựu chiến binh|đoàn thanh niên|quân sự|trạm y tế) )xã|xã(?!\s+hội(?!\p{L}))|đặc khu)\s+((?:\p{Ll}[\p{L}]*\s?)+)/gu, (m, pre, rest) => pre + ' ' + titleCaseVN(rest.trim()) + (rest.endsWith(' ') ? ' ' : ''));
@@ -380,27 +403,45 @@
 
   // Viện dẫn văn bản (NĐ 30/2020): "Tên loại + số, ký hiệu + ngày tháng năm + cơ quan ban hành + trích yếu"
   const DOC_TYPES = { 'NĐ': 'Nghị định', 'TT': 'Thông tư', 'TTLT': 'Thông tư liên tịch', 'QĐ': 'Quyết định', 'NQ': 'Nghị quyết', 'CT': 'Chỉ thị',
-    'KH': 'Kế hoạch', 'TB': 'Thông báo', 'HD': 'Hướng dẫn', 'BC': 'Báo cáo', 'TTr': 'Tờ trình', 'CTr': 'Chương trình', 'QC': 'Quy chế', 'QyĐ': 'Quy định', 'PA': 'Phương án', 'ĐA': 'Đề án' };
+    'KH': 'Kế hoạch', 'TB': 'Thông báo', 'HD': 'Hướng dẫn', 'BC': 'Báo cáo', 'TTr': 'Tờ trình', 'CTr': 'Chương trình', 'QC': 'Quy chế', 'QyĐ': 'Quy định', 'PA': 'Phương án', 'ĐA': 'Đề án', 'KL': 'Kết luận' };
   const TYPE_WORDS = Object.values(DOC_TYPES).concat(['Luật', 'Bộ luật', 'Pháp lệnh', 'Công văn']).sort((a, b) => b.length - a.length);
+  const DOC_ABBR = [...Object.keys(DOC_TYPES), 'CV', 'GM', 'UBND', 'HĐND'], ABBR = `(?:${DOC_ABBR.join('|')})`;
+  // 30/2020/NĐ-CP; 15/QĐ-UBND: quyết định cá biệt, công văn không có năm; 15/UBND; 27-NQ/TW: văn bản của Đảng
+  const DOC_NO = `\\d+(?:\\/(?:\\d{4}\\/|[a-zđ][a-zđ\\d]*-|${ABBR}(?![\\p{L}\\d]))|-${ABBR}\\/\\p{L})`;
+  const docSymbol = (k) => upperVi(k.replace(/\s+/g, '')).replace(/TTR/g, 'TTr').replace(/QYĐ/g, 'QyĐ').replace(/CTR/g, 'CTr').replace(/-TTG(?!\p{L})/gu, '-TTg');
+  const knownAbbr = (k) => DOC_ABBR.some(x => upperVi(x) === upperVi(k));
+  // "ttlt - btc - bnv", "QĐ- UBND" là một ký hiệu; "NĐ-CP - về công tác", "QĐ-UBND - cho phép" thì chữ sau dấu gạch là trích yếu, giữ nguyên:
+  // chữ viết tắt gõ thường không đọc được thành tiếng Việt
+  function joinSymbol(k, hasYear) {
+    const p = k.split(/(\s*-\s*)/), known = hasYear || knownAbbr(p[0]), abbr = (x) => /^[a-zđ]{2,}\d*$/i.test(x) && !isSyllable(x);
+    let i = 1;
+    while (i < p.length && (p[i] === '-' || (i === 1 && knownAbbr(p[0]) && /^[a-zđ\d]{2,}$/i.test(p[2])) || /^[A-ZĐ\d]{2,}$/.test(p[i + 1]) || (known && abbr(p[i + 1])))) i += 2;
+    const sym = p.slice(0, i).join('');
+    return knownAbbr(p[0]) || (i > 1 && /^[a-zđ\d\s-]+$/i.test(sym)) ? docSymbol(sym) + p.slice(i).join('') : null; // "3/tháng-người" không phải ký hiệu
+  }
+  // "15/ubnd", "12/bc" chỉ là số văn bản khi đứng sau chữ "số" hay tên loại; "trang 12/bc", "lô 5/ct" thì không
+  const BEFORE_NO = new RegExp(`(?<!\\p{L})(?:số|giấy mời|${TYPE_WORDS.join('|')}|${DOC_ABBR.join('|')})[\\s.:]*$`, 'iu');
   function normalizeCitation(line) {
     let s = stripInvisible(line).replace(/\s+/g, ' ').trim();
     const notes = [];
     if (!s) return { text: '', notes };
     // ký hiệu văn bản viết hoa: 30/2020/nđ-cp → 30/2020/NĐ-CP
-    s = s.replace(/(\d+)\s*\/\s*(\d{4})\s*\/\s*([\p{L}\d]+(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, y, k) => `${n}/${y}/${upperVi(k.replace(/\s+/g, '')).replace(/TTR/g, 'TTr').replace(/QYĐ/g, 'QyĐ').replace(/CTR/g, 'CTr')}`);
+    s = s.replace(/(\d+)\s*\/\s*(\d{4})\s*\/\s*([\p{L}\d]+(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, y, k) => `${n}/${y}/${joinSymbol(k, true) ?? docSymbol(k.match(/^[^\s-]+/)[0]) + k.replace(/^[^\s-]+/, '')}`)
+      .replace(/(?<![\d/.,-])(\d+)\s*\/\s*(\p{L}[\p{L}\d]*(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, k, at, all) => { const x = joinSymbol(k); return x && (x.includes('-') || BEFORE_NO.test(all.slice(0, at)) || x === k) ? `${n}/${x}` : m; })
+      .replace(/(?<![\d/.,-])(\d+)\s*-\s*(\p{L}+)\s*\/\s*(\p{L}[\p{L}\d]*)/gu, (m, n, k, by) => (knownAbbr(k) ? `${n}-${docSymbol(k)}/${docSymbol(by)}` : m));
     // tên loại viết tắt trước số: "NĐ 30/2020/NĐ-CP", "tt số 86/2024/TT-BTC"
-    s = s.replace(/(?<![\p{L}])(TTLT|NĐ|TT|QĐ|NQ|CT|KH|TB|HD|BC)\.?\s*(?:số\s*)?(?=\d+\/\d{4}\/)/giu, (m, t) => DOC_TYPES[upperVi(t)] + ' số ');
+    s = s.replace(new RegExp(`(?<!\\p{L})(TTLT|NĐ|TT|QĐ|NQ|CT|KH|TB|HD|BC|KL)\\.?\\s*(?:số\\s*)?(?=${DOC_NO})`, 'giu'), (m, t) => DOC_TYPES[upperVi(t)] + ' số ');
     // tên loại đầy đủ nhưng thiếu chữ "số"; viết hoa chữ đầu tên loại
-    for (const t of TYPE_WORDS) s = s.replace(new RegExp('(?<![\\p{L}])' + reEscape(t) + '\\s+(?:số\\s*)?(?=\\d+\\/\\d{4}\\/)', 'giu'), t + ' số ');
+    for (const t of TYPE_WORDS) s = s.replace(new RegExp('(?<![\\p{L}])' + reEscape(t) + `\\s+(?:số\\s*)?(?=${DOC_NO})`, 'giu'), t + ' số ');
     // ngày ban hành theo NĐ 30: ngày 5/3/2020 → ngày 05 tháng 3 năm 2020
     s = s.replace(/ngày\s+(\d{1,2})\s*[/\-.]\s*(\d{1,2})\s*[/\-.]\s*(\d{4})/giu, (m, d, mo, y) => (isValidDate(+y, +mo, +d) ? formatVNDate(+y, +mo, +d, 'ND30') : m));
     s = s.replace(/ngày\s+(\d{1,2})\s+tháng\s+(\d{1,2})\s+năm\s+(\d{4})/giu, (m, d, mo, y) => (isValidDate(+y, +mo, +d) ? formatVNDate(+y, +mo, +d, 'ND30') : m));
-    const hasNumber = /\d+\/\d{4}\/[\p{Lu}Đ]/u.test(s);
+    const hasNumber = [...s.matchAll(new RegExp(DOC_NO, 'giu'))].some(m => /\p{Lu}|\/\d{4}\//u.test(m[0])); // còn chữ thường: không phải số văn bản
     if (hasNumber) {
       if (!/ngày \d{2} tháng \d{1,2} năm \d{4}/.test(s)) notes.push('Thiếu ngày ban hành (ngày … tháng … năm …)');
       if (!/(?<![\p{L}])của\s+\p{L}/u.test(s)) notes.push('Thiếu cơ quan ban hành ("của …")');
       if (!/(?<![\p{L}])(về|quy định|hướng dẫn|ban hành)\s+\p{L}/u.test(s)) notes.push('Thiếu trích yếu ("về …")');
-    } else notes.push('Không thấy số, ký hiệu văn bản dạng 30/2020/NĐ-CP');
+    } else notes.push('Không thấy số, ký hiệu văn bản dạng 30/2020/NĐ-CP, 15/QĐ-UBND hoặc 27-NQ/TW');
     s = upperVi(s[0]) + s.slice(1);
     return { text: s, notes };
   }
@@ -512,7 +553,7 @@
       const fixed = s !== digitsOnly(raw) ? s : null;
       return { status: 'ok', msg: `${c[1]} | ${s.slice(0, 4)} ${s.slice(4, 7)} ${s.slice(7)}`, fix: fixed };
     }
-    if (s.startsWith('02')) return { status: 'ok', msg: `Máy bàn, mã vùng ${s.slice(0, 3)}`, fix: s !== digitsOnly(raw) ? s : null };
+    if (s.startsWith('02')) return { status: 'ok', msg: `Máy bàn, mã vùng ${s.slice(0, /^02[48]/.test(s) ? 3 : 4)}`, fix: s !== digitsOnly(raw) ? s : null };
     return { status: 'err', msg: 'Độ dài hoặc đầu số không đúng' };
   }
   function validateEmail(raw) {
@@ -520,6 +561,7 @@
     if (/\s/.test(s)) return { status: 'err', msg: 'Email có khoảng trắng' };
     const m = s.match(/^([^\s@]+)@([^\s@]+\.[^\s@.]{2,})$/);
     if (!m || /\.\./.test(s) || /^\.|\.@/.test(s)) return { status: 'err', msg: 'Sai cú pháp email (thiếu @ hoặc tên miền)' };
+    if (/[^\x21-\x7e]/.test(s)) return { status: 'warn', msg: 'Email có chữ có dấu hoặc ký tự lạ: thư có thể không tới' };
     const domain = m[2].toLowerCase();
     if (EMAIL_TYPOS[domain]) return { status: 'warn', msg: `Có thể gõ nhầm tên miền: ${m[1]}@${EMAIL_TYPOS[domain]}`, fix: `${m[1]}@${EMAIL_TYPOS[domain]}` };
     if (/\.(con|cmo|vm)$/i.test(domain)) return { status: 'warn', msg: 'Có thể gõ nhầm đuôi tên miền (.com / .vn)' };
@@ -566,7 +608,8 @@
     if (/^(?:\+84|0084|84|0)\d{8,10}$/.test(dg)) return 'phone';
     if (/^\d{10}(-?\d{3})?$/.test(s.replace(/\s/g, ''))) return 'mst';
     if (parseGender(s)) return 'gender';
-    if (/^\d{1,4}[/\-.]\d{1,2}[/\-.]\d{2,4}$/.test(s) || /tháng/i.test(s)) return 'date';
+    if (/^\d{1,4}[/\-.]\d{1,2}[/\-.]\d{2,4}$/.test(s)
+      || /^(?:[^,\d]+,\s*)?(?:ngày|thứ|chủ nhật|\d).*tháng|^tháng/iu.test(s) || (/^ngày[\s:]*\d/iu.test(s) && parseVNDate(s).ok)) return 'date';
     return 'name';
   }
   const TYPE_LABELS = { cccd: 'CCCD', mst: 'MST', bhxh: 'BHXH', phone: 'SĐT', email: 'Email', date: 'Ngày', name: 'Họ tên', gender: 'Giới tính', address: 'Địa chỉ', text: 'Chữ', skip: '' };
@@ -591,32 +634,51 @@
       name: validateName, text: () => ({ status: 'ok', msg: 'Có dữ liệu' }) }[t] || validateName;
     return { ...fn(v), type: TYPE_LABELS[t], kind: t };
   }
-  function guessColType(header) {
+  // null: tiêu đề không cho biết gì, phải nhìn giá trị; 'skip': biết là cột không cần kiểm, giá trị giống mã số cũng bỏ qua
+  // cột "Tên …" là tên người khi sau "tên" là một trong các chữ này, hoặc không còn chữ nào. Cột tên khác (thuốc, thiết bị, đường…) mà coi là
+  // họ tên thì nút sửa theo gợi ý đổi "DELL XPS" thành "Dell Xps"
+  const PEOPLE = 'và|người|con(?! (?:dấu|đường|vật))|cháu|cha|mẹ|vợ|chồng|chủ (?:hộ|nhà|đất|xe|sở hữu|sử dụng|tài khoản|thẻ)|học sinh|hs|sinh viên|sv|học viên|thí sinh|ứng viên|nhân viên|nv|cán bộ|công chức|viên chức|công dân|cư dân|thành viên|đảng viên|đoàn viên|hội viên|giáo viên|giảng viên|phụ huynh|bệnh nhân|khách|lao động|đối tượng|đương sự|bị can|bị cáo|giám đốc|chủ tịch|bí thư|đại diện|lãnh đạo|kế toán|thủ quỹ|thư ký|thủ trưởng|tác giả|bác sĩ|luật sư|thật|khai sinh|thường gọi|gọi khác|đệm|lót|kh|gv|hv|đại biểu|hành khách|lái xe|tài xế|cổ đông|vận động viên|vđv|huấn luyện viên|hlv|cộng tác viên|tình nguyện viên|võ sinh|hộ gia đình';
+  const PEOPLE_ACCENTED = 'bạn|bố|ông|bà|anh|chị|em|cô|chú|bé|trẻ|phó|[^,(]*trưởng'; // bỏ dấu thì lẫn: "bộ", "bản", "ống", "ảnh", "trường"
+  const peopleRe = (list) => new RegExp(`(?<!\\p{L})t[êe]n(?:\\s+(?:${list})(?!\\p{L})|\\s*(?:[^\\p{L}\\s]|$))`, 'u');
+  const PEOPLE_RE = peopleRe(PEOPLE + '|' + PEOPLE_ACCENTED), PEOPLE_PLAIN_RE = peopleRe(removeAccents(PEOPLE));
+  const isPeopleHeader = (header) => { const h = lowerVi(stripInvisible(header).normalize('NFC')).trim(); return (h === removeAccents(h) ? PEOPLE_PLAIN_RE : PEOPLE_RE).test(h); };
+  // như trên cho tiêu đề tiếng Anh: "Name", "Full name" là người; "Company name", "Username" thì không
+  const PEOPLE_NAME = /(?:^|[^a-z\s_-]\s*|(?<![a-z])(?:full|first|last|middle|given|family|sur|nick|student|pupil|teacher|employee|staff|customer|client|patient|member|person|contact|father|mother|parent|child|owner)[\s_-]*)names?(?![a-z])/;
+  function headerType(header) {
     const h = fold(header);
     if (/^noi cap|^ma (hoc sinh|sinh vien|hs|sv|nhan vien|nv)\b/.test(h)) return 'text';
+    // số tiền, số ngày, tên đơn vị, tên hàng: không phải mã BHXH, ngày hay họ tên. "skip" chứ không "text": bản ẩn danh vẫn che chữ trong cột
+    if (/^(muc|tien|luong|phi|so (tien|tai khoan|ngay|thang|nam|gio|lan))\b|^ngay (cong$|.*\btrong (thang|nam|ky)\b)/.test(h)) return 'skip';
+    if (/^thoi gian\b/.test(h)) return null; // có khi là ngày, có khi là "5 năm 3 tháng"
+    if (/\bten (don vi|co quan|to chuc|cong ty|doanh nghiep|truong|phong|ban|khoa|lop|nganh|hang|san pham|vat tu|du an|cong trinh|van ban|tai lieu|thu tuc)\b/.test(h) && !/ho ?ten|ho va ten/.test(h) && !/trưởng|tên bạn/i.test(String(header).normalize('NFC'))) return 'skip';
     if (/^ngay|\bnam sinh/.test(h)) return 'date'; // "Ngày cấp CCCD" là cột ngày, không phải cột CCCD
     if (/cccd|cmnd|dinh danh|can cuoc|so cmt/.test(h)) return 'cccd';
+    if (/bhyt|bao hiem y te/.test(h) && !/bhxh|bao hiem xa hoi/.test(h)) return 'skip';
     if (/bhxh|bao hiem/.test(h)) return 'bhxh';
     if (/mst|ma so thue|tax/.test(h)) return 'mst';
     if (/sdt|dien thoai|phone|tel|di dong/.test(h)) return 'phone';
     if (/email|mail/.test(h)) return 'email';
     if (/gioi tinh|gender|^phai$/.test(h)) return 'gender';
     if (/dia chi|thuong tru|tam tru|address|noi o|noi sinh|que quan/.test(h)) return 'address';
-    if (/ho ?ten|ho va ten|\bten\b|name/.test(h)) return 'name';
+    if (/ho ?ten|ho va ten/.test(h) || PEOPLE_NAME.test(h) || isPeopleHeader(header)) return 'name';
+    if (/\bten\b|name/.test(h)) return 'skip';
     if (/ngay|^sinh|dob|date/.test(h)) return 'date';
-    return 'skip';
+    return null;
   }
+  const guessColType = (header) => headerType(header) || 'skip';
   // loại của từng cột: theo tiêu đề, không nhận ra thì theo giá trị. Tiêu đề lạ ("Dân tộc", "Số con", "Ghi chú") mà giá trị giống họ tên
-  // hay giới tính thì để "bỏ qua": chữ nào cũng giống họ tên, 0/1/2 nào cũng giống giới tính, và nút sửa theo gợi ý sẽ đổi cả cột
+  // hay giới tính thì để "bỏ qua": chữ nào cũng giống họ tên, 0/1/2 nào cũng giống giới tính, và nút sửa theo gợi ý sẽ đổi cả cột.
+  // Mã số dưới tiêu đề lạ phải đúng thật thì mới tính: "Doanh thu" 1250000000 không phải mã số thuế
   function guessColTypes(headers, rows, hasHead) {
     return headers.map((h, c) => {
-      const byHead = hasHead ? guessColType(h) : 'skip';
-      if (byHead !== 'skip' || h === MERGE_FROM) return byHead;
+      const byHead = h === MERGE_FROM ? 'skip' : hasHead && headerType(h);
+      if (byHead) return byHead;
       const count = {};
       for (const r of rows.slice(0, 30)) {
         const v = (r[c] || '').trim();
         if (!v) continue;
-        const d = detectType(v), t = d === 'name' && /^[\d\s.,+\-]+$/.test(v) ? 'skip' : d; // chỉ có chữ số (số tiền, số lượng): không phải họ tên
+        const d = detectType(v), digits = d === 'name' && /^[\d\s.,+\-]+$/.test(v); // chỉ có chữ số (số tiền, số lượng): không phải họ tên
+        const t = digits || (hasHead && ['cccd', 'mst', 'phone', 'date'].includes(d) && validateByType(v, d).status === 'err') ? 'skip' : d;
         count[t] = (count[t] || 0) + 1;
       }
       const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0]?.[0] || 'skip';
@@ -639,15 +701,19 @@
     const cols = types.map((t, c) => (t === 'date' ? c : -1)).filter(c => c >= 0), h = (c) => fold(headers[c] || '');
     return cols.find(c => /sinh|dob|birth/.test(h(c))) ?? cols.find(c => !/\b(cap|han|ky|vao|nop|lam|den|di)\b/.test(h(c))) ?? -1;
   }
+  // cột được ghi mỗi năm: tiêu đề nói là ngày sinh, hoặc bảng không có tiêu đề
+  const yearCol = (header) => !header || /sinh|dob|birth|^cot \d+$/.test(fold(header));
+  // giấy tờ của người cao tuổi có thể chỉ ghi năm sinh: "1960" → 1960
+  const birthYear = (v) => { const y = stripInvisible(v == null ? '' : v).trim(); return /^(19|20)\d{2}$/.test(y) && +y <= new Date().getFullYear() ? +y : null; };
   // Đối chiếu chéo trong một dòng: CCCD ↔ năm sinh ↔ giới tính
-  function crossCheck(row, colTypes, idob = colTypes.indexOf('date')) {
+  function crossCheck(row, colTypes, idob = colTypes.indexOf('date'), yearOk = true) {
     const pick = (t) => { const i = colTypes.indexOf(t); return i < 0 ? null : row[i]; };
     const issues = [];
     const c = decodeCCCD(pick('cccd') || '') || decodeCCCD(pick('bhxh') || '');
     if (!c) return issues;
     const dob = idob < 0 ? null : row[idob];
     if (dob) {
-      const d = parseVNDate(dob);
+      const y = yearOk && birthYear(dob), d = y ? { ok: true, y } : parseVNDate(dob);
       if (d.ok && d.y !== c.year) issues.push(`CCCD ghi năm sinh ${c.year}, cột ngày sinh là ${d.y}`);
     }
     const g = pick('gender');
@@ -663,6 +729,7 @@
     const colStats = colTypes.map(() => ({ ok: 0, warn: 0, err: 0 }));
     let score = 0, checked = 0;
     const rank = { ok: 0, warn: 1, err: 2 }, idob = dobCol(headers, colTypes);
+    const birth = colTypes.map((t, c) => t === 'date' && yearCol(headers[c]));
     rows.forEach((row, r) => {
       let st = 'ok';
       const issues = [];
@@ -670,7 +737,7 @@
         if (t === 'skip') return null;
         const val = row[c] == null ? '' : String(row[c]);
         const rule = (opts.rules || [])[c];
-        const res = (rule && ruleCheck(val, rule)) || validateByType(val, t, opts);
+        const res = (rule && ruleCheck(val, rule)) || (birth[c] && birthYear(val) ? { status: 'ok', type: TYPE_LABELS.date, kind: t, msg: 'Chỉ có năm sinh' } : validateByType(val, t, opts));
         if (['cccd', 'phone', 'email', 'mst', 'bhxh'].includes(t) && val.trim()) {
           const key = t === 'phone' ? normalizePhone(val) : val.replace(/[\s.\-]/g, '').toLowerCase();
           (seen[c] || (seen[c] = new Map()));
@@ -684,7 +751,7 @@
         if (rank[res.status] > rank[st]) st = res.status;
         return res;
       });
-      const cross = opts.cross === false ? [] : crossCheck(row, colTypes, idob);
+      const cross = opts.cross === false ? [] : crossCheck(row, colTypes, idob, birth[idob]);
       if (cross.length) { st = 'err'; issues.push(...cross); }
       rowStatus[r] = st;
       rowIssues[r] = issues;
@@ -751,13 +818,15 @@
     return s;
   }
   // Rà trùng: items = [{raw, line}] hoặc dòng bảng; keyFn lấy chuỗi khóa; fuzzy: ngưỡng 0..1 hoặc 0 = so khớp chính xác
+  // Khóa trống (chưa có số CCCD…) không giống dòng nào: mỗi dòng một nhóm
+  const emptyKey = (k) => !k.replace(/[\s|]/g, '');
   function dedupe(items, keyFn, fuzzy = 0) {
     const keys = items.map(keyFn);
     let groups;
     if (fuzzy > 0) groups = fuzzyGroups(keys, fuzzy);
     else {
       const m = new Map();
-      keys.forEach((k, i) => { (m.get(k) || m.set(k, []).get(k)).push(i); });
+      keys.forEach((k, i) => { if (emptyKey(k)) k = i; (m.get(k) || m.set(k, []).get(k)).push(i); });
       groups = [...m.values()];
     }
     return groups.sort((a, b) => a[0] - b[0]);
@@ -803,29 +872,33 @@
     const t = String(s);
     if (/[ăđĩũơưĂĐĨŨƠƯ\u0300-\u036f\u1EA0-\u1EF9]/.test(t)) return 'unicode'; // phông cũ không có các chữ này
     const VNI_RE = /[aeouyAEOUY][ùøûõïÙØÛÕÏ]|[aeoAEO][âáàåãäÂÁÀÅÃÄ]|[aA][êéèúüëÊÉÈÚÜË]|[ôöÔÖ][ùøûõïÙØÛÕÏ]|ñ|Ñ/g;
-    const vni = t.match(VNI_RE) || [], rest = t.replace(VNI_RE, ' ');
+    const vni = t.match(VNI_RE) || [], notOa = (x) => !/^o[áàã]$/i.test(x), sure = vni.some(notOa), rest = t.replace(VNI_RE, ' ');
     // dấu TCVN3 không có trong chữ Việt Unicode, hoặc chữ hoa có dấu nằm cạnh chữ thường giữa từ ("NguyÔn", "tÊn")
-    const tc = (rest.match(/[¸µ¶·¹¨¾»¼½Æ©ÇË®ÐÎÏÑªÖ×ØÜÞßäå«¬÷þç\u00AD§¡¢£¤¥¦]|(?<=\p{Ll})[ÊÈÉÌÕÒÓÔÝ]|(?<=\p{L})[ÊÈÉÌÕÒÓÔÝ](?=\p{Ll})/gu) || []).length;
-    if (!tc && vni.every(x => /^o[áàã]$/i.test(x))) { // "oà", "oá", "oã": Hoàng, Khoá, Hoãn
+    const TC_RE = /[¸µ¶·¹¨¾»¼½Æ©ÇË®ÐÎÏÑªÖ×ØÜÞßäå«¬÷þç\u00AD§¡¢£¤¥¦]|(?<=\p{Ll})[ÊÈÉÌÕÒÓÔÝ]|(?<=\p{L})[ÊÈÉÌÕÒÓÔÝ](?=\p{Ll})/gu, tc = (rest.match(TC_RE) || []).length;
+    // các chữ có dấu hay ký hiệu mà phông cũ mượn chỗ
+    const words = t.match(/[A-Za-z\u00A1-\u00FE]*[\u00A1-\u00FE][A-Za-z\u00A1-\u00FE]*/g) || [];
+    if (!tc && !sure) { // "oà", "oá", "oã" không tính: Hoàng, Khoá, Hoãn
       if (/\p{Lu}\p{Ll}* Thò \p{Lu}/u.test(t)) return 'vni'; // chữ đệm "Thị"
       // có chữ không thành tiếng Việt ("Döông", "Bïi", "Vâ") mà đúng một bảng mã đổi được mọi chữ có dấu thành tiếng Việt
-      const words = t.match(/[A-Za-z\u00A1-\u00FE]*[\u00A1-\u00FE][A-Za-z\u00A1-\u00FE]*/g) || [];
       if (words.every(isSyllable)) return null;
       const fits = [['tcvn3', tcvn3ToUnicode], ['vni', vniToUnicode]].filter(([, f]) => words.every(w => isSyllable(f(w))));
       return fits.length === 1 ? fits[0][0] : null;
     }
-    return tc >= vni.length ? 'tcvn3' : 'vni';
+    const kind = tc >= vni.length || !sure ? 'tcvn3' : 'vni', conv = kind === 'tcvn3' ? tcvn3ToUnicode : vniToUnicode;
+    // "30 × 40", "©", "François", "España": đổi ra không có chữ nào thành tiếng Việt thì là chữ đúng, trừ chữ viết tắt có Đ ("Q§", "§/c", "s®t") và số tiền ("500 ®")
+    const real = words.some(w => w.length > 1 && w !== 'µm' && (kind === 'tcvn3' ? w.search(TC_RE) >= 0 : (w.match(VNI_RE) || []).some(notOa)) && isSyllable(conv(w)));
+    return real || /\d\s?[®ñ](?!\p{L})|(?<!\p{L})(?:[§Ñ®ñ](?=\/)|[B-DF-HJ-NP-TV-XZ]+[§Ñ][B-DF-HJ-NP-TV-XZ]*(?!\p{L})|[§Ñ][B-DF-HJ-NP-TV-XZ]+(?!\p{L})|[b-df-hj-np-tv-xz]+[®ñ][b-df-hj-np-tv-xz]*(?!\p{L})|[®ñ][b-df-hj-np-tv-xz]+(?!\p{L}))/u.test(t) ? kind : null;
   }
   const detectLegacy = (s) => legacyClue(s) || 'unicode';
   // Cả danh sách: dòng không rõ đi theo các dòng rõ. Có dòng chắc chắn là Unicode, hoặc không dòng nào rõ, thì giữ nguyên chữ.
   function fixLegacyLines(lines, from = 'auto') {
-    const clues = from === 'auto' ? lines.map(legacyClue) : [], n = (k) => clues.filter(x => x === k).length;
-    const unclear = n('unicode') || !(n('tcvn3') + n('vni')) ? 'unicode' : n('tcvn3') >= n('vni') ? 'tcvn3' : 'vni';
+    const clues = from === 'auto' ? lines.map(legacyClue) : [], n = (k) => clues.filter(x => x === k).length, uni = n('unicode');
+    const unclear = uni || !(n('tcvn3') + n('vni')) ? 'unicode' : n('tcvn3') >= n('vni') ? 'tcvn3' : 'vni';
     return lines.map((s, i) => {
       const kind = from === 'auto' ? clues[i] || unclear : from;
       const out = { kind, text: (kind === 'tcvn3' ? tcvn3ToUnicode(s) : kind === 'vni' ? vniToUnicode(s) : String(s)).normalize('NFC') };
       // "Hoà Minh An": tên xã, phường đúng chính tả, hay "Hồ Minh An" gõ VNI. Không chắc thì giữ nguyên và báo cho người dùng
-      if (from === 'auto' && !clues[i] && kind === 'unicode' && !n('unicode') && /^\s*H(?:oà|OÀ)(?:\s+\p{Lu}\p{L}*){2,3}\s*$/u.test(s)) out.maybe = vniToUnicode(s).trim().normalize('NFC');
+      if (from === 'auto' && !clues[i] && kind === 'unicode' && !uni && /^\s*H(?:oà|OÀ)(?:\s+\p{Lu}\p{L}*){2,3}\s*$/u.test(s)) out.maybe = vniToUnicode(s).trim().normalize('NFC');
       return out;
     });
   }
@@ -858,7 +931,7 @@
       const SEP = '[\\s.\\-‐‑–—()]', DATE = '(?:0?[1-9]|[12]\\d|3[01])[.-](?:0?[1-9]|1[0-2])[.-](?:19|20)\\d{2}|(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])';
       const ITEM = `(?:${DATE}|(?!84(?:\\.\\d{3}){3}(?!\\.?\\d))[1-9]\\d?(?:\\.\\d{3}){3,})`; // 84.912.345.678 là SĐT
       const plain = new RegExp(`^${ITEM}(?:${SEP}{1,5}${ITEM})*$`);
-      return stripInvisible(s).replace(/[^\s@,;]+(?=@)/g, u => u[0] + '***').replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
+      return stripInvisible(s).replace(/(?<![^\s@,;])[^\s@,;]+(?=@)/g, u => u[0] + '***').replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
         if (plain.test(x)) return x;
         const d = digitsOnly(x);
         return d.length === 12 ? maskValue(d, 'cccd') : /^(?:0|84)\d{9}$/.test(d) ? maskValue(d, 'phone') : keep(d, 3, 3);
@@ -1239,6 +1312,18 @@
       partial: [...cols.values()].filter(c => c.files.length < used.length), empty,
     };
   }
+  // cột nào của b mang tên từng cột của a (-1: không có); hai cột cùng tên thì ghép lần lượt
+  function matchColumns(a, b) {
+    const names = b.map(fieldKey), used = new Set();
+    return a.map(h => { const k = fieldKey(h), i = names.findIndex((n, j) => n === k && !used.has(j)); used.add(i); return i; });
+  }
+  // Hai danh sách có dòng tiêu đề → một: cột của b xếp theo tên cột của a, cột chỉ có ở b thêm vào cuối. at: cột a ứng với cột nào của b (-1: không có).
+  // Dòng dài hơn tiêu đề: thêm "Cột 4"… vào tiêu đề để ô thừa không mất và không nằm nhầm cột.
+  function alignColumns(headA, rowsA, headB, rowsB) {
+    const widen = (h, rows) => { const w = rows.reduce((m, r) => Math.max(m, r.length), h.length); return [...h, ...Array.from({ length: w - h.length }, (_, i) => `Cột ${h.length + i + 1}`)]; };
+    const a = widen(headA, rowsA), b = widen(headB, rowsB), at = matchColumns(a, b), extra = b.map((_, j) => j).filter(j => !at.includes(j));
+    return { head: [...a, ...extra.map(j => b[j])], at, rowsB: rowsB.map(r => [...at, ...extra].map(j => r[j] ?? '')) };
+  }
   // Mẫu .docx có ô {{Tên cột}}: fields (các ô tìm thấy), fill(giá trị) → một tệp, fillAll([giá trị]) → một tệp, mỗi người một trang mới.
   // Ô không có trong giá trị được để nguyên. Word hay cắt chữ của một ô thành nhiều đoạn <w:t>: ghép lại theo từng đoạn văn rồi mới tìm.
   const MERGE_FROM = 'Tệp nguồn'; // tên cột cuối của bảng gộp
@@ -1388,38 +1473,38 @@
   const AGE_BANDS = [[0, 5, 'Dưới 6 tuổi'], [6, 14, '6–14 tuổi'], [15, 17, '15–17 tuổi'], [18, 29, '18–29 tuổi'], [30, 44, '30–44 tuổi'], [45, 59, '45–59 tuổi'], [60, 79, '60–79 tuổi'], [80, 150, 'Từ 80 tuổi']];
   // Đếm theo giới tính, nhóm tuổi (tính đến ngày ref) và tỉnh nơi khai sinh (3 số đầu CCCD)
   function tableStats(rows, types, ref = new Date(), headers = []) {
-    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), id = dobCol(headers, types);
+    const ic = types.indexOf('cccd'), ig = types.indexOf('gender'), id = dobCol(headers, types), yearOk = yearCol(headers[id]);
     const ry = ref.getFullYear(), rm = ref.getMonth() + 1, rd = ref.getDate();
     const gender = { Nam: 0, 'Nữ': 0, 'Không rõ': 0 }, ages = AGE_BANDS.map(b => ({ label: b[2], count: 0 })), places = new Map();
-    let noAge = 0, fromCccd = 0;
+    let noAge = 0, fromCccd = 0, yearOnly = 0;
     for (const r of rows) {
       const c0 = ic >= 0 ? decodeCCCD(r[ic] || '') : null, c = c0 && c0.place ? c0 : null;
       gender[(ig >= 0 && parseGender(r[ig] || '')) || (c && c.gender) || 'Không rõ']++;
-      const d = id >= 0 ? parseVNDate(r[id] || '') : { ok: false };
+      const y = id >= 0 && yearOk && birthYear(r[id]), d = id >= 0 ? parseVNDate(r[id] || '') : { ok: false };
       let age = null;
-      if (d.ok) age = ry - d.y - (rm < d.m || (rm === d.m && rd < d.d) ? 1 : 0);
+      if (y) { age = ry - y; yearOnly++; }
+      else if (d.ok) age = ry - d.y - (rm < d.m || (rm === d.m && rd < d.d) ? 1 : 0);
       else if (c) { age = ry - c.year; fromCccd++; }
       const band = age == null ? -1 : AGE_BANDS.findIndex(b => age >= b[0] && age <= b[1]);
       if (band < 0) noAge++; else ages[band].count++;
       if (c) places.set(c.prov, (places.get(c.prov) || 0) + 1);
     }
-    return { total: rows.length, gender, ages, noAge, fromCccd,
+    return { total: rows.length, gender, ages, noAge, fromCccd, yearOnly,
       birthPlaces: [...places].sort((a, b) => b[1] - a[1]).map(([code, count]) => ({ code, old: OLD_MAP[code].oldName, now: OLD_MAP[code].newName, count })) };
   }
   // Đối chiếu bảng A với bảng B theo cột khóa: chỉ có ở A, chỉ có ở B, có ở cả hai nhưng khác giá trị ở cột cùng tên
   function compareTables(a, b, keysA, keysB) {
     const key = (row, cols) => cols.map(c => matchKey(row[c] || '', { phone: true })).join(' | ');
-    const empty = (k) => !k.replace(/[\s|]/g, '');
-    const mapB = new Map();
+    const mapB = new Map(), noKeyA = [], noKeyB = []; // dòng trống mọi cột khóa: không so được, vẫn phải báo
     let dupB = 0, dupA = 0;
-    b.rows.forEach((r, j) => { const k = key(r, keysB); if (empty(k)) return; if (mapB.has(k)) dupB++; else mapB.set(k, j); });
-    const shared = a.headers.map((h, x) => [x, b.headers.findIndex(y => fold(y) === fold(h))]).filter(([, y]) => y >= 0);
+    b.rows.forEach((r, j) => { const k = key(r, keysB); if (emptyKey(k)) return void noKeyB.push(j); if (mapB.has(k)) dupB++; else mapB.set(k, j); });
+    const bCol = matchColumns(a.headers, b.headers), shared = bCol.map((y, x) => [x, y]).filter(([, y]) => y >= 0); // bCol: cột A ứng với cột nào của B
     const phoneCols = new Set(a.headers.map((h, x) => (guessColType(h) === 'phone' ? x : -1)));
     const same = (x, y, col) => (phoneCols.has(col) ? normalizePhone(x || '') === normalizePhone(y || '') : matchKey(x || '', {}) === matchKey(y || '', {})); // +84 912… = 0912…
     const both = [], onlyA = [], usedB = new Set(), seenA = new Set();
     a.rows.forEach((r, i) => {
       const k = key(r, keysA);
-      if (empty(k)) return;
+      if (emptyKey(k)) return void noKeyA.push(i);
       if (seenA.has(k)) dupA++;
       seenA.add(k);
       if (!mapB.has(k)) { onlyA.push(i); return; }
@@ -1427,8 +1512,8 @@
       usedB.add(j);
       both.push({ a: i, b: j, diffs: shared.filter(([x, y]) => !same(r[x], b.rows[j][y], x)).map(([x, y]) => ({ col: a.headers[x], x, y, from: r[x] || '', to: b.rows[j][y] || '' })) });
     });
-    const onlyB = b.rows.map((_, j) => j).filter(j => !usedB.has(j) && !empty(key(b.rows[j], keysB)));
-    return { both, onlyA, onlyB, dupA, dupB };
+    const onlyB = b.rows.map((_, j) => j).filter(j => !usedB.has(j) && !emptyKey(key(b.rows[j], keysB)));
+    return { both, onlyA, onlyB, dupA, dupB, noKeyA, noKeyB, bCol };
   }
   // Chuỗi trong mã QR mặt trước CCCD gắn chip: số định danh|số CMND cũ|họ tên|ngày sinh ddmmyyyy|giới tính|nơi thường trú|ngày cấp ddmmyyyy
   const QR_HEADERS = ['Số định danh', 'Số CMND cũ', 'Họ và tên', 'Ngày sinh', 'Giới tính', 'Nơi thường trú', 'Ngày cấp'];
@@ -1637,10 +1722,10 @@
     titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,
     decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, maskTable, validateTable,
-    fuzzyGroups, matchKey, fixLegacy, fixLegacyLines,
+    fuzzyGroups, dedupe, matchKey, fixLegacy, fixLegacyLines,
     maskValue, moneyToWords, parseMoney, moneyNote, formatVND,
     solarToLunar, lunarToSolar, yearCanChi, dayCanChi, monthCanChi,
-    readXlsx, openXlsx, writeXlsx, unzip, crc32, zipStore, mergeTables, MERGE_FROM, openDocx,
+    readXlsx, openXlsx, writeXlsx, unzip, crc32, zipStore, mergeTables, matchColumns, alignColumns, MERGE_FROM, openDocx,
     parseAddressMap, convertAddress,
     fillFromCccd, tableStats, compareTables, QR_HEADERS, parseCccdQr,
     holidaysOfYear, workCalendar, workingDeadline, countWorkingDays, addDays,

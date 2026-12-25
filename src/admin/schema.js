@@ -71,6 +71,8 @@ export const LABELS = {
   toast: 'Báo sau khi bấm', topic: 'Chủ đề liên hệ điền sẵn', topics: 'Danh sách chủ đề', value: 'Con số', year: 'Năm', yearNote: 'Ghi chú năm',
 };
 
+export const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scripts look for one of each on a page
+
 export function schema() {
   return {
     blocks: Object.fromEntries(Object.entries(BLOCK_TYPES).map(([type, b]) => [type, { label: b.label, fields: b.fields }])),
@@ -80,7 +82,7 @@ export function schema() {
     labels: LABELS,
     choices: {
       icons: ICON_NAMES, svgIcons: Object.keys(SVGS).map((n) => 'svg:' + n), accents: Object.keys(ACCENTS),
-      illustrations: [...Object.keys(PICTURES), ...Object.keys(ILLUSTRATIONS)], widths: Object.keys(SPAN.md).map(Number), sections: SECTION_KEYS,
+      illustrations: [...Object.keys(PICTURES), ...Object.keys(ILLUSTRATIONS)], widths: Object.keys(SPAN.md).map(Number), sections: SECTION_KEYS, oneAPage: ONE_A_PAGE,
     },
     // thumbnails beside the pickers (the site's own drawings; Lucide icons are drawn by js/vendor/lucide.min.js)
     previews: {

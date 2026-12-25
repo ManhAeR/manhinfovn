@@ -30,7 +30,9 @@ test('loadContent falls back to default.json', async () => {
   assert.equal(down.site.coffee, null);
   assert.equal(down.pages, DEFAULT.pages);
   assert.ok(DEFAULT.site.coffee.account);
-  assert.equal(await loadContent({ CONTENT: { get: async () => ({ data: { site: {} } }) } }), DEFAULT);
+  const broken = await loadContent({ CONTENT: { get: async () => ({ data: { site: {} } }) } }); // a saved copy that cannot be used: same
+  assert.equal(broken.site.coffee, null);
+  assert.equal(broken.pages, DEFAULT.pages);
   assert.equal(await loadContent({ CONTENT: { get: async () => null } }), DEFAULT);
   const good = structuredClone(DEFAULT);
   assert.equal(await loadContent({ CONTENT: { get: async () => ({ version: 3, data: good }) } }), good);

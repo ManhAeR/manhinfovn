@@ -1,9 +1,8 @@
 // /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide and the document software
-import { esc } from './util.js';
+import { esc, inSite } from './util.js';
 import { routeFor } from './routes.js';
 
 const ORIGIN = 'https://manh.info.vn';
-const inSite = (h) => /^\/(?![/\\])/.test(String(h || ''));
 const day = (d) => (/^\d{4}-\d{2}-\d{2}$/.test(String(d || '')) ? d : '');
 
 export function sitemapXml(data) {

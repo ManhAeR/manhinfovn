@@ -327,7 +327,7 @@
             <button type="button" id="tb-stats" class="vb-btn"><i data-lucide="chart-bar" class="w-4 h-4"></i> Thống kê</button>
             <button type="button" id="tb-xlsx" class="vb-btn vb-btn-primary"><i data-lucide="file-down" class="w-4 h-4"></i> Xuất .xlsx tô màu</button>
             <button type="button" id="tb-csv" class="vb-btn"><i data-lucide="file-text" class="w-4 h-4"></i> Xuất CSV</button>
-            <button type="button" id="tb-mask" class="vb-btn" title="Che theo loại của từng cột. Cột để Bỏ qua: chữ được che như họ tên, số giấy tờ, SĐT, email cũng che"><i data-lucide="eye-off" class="w-4 h-4"></i> Xuất bản ẩn danh</button>
+            <button type="button" id="tb-mask" class="vb-btn" title="Che theo loại của từng cột. Cột trang tự để Bỏ qua: chữ được che như họ tên. Cột bạn tự chọn Bỏ qua: chỉ che số giấy tờ, SĐT, email"><i data-lucide="eye-off" class="w-4 h-4"></i> Xuất bản ẩn danh</button>
           </div>
           <p class="text-xs text-slate-500 dark:text-slate-400">Bấm vào ô để sửa tay, bấm ra ngoài là kiểm tra lại; <kbd>Ctrl+Z</kbd> để hoàn tác. Ô đỏ: lỗi, ô vàng: cảnh báo; rê chuột lên ô để xem lý do. Tệp .xlsx giữ nguyên số 0 đầu và tô đúng các ô này.</p>
           <div id="tb-statsbox" class="hidden"></div>
@@ -460,7 +460,7 @@
             <div id="cp-kpi" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
             <label for="cp-filter" class="sr-only">Lọc kết quả</label>
             <select id="cp-filter" class="vb-input w-auto">
-              <option value="diff">Mọi khác biệt</option><option value="changed">Có ở cả hai, khác giá trị</option><option value="onlyA">Chỉ có ở A</option><option value="onlyB">Chỉ có ở B</option><option value="all">Tất cả</option>
+              <option value="diff">Mọi khác biệt</option><option value="changed">Có ở cả hai, khác giá trị</option><option value="onlyA">Chỉ có ở A</option><option value="onlyB">Chỉ có ở B</option><option value="noKey">Trống cột khóa</option><option value="all">Tất cả</option>
             </select>
             <div id="cp-table" class="vb-tablewrap max-h-[28rem]"></div>
             <p id="cp-note" class="text-xs text-slate-500 dark:text-slate-400"></p>
@@ -548,7 +548,7 @@
               <label class="vb-btn vb-btn-sm cursor-pointer"><i data-lucide="folder-open" class="w-4 h-4"></i> Mở bảng chuyển đổi xã<input id="tx-map-file" type="file" accept=".xlsx,.csv,.tsv,.txt" class="sr-only" /></label>
               <span id="tx-map-status" class="text-xs text-slate-500 dark:text-slate-400">Chưa có bảng chuyển đổi: chỉ bỏ huyện, đổi tỉnh.</span>
             </div>
-            <label class="inline-flex items-center gap-2 text-sm pb-2.5"><input id="tx-abbr" type="checkbox" checked class="vb-check" /> Mở viết tắt (TP., P., X., Q.)</label>
+            <label class="inline-flex items-center gap-2 text-sm pb-2.5"><input id="tx-abbr" type="checkbox" checked class="vb-check" /> Mở viết tắt (TP., P., X., Q3)</label>
             <label class="inline-flex items-center gap-2 text-sm pb-2.5"><input id="tx-compound" type="checkbox" checked class="vb-check" /> Nhận họ kép (Tôn Nữ, Âu Dương)</label>
           </div>
           <div class="grid lg:grid-cols-2 gap-4">

@@ -40,6 +40,7 @@ test('schema() is plain JSON and lists every block type', () => {
   assert.deepEqual(JSON.parse(JSON.stringify(s)), s);
   assert.deepEqual(Object.keys(s.blocks), Object.keys(BLOCK_TYPES));
   assert.deepEqual(s.choices.widths, [4, 5, 6, 7, 8, 12]);
+  assert.deepEqual(s.choices.oneAPage, ['projects', 'articles', 'contactForm', 'faq']);
   assert.ok(s.choices.icons.includes('house') && s.choices.svgIcons.includes('svg:studio'));
 });
 

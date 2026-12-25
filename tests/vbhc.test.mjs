@@ -606,3 +606,255 @@ test('a lone name that could be VNI is left alone but pointed out', () => {
   assert.equal(V.fixLegacy('Hoà Minh An', 'vni').text, 'Hồ Minh An');
   for (const s of ['Hoàng Minh An', 'Lê Khoá', 'Nguyễn Văn Hoà', 'xã Hoà Bình', 'Hoà giải ở cơ sở']) assert.equal(V.fixLegacy(s).maybe, undefined, s);
 });
+
+test('signs and foreign names in correct text are not taken for an old font', () => {
+  for (const s of ['30 × 40 cm', '10×20', '© 2026 An', '«Lan»', 'Nam · Lan', '5 µm', '1½ kg', '§ 5', 'Vinamilk®', 'Hoà Hoàng 3 × 4', 'Cá 3 × 4', 'Bé 2 × 3 m', 'Má «A»', 'François', 'Françoise Gonçalves', 'España', 'Muñoz', 'ESPAÑA', 'Haïti', 'Strauß', 'Ørsted', 'Österreich'])
+    assert.equal(V.fixLegacy(s).text, s);
+  assert.deepEqual(V.fixLegacyLines(['30 × 40 cm', 'Hoàng', 'François']).map(x => x.text), ['30 × 40 cm', 'Hoàng', 'François']);
+  // abbreviations that are no syllable are still old fonts
+  const old = { '§/c: 12': 'Đ/c: 12', '§T 0912': 'ĐT 0912', 'Q§-UBND': 'QĐ-UBND', 'N§-CP': 'NĐ-CP', 'Ñ/c: 12': 'Đ/c: 12', 'QÑ-UBND': 'QĐ-UBND', '¸o': 'áo', 'tÊn': 'tấn', '®Êt': 'đất', 'Ñaát': 'Đất', '®·': 'đã', 'ôû': 'ở', '500.000 ®': '500.000 đ', 'CHÆ DOØNG LOÃI': 'CHỈ DÒNG LỖI' };
+  for (const [a, b] of Object.entries(old)) assert.equal(V.fixLegacy(a).text, b);
+});
+
+test('column types by header: names of things and amounts are not people, codes or dates', () => {
+  const want = {
+    'Tên đơn vị': 'skip', 'Tên cơ quan ban hành': 'skip', 'Tên trường': 'skip', 'Tên hàng hóa': 'skip', 'Tên công ty': 'skip', 'Tên khách hàng': 'name', 'Tên chủ hộ': 'name', 'Họ tên trưởng đơn vị': 'name', 'Tên lớp trưởng': 'name', 'Tên trưởng phòng': 'name',
+    'Mức đóng BHXH': 'skip', 'Tiền lương đóng bảo hiểm': 'skip', 'Số tháng đóng BHXH': 'skip', 'Thời gian đóng BHXH': 'skip', 'Số thẻ bảo hiểm y tế': 'skip', 'Số sổ BHXH': 'bhxh',
+    'Số ngày nghỉ': 'skip', 'Ngày nghỉ việc': 'date', 'Ngày công': 'skip', 'Ngày làm việc trong tháng': 'skip', 'Ngày công nhận': 'date', 'Số điện thoại': 'phone',
+  };
+  assert.deepEqual(Object.fromEntries(Object.keys(want).map(h => [h, V.guessColType(h)])), want);
+  // no suggestion rewrites a school or an office, and the anonymous copy still hides a name written in such a column
+  const head = ['STT', 'Tên đơn vị'], rows = [['1', 'Trường THCS Lê Lợi'], ['2', 'Nguyễn Văn An']], types = V.guessColTypes(head, rows, true);
+  assert.ok(V.validateTable(head, rows, types).cells.flat().every(c => !c || !c.fix));
+  assert.equal(V.maskTable(head, rows, types).rows[1][1], 'Nguyễn V. A.');
+});
+
+test('a birth column may hold only the year', () => {
+  const head = ['Năm sinh', 'Số CCCD', 'Ngày cấp'], types = head.map(V.guessColType), now = new Date(2026, 0, 1);
+  const check = (year) => V.validateTable(head, [[year, '030060001234', '15/08/2021']], types).rowIssues[0];
+  assert.deepEqual(types, ['date', 'cccd', 'date']);
+  assert.deepEqual(check('1960'), []);
+  assert.deepEqual(check('1961'), ['CCCD ghi năm sinh 1960, cột ngày sinh là 1961']);
+  for (const x of ['196', '0960', '2999']) assert.equal(check(x).length, 1, x);
+  assert.equal(V.validateTable(head, [['1960', '030060001234', '2021']], types).rowIssues[0].length, 1); // an issue date needs its day
+  const st = V.tableStats([['1960', '', ''], ['12/05/1995', '', '']], types, now, head);
+  assert.deepEqual([st.noAge, st.yearOnly], [0, 1]);
+  assert.equal(st.ages.find(a => a.label === '60–79 tuổi').count, 1);
+});
+
+test('a ward and a district written as P5, Q3 are read like P.5, Q.3', () => {
+  assert.equal(V.normalizeAddress('12 Lê Lợi, P5, Q3, TPHCM'), '12 Lê Lợi, phường 5, quận 3, Thành phố Hồ Chí Minh');
+  assert.equal(V.normalizeAddress('12 Lê Lợi, p 12, q10'), '12 Lê Lợi, phường 12, quận 10');
+  assert.equal(V.normalizeAddress('12 Lê Lợi, P5 Q3'), '12 Lê Lợi, phường 5 quận 3');
+  assert.equal(V.validateByType('12 Lê Lợi, P5, Q3, TPHCM', 'address').status, 'warn');
+  assert.equal(V.normalizeAddress('P501 nhà A2, phường Láng'), 'P501 Nhà A2, phường Láng');
+});
+
+test('citations: numbers without a year, and TTg keeps its small g', () => {
+  const full = V.normalizeCitation('qđ 15/qđ-ubnd ngày 1/2/2026 của UBND xã An Lão về việc khen thưởng');
+  assert.deepEqual(full, { text: 'Quyết định số 15/QĐ-UBND ngày 01 tháng 02 năm 2026 của UBND xã An Lão về việc khen thưởng', notes: [] });
+  assert.equal(V.normalizeCitation('công văn 123/ubnd-vp ngày 5/3/2026').text, 'Công văn số 123/UBND-VP ngày 05 tháng 3 năm 2026');
+  assert.equal(V.normalizeCitation('tờ trình số 7/ttr-snv').text, 'Tờ trình số 7/TTr-SNV');
+  assert.equal(V.normalizeCitation('quyết định 19/2025/qđ-ttg').text, 'Quyết định số 19/2025/QĐ-TTg');
+  assert.equal(V.normalizeCitation('Quyết định 749/QĐ-TTg').text, 'Quyết định số 749/QĐ-TTg');
+  assert.match(V.normalizeCitation('họp ngày 5/3-2026 về việc A').notes[0], /Không thấy số/);
+});
+
+test('an email with accented letters is pointed out', () => {
+  for (const x of ['nguyễn@gmail.com', 'an@đơnvị.vn']) assert.equal(V.validateByType(x, 'email').status, 'warn', x);
+  assert.equal(V.validateByType('an.nguyen@gmail.com', 'email').status, 'ok');
+});
+
+test('a ward is looked up in the list of its own province, with or without its level', () => {
+  const list = [{ provinceCode: '01', name: 'Ba Đình' }, { provinceCode: '31', name: 'Xã An Lão' }];
+  const said = (addr, l = list) => V.checkAddress(addr, l).filter(w => w.startsWith('Không thấy'));
+  assert.deepEqual(said('phường Ba Đình, Hà Nội'), []);
+  assert.deepEqual(said('xã An Lão, Hải Phòng'), []);
+  assert.equal(said('xã An Lão, Hà Nội').length, 1);
+  assert.deepEqual(said('xã An Lão, Cà Mau'), []); // no ward of that province in the list: nothing to say
+  assert.equal(said('phường Ba Đình, Hà Nội', [{ provinceCode: '01', name: 'Phường Láng' }]).length, 1); // another list is not mixed up with the first
+});
+
+test('a header that says what it holds is never overruled by its values, and codes must be real ones', () => {
+  const type = (head, ...vals) => V.guessColTypes([head], vals.map(v => [v]), true)[0];
+  for (const h of ['Số thẻ BHYT', 'Số thẻ bảo hiểm y tế', 'Tiền thuế', 'Số tài khoản']) assert.equal(type(h, '0912345678', '0100109106', '1250000000'), 'skip', h);
+  assert.equal(type('Doanh thu', '1250000000', '2350000000', '3150000000'), 'skip');
+  assert.equal(type('Mã hồ sơ', '1234567890', '1234567891', '1234567892'), 'skip');
+  assert.equal(type('Số giấy tờ', '030095001234', '001305000001', '999999999999'), 'cccd');
+  assert.equal(type('Mã DN', '0100109106', '0100109106-001', '0100109109'), 'mst');
+  assert.equal(type('Liên hệ', '0912345678', '0987654321', '0123456789'), 'phone');
+  assert.equal(type('Thời gian', '12/05/2025', '13/05/2025'), 'date');
+  assert.equal(type('Thời gian đóng BHXH', '5 năm 3 tháng', '2 năm'), 'skip');
+  assert.equal(V.guessColTypes(['Cột 1'], [['999999999999']], false)[0], 'cccd'); // no header: a wrong number must still be shown
+  assert.equal(V.guessColType('Ngày cấp thẻ BHYT'), 'date');
+  assert.equal(V.guessColType('Mã số BHXH/BHYT'), 'bhxh');
+  assert.deepEqual(['Tên bạn', 'Tên ban', 'Tên trường bạn học'].map(V.guessColType), ['name', 'skip', 'skip']);
+});
+
+test('only a birth column may hold a bare year', () => {
+  const check = (head, v, type = 'date') => V.validateTable([head], [[v]], [type]).cells[0][0].status;
+  assert.deepEqual([check('Ngày họp', '2025'), check('Ngày sinh', '1960'), check('Sinh năm', '1960'), check('Cột 1', '1960')], ['err', 'ok', 'ok', 'ok']);
+  const head = ['Ngày họp', 'Số CCCD'], rows = [['2025', '030060001234']], types = ['date', 'cccd'];
+  assert.deepEqual(V.validateTable(head, rows, types).rowIssues[0].filter(x => /năm sinh/.test(x)), []);
+  assert.equal(V.tableStats(rows, types, new Date(2026, 0, 1), head).yearOnly, 0);
+});
+
+test('citations: Party numbers, short symbols and stray spaces', () => {
+  const want = {
+    'nghị quyết 27-nq/tw ngày 9/11/2022 của Ban Chấp hành Trung ương về nhà nước pháp quyền': 'Nghị quyết số 27-NQ/TW ngày 09 tháng 11 năm 2022 của Ban Chấp hành Trung ương về nhà nước pháp quyền',
+    'quyết định 22-qđ/tw': 'Quyết định số 22-QĐ/TW',
+    'kết luận 12-kl/tw': 'Kết luận số 12-KL/TW',
+    'công văn 15/ubnd': 'Công văn số 15/UBND',
+    'Quyết định số 15/QĐ- UBND': 'Quyết định số 15/QĐ-UBND',
+    'nghị định 30/2020/nđ - cp': 'Nghị định số 30/2020/NĐ-CP',
+    'thông tư 5/2020/TTLT - BTC - BNV': 'Thông tư số 5/2020/TTLT-BTC-BNV',
+    'Nghị định 30/2020/NĐ-CP - về công tác văn thư': 'Nghị định số 30/2020/NĐ-CP - về công tác văn thư',
+    'Quyết định số 15/QĐ-UBND - về việc A': 'Quyết định số 15/QĐ-UBND - về việc A',
+    'mức 100/người - về việc A': 'Mức 100/người - về việc A',
+    'lớp 12-a/b': 'Lớp 12-a/b',
+    'mức 3/tháng-người': 'Mức 3/tháng-người',
+    '15/sgdđt-vp': '15/SGDĐT-VP',
+  };
+  for (const [a, b] of Object.entries(want)) assert.equal(V.normalizeCitation(a).text, b);
+  for (const a of ['Nghị quyết 27-NQ/TW', 'Công văn 15/UBND']) assert.ok(V.normalizeCitation(a).notes.every(n => !/Không thấy số/.test(n)), a);
+  for (const a of ['mức 100/người', 'lớp 12-a/b', 'họp ngày 5/3-2026']) assert.match(V.normalizeCitation(a).notes[0], /Không thấy số/);
+});
+
+test('columns of a second list are matched by name, whatever their order', () => {
+  assert.deepEqual(V.matchColumns(['Họ tên', 'CCCD'], ['cccd', 'Ghi chú', 'Họ  Tên']), [2, 0]);
+  assert.deepEqual(V.matchColumns(['Tên', 'Tên', 'SĐT'], ['Tên', 'Tên']), [0, 1, -1]);
+});
+
+test('a very long cell is masked quickly and as before', () => {
+  const t = performance.now();
+  V.maskValue('x'.repeat(50000), 'skip');
+  assert.ok(performance.now() - t < 1000);
+  assert.equal(V.maskValue('a,an@b.vn;binh.tran@c.vn d@@e', 'skip'), 'a,a***@b.vn;b***@c.vn d***@@e');
+});
+
+test('rows with nothing to compare are never duplicates of each other', () => {
+  assert.deepEqual(V.dedupe(['an', '', 'an', '', ' | ', ' | '], k => k), [[0, 2], [1], [3], [4], [5]]);
+  assert.deepEqual(V.dedupe(['an | ', 'an | ', ' | '], k => k), [[0, 1], [2]]); // one empty column out of two still compares
+});
+
+test('row numbers count the empty lines, and an empty first line does not hide the separator', () => {
+  const at = [];
+  assert.deepEqual(V.parseDelimited('\nTên,CCCD\n\nAn,1\r\n"Bình\nLê",2\n\nCường,3', null, at), [['Tên', 'CCCD'], ['An', '1'], ['Bình\nLê', '2'], ['Cường', '3']]);
+  assert.deepEqual(at, [2, 4, 5, 7]);
+  assert.deepEqual(V.parseDelimited('\n\tCCCD\nAn\t1')[0], ['', 'CCCD']);
+});
+
+test('a "Tên …" column holds people only when its header says so', () => {
+  const name = ['Tên', 'Tên con', 'Tên cha', 'Tên vợ/chồng', 'Tên người nhận', 'Tên chủ tài khoản', 'Tên thật', 'Tên bạn', 'Tên bố', 'Tên ông/bà', 'Tên (chữ in hoa)', 'Tên 1', 'Tên học viên', 'Tên bệnh nhân', 'Tên giám đốc', 'Tên lớp trưởng',
+    'Họ, chữ đệm, tên khai sinh', 'Họ, chữ đệm và tên', 'Họ đệm tên', 'Tên nhân viên', 'Ten con', 'Ten nguoi nhan', 'ten hoc sinh', 'Tên đệm', 'Họ tên', 'Full name'];
+  const skip = ['Tên thuốc', 'Tên thiết bị', 'Tên máy', 'Tên vật liệu', 'Tên đăng nhập', 'Tên ngân hàng', 'Tên thôn', 'Tên đường', 'Tên bệnh', 'Tên hồ sơ', 'Tên bộ', 'Tên ảnh', 'Tên con dấu', 'Tên chủ đề', 'Tên chi nhánh', 'Tên bản', 'Ten truong', 'Ten thuoc', 'Tên viết tắt'];
+  for (const h of name) assert.equal(V.guessColType(h), 'name', h);
+  for (const h of skip) assert.equal(V.guessColType(h), 'skip', h);
+  assert.equal(V.guessColType('Quê quán (ghi tên xã, tỉnh)'), 'address');
+  const head = ['Tên thiết bị'], rows = [['Laptop DELL XPS'], ['Nguyễn Văn An']], types = V.guessColTypes(head, rows, true);
+  assert.ok(V.validateTable(head, rows, types).cells.flat().every(c => !c || !c.fix));
+  assert.equal(V.maskTable(head, rows, types).rows[1][0], 'Nguyễn V. A.'); // still hidden in the anonymous copy
+});
+
+test('an address already written right is left alone', () => {
+  for (const a of ['Số nhà 5, đường Trần Phú, phường Hà Đông, Hà Nội', 'Số nhà 12 ngõ 5 phố Huế, phường Hai Bà Trưng, Hà Nội', 'Khu phố số 3, phường An Khánh, Hồ Chí Minh', 'Căn hộ số 501, tòa nhà A1, phường Láng, Hà Nội',
+    'Tiểu khu 5, xã Mộc Châu, Sơn La', 'Quốc lộ 1A, xã An Lão, Hải Phòng', 'Khu tập thể Kim Liên, phường Kim Liên, Hà Nội', 'Chung cư Hồ Gươm, phường Hà Đông, Hà Nội', 'Tỉnh lộ 8, xã Củ Chi, Thành phố Hồ Chí Minh',
+    'Tổ 5, khu vực 3, phường Cái Răng, Cần Thơ', 'Đường tỉnh 354, xã An Lão, Hải Phòng', 'Đường số 5, phường An Phú, Hồ Chí Minh', 'Đội 5 thôn Đoài, xã Thư Lâm, Hà Nội', '12 Đội Cấn, phường Ba Đình, Hà Nội', '5 đường Tỉnh Đội, phường An Biên, Hải Phòng']) {
+    assert.equal(V.validateByType(a, 'address').fix, null, a);
+  }
+  assert.equal(V.normalizeAddress('SỐ NHÀ 12B ĐƯỜNG LÊ LỢI'), 'số nhà 12B đường Lê Lợi');
+  assert.equal(V.normalizeAddress('đường quốc lộ 1a, tổ 5 khu 2'), 'đường quốc lộ 1A, tổ 5 khu 2');
+  assert.equal(V.convertAddress('Huyện lộ 5, xã An Lão, huyện An Lão, thành phố Hải Phòng').text, 'Huyện lộ 5, xã An Lão, thành phố Hải Phòng');
+});
+
+test('comparing two tables: columns of the same name pair up in order, rows without a key are reported', () => {
+  const t = (...rows) => ({ headers: ['CCCD', 'Ghi chú', 'Ghi chú'], rows });
+  assert.deepEqual(V.compareTables(t(['1', 'a', 'b']), t(['1', 'a', 'b']), [0], [0]).both[0].diffs, []);
+  const r = V.compareTables(t(['1', 'a', 'b'], ['', 'c', 'd']), t([' ', 'x', 'y'], ['1', 'a', 'z']), [0], [0]);
+  assert.deepEqual(r.both[0].diffs.map(d => [d.x, d.y, d.from, d.to]), [[2, 2, 'b', 'z']]);
+  assert.deepEqual([r.noKeyA, r.noKeyB, r.onlyA, r.onlyB, r.bCol], [[1], [0], [], [], [0, 1, 2]]);
+});
+
+test('dates with a weekday, the word "ngày" or a full stop are read', () => {
+  for (const s of ['ngày 5/3/2026', 'Ngày 05/03/2026', 'NGÀY: 5-3-2026', '05/03/2026.', 'thứ Hai, 5/3/2026', 'Thứ 5 ngày 5/3/2026', 'chủ nhật, ngày 5 tháng 3 năm 2026', '5 tháng 3/2026', 'ngày 2026-03-05']) {
+    const d = V.parseVNDate(s);
+    assert.deepEqual([d.y, d.m, d.d], [2026, 3, 5], s);
+  }
+  for (const s of ['3 tháng 2025', 'ngày', 'thứ Hai']) assert.match(V.parseVNDate(s).err, /Không đọc được/, s);
+});
+
+test('the area code of a landline has four digits outside Hà Nội and Hồ Chí Minh', () => {
+  const code = (s) => V.validateByType(s, 'phone').msg;
+  assert.match(code('0225 3123456'), /mã vùng 0225$/);
+  assert.match(code('024 3734 5678'), /mã vùng 024$/);
+  assert.match(code('02838212345'), /mã vùng 028$/);
+});
+
+test('an English "… name" column holds people only when its header says so', () => {
+  for (const h of ['Name', 'Full name', 'FullName', 'first_name', 'Last Name', 'Surname', 'Student name', 'Name *', 'Employee Name (VN)', 'STT/Name']) assert.equal(V.guessColType(h), 'name', h);
+  for (const h of ['Company name', 'Username', 'File name', 'Filename', 'Product name', 'Bank name']) assert.equal(V.guessColType(h), 'skip', h);
+});
+
+test('a note that starts with a date is no date: nothing after the date may be lost', () => {
+  const notes = [['Ngày 5/3/2026 đã nộp hồ sơ, thiếu ảnh'], ['Ngày 6 tháng 3 năm 2026 bổ sung ảnh'], ['đã trả ngày 7 tháng 3 năm 2026']];
+  assert.deepEqual(V.guessColTypes(['Ghi chú'], notes, true), ['skip']);
+  assert.deepEqual(V.guessColTypes(['Lịch hẹn'], [['ngày 5/3/2026'], ['ngày 6 tháng 3 năm 2026']], true), ['date']);
+  const lines = ['Ngày 5/3/2026 họp giao ban', 'thứ Hai, 5/3/2026 trực', 'ngày 5/3/2026 đến 7/3/2026', '5/3/2026 đến 7/3/2026', '2026-03-05 họp', 'ngày 5 tháng 3 năm 2026 họp'];
+  for (const s of lines) assert.match(V.parseVNDate(s).err || '', /Không đọc được/, s);
+  assert.deepEqual(V.runPipeline(lines, { date: true }).lines, lines);
+  for (const s of ['5/3/2026 08:30', '5/3/2026 8:30:00 SA', '5/3/2026 8h30', 'ngày 5/3/2026 8 giờ 30 phút', '2026-03-05T08:30:00.000Z', '2026-03-05 00:00:00', '2026-03-05T08:30:00+07:00', 'ngày 5 tháng 3 năm 2026 08:30']) {
+    const d = V.parseVNDate(s);
+    assert.deepEqual([d.y, d.m, d.d], [2026, 3, 5], s);
+  }
+});
+
+test('only a bare five-digit number is an Excel day number', () => {
+  assert.equal(V.parseVNDate(' 46027 ').kind, 'Số ngày Excel');
+  for (const s of ['15000.', '15000,', 'ngày 45000']) assert.match(V.parseVNDate(s).err || '', /Không đọc được/, s);
+});
+
+test('districts whose name starts with "Lộ…" are still districts', () => {
+  assert.equal(V.convertAddress('xã Tú Đoạn, huyện Lộc Bình, tỉnh Lạng Sơn').text, 'Xã Tú Đoạn, tỉnh Lạng Sơn');
+  for (const h of ['Lộc Bình', 'Lộc Hà', 'Lộc Ninh']) assert.match(V.checkAddress(`xã A, huyện ${h}, Lạng Sơn`)[0] || '', /Còn cấp huyện/, h);
+  assert.deepEqual(V.checkAddress('huyện lộ 5, xã An Lão, Hải Phòng'), []);
+});
+
+test('P12 is a room when the address names its ward, and Q3 a block when it names its district', () => {
+  const same = ['P12, chung cư CT5, phường Hoàng Liệt, Hà Nội', 'P5, xã An Lão, Hải Phòng', 'P5, thị trấn An Lão, Hải Phòng', 'Q3, phường 5, quận 10, Thành phố Hồ Chí Minh'];
+  for (const a of same) assert.equal(V.normalizeAddress(a), a);
+  assert.equal(V.normalizeAddress('P12, P. Hoàng Liệt, Hà Nội'), 'P12, phường Hoàng Liệt, Hà Nội');
+  assert.match(V.normalizeAddress('12 Xã Đàn, P5, Q3'), /, phường 5, quận 3$/); // tên đường, không phải cấp xã
+  assert.equal(V.normalizeAddress('12 Lê Lợi, P5, thị xã Sơn Tây'), '12 Lê Lợi, phường 5, thị xã Sơn Tây');
+});
+
+test('more headers that hold people', () => {
+  for (const h of ['Tên KH', 'Tên KH (khách hàng)', 'Tên GV', 'Tên HV', 'Tên đại biểu', 'Tên hành khách', 'Tên lái xe', 'Tên tài xế', 'Tên cổ đông', 'Tên vận động viên', 'Tên VĐV', 'Tên võ sinh', 'Tên chủ sử dụng', 'Tên hộ gia đình', 'Tên gọi khác', 'Ten dai bieu'])
+    assert.equal(V.guessColType(h), 'name', h);
+  for (const h of ['Tên hồ sơ', 'Tên khóa học', 'Tên khu', 'Tên công viên', 'Tên kho', 'Ten ho so', 'Ten kho']) assert.equal(V.guessColType(h), 'skip', h);
+});
+
+test('old fonts: lower-case abbreviations with đ are read too', () => {
+  const old = { 's®t 0912345678': 'sđt 0912345678', 'sè s®t': 'số sđt', '15/q®-ubnd': '15/qđ-ubnd', '30/2020/n®-cp': '30/2020/nđ-cp', '500.000 vn®': '500.000 vnđ', 'soá sñt': 'số sđt', '15/qñ-ubnd': '15/qđ-ubnd' };
+  for (const [a, b] of Object.entries(old)) assert.equal(V.fixLegacy(a).text, b);
+  for (const s of ['Vinamilk®', 'LG® 32 inch', 'Muñoz', 'España', 'Tên ® riêng']) assert.equal(V.fixLegacy(s).text, s);
+});
+
+test('citations: a short symbol needs its kind of document before it, spaced symbols are joined to the end', () => {
+  const want = {
+    'tỷ lệ 3/tt hộ nghèo': 'Tỷ lệ 3/tt hộ nghèo', 'lô 5/ct': 'Lô 5/ct', 'trang 12/bc': 'Trang 12/bc',
+    'công văn 15/ubnd': 'Công văn số 15/UBND', 'báo cáo số 12/bc': 'Báo cáo số 12/BC', 'số: 12/bc': 'Số: 12/BC', 'kh 5/kh': 'Kế hoạch số 5/KH',
+    'thông tư liên tịch 05/2020/ttlt - btc - bnv': 'Thông tư liên tịch số 05/2020/TTLT-BTC-BNV', 'nghị quyết 12/2024/nq - hđnd - vp': 'Nghị quyết số 12/2024/NQ-HĐND-VP',
+    'công văn số 123 /ubnd - vp - th': 'Công văn số 123/UBND-VP-TH', 'văn bản 5/2024/vbhn - bnv': 'Văn bản 5/2024/VBHN-BNV',
+    'quyết định 15/qđ-ubnd - cho phép thành lập': 'Quyết định số 15/QĐ-UBND - cho phép thành lập', 'nghị định 30/2020/nđ-cp - về công tác văn thư': 'Nghị định số 30/2020/NĐ-CP - về công tác văn thư',
+  };
+  for (const [a, b] of Object.entries(want)) assert.equal(V.normalizeCitation(a).text, b);
+  assert.match(V.normalizeCitation('trang 12/bc').notes[0], /Không thấy số/);
+  assert.ok(V.normalizeCitation('báo cáo số 12/bc').notes.every(n => !/Không thấy số/.test(n)));
+});
+
+test('two lists side by side: cells past the header keep a column of their own', () => {
+  const r = V.alignColumns(['Tên', 'SĐT'], [['An', '1', 'ghi chú A']], ['SĐT', 'Tên', 'Email'], [['2', 'Bình', 'b@c.vn', 'ghi chú B'], ['3']]);
+  assert.deepEqual(r.head, ['Tên', 'SĐT', 'Cột 3', 'Email', 'Cột 4']);
+  assert.deepEqual(r.rowsB, [['Bình', '2', '', 'b@c.vn', 'ghi chú B'], ['', '3', '', '', '']]);
+  assert.deepEqual(r.at, [1, 0, -1]);
+});

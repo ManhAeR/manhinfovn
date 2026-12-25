@@ -127,7 +127,7 @@
      ======================================================================= */
   const TYPE_OPTIONS = [['skip', 'Bỏ qua'], ['name', 'Họ tên'], ['cccd', 'CCCD / số định danh'], ['mst', 'Mã số thuế'], ['bhxh', 'Mã BHXH'], ['phone', 'Số điện thoại'],
     ['email', 'Email'], ['date', 'Ngày tháng'], ['gender', 'Giới tính'], ['address', 'Địa chỉ'], ['text', 'Chữ (chỉ theo quy tắc)']];
-  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0, kept: new Set() }; // kept: cột người dùng tự chọn "Bỏ qua"; run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
+  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0, picked: new Set() }; // picked: cột người dùng tự chọn loại; run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
   // các dòng → tiêu đề, dữ liệu và loại cột, theo ô "dòng đầu là tiêu đề"
   function setTable(all) {
     const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
@@ -135,7 +135,7 @@
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
     tb.rows = hasHead ? all.slice(1) : all;
-    tb.types = V.guessColTypes(tb.headers, tb.rows, hasHead); tb.kept = new Set();
+    tb.types = V.guessColTypes(tb.headers, tb.rows, hasHead); tb.picked = new Set();
   }
   function loadTable(all, source, fileName) {
     clearTimeout(tbTimer); tbTimer = 0;
@@ -174,7 +174,7 @@
     const t = e.target, c = t.dataset.col;
     if (c == null) return;
     if (t.dataset.rule) setRule(+c, t.dataset.rule, t.type === 'checkbox' ? t.checked : t.value);
-    else { tb.types[+c] = t.value; tb.kept[t.value === 'skip' ? 'add' : 'delete'](+c); }
+    else { tb.types[+c] = t.value; tb.picked.add(+c); }
     if (tb.result) validate(); else renderCols();
   });
   // mẫu kiểm tra: loại dữ liệu và quy tắc theo tên cột, lưu trên máy
@@ -198,7 +198,7 @@
     const t = tplAll()[$('tb-tpl').value];
     if (!t) return toast('Chưa chọn mẫu', 'info');
     let n = 0;
-    tb.headers.forEach((h, c) => { const x = Object.hasOwn(t.cols, V.fold(h)) && t.cols[V.fold(h)]; if (x) { tb.types[c] = x.type; tb.rules[c] = x.rule; n++; } });
+    tb.headers.forEach((h, c) => { const x = Object.hasOwn(t.cols, V.fold(h)) && t.cols[V.fold(h)]; if (x) { tb.types[c] = x.type; tb.rules[c] = x.rule; tb.picked[x.type === 'skip' ? 'delete' : 'add'](c); n++; } });
     if (!n) return toast('Bảng này không có cột nào trùng tên với mẫu', 'info');
     toast(`Đã áp mẫu cho ${n}/${tb.headers.length} cột`);
     if (tb.result) validate(); else renderCols();
@@ -216,10 +216,10 @@
   $('tb-header').addEventListener('change', (e) => {
     if (tbTimer) return readInput(); // vừa dán xong
     if (!tb.headers.length) return;
-    const on = e.target.checked, checked = !!tb.result, rules = tb.rules, marks = [...tb.original];
+    const on = e.target.checked, checked = !!tb.result, { rules, types, picked } = tb, marks = [...tb.original];
     snapshot(!on);
     setTable(on ? tb.rows : [tb.headers.map((h, i) => (h === `Cột ${i + 1}` ? '' : h)), ...tb.rows]);
-    tb.rules = rules;
+    Object.assign(tb, { rules, picked, types: tb.types.map((t, c) => (picked.has(c) ? types[c] : t)) }); // loại đã tự chọn thì giữ
     tb.original = new Map(marks.map(([k, v]) => { const [r, c] = k.split(':'); return [(+r + (on ? -1 : 1)) + ':' + c, v]; }).filter(([k]) => k[0] !== '-'));
     tb.run++; tb.result = null;
     showSrc();
@@ -328,7 +328,11 @@
     toast(`Đã tạo ${fmtN(people.length)} bản từ mẫu ${mg.name}`);
   }));
   $('tb-run').addEventListener('click', (e) => { if (tbTimer) readInput(); busy(e.currentTarget, validate); }); // vừa dán xong đã bấm: đọc bảng mới trước
-  async function validate() {
+  // mọi lần sửa bảng đều gọi validate: chờ lần gần nhất xong thì gợi ý mới đúng với chữ đang có trong ô
+  let checking = null;
+  const validate = () => (checking = runCheck());
+  async function checked() { let p; do { p = checking; await p; } while (p !== checking); }
+  async function runCheck() {
     if (!tb.rows.length) return toast('Chưa có dữ liệu', 'info');
     const run = ++tb.run;
     const result = await compute('validateTable', [tb.headers, tb.rows, tb.types, { cross: $('tb-cross').checked, rules: tb.rules, communes }], tb.rows.length);
@@ -391,7 +395,7 @@
   const UNDO_MAX = 30;
   function pushUndo(step) { tb.undo.push(step); if (tb.undo.length > UNDO_MAX) tb.undo.shift(); $('tb-undo').disabled = false; }
   function edit(fn) { batch = []; let n = 0; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
-  function snapshot(head = $('tb-header').checked) { pushUndo({ snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
+  function snapshot(head = $('tb-header').checked) { pushUndo({ snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], picked: new Set(tb.picked), rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
   // dòng đếm dưới ô dán: gọi lại sau mỗi lần số dòng đổi (mở tệp, quét QR, hoàn tác)
   function showSrc() {
     const n = `${fmtN(tb.rows.length)} dòng, ${tb.headers.length} cột`;
@@ -401,7 +405,7 @@
     const step = tb.undo.pop();
     if (!step) return;
     if (step.pop) { tb.rows.pop(); $('tb-input').value = step.text; }
-    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original, kept: new Set() }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
+    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original, picked: step.snap.picked }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
     const td = document.activeElement; // con trỏ còn trong ô: bảng vẽ lại giữ chữ của ô này, nên phải trả chữ cũ trước
     if (td.matches('td[data-r]')) td.textContent = tb.rows[+td.dataset.r]?.[+td.dataset.c] ?? '';
@@ -431,8 +435,16 @@
     for (const i of rowsIdx) tb.result.cells[i].forEach((res, c) => { if (res && res.fix && res.fix !== tb.rows[i][c]) { setCell(i, c, res.fix); n++; } });
     return n;
   }
-  $('tb-tablewrap').addEventListener('click', (e) => { const b = e.target.closest('[data-fixrow]'); if (b) { edit(() => applyFixes([+b.dataset.fixrow])); validate(); } });
+  // giữ con trỏ trong ô đang gõ khi nhấn nút: rời ô là bảng vẽ lại, nút bị thay trước khi nhả chuột và lần bấm bị mất
+  $('tb-tablewrap').addEventListener('mousedown', (e) => { if (e.target.closest('[data-fixrow]')) e.preventDefault(); });
+  $('tb-tablewrap').addEventListener('click', (e) => {
+    const b = e.target.closest('[data-fixrow]');
+    if (!b) return;
+    if (document.activeElement.matches('td[data-r]')) document.activeElement.blur();
+    busy(null, async () => { await checked(); if (tb.result && edit(() => applyFixes([+b.dataset.fixrow]))) await validate(); });
+  });
   $('tb-fixall').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+    await checked();
     if (!tb.result) return;
     const n = edit(() => applyFixes(tb.rows.keys()));
     if (!n) return toast('Không còn gợi ý sửa tự động nào', 'info');
@@ -476,7 +488,7 @@
     box.innerHTML = `<div class="grid lg:grid-cols-3 gap-3">${bars('Giới tính', Object.entries(st.gender).filter(([k, n]) => k !== 'Không rõ' || n), st.total)}
       ${bars('Nhóm tuổi (đến hôm nay)', st.ages.filter(a => a.count).map(a => [a.label, a.count]).concat(st.noAge ? [['Không rõ', st.noAge]] : []), st.total)}
       ${st.birthPlaces.length ? bars('Nơi đăng ký khai sinh (theo 3 số đầu CCCD)', st.birthPlaces.slice(0, 10).map(p => [p.old + (p.now.endsWith(p.old) ? '' : ' → ' + p.now), p.count]), st.birthPlaces.reduce((a, p) => a + p.count, 0)) : '<div class="vb-kpi text-sm">Chưa có cột CCCD để thống kê nơi khai sinh.</div>'}</div>
-      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${fmtN(st.total)} dòng. ${st.fromCccd ? `${fmtN(st.fromCccd)} người không có ngày sinh hợp lệ được tính tuổi theo năm sinh trên CCCD (sai lệch tối đa 1 tuổi). ` : ''}${withAge ? '' : 'Chưa có cột ngày sinh hoặc CCCD để tính tuổi.'}</p>`;
+      <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">${fmtN(st.total)} dòng. ${st.fromCccd ? `${fmtN(st.fromCccd)} người không có ngày sinh hợp lệ được tính tuổi theo năm sinh trên CCCD (sai lệch tối đa 1 tuổi). ` : ''}${st.yearOnly ? `${fmtN(st.yearOnly)} người chỉ có năm sinh được tính tuổi theo năm (sai lệch tối đa 1 tuổi). ` : ''}${withAge ? '' : 'Chưa có cột ngày sinh hoặc CCCD để tính tuổi.'}</p>`;
     box.classList.remove('hidden');
   }
   $('tb-stats').addEventListener('click', () => {
@@ -511,7 +523,7 @@
     if (!used.has(0) && !used.has(2)) { out.innerHTML = '<span class="vb-err">Bảng đang mở không có cột CCCD hay họ tên để điền: xóa ô dán bảng rồi quét để lập bảng mới</span>'; return false; }
     pushUndo({ pop: true, text: $('tb-input').value }); // chỉ thêm 1 dòng: không chụp cả bảng
     tb.rows.push(row);
-    if (tb.source === 'text') $('tb-input').value = V.rowsToText([tb.headers, ...tb.rows]);
+    if (tb.source === 'text') $('tb-input').value = V.rowsToText($('tb-header').checked ? [tb.headers, ...tb.rows] : tb.rows);
     showSrc();
     out.innerHTML = `<span class="vb-ok">Đã thêm dòng ${tb.rows.length}: ${esc(p[2] || p[0])}</span>`;
     validate();
@@ -560,15 +572,16 @@
     return { head, rows, marks };
   }
   const baseName = () => (tb.fileName ? tb.fileName.replace(/\.[^.]+$/, '') + '-da-kiem-tra' : 'kiem-tra-du-lieu');
-  $('tb-xlsx').addEventListener('click', () => {
+  $('tb-xlsx').addEventListener('click', (e) => busy(e.currentTarget, async () => {
+    await checked(); // vừa sửa ô đã bấm: chờ kết quả mới
     if (!tb.result) return;
     const { head, rows, marks } = exportRows();
     download(`${baseName()}-${localDate()}.xlsx`, new Blob([V.writeXlsx([head, ...rows], marks, 'Kiem tra')], { type: XLSX_TYPE }));
-  });
-  $('tb-csv').addEventListener('click', () => { if (!tb.result) return; const { head, rows } = exportRows(); saveCsv(baseName(), head, rows); });
+  }));
+  $('tb-csv').addEventListener('click', (e) => busy(e.currentTarget, async () => { await checked(); if (!tb.result) return; const { head, rows } = exportRows(); saveCsv(baseName(), head, rows); }));
   $('tb-mask').addEventListener('click', () => {
     if (!tb.rows.length) return;
-    const { rows, asName: named } = V.maskTable(tb.headers, tb.rows, tb.types, tb.kept);
+    const { rows, asName: named } = V.maskTable(tb.headers, tb.rows, tb.types, tb.picked);
     download(`du-lieu-an-danh-${localDate()}.xlsx`, new Blob([V.writeXlsx([tb.headers, ...rows], [], 'An danh')], { type: XLSX_TYPE }));
     const open = tb.headers.filter((h, c) => tb.types[c] === 'skip' && !named.includes(c)), asName = named.map(c => tb.headers[c]);
     toast('Đã xuất bản ẩn danh.' + (open.length ? ` Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email, hãy xem lại: ${open.slice(0, 5).join(', ')}${open.length > 5 ? '…' : ''}.` : ' CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ đã được che bớt.')
@@ -604,7 +617,7 @@
     const tbl = $('dd-table').checked;
     $('dd-keysbox').classList.toggle('hidden', !tbl);
     if (tbl) {
-      const head = V.parseDelimited(lines($('dd-a').value)[0] || '')[0] || [];
+      const head = V.parseDelimited($('dd-a').value)[0] || [];
       if (head.join('\u0001') !== dd.headers.join('\u0001')) {
         dd.headers = head;
         $('dd-keys').innerHTML = head.length ? head.map((h, i) => `<label class="vb-seg"><input type="checkbox" data-key="${i}" checked /> <span>${esc(h || 'Cột ' + (i + 1))}</span></label>`).join('')
@@ -619,23 +632,31 @@
   $('dd-a').addEventListener('input', () => { if ($('dd-table').checked) ddUi(); });
   function ddItems(text, list) {
     if ($('dd-table').checked) {
-      const rows = V.parseDelimited(text);
-      return rows.slice(1).map((r, i) => ({ cells: r, text: r.join('\t'), line: i + 2, list }));
+      const at = [], rows = V.parseDelimited(text, null, at);
+      return rows.slice(1).map((r, i) => ({ cells: r, text: V.rowsToText([r]), line: at[i + 1], list }));
     }
     return lines(text).map((t, i) => ({ cells: [t], text: t, line: i + 1, list })).filter(x => !$('dd-skip').checked || x.text.trim() !== '');
   }
   $('dd-run').addEventListener('click', (e) => busy(e.currentTarget, async () => {
-    const cmp = ddMode() === 'compare';
-    const items = [...ddItems($('dd-a').value, 'A'), ...(cmp ? ddItems($('dd-b').value, 'B') : [])];
+    const cmp = ddMode() === 'compare', tbl = $('dd-table').checked;
+    const itemsA = ddItems($('dd-a').value, 'A'), itemsB = cmp ? ddItems($('dd-b').value, 'B') : [], items = [...itemsA, ...itemsB];
     if (!items.length) return toast('Chưa có dữ liệu', 'info');
     const o = { caseIns: $('dd-case').checked, accents: $('dd-accents').checked, trim: $('dd-trim').checked, punct: $('dd-punct').checked, phone: $('dd-phone').checked };
-    const keyCols = $('dd-table').checked ? [...document.querySelectorAll('#dd-keys [data-key]:checked')].map(x => +x.dataset.key) : [0];
+    const keyCols = tbl ? [...document.querySelectorAll('#dd-keys [data-key]:checked')].map(x => +x.dataset.key) : [0];
     if (!keyCols.length) return toast('Chọn ít nhất một cột để so', 'info');
+    let head = tbl ? V.parseDelimited($('dd-a').value)[0] || [] : null;
+    if (tbl && itemsA.length && itemsB.length) { // xếp cột của B theo tên cột của A, cột chỉ có ở B thêm vào cuối
+      const al = V.alignColumns(head, itemsA.map(it => it.cells), V.parseDelimited($('dd-b').value)[0], itemsB.map(it => it.cells)), at = al.at;
+      const miss = keyCols.filter(c => at[c] < 0).map(c => head[c] || `Cột ${c + 1}`);
+      if (miss.length) return toast(`Danh sách B không có cột "${miss.join('", "')}": bỏ chọn cột đó, hoặc sửa tiêu đề cho giống danh sách A`, 'error');
+      head = al.head;
+      itemsB.forEach((it, i) => { it.cells = al.rowsB[i]; it.text = V.rowsToText([it.cells]); });
+    }
     const keys = items.map(it => keyCols.map(c => V.matchKey(it.cells[c] || '', o)).join(' | '));
     const f = +$('dd-fuzzy').value;
     let groups;
     if (f > 69) groups = await compute('fuzzyGroups', [keys, f / 100], items.length > 300 ? BIG : 0); // so từng cặp: 1.500 dòng là hơn 1 triệu lần so
-    else { const m = new Map(); keys.forEach((k, i) => { (m.get(k) || m.set(k, []).get(k)).push(i); }); groups = [...m.values()]; }
+    else groups = V.dedupe(keys, k => k);
     groups.sort((a, b) => a[0] - b[0]);
     let pick;
     if (!cmp) {
@@ -652,9 +673,8 @@
     pick.sort((a, b) => a - b);
     let outItems = pick.map(i => items[i]);
     if ($('dd-sort').checked) outItems = [...outItems].sort((a, b) => V.compareVi(a.cells[keyCols[0]] || '', b.cells[keyCols[0]] || ''));
-    const head = $('dd-table').checked ? V.parseDelimited(lines($('dd-a').value)[0] || '')[0] || [] : null;
     dd.out = { head, items: outItems };
-    $('dd-out').value = (head ? [head.join('\t')] : []).concat(outItems.map(x => x.text)).join('\n');
+    $('dd-out').value = (head ? [V.rowsToText([head])] : []).concat(outItems.map(x => x.text)).join('\n');
     const dupGroups = groups.filter(g => g.length > 1);
     const kpi = (v, l) => `<div class="vb-kpi"><b>${fmtN(v)}</b><span>${l}</span></div>`;
     $('dd-kpi').innerHTML = kpi(items.length, 'mục đầu vào') + kpi(dupGroups.length, 'nhóm bị trùng') + kpi(dupGroups.reduce((s, g) => s + g.length - 1, 0), 'mục lặp lại') + kpi(outItems.length, 'mục kết quả');
@@ -696,10 +716,11 @@
     $(id).addEventListener('input', () => { clearTimeout(cpTimer); cpTimer = setTimeout(cpKeys, 300); });
     $(id + '-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) busy(null, async () => { $(id).value = V.rowsToText(await readRows(f)); cpKeys(); toast(`Đã mở ${f.name}`); }); });
   });
-  const CP_STATUS = { changed: 'Khác giá trị', same: 'Giống nhau', onlyA: 'Chỉ có ở A', onlyB: 'Chỉ có ở B' };
+  const CP_STATUS = { noKey: 'Trống cột khóa, không so được', changed: 'Khác giá trị', same: 'Giống nhau', onlyA: 'Chỉ có ở A', onlyB: 'Chỉ có ở B' };
   function cpItems() {
     const { res } = cp;
-    return [...res.both.map(x => ({ kind: x.diffs.length ? 'changed' : 'same', ...x })), ...res.onlyA.map(a => ({ kind: 'onlyA', a })), ...res.onlyB.map(b => ({ kind: 'onlyB', b }))];
+    return [...res.both.map(x => ({ kind: x.diffs.length ? 'changed' : 'same', ...x })), ...res.onlyA.map(a => ({ kind: 'onlyA', a })), ...res.onlyB.map(b => ({ kind: 'onlyB', b })),
+      ...res.noKeyA.map(a => ({ kind: 'noKey', a })), ...res.noKeyB.map(b => ({ kind: 'noKey', b }))];
   }
   const bRowAsA = (j) => cp.res.bCol.map(y => (y >= 0 ? cp.b.rows[j][y] : ''));
   function cpRender() {
@@ -707,7 +728,7 @@
     const items = cpItems().filter(x => f === 'all' || (f === 'diff' ? x.kind !== 'same' : x.kind === f));
     const view = items.slice(0, MAX_VIEW);
     const cell = (x, c) => {
-      if (x.kind === 'onlyB') { const y = cp.res.bCol[c]; return esc(y >= 0 ? cp.b.rows[x.b][y] : ''); }
+      if (x.a == null) { const y = cp.res.bCol[c]; return esc(y >= 0 ? cp.b.rows[x.b][y] : ''); }
       const d = x.diffs && x.diffs.find(z => z.x === c);
       return d ? diffHtml(d.from, d.to) : esc(cp.a.rows[x.a][c]);
     };
@@ -715,9 +736,10 @@
       <td class="${x.kind === 'onlyA' ? 'is-err' : x.kind === 'same' ? '' : 'is-warn'}">${CP_STATUS[x.kind]}</td><td class="num">${x.a == null ? '' : x.a + 2}</td><td class="num">${x.b == null ? '' : x.b + 2}</td>
       ${cp.a.headers.map((_, c) => `<td${x.diffs && x.diffs.some(z => z.x === c) ? ' class="is-warn"' : ''}>${cell(x, c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`
       : '<p class="p-4 text-sm">Không có dòng nào khớp bộ lọc.</p>';
-    const extraB = cp.b.headers.filter(h => findCol(cp.a, h) < 0);
+    const extraB = cp.b.headers.filter((_, y) => !cp.res.bCol.includes(y));
     $('cp-note').textContent = [items.length > view.length ? `Đang hiện ${fmtN(view.length)}/${fmtN(items.length)} dòng; tệp .xlsx có đủ.` : '',
       cp.res.dupA ? `Bảng A có ${fmtN(cp.res.dupA)} dòng trùng khóa.` : '', cp.res.dupB ? `Bảng B có ${fmtN(cp.res.dupB)} dòng trùng khóa (chỉ so dòng đầu tiên).` : '',
+      ...[['A', cp.res.noKeyA], ['B', cp.res.noKeyB]].map(([t, r]) => (r.length ? `Bảng ${t} có ${fmtN(r.length)} dòng trống cột khóa, không so được.` : '')),
       extraB.length ? `Cột chỉ có ở B, không so: ${extraB.join(', ')}.` : '', 'Số dòng tính cả dòng tiêu đề, không đếm dòng trống.'].filter(Boolean).join(' ');
   }
   $('cp-run').addEventListener('click', (e) => busy(e.currentTarget, async () => {
@@ -727,7 +749,6 @@
     if (!names.length) return toast('Chọn ít nhất một cột khóa', 'info');
     await new Promise(r => setTimeout(r));
     cp.res = V.compareTables(cp.a, cp.b, names.map(n => findCol(cp.a, n)), names.map(n => findCol(cp.b, n)));
-    cp.res.bCol = cp.a.headers.map(h => findCol(cp.b, h)); // cột A ứng với cột nào của B
     const changed = cp.res.both.filter(x => x.diffs.length).length;
     const kpi = (v, l, cls = '') => `<div class="vb-kpi"><b class="${cls}">${fmtN(v)}</b><span>${l}</span></div>`;
     $('cp-kpi').innerHTML = kpi(cp.res.both.length - changed, 'giống nhau', 'vb-ok') + kpi(changed, 'khác giá trị', 'vb-warn') + kpi(cp.res.onlyA.length, 'chỉ có ở A', 'vb-err') + kpi(cp.res.onlyB.length, 'chỉ có ở B', 'vb-warn');
@@ -742,7 +763,7 @@
     for (const x of cpItems()) {
       let vals, note = '';
       const m = cp.a.headers.map(() => '');
-      if (x.kind === 'onlyB') vals = bRowAsA(x.b);
+      if (x.a == null) vals = bRowAsA(x.b);
       else {
         vals = [...cp.a.rows[x.a]];
         if (x.diffs) x.diffs.forEach(d => { vals[d.x] = d.to; m[d.x] = 'warn'; });
@@ -760,20 +781,23 @@
   const dt = { rows: [] };
   $('dt-run').addEventListener('click', () => {
     const amb = $('dt-amb').value, pivot = Math.min(99, Math.max(0, +$('dt-pivot').value || 0)), fmt = $('dt-fmt').value, onErr = $('dt-onerr').value;
-    dt.rows = lines($('dt-input').value).filter(l => l.trim()).map((raw, i) => {
+    // dòng trống giữ chỗ: cột kết quả dán lại Excel phải khớp từng dòng
+    dt.rows = lines($('dt-input').value.trimEnd()).map((raw, i) => {
+      if (!raw.trim()) return { i: i + 1, blank: true, raw: '', out: '', err: '' };
       const d = V.parseVNDate(raw, amb, pivot);
       return { i: i + 1, raw, ok: d.ok, kind: d.kind, out: d.ok ? V.formatVNDate(d.y, d.m, d.d, fmt) : onErr === 'mark' ? `[LỖI] ${raw.trim()}` : onErr === 'keep' ? raw.trim() : '', err: d.err };
     });
-    if (!dt.rows.length) return toast('Chưa có ngày nào', 'info');
-    const bad = dt.rows.filter(r => !r.ok).length;
-    $('dt-kpi').innerHTML = `<span class="vb-ok font-semibold">${fmtN(dt.rows.length - bad)} đọc được</span> · <span class="vb-err font-semibold">${fmtN(bad)} không đọc được</span>`;
+    const dates = dt.rows.filter(r => !r.blank);
+    if (!dates.length) { dt.rows = []; return toast('Chưa có ngày nào', 'info'); }
+    const bad = dates.filter(r => !r.ok).length;
+    $('dt-kpi').innerHTML = `<span class="vb-ok font-semibold">${fmtN(dates.length - bad)} đọc được</span> · <span class="vb-err font-semibold">${fmtN(bad)} không đọc được</span>`;
     $('dt-out').value = dt.rows.map(r => r.out).join('\n');
     renderDates();
     $('dt-resultbox').classList.remove('hidden');
   });
   function renderDates() {
     const f = $('dt-filter').value;
-    const view = dt.rows.filter(r => f === 'all' || (f === 'ok') === r.ok).slice(0, MAX_VIEW);
+    const view = dt.rows.filter(r => !r.blank).filter(r => f === 'all' || (f === 'ok') === r.ok).slice(0, MAX_VIEW);
     $('dt-table').innerHTML = `<table class="vb-table"><thead><tr><th>#</th><th>Giá trị gốc</th><th>Nhận dạng</th><th>Kết quả</th></tr></thead><tbody>${view.map(r => `<tr><td class="num">${r.i}</td><td>${esc(r.raw)}</td><td class="text-xs">${esc(r.kind)}</td><td class="${r.ok ? '' : 'is-err'}">${r.ok ? esc(r.out) : esc(r.err)}</td></tr>`).join('')}</tbody></table>`;
   }
   $('dt-filter').addEventListener('change', renderDates);
@@ -893,12 +917,13 @@
      ======================================================================= */
   const mn = { rows: [] };
   $('mn-run').addEventListener('click', () => {
-    mn.rows = lines($('mn-input').value).filter(l => l.trim()).map(raw => { const n = V.parseMoney(raw); return { raw, n, ok: n != null && Number.isFinite(n), note: V.moneyNote(raw) }; });
-    if (!mn.rows.length) return toast('Chưa có số tiền nào', 'info');
-    $('mn-table').innerHTML = `<table class="vb-table"><thead><tr><th>Gõ vào</th><th>Số tiền</th><th>Bằng chữ</th></tr></thead><tbody>${mn.rows.slice(0, MAX_VIEW).map(r => `<tr><td>${esc(r.raw)}</td>${r.ok ? `<td class="whitespace-nowrap font-semibold">${V.formatVND(r.n)} đ${r.note ? `<br /><span class="vb-warn text-xs font-normal">${esc(r.note)}</span>` : ''}</td><td>${esc(V.moneyToWords(r.n))}</td>` : `<td colspan="2" class="is-err">${esc(r.note || 'Không đọc được số tiền')}</td>`}</tr>`).join('')}</tbody></table>`;
+    mn.rows = lines($('mn-input').value.trimEnd()).map(raw => { if (!raw.trim()) return { raw: '', blank: true }; const n = V.parseMoney(raw); return { raw, n, ok: n != null && Number.isFinite(n), note: V.moneyNote(raw) }; });
+    const sums = mn.rows.filter(r => !r.blank); // dòng trống chỉ giữ chỗ trong cột kết quả
+    if (!sums.length) { mn.rows = []; return toast('Chưa có số tiền nào', 'info'); }
+    $('mn-table').innerHTML = `<table class="vb-table"><thead><tr><th>Gõ vào</th><th>Số tiền</th><th>Bằng chữ</th></tr></thead><tbody>${sums.slice(0, MAX_VIEW).map(r => `<tr><td>${esc(r.raw)}</td>${r.ok ? `<td class="whitespace-nowrap font-semibold">${V.formatVND(r.n)} đ${r.note ? `<br /><span class="vb-warn text-xs font-normal">${esc(r.note)}</span>` : ''}</td><td>${esc(V.moneyToWords(r.n))}</td>` : `<td colspan="2" class="is-err">${esc(r.note || 'Không đọc được số tiền')}</td>`}</tr>`).join('')}</tbody></table>`;
     $('mn-words').value = mn.rows.map(r => (r.ok ? V.moneyToWords(r.n) : '')).join('\n');
   });
-  $('mn-csv').addEventListener('click', () => (mn.rows.length ? saveCsv('so-tien', ['Gõ vào', 'Số tiền (đồng)', 'Bằng chữ'], mn.rows.map(r => [r.raw, r.ok ? V.formatVND(r.n) : '', r.ok ? V.moneyToWords(r.n) : r.note || 'Không đọc được'])) : toast('Chưa có kết quả', 'info')));
+  $('mn-csv').addEventListener('click', () => (mn.rows.length ? saveCsv('so-tien', ['Gõ vào', 'Số tiền (đồng)', 'Bằng chữ'], mn.rows.map(r => [r.raw, r.ok ? V.formatVND(r.n) : '', r.blank ? '' : r.ok ? V.moneyToWords(r.n) : r.note || 'Không đọc được'])) : toast('Chưa có kết quả', 'info')));
   const LUNAR_MONTH = (m) => (m === 1 ? 'Giêng' : m === 12 ? 'Chạp' : String(m));
   function lunarText(l) { return `Ngày ${l.day} tháng ${LUNAR_MONTH(l.month)}${l.leap ? ' (nhuận)' : ''} năm ${V.yearCanChi(l.year)} (${l.year})`; }
   function solarChanged() {

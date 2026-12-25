@@ -8,10 +8,13 @@ export function rich(s, { strong, tag = 'strong' } = {}) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, `${open}$1</${tag}>`).replace(/\r?\n/g, '<br>');
 }
 
-// links from the data: https, mailto, #anchor or a path on this site ("//host" and "/\host" are other sites)
+// a path on this site ("//host" and "/\host" are other sites)
+export const inSite = (href) => /^\/(?![/\\])/.test(String(href ?? ''));
+
+// links from the data: https, mailto, #anchor or a path on this site
 export const safeHref = (s) => {
   const v = String(s ?? '');
-  return /^(https:\/\/|mailto:|#|\/(?![/\\]))/.test(v) ? v : '#';
+  return /^(https:\/\/|mailto:|#)/.test(v) || inSite(v) ? v : '#';
 };
 
 // JSON inside <script type="application/json">: <, >, & and the two JS line separators can never end the tag or open a comment

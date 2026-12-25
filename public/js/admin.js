@@ -7,7 +7,6 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   'use strict';
   const API = '/api/admin/content';
   const DRAFT = 'admin-draft';
-  const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq'];
   const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
   const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), problems: [], note: '' };
   const app = document.getElementById('admin-app');
@@ -478,7 +477,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
         btn('↑', () => moveIn(blocks, i, -1), { disabled: i === 0, 'aria-label': 'Lên' }),
         btn('↓', () => moveIn(blocks, i, 1), { disabled: i === blocks.length - 1, 'aria-label': 'Xuống' }),
         btn('Nhân bản', () => {
-          if (ONE_A_PAGE.includes(b.type)) return alert(`Mỗi trang chỉ có một khối "${t.label}".`);
+          if (S.schema.choices.oneAPage.includes(b.type)) return alert(`Mỗi trang chỉ có một khối "${t.label}".`);
           const copy = clone(b);
           const ids = pageIds(pg);
           copy.id = uniqueKey(b.id, ids);
@@ -494,7 +493,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     });
     const n = countTypes(pg);
     const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Loại khối mới' },
-      Object.entries(types).filter(([k]) => !(inner && k === 'stack')).map(([k, v]) => h('option', { value: k, text: v.label + (ONE_A_PAGE.includes(k) && n[k] ? ' (trang đã có)' : ''), disabled: ONE_A_PAGE.includes(k) && n[k] > 0 })));
+      Object.entries(types).filter(([k]) => !(inner && k === 'stack')).map(([k, v]) => h('option', { value: k, text: v.label + (S.schema.choices.oneAPage.includes(k) && n[k] ? ' (trang đã có)' : ''), disabled: S.schema.choices.oneAPage.includes(k) && n[k] > 0 })));
     const add = btn('+ Thêm khối', () => {
       const type = sel.value, t = types[type];
       const b = { id: uniqueKey(type.toLowerCase(), pageIds(pg)), type, ...(inner ? {} : { width: 12 }), hidden: false, ...blankItem(t.fields) };

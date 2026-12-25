@@ -1,19 +1,18 @@
 // The rules a save must pass, checked by the Worker before it writes (src/admin/api.js). Each problem names the field by its
 // path in the content (e.g. "pages.du-an.blocks.0.items.2.title"), so the admin page can open that field.
 import { isContent, SECTION_KEYS } from '../content.js';
-import { safeHref, own } from '../render/util.js';
+import { safeHref, own, inSite } from '../render/util.js';
 import { BLOCK_TYPES, ACCENTS, SPAN } from '../render/blocks.js';
 import { SVGS, PICTURES, ILLUSTRATIONS } from '../render/svgs.js';
 import { PAGE_TEXTS } from '../render/texts.js';
 import { UPLOAD_IMAGE } from '../render/images.js';
-import { SITE_FIELDS, MAX_TITLE, MAX_DESC, shapeProblems } from './schema.js';
+import { SITE_FIELDS, MAX_TITLE, MAX_DESC, ONE_A_PAGE, shapeProblems } from './schema.js';
 import { renderHtml } from '../render/page.js';
 import { ROUTES } from '../render/routes.js';
 import ICON_NAMES from '../render/icon-names.json' with { type: 'json' };
 
 const ICONS = new Set(ICON_NAMES);
-const ONE_A_PAGE = ['projects', 'articles', 'contactForm', 'faq']; // their scripts look for one of each on a page
-const ID = /^(?!__)[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/, IN_SITE = /^\/(?![/\\])/;
+const ID = /^(?!__)[a-z0-9_-]{1,40}$/, TOOL_KEY = /^[a-z0-9-]{1,40}$/;
 const HASH_CODE = /^[a-z0-9_-]{1,40}(\/[a-z0-9_-]{1,40})?$/, MAX_REDIRECTS = 200;
 const EMAIL = /^[^\s@"<>]+@[^\s@"<>]+\.[^\s@"<>]+$/;
 const MAX_TEXT = 5000;
@@ -22,9 +21,9 @@ const len = (s) => Array.from(s).length;
 // the shown tools whose page, and the shown templates whose file, is on this site: it must exist (the Worker asks ASSETS before saving)
 export function framePaths(data) {
   const files = (blocks, at) => (blocks || []).flatMap((b, i) => (b.hidden ? [] : b.type === 'resources'
-    ? (b.items || []).flatMap((x, j) => (!x.hidden && IN_SITE.test(x.file) && !x.file.startsWith('/tep/') ? [{ path: `${at}.${i}.items.${j}.file`, href: x.file, file: true }] : []))
+    ? (b.items || []).flatMap((x, j) => (!x.hidden && inSite(x.file) && !x.file.startsWith('/tep/') ? [{ path: `${at}.${i}.items.${j}.file`, href: x.file, file: true }] : []))
     : files(b.blocks, `${at}.${i}.blocks`)));
-  return [...data.site.tools.flatMap((t, i) => (!t.hidden && IN_SITE.test(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : [])),
+  return [...data.site.tools.flatMap((t, i) => (!t.hidden && inSite(t.href) ? [{ path: `site.tools.${i}.href`, href: t.href, tab: t.open !== 'frame' }] : [])),
     ...Object.entries(data.pages).flatMap(([page, pg]) => files(pg.blocks, `pages.${page}.blocks`))];
 }
 
@@ -122,8 +121,8 @@ function check(data) {
     else if (toolKeys.has(t.key)) bad(`${p}.key`, `Mã "${t.key}" bị trùng.`);
     toolKeys.add(t.key);
     if (!t.href) bad(`${p}.href`, 'Công cụ cần có đường dẫn.');
-    else if (t.open === 'frame' && !IN_SITE.test(t.href)) bad(`${p}.href`, 'Mở trong khung trang chủ chỉ nhận trang trong site (bắt đầu bằng /). Link ngoài thì chọn mở tab mới.');
-    else if (t.open === 'tab' && !IN_SITE.test(t.href) && !t.href.startsWith('https://')) bad(`${p}.href`, 'Đường dẫn phải bắt đầu bằng https:// hoặc /.');
+    else if (t.open === 'frame' && !inSite(t.href)) bad(`${p}.href`, 'Mở trong khung trang chủ chỉ nhận trang trong site (bắt đầu bằng /). Link ngoài thì chọn mở tab mới.');
+    else if (t.open === 'tab' && !inSite(t.href) && !t.href.startsWith('https://')) bad(`${p}.href`, 'Đường dẫn phải bắt đầu bằng https:// hoặc /.');
   });
   visit(s.footer, SITE_FIELDS.footer, 'site.footer');
   visit(s.coffee, SITE_FIELDS.coffee, 'site.coffee');
