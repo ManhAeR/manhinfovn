@@ -177,7 +177,9 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       input = h('input', { ...common, type: 'checkbox', class: 'h-4 w-4', checked: v === true, onchange: (e) => set(e.target.checked) });
       return h('div', { class: 'flex items-center gap-2' }, input, h('label', { for: id, class: 'text-sm', text: label(f) }));
     }
-    if (f.kind === 'number') input = h('input', { ...common, type: 'number', value: v ?? '', oninput: (e) => set(e.target.value === '' ? 0 : Number(e.target.value)) });
+    if (f.kind === 'number') input = h('input', { ...common, type: 'number', value: v ?? '',
+      oninput: (e) => { if (e.target.value !== '') set(Number(e.target.value)); },
+      onblur: (e) => { if (e.target.value === '') e.target.value = (get(false) || {})[f.name] ?? ''; } }); // left empty: the old number comes back, not 0
     else if (['icon', 'accent', 'illustration', 'choice'].includes(f.kind)) input = picker(f, v, common, set);
     else if (f.kind === 'image') input = imageField(f, v, path, set);
     else {

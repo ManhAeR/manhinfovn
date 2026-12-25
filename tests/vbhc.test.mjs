@@ -538,3 +538,40 @@ test('two pieces of personal data joined by any sign never stay readable', () =>
   assert.deepEqual(leaks, []);
   for (const v of ['an.nguyen/hn@gmail.com', 'an.nguyen(hn)@gmail.com']) assert.doesNotMatch(V.maskValue(v, 'skip'), /nguyen/);
 });
+
+test('an address split by dashes or semicolons is read like one split by commas', () => {
+  assert.equal(V.normalizeAddress('Xã An Hòa - H. An Dương - TP. Hải Phòng'), 'xã An Hòa - huyện An Dương - thành phố Hải Phòng');
+  assert.equal(V.normalizeAddress('thôn 2; X. An Lão; H. An Lão; T. An Giang'), 'thôn 2; xã An Lão; huyện An Lão; tỉnh An Giang');
+  assert.equal(V.normalizeAddress('12-14 Lê Lợi , P. 5,, Q. 3'), '12-14 Lê Lợi, phường 5, quận 3');
+  assert.equal(V.normalizeAddress('số 5 Lê H. Phong - P. 1'), 'số 5 Lê H. Phong - phường 1');
+});
+
+test('a commune named Hội … after any office of a commune keeps its capital', () => {
+  assert.equal(V.orgCase('ĐẢNG ỦY XÃ HỘI HỢP'), 'Đảng ủy xã Hội Hợp');
+  assert.equal(V.orgCase('trạm y tế xã hội an'), 'Trạm y tế xã Hội An');
+  assert.equal(V.orgCase('ỦY BAN MẶT TRẬN TỔ QUỐC XÃ HỘI SƠN'), 'Ủy ban mặt trận tổ quốc xã Hội Sơn');
+  assert.equal(V.orgCase('hội nông dân xã hội sơn'), 'Hội nông dân xã Hội Sơn');
+  assert.equal(V.orgCase('phòng văn hóa xã hội phường hồng bàng'), 'Phòng văn hóa xã hội phường Hồng Bàng');
+});
+
+test('an .xlsx with prefixed tags opens whatever other names it declares first', async () => {
+  const enc = new TextEncoder(), main = 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"', x14 = 'xmlns:x14="http://schemas.microsoft.com/office/spreadsheetml/2009/9/main"';
+  for (const ns of [`${main} ${x14}`, `${x14} ${main}`]) {
+    const zip = V.zipStore([
+      ['xl/workbook.xml', `<x:workbook ${ns} xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><x:sheets><x:sheet name="A" sheetId="1" r:id="rId1"/></x:sheets></x:workbook>`],
+      ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>'],
+      ['xl/worksheets/sheet1.xml', `<x:worksheet ${ns}><x:sheetData><x:row r="1"><x:c r="A1" t="inlineStr"><x:is><x:t>Tên</x:t></x:is></x:c><x:c r="B1"><x:v>5</x:v></x:c></x:row></x:sheetData></x:worksheet>`],
+    ].map(([name, xml]) => ({ name, data: enc.encode(xml) })));
+    assert.deepEqual(await V.readXlsx(zip.arrayBuffer ? new Uint8Array(await zip.arrayBuffer()) : zip), [['Tên', '5']]);
+  }
+});
+
+test('a name typed into a phone or gender column is hidden in the anonymous copy', () => {
+  const one = (v, type) => V.maskTable(['Cột'], [[v]], [type]).rows[0][0];
+  assert.equal(one('Trần Thị Bình', 'phone'), 'Trần T. B.');
+  assert.equal(one('0912 345 678', 'phone'), '0912***678');
+  assert.equal(one('+84912345678', 'phone'), '0912***678');
+  assert.doesNotMatch(one('0912345678 (Trần Thị Bình)', 'phone'), /Bình|345/);
+  assert.equal(one('Trần Thị Bình', 'gender'), 'Trần T. B.');
+  for (const v of ['Nam', 'nữ', '1', '']) assert.equal(one(v, 'gender'), v);
+});

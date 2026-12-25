@@ -208,9 +208,9 @@
   const ADDRESS_ABBR = [ // [mẫu viết tắt, cụm đầy đủ]; mẫu so khớp có ranh giới chữ Unicode
     [/(?<![\p{L}\p{N}])TP\.?\s*(?=\p{L})/giu, 'thành phố '], [/(?<![\p{L}\p{N}])TT\.?\s+/gu, 'thị trấn '], [/(?<![\p{L}\p{N}])TX\.?\s+/gu, 'thị xã '],
     [/(?<![\p{L}\p{N}])TDP\.?\s*/giu, 'tổ dân phố '], [/(?<![\p{L}\p{N}])KP\.?\s+/gu, 'khu phố '], [/(?<![\p{L}\p{N}])ĐK\.?\s+/gu, 'đặc khu '],
-    [/(?<![\p{L}\p{N}])P\.\s*/giu, 'phường '], [/(?<![\p{L}\p{N}])P\s+(?=\p{L})/gu, 'phường '], [/(?<=(?:^|,)\s*|\d[\p{L}\d/\-]*\s+)X\.\s*/giu, 'xã '], [/(?<=(?:^|,)\s*|\d[\p{L}\d/\-]*\s+)X\s+(?=\p{L})/gu, 'xã '],
-    [/(?<![\p{L}\p{N}])Q\.\s*/giu, 'quận '], [/(?<![\p{L}\p{N}])Q\s+(?=\p{L}|\d)/gu, 'quận '], [/(?<=(?:^|,)\s*)H\.\s*/giu, 'huyện '], [/(?<=(?:^|,)\s*)H\s+(?=\p{L})/gu, 'huyện '],
-    [/(?<=(?:^|,)\s*)T\.\s*/giu, 'tỉnh '], [/(?<=(?:^|,)\s*)T\s+(?=\p{L})/gu, 'tỉnh '], [/(?<=(?:^|,)\s*|\d[\p{L}\d/\-]*\s+)Đ\.\s*/giu, 'đường '],
+    [/(?<![\p{L}\p{N}])P\.\s*/giu, 'phường '], [/(?<![\p{L}\p{N}])P\s+(?=\p{L})/gu, 'phường '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*|\d[\p{L}\d/\-]*\s+)X\.\s*/giu, 'xã '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*|\d[\p{L}\d/\-]*\s+)X\s+(?=\p{L})/gu, 'xã '],
+    [/(?<![\p{L}\p{N}])Q\.\s*/giu, 'quận '], [/(?<![\p{L}\p{N}])Q\s+(?=\p{L}|\d)/gu, 'quận '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\.\s*/giu, 'huyện '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\s+(?=\p{L})/gu, 'huyện '],
+    [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\.\s*/giu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\s+(?=\p{L})/gu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*|\d[\p{L}\d/\-]*\s+)Đ\.\s*/giu, 'đường '],
   ];
   function capAdminSegment(part) {
     let p = lowerVi(part.trim()).replace(/(?<![\p{L}])(hcm|tphcm|sài gòn)(?![\p{L}])/gu, 'hồ chí minh');
@@ -232,7 +232,12 @@
   function normalizeAddress(line, expandAbbr = true, capFirst = false) {
     let s = line;
     if (expandAbbr) ADDRESS_ABBR.forEach(([re, full]) => { s = s.replace(re, full); });
-    let out = s.split(',').map(capAdminSegment).filter(Boolean).join(', ');
+    const bits = s.split(/\s*([,;]|\s[-–]\s)\s*/); // đoạn, dấu ngăn, đoạn, …
+    let out = '';
+    for (let i = 0; i < bits.length; i += 2) {
+      const seg = capAdminSegment(bits[i]);
+      if (seg) out += (out && (/[,;]/.test(bits[i - 1]) ? bits[i - 1] + ' ' : ` ${bits[i - 1].trim()} `)) + seg;
+    }
     if (capFirst && out) out = upperVi(out[0]) + out.slice(1);
     return out;
   }
@@ -367,7 +372,7 @@
     for (const [k, v] of ORG_DICT) low = low.replace(wordRe(k), v);
     // tên riêng sau danh từ chỉ đơn vị hành chính: "thành phố hải phòng" → "thành phố Hải Phòng"
     // "xã hội" là một từ ("bảo trợ xã hội"), trừ khi là tên xã đứng sau cơ quan của xã: "ủy ban nhân dân xã hội sơn"
-    low = low.replace(/(?<![\p{L}])(tỉnh|thành phố|phường|(?<=(?:nhân dân|Công an) )xã|xã(?!\s+hội(?!\p{L}))|đặc khu)\s+((?:\p{Ll}[\p{L}]*\s?)+)/gu, (m, pre, rest) => pre + ' ' + titleCaseVN(rest.trim()) + (rest.endsWith(' ') ? ' ' : ''));
+    low = low.replace(/(?<![\p{L}])(tỉnh|thành phố|phường|(?<=(?:nhân dân|Công an|đảng ủy|đảng bộ|chi bộ|tổ quốc|nông dân|phụ nữ|cựu chiến binh|đoàn thanh niên|quân sự|trạm y tế) )xã|xã(?!\s+hội(?!\p{L}))|đặc khu)\s+((?:\p{Ll}[\p{L}]*\s?)+)/gu, (m, pre, rest) => pre + ' ' + titleCaseVN(rest.trim()) + (rest.endsWith(' ') ? ' ' : ''));
     return low ? upperVi(low[0]) + low.slice(1) : low;
   }
   const sentenceCase = (s) => lowerVi(s).replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, m => upperVi(m));
@@ -620,10 +625,9 @@
   function maskTable(headers, rows, types, kept = new Set()) {
     const asName = new Set();
     const out = rows.map(row => row.map((v, c) => {
-      const t = types[c] === 'gender' ? 'skip' : types[c];
-      if (types[c] !== 'skip' || kept.has(c) || headers[c] === MERGE_FROM || !/\p{L}/u.test(v) || parseGender(v)) return maskValue(v, t);
-      asName.add(c);
-      return maskValue(v, 'name');
+      const t = types[c], words = /\p{L}/u.test(v) && !parseGender(v);
+      if (words && t === 'skip' && !kept.has(c) && headers[c] !== MERGE_FROM) { asName.add(c); return maskValue(v, 'name'); }
+      return maskValue(v, t === 'gender' ? (words ? 'name' : 'skip') : t);
     }));
     return { rows: out, asName: [...asName].sort((a, b) => a - b) };
   }
@@ -821,6 +825,7 @@
     const keep = (str, head, tail) => (str.length <= head + tail ? '*'.repeat(str.length) : str.slice(0, head) + '*'.repeat(str.length - head - tail) + str.slice(-tail));
     if (t === 'cccd' || t === 'bhxh') return keep(digitsOnly(s), 3, 3);
     if (t === 'mst') { const d = digitsOnly(s); return keep(d, 2, 2); }
+    if (t === 'phone' && /\p{L}/u.test(s)) return maskValue(s, 'name'); // tên gõ nhầm cột, hay ghi kèm số
     if (t === 'phone') return keep(normalizePhone(s), 4, 3);
     if (t === 'email' && !/^[^\s@,;/|()<>]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(s)) return maskValue(s, 'name'); // còn chữ hay số khác ngoài email
     if (t === 'email') { const [u, d] = s.split('@'); return (u ? u[0] + '***' : '') + (d ? '@' + maskValue(d, 'skip') : ''); }
@@ -1065,7 +1070,7 @@
   const DATE_FMT_IDS = new Set([14, 15, 16, 17, 22, 27, 30, 36, 50, 57]); // 45–47 là giờ:phút:giây, không phải ngày
   // có phần mềm ghi thẻ kèm tiền tố (<x:row>, <x:c>): bỏ tiền tố của không gian tên chính để các hàm dưới đọc như tệp của Excel
   function plainTags(xml) {
-    const m = xml && xml.match(/\sxmlns:([\w.-]+)="[^"]*(?:spreadsheetml[^"]*\/main|package\/2006\/relationships)"/);
+    const m = xml && xml.match(/\sxmlns:([\w.-]+)="[^"]*(?:spreadsheetml\/(?:2006\/)?main|package\/2006\/relationships)"/);
     return m ? xml.replace(new RegExp('(</?)' + reEscape(m[1]) + ':', 'g'), '$1') : xml;
   }
   // Mở tệp .xlsx: danh sách trang tính (sheet) và hàm đọc từng trang thành mảng dòng (chuỗi). Ô ngày đổi thành DD/MM/YYYY.
