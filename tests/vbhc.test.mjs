@@ -523,15 +523,16 @@ test('names, numbers and emails glued together without a space are hidden too', 
 });
 
 test('two pieces of personal data joined by any sign never stay readable', () => {
-  const parts = ['an.nguyen@gmail.com', 'binh.tran@hanoi.gov.vn', '0912345678', '030095001234', 'nguyenvanbinh', 'Trần Thị Bình'];
+  const parts = ['an.nguyen@gmail.com', 'binh.tran@hanoi.gov.vn', '0912345678', '030095001234', 'nguyenvanbinh', 'Trần Thị Bình', '38256789']; // the last: a landline without its area code
   const seps = ['', ' ', '/', '|', '-', '.', ',', ';', ':', '_', '+', '(', ')', '<', '>', '"', "'", '=', '*', '#', '&', ' - ', '\n', '\t'];
   const leaks = [];
   for (const a of parts) for (const b of parts) for (const sep of seps) {
     const v = a + sep + b;
     // "…@gmail.com.nguyenvanbinh" and "…@gmail.comnguyenvanbinh" read as one correct address: no rule can tell
     if (a.includes('@') && b === 'nguyenvanbinh' && (sep === '' || sep === '.')) continue;
-    const outs = { auto: V.maskValue(v, 'auto'), name: V.maskValue(v, 'name'), email: V.maskValue(v, 'email'), table: V.maskTable(['Liên hệ'], [[v]], ['skip']).rows[0][0] };
-    for (const [k, out] of Object.entries(outs)) if (/nguyen|tran|binh|Thị|Bình|345|5001/i.test(out)) leaks.push(`${k}: ${JSON.stringify(v)} -> ${out}`);
+    const amounts = !/\p{L}/u.test(v) && v.includes('38256789'); // only figures in an unlabelled column: fewer than 9 digits may be an amount, kept on purpose
+    const outs = { auto: V.maskValue(v, 'auto'), name: V.maskValue(v, 'name'), email: V.maskValue(v, 'email'), phone: V.maskValue(v, 'phone'), table: amounts ? '' : V.maskTable(['Liên hệ'], [[v]], ['skip']).rows[0][0] };
+    for (const [k, out] of Object.entries(outs)) if (/nguyen|tran|binh|Thị|Bình|345|5001|2567/i.test(out)) leaks.push(`${k}: ${JSON.stringify(v)} -> ${out}`);
     const kept = V.maskValue(v, 'skip'); // a column the user chose to keep: its words stay, numbers and emails do not
     if (/an\.nguyen|binh\.tran/i.test(kept)) leaks.push(`skip: ${JSON.stringify(v)} -> ${kept}`);
   }
@@ -574,4 +575,34 @@ test('a name typed into a phone or gender column is hidden in the anonymous copy
   assert.doesNotMatch(one('0912345678 (Trần Thị Bình)', 'phone'), /Bình|345/);
   assert.equal(one('Trần Thị Bình', 'gender'), 'Trần T. B.');
   for (const v of ['Nam', 'nữ', '1', '']) assert.equal(one(v, 'gender'), v);
+});
+
+test('a bare number in the gender column is hidden, whatever its length', () => {
+  const one = (v) => V.maskTable(['Giới tính'], [[v]], ['gender']).rows[0][0];
+  for (const v of ['38256789', '3825 6789', '0912345678', '030095001234', '12/05/1995']) assert.doesNotMatch(one(v), /\d.*\d.*\d/, v + ' -> ' + one(v));
+  for (const v of ['Nam', 'nữ', '1', '0', '']) assert.equal(one(v), v);
+});
+
+test('a given name in front of a number or other words is not kept as a surname', () => {
+  const m = (v) => V.maskValue(v, 'name');
+  for (const v of ['Bình 0912345678', 'Bình gọi 0912345678', 'Mai 0912345678', 'Mai (0912345678)', 'Mai - 0912345678', 'Bình (vợ)', 'Hoa gọi lại', 'Quang nhà bên']) assert.doesNotMatch(m(v), /Bình|Mai|Hoa|Quang|345/, v + ' -> ' + m(v));
+  assert.equal(m('Mai Văn Nam'), 'Mai V. N.');
+  assert.equal(m('Lê Bình, 0912345678'), 'Lê B. 0.');
+  assert.equal(m('Nguyen Van An'), 'Nguyen V. A.');
+  assert.equal(m('NGUYỄN VĂN AN'.normalize('NFD')).normalize('NFC'), 'Nguyễn V. A.');
+  assert.equal(m('Tôn Nữ Thị Ninh'), 'Tôn Nữ T. N.');
+});
+
+test('one old-font name alone is recognised when its letters make no Vietnamese syllable', () => {
+  const pairs = { 'Bïi Minh An': 'Bùi Minh An', 'Khæng Kim Lan': 'Khổng Kim Lan', 'Vâ Minh An': 'Võ Minh An', 'Döông Minh An': 'Dương Minh An', 'Tröông Kim An': 'Trương Kim An', 'Höông': 'Hương', 'Trònh Minh Lan': 'Trịnh Minh Lan', 'Hoà Thò Lan': 'Hồ Thị Lan' };
+  for (const [old, right] of Object.entries(pairs)) assert.equal(V.fixLegacy(old).text, right);
+  // correct Unicode that only looks odd: foreign and minority names, misplaced tone marks, place names
+  for (const s of ['Müller', 'José', 'Björn', 'Zoë', 'Niê Y Blô', 'Ea Sùp', 'Krông Pa', 'Buôn Hô', 'Voòng A Sáng', 'Hòang Lan', 'Tôan', 'Qúy', 'Gía', 'xoóng', 'Pô Kô', 'Mêhicô', 'thò tay', 'VÂN ANH', 'Yên Bái', 'Quý', 'Ngoéo'])
+    assert.equal(V.fixLegacy(s).text, s);
+});
+
+test('a lone name that could be VNI is left alone but pointed out', () => {
+  assert.deepEqual(V.fixLegacy('Hoà Minh An'), { kind: 'unicode', text: 'Hoà Minh An', maybe: 'Hồ Minh An' });
+  assert.equal(V.fixLegacy('Hoà Minh An', 'vni').text, 'Hồ Minh An');
+  for (const s of ['Hoàng Minh An', 'Lê Khoá', 'Nguyễn Văn Hoà', 'xã Hoà Bình', 'Hoà giải ở cơ sở']) assert.equal(V.fixLegacy(s).maybe, undefined, s);
 });

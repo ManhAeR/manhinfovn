@@ -403,6 +403,8 @@
     if (step.pop) { tb.rows.pop(); $('tb-input').value = step.text; }
     else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original, kept: new Set() }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
+    const td = document.activeElement; // con trỏ còn trong ô: bảng vẽ lại giữ chữ của ô này, nên phải trả chữ cũ trước
+    if (td.matches('td[data-r]')) td.textContent = tb.rows[+td.dataset.r]?.[+td.dataset.c] ?? '';
     showSrc();
     if (tb.rows.length) validate(); else { tb.run++; tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
     toast('Đã hoàn tác', 'info');
@@ -807,7 +809,7 @@
       case 'legacy': {
         const kinds = {};
         const fixed = V.fixLegacyLines(input, $('tx-legacy').value); // cả danh sách một lần: dòng không rõ bảng mã đi theo các dòng rõ
-        out = each((l, i) => { const r = fixed[i]; kinds[r.kind] = (kinds[r.kind] || 0) + 1; return r.text; });
+        out = each((l, i) => { const r = fixed[i]; kinds[r.kind] = (kinds[r.kind] || 0) + 1; if (r.maybe) notes.push([i + 1, `Có thể là "${r.maybe}" gõ bằng font VNI. Nếu đúng, chọn VNI ở ô bảng mã`]); return r.text; });
         stat = 'Nhận ra: ' + Object.entries(kinds).map(([k, n]) => `${LEGACY_NAME[k]} ${n} dòng`).join(', ');
         break;
       }

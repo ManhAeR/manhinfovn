@@ -409,6 +409,9 @@
      6. HỌ, ĐỆM, TÊN & SẮP XẾP TIẾNG VIỆT
      ===================================================================== */
   const COMPOUND_SURNAMES = ['âu dương', 'tôn thất', 'tôn nữ', 'nguyễn phước', 'nguyễn phúc', 'hoàng phủ', 'công tôn', 'tư mã', 'gia cát', 'thượng quan', 'phạm phú', 'đặng trần', 'lê phạm'];
+  // họ một chữ: chỉ dùng để biết chữ đầu của ô có đúng là họ không khi ẩn danh. Họ hiếm không có ở đây thì bị rút gọn thêm;
+  // họ hay dùng làm tên gọi (Hoa, Quang, Giang) cố ý không ghi
+  const SURNAMES = new Set('nguyễn trần lê phạm hoàng huỳnh phan vũ võ đặng bùi đỗ hồ ngô dương lý đào đoàn vương trịnh trương đinh lâm phùng mai tô hà tạ cao châu chu la lã lại lương lưu lục lò lô lù lùng ma mạc mã mạch nghiêm nông ngụy nhâm ninh ông phí phó quách quan quàng sùng sầm tăng tào tất thạch thái thân thẩm thiều thào tiêu tòng tôn tống triệu trà từ tưởng ty ứng vi vàng văn viên vừ xa bạch bàn bàng bế cà cấn chế chử chương cù cung cự diệp doãn đàm đậu đèo điêu đới đồng đổng đường giáp giàng hán hàn hầu hứa kha khổng khúc khuất khương kim kỷ cồ âu bồ cầm lường lầu nguyen tran le pham hoang huynh vu vo dang bui do ho ngo duong dao doan trinh dinh'.split(' '));
   function splitName(full, compound = true) {
     const words = stripInvisible(full).trim().split(/\s+/).filter(Boolean);
     if (!words.length) return { ho: '', dem: '', ten: '' };
@@ -625,9 +628,9 @@
   function maskTable(headers, rows, types, kept = new Set()) {
     const asName = new Set();
     const out = rows.map(row => row.map((v, c) => {
-      const t = types[c], words = /\p{L}/u.test(v) && !parseGender(v);
+      const t = types[c], gender = parseGender(v), words = /\p{L}/u.test(v) && !gender;
       if (words && t === 'skip' && !kept.has(c) && headers[c] !== MERGE_FROM) { asName.add(c); return maskValue(v, 'name'); }
-      return maskValue(v, t === 'gender' ? (words ? 'name' : 'skip') : t);
+      return maskValue(v, t === 'gender' && words ? 'name' : t === 'gender' && gender ? 'skip' : t);
     }));
     return { rows: out, asName: [...asName].sort((a, b) => a - b) };
   }
@@ -792,6 +795,9 @@
     return { map, re };
   })();
   const vniToUnicode = (s) => String(s).replace(VNI.re, m => VNI.map.get(m));
+  // một tiếng viết được trong tiếng Việt (không xét dấu thanh, vì tên riêng như "Ea Sùp" vẫn đúng)
+  const SYLLABLE = /^(?:ngh|ng|nh|ch|gh|gi|kh|ph|qu|th|tr|[bcdđghklmnpqrstvx])?(?:a(?:ch|ng|nh|[cimnoptuy])?|ă(?:ng|[cmnpt])|â(?:ng|[cmnptuy])|e(?:ng|[cmnopt])?|ê(?:ch|nh|[mnptu])?|i(?:ch|nh|[amnptu])?|iê(?:ng|[cmnptu])|oo(?:c|ng)|o(?:ng|[cimnpt])?|oa(?:ch|ng|nh|[cimnopty])?|oă(?:ng|[cmnt])|oe[not]?|ô(?:ng|[cimnpt])?|ơ[imnpt]?|u(?:ng|[acimnpt])?|uô(?:ng|[cimnt])|uâ(?:ng|[nty])|uê(?:ch|nh)?|uơ|uy(?:ch|nh|[anptu])?|uyê[nt]|ư(?:ng|[acimntu])?|ươ(?:ng|[cimnptu])|y|yê(?:ng|[mntu]))$/;
+  const isSyllable = (w) => SYLLABLE.test(lowerVi(w).normalize('NFD').replace(/[\u0300\u0301\u0303\u0309\u0323]/g, '').normalize('NFC'));
   // Đoán bảng mã theo dấu hiệu chỉ một bảng mã có; null = không rõ: "Hoàng", "LÊ", "cã" đúng cả ở Unicode lẫn ở bảng mã cũ
   function legacyClue(s) {
     const t = String(s);
@@ -800,7 +806,14 @@
     const vni = t.match(VNI_RE) || [], rest = t.replace(VNI_RE, ' ');
     // dấu TCVN3 không có trong chữ Việt Unicode, hoặc chữ hoa có dấu nằm cạnh chữ thường giữa từ ("NguyÔn", "tÊn")
     const tc = (rest.match(/[¸µ¶·¹¨¾»¼½Æ©ÇË®ÐÎÏÑªÖ×ØÜÞßäå«¬÷þç\u00AD§¡¢£¤¥¦]|(?<=\p{Ll})[ÊÈÉÌÕÒÓÔÝ]|(?<=\p{L})[ÊÈÉÌÕÒÓÔÝ](?=\p{Ll})/gu) || []).length;
-    if (!tc && vni.every(x => /^o[áàã]$/i.test(x))) return null; // "oà", "oá", "oã": Hoàng, Khoá, Hoãn
+    if (!tc && vni.every(x => /^o[áàã]$/i.test(x))) { // "oà", "oá", "oã": Hoàng, Khoá, Hoãn
+      if (/\p{Lu}\p{Ll}* Thò \p{Lu}/u.test(t)) return 'vni'; // chữ đệm "Thị"
+      // có chữ không thành tiếng Việt ("Döông", "Bïi", "Vâ") mà đúng một bảng mã đổi được mọi chữ có dấu thành tiếng Việt
+      const words = t.match(/[A-Za-z\u00A1-\u00FE]*[\u00A1-\u00FE][A-Za-z\u00A1-\u00FE]*/g) || [];
+      if (words.every(isSyllable)) return null;
+      const fits = [['tcvn3', tcvn3ToUnicode], ['vni', vniToUnicode]].filter(([, f]) => words.every(w => isSyllable(f(w))));
+      return fits.length === 1 ? fits[0][0] : null;
+    }
     return tc >= vni.length ? 'tcvn3' : 'vni';
   }
   const detectLegacy = (s) => legacyClue(s) || 'unicode';
@@ -810,7 +823,10 @@
     const unclear = n('unicode') || !(n('tcvn3') + n('vni')) ? 'unicode' : n('tcvn3') >= n('vni') ? 'tcvn3' : 'vni';
     return lines.map((s, i) => {
       const kind = from === 'auto' ? clues[i] || unclear : from;
-      return { kind, text: (kind === 'tcvn3' ? tcvn3ToUnicode(s) : kind === 'vni' ? vniToUnicode(s) : String(s)).normalize('NFC') };
+      const out = { kind, text: (kind === 'tcvn3' ? tcvn3ToUnicode(s) : kind === 'vni' ? vniToUnicode(s) : String(s)).normalize('NFC') };
+      // "Hoà Minh An": tên xã, phường đúng chính tả, hay "Hồ Minh An" gõ VNI. Không chắc thì giữ nguyên và báo cho người dùng
+      if (from === 'auto' && !clues[i] && kind === 'unicode' && !n('unicode') && /^\s*H(?:oà|OÀ)(?:\s+\p{Lu}\p{L}*){2,3}\s*$/u.test(s)) out.maybe = vniToUnicode(s).trim().normalize('NFC');
+      return out;
     });
   }
   const fixLegacy = (s, from) => fixLegacyLines([s], from)[0];
@@ -830,8 +846,12 @@
     if (t === 'email' && !/^[^\s@,;/|()<>]+@(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(s)) return maskValue(s, 'name'); // còn chữ hay số khác ngoài email
     if (t === 'email') { const [u, d] = s.split('@'); return (u ? u[0] + '***' : '') + (d ? '@' + maskValue(d, 'skip') : ''); }
     if (t === 'date') { const d = parseVNDate(s); return d.ok ? `**/**/${d.y}` : '**/**/****'; }
-    // họ chỉ được giữ khi là chữ và mỗi tiếng dài tối đa 7 chữ cái ("nghiêng" là tiếng dài nhất): "nguyenvanbinh" hay chữ dính số, email thì rút gọn
-    if (t === 'name') { const n = splitName(titleCaseVN(maskValue(s, 'skip').replace(/\s+/g, ' '))); return [/^\p{L}{1,7}(?:\s\p{L}{1,7})*$|^[\d*]+$/u.test(n.ho.normalize('NFC')) ? n.ho : n.ho.slice(0, 1) + (n.ho && '.'), ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
+    // chữ đầu chỉ được giữ khi đúng là họ và sau nó còn một chữ nữa ("Bình 0912…", "Mai 0912…" là tên gọi), hoặc là số đã che
+    if (t === 'name') {
+      const n = splitName(titleCaseVN(maskValue(s, 'skip').replace(/\s+/g, ' '))), ho = lowerVi(n.ho.normalize('NFC')), rest = [...n.dem.split(' '), n.ten].filter(Boolean);
+      const keepHo = /^[\d*]*\*[\d*]*$/.test(ho) || ((SURNAMES.has(ho) || COMPOUND_SURNAMES.includes(ho)) && /^\p{L}+[.,;:]?$/u.test((rest[0] || '').normalize('NFC')));
+      return [keepHo ? n.ho : n.ho.slice(0, 1) + (n.ho && '.'), ...rest.map(w => w[0] + '.')].filter(Boolean).join(' ');
+    }
     if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + maskValue(parts.slice(-2).map(x => x.trim()).join(', '), 'skip') : '***'; }
     if (t === 'skip') { // cột không đánh dấu: giữ chữ, chỉ che email, SĐT và dãy từ 9 số trở lên (CMND, CCCD, tài khoản)
       // lấy trọn dãy số dù viết tách nhóm kiểu nào; chỉ để nguyên khi cả dãy là ngày hoặc số tiền từ 1 tỷ (1.250.000.000)
