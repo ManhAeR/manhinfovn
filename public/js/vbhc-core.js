@@ -615,11 +615,17 @@
       return hasHead && (best === 'name' || best === 'gender') ? 'skip' : best;
     });
   }
-  // loại dùng khi ẩn danh: cột để "bỏ qua" mà giá trị giống họ tên thì che như họ tên, thà che thừa còn hơn lộ tên.
-  // kept: tiêu đề các cột người dùng đã tự chọn "Bỏ qua"
-  function maskTypes(headers, rows, types, kept = new Set()) {
-    const byValue = guessColTypes(headers, rows, false);
-    return types.map((t, c) => (t === 'skip' && byValue[c] === 'name' && !kept.has(headers[c]) ? 'name' : t));
+  // Bản ẩn danh của bảng. Cột để "bỏ qua": ô nào có chữ thì che như họ tên (trừ "Nam", "Nữ"), thà che thừa còn hơn lộ tên.
+  // kept: số thứ tự các cột người dùng đã tự chọn "Bỏ qua", chỉ che số và email; asName: các cột bị che theo cách trên
+  function maskTable(headers, rows, types, kept = new Set()) {
+    const asName = new Set();
+    const out = rows.map(row => row.map((v, c) => {
+      const t = types[c] === 'gender' ? 'skip' : types[c];
+      if (types[c] !== 'skip' || kept.has(c) || headers[c] === MERGE_FROM || !/\p{L}/u.test(v) || parseGender(v)) return maskValue(v, t);
+      asName.add(c);
+      return maskValue(v, 'name');
+    }));
+    return { rows: out, asName: [...asName].sort((a, b) => a - b) };
   }
   // cột ngày sinh: cột ngày có chữ "sinh"; không có thì cột ngày đầu tiên không phải ngày cấp, ngày hết hạn, ngày ký…; -1 = không có
   function dobCol(headers, types) {
@@ -816,16 +822,17 @@
     if (t === 'cccd' || t === 'bhxh') return keep(digitsOnly(s), 3, 3);
     if (t === 'mst') { const d = digitsOnly(s); return keep(d, 2, 2); }
     if (t === 'phone') return keep(normalizePhone(s), 4, 3);
+    if (t === 'email' && /[\s,;]/.test(s)) return maskValue(s, 'name'); // còn chữ hay số khác ngoài email
     if (t === 'email') { const [u, d] = s.split('@'); return (u ? u[0] + '***' : '') + (d ? '@' + d : ''); }
     if (t === 'date') { const d = parseVNDate(s); return d.ok ? `**/**/${d.y}` : '**/**/****'; }
-    if (t === 'name') { const n = splitName(titleCaseVN(s.replace(/\s+/g, ' '))); return [n.ho, ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
-    if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + parts.slice(-2).map(x => x.trim()).join(', ') : '***'; }
+    if (t === 'name') { const n = splitName(titleCaseVN(maskValue(s, 'skip').replace(/\s+/g, ' '))); return [n.ho, ...n.dem.split(' ').filter(Boolean).map(w => w[0] + '.'), n.ten ? n.ten[0] + '.' : ''].filter(Boolean).join(' '); }
+    if (t === 'address') { const parts = s.split(','); return parts.length > 2 ? '***, ' + maskValue(parts.slice(-2).map(x => x.trim()).join(', '), 'skip') : '***'; }
     if (t === 'skip') { // cột không đánh dấu: giữ chữ, chỉ che email, SĐT và dãy từ 9 số trở lên (CMND, CCCD, tài khoản)
       // lấy trọn dãy số dù viết tách nhóm kiểu nào; chỉ để nguyên khi cả dãy là ngày hoặc số tiền từ 1 tỷ (1.250.000.000)
       const SEP = '[\\s.\\-‐‑–—()]', DATE = '(?:0?[1-9]|[12]\\d|3[01])[.-](?:0?[1-9]|1[0-2])[.-](?:19|20)\\d{2}|(?:19|20)\\d{2}-(?:0[1-9]|1[0-2])-(?:0[1-9]|[12]\\d|3[01])';
       const ITEM = `(?:${DATE}|(?!84(?:\\.\\d{3}){3}(?!\\.?\\d))[1-9]\\d?(?:\\.\\d{3}){3,})`; // 84.912.345.678 là SĐT
       const plain = new RegExp(`^${ITEM}(?:${SEP}{1,5}${ITEM})*$`);
-      return stripInvisible(s).replace(/[^\s@]+@[^\s@]+/g, e => maskValue(e, 'email')).replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
+      return stripInvisible(s).replace(/[^\s@,;]+@[^\s@,;]+/g, e => maskValue(e, 'email')).replace(new RegExp(`\\(?\\+?\\d(?:${SEP}{0,5}\\d){8,}`, 'g'), (x) => {
         if (plain.test(x)) return x;
         const d = digitsOnly(x);
         return d.length === 12 ? maskValue(d, 'cccd') : /^(?:0|84)\d{9}$/.test(d) ? maskValue(d, 'phone') : keep(d, 3, 3);
@@ -1603,7 +1610,7 @@
     parseVNDate, formatVNDate, VN_DAYS,
     titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,
-    decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, maskTypes, validateTable,
+    decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, maskTable, validateTable,
     fuzzyGroups, matchKey, fixLegacy, fixLegacyLines,
     maskValue, moneyToWords, parseMoney, moneyNote, formatVND,
     solarToLunar, lunarToSolar, yearCanChi, dayCanChi, monthCanChi,

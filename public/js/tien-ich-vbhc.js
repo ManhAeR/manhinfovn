@@ -174,7 +174,7 @@
     const t = e.target, c = t.dataset.col;
     if (c == null) return;
     if (t.dataset.rule) setRule(+c, t.dataset.rule, t.type === 'checkbox' ? t.checked : t.value);
-    else { tb.types[+c] = t.value; tb.kept[t.value === 'skip' ? 'add' : 'delete'](tb.headers[+c]); }
+    else { tb.types[+c] = t.value; tb.kept[t.value === 'skip' ? 'add' : 'delete'](+c); }
     if (tb.result) validate(); else renderCols();
   });
   // mẫu kiểm tra: loại dữ liệu và quy tắc theo tên cột, lưu trên máy
@@ -401,7 +401,7 @@
     const step = tb.undo.pop();
     if (!step) return;
     if (step.pop) { tb.rows.pop(); $('tb-input').value = step.text; }
-    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
+    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original, kept: new Set() }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
     showSrc();
     if (tb.rows.length) validate(); else { tb.run++; tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
@@ -566,12 +566,11 @@
   $('tb-csv').addEventListener('click', () => { if (!tb.result) return; const { head, rows } = exportRows(); saveCsv(baseName(), head, rows); });
   $('tb-mask').addEventListener('click', () => {
     if (!tb.rows.length) return;
-    const types = V.maskTypes(tb.headers, tb.rows, tb.types, tb.kept);
-    const rows = tb.rows.map(row => row.map((v, c) => (types[c] === 'gender' ? v : V.maskValue(v, types[c]))));
+    const { rows, asName: named } = V.maskTable(tb.headers, tb.rows, tb.types, tb.kept);
     download(`du-lieu-an-danh-${localDate()}.xlsx`, new Blob([V.writeXlsx([tb.headers, ...rows], [], 'An danh')], { type: XLSX_TYPE }));
-    const open = tb.headers.filter((h, c) => types[c] === 'skip'), asName = tb.headers.filter((h, c) => types[c] !== tb.types[c]);
+    const open = tb.headers.filter((h, c) => tb.types[c] === 'skip' && !named.includes(c)), asName = named.map(c => tb.headers[c]);
     toast('Đã xuất bản ẩn danh.' + (open.length ? ` Cột chưa chọn loại chỉ che số giấy tờ, SĐT, email, hãy xem lại: ${open.slice(0, 5).join(', ')}${open.length > 5 ? '…' : ''}.` : ' CCCD, SĐT, email, MST, họ tên, ngày sinh, địa chỉ đã được che bớt.')
-      + (asName.length ? ` Cột giống họ tên nên đã che: ${asName.slice(0, 5).join(', ')}${asName.length > 5 ? '…' : ''}. Muốn giữ chữ thì chọn loại khác cho cột rồi chọn lại "Bỏ qua".` : ''), open.length || asName.length ? 'info' : undefined);
+      + (asName.length ? ` Cột có chữ, đã che như họ tên: ${asName.slice(0, 5).join(', ')}${asName.length > 5 ? '…' : ''}. Muốn giữ chữ thì chọn loại khác cho cột rồi chọn lại "Bỏ qua".` : ''), open.length || asName.length ? 'info' : undefined);
   });
 
   // kiểm tra nhanh 1 giá trị

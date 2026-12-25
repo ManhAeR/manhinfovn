@@ -487,11 +487,28 @@ test('money: a negative amount is not read as a positive one, dropped decimals a
 });
 
 test('an anonymous copy hides names in columns whose header nobody knows', () => {
-  const heads = ['Họ và tên', 'Người liên hệ', 'Số con', 'Giới', 'Ghi chú'];
-  const rows = [['Nguyễn Văn An', 'Trần Thị Bình', '1', 'Nam', 'Lê Văn Cường'], ['Phạm Thị Dung', 'Hoàng Văn Em', '2', 'Nữ', 'Đỗ Thị Giang']];
-  const types = V.guessColTypes(heads, rows, true);
-  assert.equal(types[1], 'skip');
-  assert.deepEqual(V.maskTypes(heads, rows, types), ['name', 'name', 'skip', types[3], 'name']);
-  assert.deepEqual(V.maskTypes(heads, rows, types, new Set(['Ghi chú'])), ['name', 'name', 'skip', types[3], 'skip']); // the user chose to keep this one
-  assert.deepEqual(V.maskTypes([V.MERGE_FROM], [['Danh sach xa A']], ['skip']), ['skip']); // the file name column of a merge
+  const heads = ['Họ và tên', 'Người liên hệ', 'Số con', 'Giới', 'Ghi chú', 'Ghi chú', V.MERGE_FROM];
+  const late = Array.from({ length: 40 }, () => ['Nguyễn Văn An', '', '1', 'Nam', '12/05/1995', '1.250.000', 'xa A.xlsx']);
+  const rows = [...late, ['Phạm Thị Dung', 'Trần Thị Bình', '2', 'Nữ', 'Lê Văn Cường', 'Đỗ Thị Giang', 'xa B.xlsx']]; // names after row 30
+  const types = ['name', 'skip', 'skip', 'gender', 'skip', 'skip', 'skip'];
+  const out = V.maskTable(heads, rows, types);
+  assert.deepEqual(out.rows[0], ['Nguyễn V. A.', '', '1', 'Nam', '12/05/1995', '1.250.000', 'xa A.xlsx']);
+  assert.deepEqual(out.rows[40], ['Phạm T. D.', 'Trần T. B.', '2', 'Nữ', 'Lê V. C.', 'Đỗ T. G.', 'xa B.xlsx']);
+  assert.deepEqual(out.asName, [1, 4, 5]);
+  const kept = V.maskTable(heads, rows, types, new Set([4])); // the user chose to keep this column, not its namesake
+  assert.deepEqual(kept.rows[40].slice(4, 6), ['Lê Văn Cường', 'Đỗ T. G.']);
+  assert.deepEqual(kept.asName, [1, 5]);
+});
+
+test('a cell with a name and a number or an email hides them all', () => {
+  const one = (v, type = 'skip') => V.maskTable(['Liên hệ'], [[v]], [type]).rows[0][0];
+  for (const type of ['skip', 'name']) {
+    assert.equal(one('0912345678 gọi mẹ', type), '0912***678 G. M.');
+    assert.equal(one('030095001234 Nguyễn Văn An', type), '030******234 N. V. A.');
+  }
+  for (const v of ['an.nguyen@gmail.com Trần Thị Bình 0912345678', 'Trần Thị Bình sinh tháng 5, 0912345678', 'an.nguyen@gmail.com;binh.tran@gmail.com', 'Zalo 0912 345 678, an.nguyen@gmail.com']) {
+    for (const out of [one(v), one(v, 'name'), one(v, 'email'), V.maskValue(v, 'auto')]) assert.doesNotMatch(out, /Bình|345|nguyen|tran@/, v + ' -> ' + out);
+  }
+  assert.equal(V.maskValue('an@gmail.com', 'email'), 'a***@gmail.com');
+  assert.doesNotMatch(V.maskValue('12 Lê Lợi, xã An Lão, 0912345678', 'address'), /345/);
 });
