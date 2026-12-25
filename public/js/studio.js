@@ -1,7 +1,7 @@
 /* JS riêng của Studio xử lý ảnh (tools/studio-xu-ly-anh-pro/).
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { setSiteTheme, loadScriptOnce, initCoffee } = window.MNT;
+  const { setSiteTheme, loadScriptOnce, initCoffee, slugifyVN, downloadBlob } = window.MNT;
 
   /* ======================================================================
      STUDIO XỬ LÝ ẢNH — tools/studio-xu-ly-anh-pro/index.html
@@ -65,11 +65,6 @@
         if (b < 1048576) return (b / 1024).toFixed(1) + ' KB';
         return (b / 1048576).toFixed(2) + ' MB';
       }
-      function slugifyVN(str) {
-        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase()
-          .replace(/[^a-z0-9\s_-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-');
-      }
       // Rough "is this photo good enough to submit" check on a 1024 px copy (smaller copies hide camera shake).
       // Warnings only, never blocks. blur = strongest edges (99.9th percentile of |Laplacian|) are weak; skipped for flat images.
       // contrast = spread between the 0.1% darkest and 0.1% brightest pixels, so a white page with only a signature still passes.
@@ -113,11 +108,6 @@
         let n = name, k = 2; const dot = name.lastIndexOf('.'), stem = dot > 0 ? name.slice(0, dot) : name, ext = dot > 0 ? name.slice(dot) : '';
         while (used.has(n)) n = `${stem}-${k++}${ext}`;
         used.add(n); return n;
-      }
-      function downloadBlob(blob, filename) {
-        const u = makeObjUrl(blob); const a = document.createElement('a');
-        a.href = u; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
-        setTimeout(() => freeObjUrl(u), 2500);
       }
       // toBlob hands back null when the image is too big for memory: turn that into an error the user sees
       function canvasToBlob(canvas, type = 'image/png', quality = 0.9) {
@@ -724,14 +714,18 @@
         ctx.strokeStyle = '#f43f5e'; ctx.lineWidth = Math.max(2, c.width / 250);
         ctx.beginPath(); ctx.arc(editState.fx * c.width, editState.fy * c.height, Math.max(8, c.width / 60), 0, Math.PI * 2); ctx.stroke();
       }
-      function transformEdit(fn) { const s = editState.work, d = document.createElement('canvas'); fn(s, d); editState.work = d; editState.crop = null; renderEditCanvas(); }
-      $('#editRotL').addEventListener('click', () => transformEdit((s, d) => { d.width = s.height; d.height = s.width; const x = d.getContext('2d'); x.translate(0, d.height); x.rotate(-Math.PI / 2); x.drawImage(s, 0, 0); }));
-      $('#editRotR').addEventListener('click', () => transformEdit((s, d) => { d.width = s.height; d.height = s.width; const x = d.getContext('2d'); x.translate(d.width, 0); x.rotate(Math.PI / 2); x.drawImage(s, 0, 0); }));
-      $('#editFlipH').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(d.width, 0); x.scale(-1, 1); x.drawImage(s, 0, 0); }));
-      $('#editFlipV').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(0, d.height); x.scale(1, -1); x.drawImage(s, 0, 0); }));
+      // move: where the focal point (0..1) goes, so it stays on the same spot of the picture
+      function transformEdit(fn, move) {
+        const s = editState.work, d = document.createElement('canvas'); fn(s, d); editState.work = d; editState.crop = null;
+        [editState.fx, editState.fy] = move(editState.fx, editState.fy); renderEditCanvas();
+      }
+      $('#editRotL').addEventListener('click', () => transformEdit((s, d) => { d.width = s.height; d.height = s.width; const x = d.getContext('2d'); x.translate(0, d.height); x.rotate(-Math.PI / 2); x.drawImage(s, 0, 0); }, (fx, fy) => [fy, 1 - fx]));
+      $('#editRotR').addEventListener('click', () => transformEdit((s, d) => { d.width = s.height; d.height = s.width; const x = d.getContext('2d'); x.translate(d.width, 0); x.rotate(Math.PI / 2); x.drawImage(s, 0, 0); }, (fx, fy) => [1 - fy, fx]));
+      $('#editFlipH').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(d.width, 0); x.scale(-1, 1); x.drawImage(s, 0, 0); }, (fx, fy) => [1 - fx, fy]));
+      $('#editFlipV').addEventListener('click', () => transformEdit((s, d) => { d.width = s.width; d.height = s.height; const x = d.getContext('2d'); x.translate(0, d.height); x.scale(1, -1); x.drawImage(s, 0, 0); }, (fx, fy) => [fx, 1 - fy]));
       $('#editStraighten').addEventListener('click', async () => {
         const flat = await window.Straighten.open(editState.work);
-        if (flat) transformEdit((s, d) => { d.width = flat.width; d.height = flat.height; d.getContext('2d').drawImage(flat, 0, 0); });
+        if (flat) transformEdit((s, d) => { d.width = flat.width; d.height = flat.height; d.getContext('2d').drawImage(flat, 0, 0); }, () => [0.5, 0.5]); // the corners moved freely: back to the centre
       });
       $('#editFocalBtn').addEventListener('click', () => { editState.focalMode = !editState.focalMode; $('#editFocalBtn').classList.toggle('is-active', editState.focalMode); });
       $('#editResetCrop').addEventListener('click', () => { editState.crop = null; renderEditCanvas(); });
@@ -766,7 +760,9 @@
         if (editState.crop && editState.crop.cw > 10 && editState.crop.ch > 10) {
           const { x, y, cw, ch } = editState.crop, c = document.createElement('canvas');
           c.width = Math.round(cw); c.height = Math.round(ch);
-          c.getContext('2d').drawImage(fin, x, y, cw, ch, 0, 0, c.width, c.height); fin = c;
+          c.getContext('2d').drawImage(fin, x, y, cw, ch, 0, 0, c.width, c.height);
+          const inside = (at, from, size) => { const v = (at - from) / size; return v >= 0 && v <= 1 ? v : 0.5; }; // a point cut away: the centre
+          editState.fx = inside(editState.fx * fin.width, x, cw); editState.fy = inside(editState.fy * fin.height, y, ch); fin = c;
         }
         const it = editState.item;
         it.canvas = fin; it.edited = true; it.w = fin.width; it.h = fin.height;
@@ -778,15 +774,18 @@
       /* Compare Modal */
       // Decoded before/after pair for the item on screen only (outputs are kept as blobs, not canvases)
       const cmpCache = { it: null, out: null, src: null };
+      let cmpSeq = 0;
       async function renderCompareModal() {
+        const seq = ++cmpSeq;
         const done = rState.items.filter(i => i.outBlob); if (!done.length) return;
         rState.cmpIdx = Math.max(0, Math.min(done.length - 1, rState.cmpIdx));
         const it = done[rState.cmpIdx], c = $('#cmpCanvas');
         if (cmpCache.it !== it || cmpCache.blob !== it.outBlob) {
           try {
             const out = downscaleCanvas(await createImageBitmap(it.outBlob), PREVIEW_MAX), src = downscaleCanvas(await itemCanvas(it), PREVIEW_MAX);
+            if (seq !== cmpSeq) return; // another picture was picked while this one opened
             Object.assign(cmpCache, { it, blob: it.outBlob, out, src });
-          } catch (err) { return toast(err.message || 'Không mở được ảnh để so sánh.', true); }
+          } catch (err) { if (seq === cmpSeq) toast(err.message || 'Không mở được ảnh để so sánh.', true); return; }
         }
         const pv = cmpCache.out;
         c.width = pv.width; c.height = pv.height;

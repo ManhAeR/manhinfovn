@@ -1113,7 +1113,7 @@
               "summary": "Ba màu cho ba trạng thái và một ô tìm kiếm chung, để mở ra là biết văn bản nào cần xử lý trước.",
               "paragraphs": [
                 "Bộ phận văn thư mỗi ngày nhận hàng chục văn bản, mỗi văn bản có độ khẩn và hạn trả lời khác nhau. Theo dõi bằng sổ giấy hoặc một file Excel thì muốn biết văn bản nào sắp trễ hạn phải dò lại từng dòng.",
-                "Trong phần mềm Quản lý văn bản đến, mỗi văn bản có một nhãn màu: xanh lá là đã xong, vàng là đang xử lý, đỏ là còn dưới 24 giờ đến hạn. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.",
+                "Trong phần mềm Quản lý văn bản đến, mỗi văn bản được tô màu theo hạn xử lý: xanh là còn trên 72 giờ, vàng là còn 72 giờ trở xuống, đỏ là quá hạn hoặc còn 24 giờ trở xuống. Ô tìm kiếm tìm cùng lúc trong trích yếu, cơ quan ban hành và người chủ trì, nên tra lại văn bản cũ không cần nhớ số ký hiệu.",
                 "Mở phần mềm ra, những dòng màu đỏ là việc cần làm trước trong ngày. Nếu bộ phận bạn chưa dùng phần mềm, cách tô màu này làm được ngay trong Excel bằng Conditional Formatting: so cột hạn xử lý với hàm TODAY() và đặt màu cho từng khoảng thời gian."
               ],
               "hidden": false

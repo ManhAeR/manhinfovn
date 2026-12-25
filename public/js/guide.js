@@ -1,7 +1,7 @@
 /* JS riêng của trang hướng dẫn (src/huong-dan-su-dung.html).
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { setSiteTheme, copyText, initCoffee } = window.MNT;
+  const { setSiteTheme, copyText, initCoffee, stripVN, slugifyVN } = window.MNT;
 
   /* ======================================================================
      HƯỚNG DẪN SỬ DỤNG — src/huong-dan-su-dung.html
@@ -27,15 +27,6 @@
       syncThemeIcons(); document.addEventListener('site-theme', syncThemeIcons);
       $('#themeToggle').addEventListener('click', () => setSiteTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'));
       $('#printBtn').addEventListener('click', () => window.print());
-
-      /* 3. VIETNAMESE ACCENT-INSENSITIVE HELPERS */
-      function stripVN(str) {
-        return String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '')
-          .replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
-      }
-      function slugifyVN(str) {
-        return stripVN(str).replace(/[^a-z0-9\s_-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-');
-      }
 
       /* 4. LIVE SEARCH (Shortcuts "/" and "Esc") */
       const searchInput = $('#searchInput');

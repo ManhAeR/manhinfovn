@@ -149,3 +149,12 @@ test('the Studio footer links the other tools shown, not the hidden ones', async
   d.site.tools.forEach((t) => { t.hidden = true; });
   assert.ok(!(await footer(d)).includes('Công cụ khác'));
 });
+
+test('a tool page that can be switched off reads the content once', async () => {
+  const e = env({ content: { version: '1', savedAt: '', data: SHOWN } }), get0 = e.CONTENT.get;
+  let reads = 0;
+  e.CONTENT.get = async (...a) => { reads++; return get0(...a); };
+  const res = await worker.fetch(new Request('https://manh.info.vn/tools/ho-tro-tai/'), e);
+  assert.equal(res.status, 200);
+  assert.equal(reads, 1);
+});

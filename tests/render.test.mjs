@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { spliceRegions, renderHtml, siteData, homePages } from '../src/render/page.js';
 import { ROUTES, routeFor } from '../src/render/routes.js';
 import { DEFAULT } from '../src/content.js';
+import { ILLUSTRATIONS } from '../src/render/svgs.js';
 import { SHOWN } from './fixtures/fake-env.mjs';
 import { BLOCK_TYPES, renderBlocks } from '../src/render/blocks.js';
 import { shapeProblems } from '../src/admin/schema.js';
@@ -363,4 +364,19 @@ test('free templates: with a file the button downloads it, without one it still 
   assert.match(draw(), /Lấy tệp/);
   block.items[0].file = 'javascript:alert(1)';
   assert.ok(!draw().includes('javascript:'));
+});
+
+test('the stand-in for the coffee QR code is drawn on the page: the account number goes to no other site', () => {
+  const html = renderCoffee(DEFAULT, routeFor('/', 200));
+  const src = html.match(/data-fallback="([^"]+)"/)[1];
+  assert.match(src, /^data:image\/svg\+xml,/);
+  const svg = decodeURIComponent(src.slice(src.indexOf(',') + 1));
+  assert.ok(svg.includes(DEFAULT.site.coffee.account) && svg.includes(DEFAULT.site.coffee.bankShort));
+  const odd = structuredClone(DEFAULT);
+  odd.site.coffee.bankShort = 'A<b>&"B';
+  assert.ok(!decodeURIComponent(renderCoffee(odd, routeFor('/', 200)).match(/data-fallback="([^"]+)"/)[1]).includes('<b>'));
+});
+
+test('every project drawing says what it shows', () => {
+  for (const [k, x] of Object.entries(ILLUSTRATIONS)) assert.match(x.svg, /^<svg [^>]*role="img" aria-label="[^"]+"/, k);
 });

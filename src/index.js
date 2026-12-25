@@ -1,4 +1,4 @@
-﻿// Worker manh.info.vn: phục vụ file tĩnh trong public/, dựng lại mọi trang HTML theo nội dung (KV CONTENT, không có thì content/default.json),
+// Worker manh.info.vn: phục vụ file tĩnh trong public/, dựng lại mọi trang HTML theo nội dung (KV CONTENT, không có thì content/default.json),
 // trả /sitemap.xml, nhận form liên hệ ở POST /api/contact (gửi về Telegram), và phục vụ trang quản trị /admin + /api/admin/* (src/admin/).
 // Cần 2 biến bí mật:
 //   - Trên Cloudflare: npx wrangler secret put TELEGRAM_BOT_TOKEN  và  npx wrangler secret put TELEGRAM_CHAT_ID
@@ -52,10 +52,11 @@ export default {
       const xml = sitemapXml(await loadContent(env));
       return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
     }
-    if (routeFor(url.pathname, 200)?.offWithTool && !(await loadContent(env)).site.tools.some((t) => !t.hidden && routeFor(t.href, 200) === routeFor(url.pathname, 200))) {
+    const data = routeFor(url.pathname, 200)?.offWithTool ? await loadContent(env) : null;
+    if (data && !data.site.tools.some((t) => !t.hidden && routeFor(t.href, 200) === routeFor(url.pathname, 200))) {
       return servePage(new Request(new URL('/khong-co', url), request), '/khong-co', env); // no such file: the 404 page
     }
-    return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env);
+    return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env, data);
   },
 };
 
@@ -63,7 +64,8 @@ export default {
 const HOME_PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=()';
 
 // the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
-async function servePage(request, pathname, env) {
+// data: the content, when the caller has read it already
+async function servePage(request, pathname, env, data) {
   if (request.method !== 'GET') return env.ASSETS.fetch(request);
   let assetReq = request;
   if (routeFor(pathname, 200) && request.headers.has('If-None-Match')) {
@@ -77,7 +79,7 @@ async function servePage(request, pathname, env) {
   if (!route || !(res.headers.get('content-type') || '').startsWith('text/html')) return res;
   let html = await res.text();
   try {
-    html = await renderPage(html, route, await loadContent(env));
+    html = await renderPage(html, route, data || (await loadContent(env)));
   } catch (err) {
     // content that a template cannot read: the static page (built from default.json) instead of an error page
     console.error('render failed, static page served:', pathname, String(err));

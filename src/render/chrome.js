@@ -252,7 +252,9 @@ export function renderCoffee(data, route) {
   const wide = route.variant === 'home' || route.shell;
   const cupBtn = (n) => `
         <button type="button" data-cups="${esc(n)}" aria-pressed="${n === 1}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
-  const fallback = `https://placehold.co/320x320/ffffff/0f172a?text=${encodeURIComponent(`${c.bankShort}\n${c.account}`).replace(/%20/g, '+')}`;
+  // shown when VietQR does not answer: drawn here, so the account number goes to no other site
+  const line = (y, text) => `<text x="160" y="${y}" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#0f172a">${esc(text)}</text>`;
+  const fallback = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" fill="#fff"/>${line(150, c.bankShort)}${line(190, c.account)}</svg>`)}`;
   return `
   <div
     id="coffee-modal"

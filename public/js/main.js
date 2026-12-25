@@ -151,6 +151,16 @@
   }
 
 
+  // chữ thường không dấu, và tên tệp/đường dẫn không dấu (Studio, Hướng dẫn)
+  const stripVN = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+  const slugifyVN = (str) => stripVN(str).replace(/[^a-z0-9\s_-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-');
+  // tải một Blob về máy
+  function downloadBlob(blob, filename) {
+    const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(blob), download: filename });
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  }
+
   // chép chữ vào bộ nhớ tạm, trả về đã chép được hay chưa. Clipboard API first; the execCommand fallback (http://, file://, old
   // browsers) reports failure through its return value, not by throwing
   async function copyText(text) {
@@ -168,9 +178,11 @@
      ====================================================================== */
   // Mời cà phê: giá, tài khoản và nội dung chuyển khoản ở một chỗ cho mọi trang (home.js, Studio, Hướng dẫn)
   // same as coffeeTransfer() in src/render/chrome.js; the note has no diacritics: many banks strip or reject them
-  const coffeeQr = (cups) => {
+  // cups: số ly gõ vào, đưa về 1–100
+  const coffeeQr = (typed) => {
+    const cups = Math.max(1, Math.min(100, parseInt(typed, 10) || 1));
     const c = site.coffee, amount = cups * c.price, note = String(c.note).replace('{cups}', cups);
-    return { amount, note, src: `https://img.vietqr.io/image/${encodeURIComponent(c.bankCode)}-${encodeURIComponent(c.account)}-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(c.holder)}` };
+    return { cups, amount, note, src: `https://img.vietqr.io/image/${encodeURIComponent(c.bankCode)}-${encodeURIComponent(c.account)}-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(c.holder)}` };
   };
   function initCoffee(toast) {
     if (!site.coffee || !document.getElementById('coffeeModal')) return;
@@ -178,8 +190,8 @@
     const $$ = (s) => Array.from(document.querySelectorAll(s));
     let coffeeCups = 1;
     const setCoffee = (n) => {
-      coffeeCups = Math.max(1, Math.min(100, parseInt(n, 10) || 1));
-      const { amount, note, src } = coffeeQr(coffeeCups);
+      const { cups, amount, note, src } = coffeeQr(n);
+      coffeeCups = cups;
       $('#coffeeAmount').textContent = `${amount.toLocaleString('vi-VN')} VNĐ`;
       $('#coffeeNote').textContent = note;
       $('#coffeeQr').src = src;
@@ -209,5 +221,5 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, initCoffee, coffeeQr };
+  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
 })();

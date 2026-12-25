@@ -9,6 +9,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   // only what the page needs to draw itself; previews, GitHub and the contact form always go to the network
   if (req.method !== 'GET' || !['document', 'script', 'style', 'font'].includes(req.destination)) return;
+  if (new URL(req.url).origin !== location.origin) return; // fonts of Google…: the CSP (connect-src) stops the worker from fetching them, the browser itself may
   const key = req.mode === 'navigate' ? new URL(req.url).pathname : req; // ?url=… from the share sheet: one cached copy of the page
   e.respondWith(
     fetch(req).then(res => {

@@ -1,6 +1,6 @@
 # Trang quản trị nội dung manh.info.vn — thiết kế
 
-Ngày: 22/12/2026 · Trạng thái: chờ duyệt
+Ngày: 22/12/2026 · Trạng thái: đã làm xong (12/2026). Tài liệu này giữ lại để biết ý định ban đầu; bản làm thật khác vài chỗ (trang chủ ở `/` chứ không phải `/home`, có tải ảnh lên, có sửa tiêu đề trang). Cách dùng hiện nay: `docs/huong-dan-trang-quan-tri.md`.
 
 ## 1. Mục đích
 

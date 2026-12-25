@@ -12,6 +12,7 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   // chỉ những gì trang cần để tự vẽ (cả vbhc-worker.js); liên hệ, mã QR cà phê luôn đi mạng
   if (req.method !== 'GET' || !['document', 'script', 'style', 'font', 'worker'].includes(req.destination)) return;
+  if (new URL(req.url).origin !== location.origin) return; // fonts of Google…: the CSP (connect-src) stops the worker from fetching them, the browser itself may
   const key = req.mode === 'navigate' ? new URL(req.url).pathname : req;
   e.respondWith(
     fetch(req).then(res => {

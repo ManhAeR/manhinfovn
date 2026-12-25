@@ -1,7 +1,7 @@
 /* JS riêng của PDF Pro (tools/pdf-pro/), chạy sau home.js.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { loadScriptOnce, copyText } = window.MNT;
+  const { loadScriptOnce, copyText, downloadBlob } = window.MNT;
 
   /* ======================================================================
      PDF PRO — tools/pdf-pro/index.html (khung giống index.html, data-tool="pdf-pro")
@@ -110,6 +110,44 @@
     return rounds;
   }
   const pdfScaledRect = (r, k, dx, dy) => r.map((v, i) => v * k + (i % 2 ? dy : dx));
+  // what a reader shows of the page: its crop box, never more than the sheet
+  function pdfVisibleBox(pg) {
+    const m = pg.getMediaBox(), c = pg.getCropBox();
+    const x = Math.max(m.x, c.x), y = Math.max(m.y, c.y), width = Math.min(m.x + m.width, c.x + c.width) - x, height = Math.min(m.y + m.height, c.y + c.height) - y;
+    return width > 0 && height > 0 ? { x, y, width, height } : m;
+  }
+  function pdfAnnots(PDFLib, pg) {
+    const list = pg.node.Annots();
+    return list ? Array.from({ length: list.size() }, (_, i) => list.lookup(i)).filter(a => a instanceof PDFLib.PDFDict) : [];
+  }
+  // the page scaled and centred on A4; what was cropped away stays hidden
+  function pdfFitToA4(PDFLib, pg) {
+    const { PDFName, PDFNumber } = PDFLib, A4 = [595.28, 841.89], { context } = pg.doc;
+    const box = pdfVisibleBox(pg), sheet = pg.getMediaBox(), cropped = box.width < sheet.width || box.height < sheet.height;
+    const rot = ((pg.getRotation().angle % 360) + 360) % 360;
+    const [vw, vh] = pdfVisualSize(rot, box);
+    const [tvw, tvh] = vw > vh ? [A4[1], A4[0]] : A4;
+    const [tw, th] = rot % 180 ? [tvh, tvw] : [tvw, tvh];
+    const k = Math.min(tw / box.width, th / box.height);
+    const dx = (tw - box.width * k) / 2 - box.x * k, dy = (th - box.height * k) / 2 - box.y * k;
+    if (cropped && pg.node.Contents()) {
+      const add = (...ops) => context.register(context.contentStream(ops));
+      pg.node.normalize();
+      pg.node.wrapContentStreams(add(PDFLib.pushGraphicsState(), PDFLib.rectangle(box.x, box.y, box.width, box.height), PDFLib.clip(), PDFLib.endPath()), add(PDFLib.popGraphicsState()));
+    }
+    pg.scaleContent(k, k);
+    pg.translateContent(dx, dy);
+    for (const a of pdfAnnots(PDFLib, pg)) { // filled fields, stamps, links: drawn over the page, they do not follow its content
+      const key = PDFName.of('Rect'), r = a.lookup(key);
+      if (!(r instanceof PDFLib.PDFArray) || r.size() !== 4) continue;
+      const [x1, y1, x2, y2] = [0, 1, 2, 3].map(i => r.lookup(i, PDFNumber).asNumber());
+      const flags = a.lookup(PDFName.of('F')), outside = Math.max(x1, x2) <= box.x || Math.min(x1, x2) >= box.x + box.width || Math.max(y1, y2) <= box.y || Math.min(y1, y2) >= box.y + box.height;
+      if (cropped && outside) a.set(PDFName.of('F'), PDFNumber.of((flags instanceof PDFNumber ? flags.asNumber() : 0) | 2)); // 2 = Hidden
+      a.set(key, context.obj(pdfScaledRect([x1, y1, x2, y2], k, dx, dy)));
+    }
+    pg.setMediaBox(0, 0, tw, th);
+    pg.setCropBox(0, 0, tw, th);
+  }
   // #endregion pdf-helpers
 
   function initPdfPro() {
@@ -229,7 +267,7 @@
     };
     const PRESET_KEY = 'pdf-pro-presets';
     function loadSavedPresets() {
-      return pdfPresetMap(localStorage.getItem(PRESET_KEY));
+      try { return pdfPresetMap(localStorage.getItem(PRESET_KEY)); } catch (_) { return pdfPresetMap(null); } // site data blocked: no saved presets
     }
     function storePresets(v) {
       try { localStorage.setItem(PRESET_KEY, JSON.stringify(v)); return true; } catch (_) { toast('Trình duyệt không cho lưu (chế độ ẩn danh?)', 'err'); return false; }
@@ -1572,29 +1610,8 @@
     function canvasBytes(canvas, type, q) {
       return new Promise((res, rej) => canvas.toBlob(b => (b ? b.arrayBuffer().then(res, rej) : rej(new Error('Trang quá lớn, trình duyệt không tạo được ảnh'))), type, q));
     }
-    function pageAnnots(pg) {
-      const list = pg.node.Annots();
-      return list ? Array.from({ length: list.size() }, (_, i) => list.lookup(i)).filter(a => a instanceof PDFLib.PDFDict) : [];
-    }
     // filled fields, stamps, notes: lost when the page is placed on a shared sheet as a drawing
-    const hasMarks = (pg) => pageAnnots(pg).some(a => !['/Link', '/Popup'].includes(String(a.lookup(PDFLib.PDFName.of('Subtype')))));
-    function fitToA4(pg) {
-      const box = pg.getMediaBox();
-      const rot = ((pg.getRotation().angle % 360) + 360) % 360;
-      const [vw, vh] = pdfVisualSize(rot, box);
-      const [tvw, tvh] = vw > vh ? [A4[1], A4[0]] : A4;
-      const [tw, th] = rot % 180 ? [tvh, tvw] : [tvw, tvh];
-      const k = Math.min(tw / box.width, th / box.height);
-      const dx = (tw - box.width * k) / 2 - box.x * k, dy = (th - box.height * k) / 2 - box.y * k;
-      pg.scaleContent(k, k);
-      pg.translateContent(dx, dy);
-      for (const a of pageAnnots(pg)) { // filled fields, stamps, links: drawn over the page, they do not follow its content
-        const key = PDFLib.PDFName.of('Rect'), r = a.lookup(key);
-        if (r instanceof PDFLib.PDFArray && r.size() === 4) a.set(key, pg.doc.context.obj(pdfScaledRect([0, 1, 2, 3].map(i => r.lookup(i, PDFLib.PDFNumber).asNumber()), k, dx, dy)));
-      }
-      pg.setMediaBox(0, 0, tw, th);
-      pg.setCropBox(0, 0, tw, th);
-    }
+    const hasMarks = (pg) => pdfAnnots(PDFLib, pg).some(a => !['/Link', '/Popup'].includes(String(a.lookup(PDFLib.PDFName.of('Subtype')))));
     async function drawTocPages(outDoc, groups, tocCount, nup) {
       const PER_PAGE = 26;
       for (let t = 0; t < tocCount; t++) {
@@ -1700,7 +1717,7 @@
         const copied = copies.get(p.uid);
         if (copied) {
           if (p.rotation) copied.setRotation(degrees((copied.getRotation().angle + p.rotation) % 360));
-          if (normA4) fitToA4(copied);
+          if (normA4) pdfFitToA4(PDFLib, copied);
           outDoc.addPage(copied);
         }
         const area = copied ? null : await rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas);
@@ -1713,7 +1730,7 @@
       let finalDoc = outDoc;
       if (nup > 1) {
         finalDoc = await PDFDocument.create({ updateMetadata: false });
-        const outPages = await pdfPagesToEmbed(outDoc), embedded = await finalDoc.embedPages(outPages);
+        const outPages = await pdfPagesToEmbed(outDoc), embedded = await finalDoc.embedPages(outPages, outPages.map(pg => { const b = pdfVisibleBox(pg); return { left: b.x, bottom: b.y, right: b.x + b.width, top: b.y + b.height }; }));
         const rows = nup === 2 ? 1 : 2, cols = 2;
         const [pw, ph] = nup === 2 ? [A4[1], A4[0]] : A4;
         const cellW = pw / cols, cellH = ph / rows;
@@ -1792,15 +1809,6 @@
       return finalDoc.save();
     }
 
-    function downloadBlob(blob, filename) {
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(blob);
-      a.download = filename;
-      document.body.append(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    }
     const mb = (n) => (n / 1e6).toFixed(2) + ' MB';
     async function exportPdf(pageList, name, okMsg) {
       try {

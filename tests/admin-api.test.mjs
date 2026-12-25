@@ -298,3 +298,23 @@ test('content saved before the tool pages had titles: the editor gets them all, 
   assert.equal(res.status, 200);
   assert.ok((await res.json()).data.pages['pdf-pro']);
 });
+
+test('a history index that cannot be read, or is lost, is made again from the copies', async () => {
+  const e = env({}, DEV), get0 = e.CONTENT.get;
+  let version = 'default';
+  const save = async (note) => { const res = await put(e, { version, data: changed((d) => { d.site.header.tagline = note; }), note }); ({ version } = await res.json()); await new Promise((r) => setTimeout(r, 2)); };
+  await save('một'); await save('hai');
+  const list = async () => (await (await call(e, '/api/admin/history')).json()).items.map((x) => x.note);
+  e.CONTENT.get = async (k, t) => { if (k === 'history-index') throw new Error('KV GET failed'); return get0(k, t); };
+  await save('ba');
+  e.CONTENT.get = get0;
+  assert.deepEqual(await list(), ['ba', 'hai', 'một']);
+  e.kv.delete('history-index');
+  assert.deepEqual(await list(), ['ba', 'hai', 'một']);
+  // nothing answers: the save is still live, and the list is left as it was
+  e.CONTENT.get = async (k, t) => { if (k === 'history-index') throw new Error('KV GET failed'); return get0(k, t); };
+  e.CONTENT.list = async () => { throw new Error('KV LIST failed'); };
+  await save('bốn');
+  assert.equal(JSON.parse(e.kv.get('content')).data.site.header.tagline, 'bốn');
+  assert.equal((await call(e, '/api/admin/history')).status, 503);
+});

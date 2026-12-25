@@ -141,6 +141,7 @@
       });
     }, { threshold: 0 }); // 0, not 0.12: a section taller than ~8 screens (Dự án on a small phone) never reaches 12% and stayed invisible
 
+    document.documentElement.classList.add('reveal-ready'); // from here on this script shows the blocks; without it css/style.css does after 3 s
     document.querySelectorAll('.reveal-on-scroll').forEach(el => revealObserver.observe(el));
 
     /* ---------------------------------------------------------------------
@@ -203,7 +204,7 @@
     let selectedCups = 1;
 
     function selectCoffeeCups(cups) {
-      selectedCups = Math.max(1, Math.min(100, parseInt(cups, 10) || 1));
+      if (site.coffee) selectedCups = coffeeQr(cups).cups;
       document.querySelectorAll('.coffee-modal-cup').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.cups === selectedCups)));
       const modalCustom = document.getElementById('coffee-modal-custom');
       if (modalCustom && document.activeElement !== modalCustom) modalCustom.value = (site.coffee?.cups || []).includes(selectedCups) ? '' : selectedCups;

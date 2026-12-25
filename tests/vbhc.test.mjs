@@ -405,3 +405,83 @@ test('anonymised copy: a number is not left open because part of it looks like a
   assert.equal(m('2012-10-10-12345'), '201*******345');
   for (const v of ['12.05.1995 - 13.06.2001', '1.250.000.000 - 2.500.000.000 đ']) assert.equal(m(v), v);
 });
+
+test('old-font detection leaves correct Unicode names alone, one by one or as a list', () => {
+  const ho = ['Nguyễn', 'Trần', 'Lê', 'Phạm', 'Hoàng', 'Vũ', 'Bùi', 'Ngô', 'Đoàn'], dem = ['Văn', 'Thị', 'Minh', 'Thanh', 'Khoá'], ten = ['An', 'Hoàng', 'Hà', 'Loan', 'Toàn', 'Vân', 'Hoà', 'Tôn'];
+  const names = ho.flatMap(a => dem.flatMap(b => ten.map(c => `${a} ${b} ${c}`)));
+  const all = [...names, ...names.map(V.upperVi), 'Hoàng', 'LÊ VÂN ANH', 'Lê Khoá', 'xã Hoàng Mai'];
+  for (const s of all) assert.equal(V.fixLegacy(s).text, s);
+  assert.deepEqual(V.fixLegacyLines(all).map(x => x.text), all);
+  assert.deepEqual(V.runPipeline(['LÊ VĂN HOÀNG', 'Hoàng', 'Lê Khoá'], { legacy: 1 }).lines, ['LÊ VĂN HOÀNG', 'Hoàng', 'Lê Khoá']);
+});
+
+test('old fonts are still converted; a line that could be either follows the rest of the list', () => {
+  assert.equal(V.fixLegacy('§éc lËp').text, 'Độc lập');
+  assert.equal(V.fixLegacy('NguyÔn V¨n An').text, 'Nguyễn Văn An');
+  assert.equal(V.fixLegacy('Vieät Nam').text, 'Việt Nam');
+  assert.deepEqual(V.fixLegacyLines(['NguyÔn V¨n An', 'cã', '']).map(x => x.text), ['Nguyễn Văn An', 'có', '']); // "cã" alone is not clear
+  assert.deepEqual(V.fixLegacyLines(['Nguyeãn Vaên An', 'Hoàng']).map(x => x.text), ['Nguyễn Văn An', 'Hồng']);
+  assert.deepEqual(V.fixLegacyLines(['Nguyễn Văn An', 'NguyÔn V¨n B', 'Hoàng']).map(x => x.text), ['Nguyễn Văn An', 'Nguyễn Văn B', 'Hoàng']); // mixed list: unclear lines stay
+});
+
+test('"xã hội" in the name of an office is not a commune', () => {
+  assert.equal(V.orgCase('bảo hiểm xã hội việt nam'), 'Bảo hiểm xã hội Việt Nam');
+  assert.equal(V.orgCase('sở lao động - thương binh và xã hội'), 'Sở lao động - thương binh và xã hội');
+  assert.equal(V.orgCase('trung tâm bảo trợ xã hội tỉnh an giang'), 'Trung tâm bảo trợ xã hội tỉnh An Giang');
+  assert.equal(V.orgCase('ủy ban nhân dân xã hội sơn'), 'Ủy ban nhân dân xã Hội Sơn'); // a commune named Hội …
+  assert.equal(V.orgCase('ubnd xã an lão'), 'Ủy ban nhân dân xã An Lão');
+});
+
+test('a middle initial in a street name is not a province, district, commune or street', () => {
+  assert.equal(V.normalizeAddress('12 Nguyễn T. Minh Khai, P. 5, Q. 3, TP.HCM', true, true), '12 Nguyễn T. Minh Khai, phường 5, quận 3, Thành phố Hồ Chí Minh');
+  assert.equal(V.normalizeAddress('số 5 đường Lê H. Phong, X. An Lão, H. An Lão, T. An Giang'), 'số 5 đường Lê H. Phong, xã An Lão, huyện An Lão, tỉnh An Giang');
+  assert.equal(V.normalizeAddress('8 Nguyễn Đ. Chiểu'), '8 Nguyễn Đ. Chiểu');
+  assert.equal(V.normalizeAddress('12 Đ. Lê Lợi'), '12 đường Lê Lợi');
+  assert.equal(V.normalizeAddress('thôn 2 X. An Lão'), 'thôn 2 xã An Lão');
+});
+
+test('a column with a header nobody knows is never taken for names or genders', () => {
+  const heads = ['Họ và tên', 'Dân tộc', 'Số con', 'Ghi chú', 'Số giấy tờ'];
+  const rows = [['Nguyễn Văn An', 'Kinh', '1', 'đã nộp hồ sơ', '030095001234'], ['Trần Thị Bình', 'Tày', '2', 'chưa nộp', '001305000001']];
+  assert.deepEqual(V.guessColTypes(heads, rows, true), ['name', 'skip', 'skip', 'skip', 'cccd']);
+  assert.deepEqual(V.guessColTypes(['Cột 1', 'Cột 2'], [['Nguyễn Văn An', 'Nam'], ['Trần Thị Bình', 'Nữ']], false), ['name', 'gender']); // no header: the values are all there is
+  assert.deepEqual(V.guessColTypes([V.MERGE_FROM], [['a@b.vn']], true), ['skip']);
+});
+
+test('a table put into the paste box reads back the same: line breaks, tabs and quotes in cells', () => {
+  const rows = [['Họ tên', 'Ghi chú'], ['An', 'dòng 1\ndòng 2'], ['"Bình"', 'a\tb'], ['Cường', 'cao 5"'], ['Dung', '']];
+  assert.deepEqual(V.parseDelimited(V.rowsToText(rows)), rows);
+  const t = (all) => ({ headers: all[0], rows: all.slice(1) }), r = V.compareTables(t(rows), t(V.parseDelimited(V.rowsToText(rows))), [0], [0]);
+  assert.deepEqual([r.onlyA.length, r.onlyB.length], [0, 0]);
+});
+
+test('reads an Excel file whose tags carry a namespace prefix', async () => {
+  const NS = 'xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+  const buf = zipDeflate({
+    'xl/workbook.xml': `<x:workbook ${NS} xmlns:r="r"><x:sheets><x:sheet name="S" sheetId="1" r:id="rId1"/></x:sheets></x:workbook>`,
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="rId1" Type="x" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml': `<x:sst ${NS}><x:si><x:t>Họ tên</x:t></x:si></x:sst>`,
+    'xl/worksheets/sheet1.xml': `<x:worksheet ${NS}><x:sheetData><x:row r="1"><x:c r="A1" t="s"><x:v>0</x:v></x:c></x:row><x:row r="2"><x:c r="A2" t="inlineStr"><x:is><x:t>An</x:t></x:is></x:c></x:row></x:sheetData></x:worksheet>`,
+  });
+  assert.deepEqual(await V.readXlsx(buf), [['Họ tên'], ['An']]);
+});
+
+test('CCCD that lost its leading zeros in Excel: says so and gives the full number', () => {
+  const r = V.validateCCCD('30095001234');
+  assert.equal(r.status, 'err');
+  assert.match(r.msg, /số 0/);
+  assert.equal(r.fix, '030095001234');
+  assert.equal(V.validateCCCD('1305000001').fix, '001305000001'); // Hà Nội loses two
+  assert.equal(V.validateCCCD('99095001234').fix, undefined); // no such province code
+  assert.equal(V.validateCCCD('03009500123').fix, undefined); // the zero is there: another digit is missing
+});
+
+test('money: a negative amount is not read as a positive one, dropped decimals are said', () => {
+  assert.equal(V.parseMoney('-500000'), null);
+  assert.equal(V.parseMoney('-500k'), null);
+  assert.equal(V.parseMoney('- 500k'), 500000); // a dash that starts a list line
+  assert.match(V.moneyNote('-500k'), /âm/);
+  assert.match(V.moneyNote('(500.000)'), /âm/);
+  assert.match(V.moneyNote('12.345,67'), /phần lẻ/);
+  for (const s of ['12.345,00', '1.234.567đ', '2tr5', '1,5 triệu', 'abc']) assert.equal(V.moneyNote(s), '', s);
+});

@@ -46,7 +46,10 @@ export async function handleAdmin(request, env, ctx) {
     return request.method === 'PUT' ? save(request, env, ctx, who, url) : json(405, { error: 'Không hỗ trợ.' });
   }
   if (path === '/api/admin/draft') return request.method === 'PUT' ? putDraft(request, env, url) : json(405, { error: 'Không hỗ trợ.' });
-  if (path === '/api/admin/history') return get ? json(200, { items: await historyIndex(env) }) : json(405, { error: 'Không hỗ trợ.' });
+  if (path === '/api/admin/history') {
+    if (!get) return json(405, { error: 'Không hỗ trợ.' });
+    try { return json(200, { items: await historyIndex(env) }); } catch { return json(503, { error: 'Chưa đọc được lịch sử, thử lại sau ít phút.' }); }
+  }
   if (path === '/api/admin/files' || path.startsWith('/api/admin/files/')) return files(request, env, url);
   const copy = path.match(/^\/api\/admin\/history\/([^/]+)$/);
   if (copy) {
@@ -180,11 +183,11 @@ async function save(request, env, ctx, who, url) {
   stampDates(cur.data, data);
   const savedAt = new Date().toISOString(), version = crypto.randomUUID();
   const entry = { savedAt, email: who.email, note, changes };
-  const next = [entry, ...(await historyIndex(env)).filter((x) => x.savedAt !== savedAt)];
   // the site first: a write that fails here leaves nothing behind; one that fails after it only misses a line in the history
   try { await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data })); } catch (err) { return kvBusy('content', err); }
   try {
-    await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }));
+    const next = [entry, ...(await historyIndex(env)).filter((x) => x.savedAt !== savedAt)];
+    await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }), { metadata: entry });
     await env.CONTENT.put('history-index', JSON.stringify(next.slice(0, KEEP)));
     for (const old of next.slice(KEEP)) later(ctx, env.CONTENT.delete('history:' + old.savedAt).catch(() => {}));
   } catch (err) { console.error('admin: saved, but not in the history', String(err)); }
@@ -193,11 +196,13 @@ async function save(request, env, ctx, who, url) {
   return json(200, { version, savedAt, data });
 }
 
-// the saved copies, newest first; a lost index only drops old copies from the list
+// the saved copies, newest first. An index that is lost or cannot be read is made again from the copies themselves
+// (those saved before the metadata existed show their time only), so a save never replaces it with a shorter one; throws when KV answers nothing
 async function historyIndex(env) {
-  let index = [];
-  try { index = (await env.CONTENT.get('history-index', 'json')) || []; } catch { /* see above */ }
-  return (Array.isArray(index) ? index : []).map((x) => (typeof x === 'string' ? { savedAt: x } : x)).filter((x) => x && typeof x.savedAt === 'string');
+  let index = null;
+  try { index = await env.CONTENT.get('history-index', 'json'); } catch { /* see above */ }
+  if (!Array.isArray(index)) index = (await env.CONTENT.list({ prefix: 'history:' })).keys.map((k) => k.metadata || k.name.slice('history:'.length)).sort((a, b) => ((a.savedAt || a) < (b.savedAt || b) ? 1 : -1));
+  return index.map((x) => (typeof x === 'string' ? { savedAt: x } : x)).filter((x) => x && typeof x.savedAt === 'string');
 }
 
 const vnDay = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);

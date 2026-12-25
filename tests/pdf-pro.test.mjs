@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4 } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4 };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -157,4 +157,30 @@ test('pages of one file are copied together; a page used twice goes in another r
 
 test('form fields and notes move with the page when it is fitted to A4', () => {
   assert.deepEqual(pdfScaledRect([10, 20, 110, 40], 0.5, 5, 7), [10, 17, 60, 27]);
+});
+
+test('a cropped page stays cropped when it is fitted to A4 or placed on a shared sheet', async () => {
+  const L = createRequire(import.meta.url)('../public/js/vendor/pdf-lib.min.js');
+  const doc = await L.PDFDocument.create(), pg = doc.addPage([595, 842]);
+  pg.drawRectangle({ x: 0, y: 0, width: 50, height: 50 });
+  pg.setCropBox(100, 300, 400, 400);
+  assert.deepEqual(pdfVisibleBox(pg), { x: 100, y: 300, width: 400, height: 400 });
+  const note = (rect) => doc.context.register(doc.context.obj({ Type: 'Annot', Subtype: 'Text', Rect: rect }));
+  const inside = note([200, 400, 220, 420]), outside = note([0, 0, 20, 20]);
+  pg.node.set(L.PDFName.of('Annots'), doc.context.obj([inside, outside]));
+  pdfFitToA4(L, pg);
+  const { width, height } = pg.getCropBox();
+  assert.deepEqual([Math.round(width), Math.round(height)], [595, 842]);
+  const k = 595.28 / 400, dy = (841.89 - 400 * k) / 2 - 300 * k;
+  const rect = doc.context.lookup(inside).lookup(L.PDFName.of('Rect')).asArray().map((n) => n.asNumber());
+  [200 * k - 100 * k, 400 * k + dy, 220 * k - 100 * k, 420 * k + dy].forEach((v, i) => assert.ok(Math.abs(rect[i] - v) < 1e-6));
+  assert.equal(doc.context.lookup(outside).lookup(L.PDFName.of('F')).asNumber() & 2, 2, 'a note outside the crop is hidden');
+  assert.ok(!doc.context.lookup(inside).has(L.PDFName.of('F')));
+  // the drawing is cut at the old crop: a clip to 100 300 400 400 comes before the page's own content
+  const ops = pg.node.Contents().asArray().map((r) => { const s = doc.context.lookup(r); return Buffer.from(s.getUnencodedContents ? s.getUnencodedContents() : s.getContents()).toString('latin1'); }).join('\n');
+  assert.match(ops, /100 300 400 400 re\s+W\s+n/);
+  // a page without a crop gets no clip; a crop box larger than the sheet counts as the sheet
+  const plain = doc.addPage([595, 842]);
+  plain.setCropBox(-10, -10, 900, 900);
+  assert.deepEqual(pdfVisibleBox(plain), { x: 0, y: 0, width: 595, height: 842 });
 });

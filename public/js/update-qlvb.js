@@ -53,11 +53,21 @@
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
-    let list = null;
-    try {
-      const res = await fetch('https://api.github.com/repos/ManhAeR/cac-du-an-cua-toi/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
-      if (res.ok) list = await res.json();
-    } catch (_) { /* no network or GitHub down: the buttons keep the releases page */ }
+    // GitHub answers 60 times an hour for one network address (a whole office): the list is kept 10 minutes in this browser,
+    // and longer when GitHub refuses
+    const KEY = 'qlvb-releases';
+    let saved = null, list = null;
+    try { saved = JSON.parse(localStorage.getItem(KEY)); } catch (_) { /* storage blocked: ask each time */ }
+    const age = saved && Array.isArray(saved.list) ? Date.now() - saved.at : NaN;
+    if (age >= 0 && age < 600e3) list = saved.list;
+    else {
+      try {
+        const res = await fetch('https://api.github.com/repos/ManhAeR/cac-du-an-cua-toi/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
+        if (res.ok) list = await res.json();
+      } catch (_) { /* no network or GitHub down */ }
+      if (list) { try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch (_) { /* not kept */ } }
+      else if (age >= 0) list = saved.list; // without any list the buttons keep the releases page
+    }
     showHistory(list);
     const rel = pickQlvbRelease(list);
     if (!rel) return;

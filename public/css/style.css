@@ -171,11 +171,17 @@ html.dark:where([data-page="home"]) .text-gradient-animated {
   transform: translateY(24px) scale(0.99);
   transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: revealAnyway 0.7s 3s forwards; /* js/home.js did not load or stopped: the blocks still show */
 }
+@keyframes revealAnyway { to { opacity: 1; transform: none; } }
+:where(html[data-page="home"].reveal-ready) .reveal-on-scroll { animation: none; }
 
 :where(html[data-page="home"]) .reveal-on-scroll.is-visible {
   opacity: 1;
   transform: translateY(0) scale(1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :where(html[data-page="home"]) .reveal-on-scroll { opacity: 1; transform: none; transition: none; animation: none; }
 }
 
 /* Thanh cuộn tinh gọn */

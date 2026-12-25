@@ -410,7 +410,7 @@ export const BLOCK_TYPES = {
       ] },
     ],
     render: (b, ctx) => {
-      const items = list(b.items).filter((x) => !x.hidden);
+      const items = list(b.items);
       const count = (f) => (f === 'all' ? items.length : items.filter((x) => String(x.category).split(/\s+/).includes(f)).length);
       return `
       <div data-block="${esc(b.id)}" class="${cls(ctx.span)}">
@@ -510,7 +510,7 @@ export const BLOCK_TYPES = {
       ] },
     ],
     render: (b, ctx) => `
-      <div data-block="${esc(b.id)}" class="${cls(ctx.span, 'mt-2 grid grid-cols-1 md:grid-cols-3 gap-6')}">${list(b.items).filter((x) => !x.hidden).map((x) => `
+      <div data-block="${esc(b.id)}" class="${cls(ctx.span, 'mt-2 grid grid-cols-1 md:grid-cols-3 gap-6')}">${list(b.items).map((x) => `
         <article class="bento-card rounded-3xl p-6 flex flex-col justify-between group">
           <div class="relative z-10">
             <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
@@ -560,7 +560,7 @@ export const BLOCK_TYPES = {
             <p class="text-xs sm:text-sm text-slate-600 dark:text-slate-400 mb-6">
               ${esc(b.desc)}
             </p>
-            <div class="space-y-3" id="faq-accordion">${list(b.items).filter((x) => !x.hidden).map((x, i) => `
+            <div class="space-y-3" id="faq-accordion">${list(b.items).map((x, i) => `
               <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
                 <button
                   type="button"
@@ -882,6 +882,6 @@ function renderList(blocks, ctx) {
 // the blocks of one section page, in order; hidden blocks and unknown types are left out
 export function renderBlocks(page, ctx) {
   const spans = own(SPAN, page.grid?.bp) || SPAN.md;
-  return list(page.blocks).filter((b) => b && !b.hidden && own(BLOCK_TYPES, b.type))
+  return list(page.blocks).filter((b) => b && own(BLOCK_TYPES, b.type))
     .map((b) => BLOCK_TYPES[b.type].render(b, { ...ctx, span: own(spans, b.width) || spans[12] })).join('') + '\n      ';
 }

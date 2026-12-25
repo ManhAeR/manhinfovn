@@ -428,7 +428,8 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       if (!named) {
         const k = f.fields[0].kind;
         const input = h('input', { type: k === 'number' ? 'number' : 'text', class: INPUT, value: it ?? '', 'data-path': p, maxlength: 5000,
-          oninput: (e) => { getArr()[i] = k === 'number' ? Number(e.target.value) : e.target.value; changed(); } });
+          oninput: (e) => { if (k === 'number' && e.target.value === '') return; getArr()[i] = k === 'number' ? Number(e.target.value) : e.target.value; changed(); },
+          onblur: (e) => { if (k === 'number' && e.target.value === '') e.target.value = getArr()[i]; } }); // left empty: the old number comes back, not 0
         return h('div', { class: 'flex flex-col sm:flex-row gap-2 sm:items-center' }, input, tools);
       }
       return h('details', { class: `rounded-xl border ${it.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50`, 'data-path': p, open: S.opened.has(it) },
@@ -645,12 +646,6 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     } catch { setStatus('Chưa xem trước được: mất mạng hoặc phiên đăng nhập đã hết hạn.', true); }
     return false;
   }
-  // the site's own light/dark pick (js/main.js reads these keys and follows them in every open page): it holds until 6:00 or 18:00
-  function siteTheme(t) {
-    const next = new Date(); next.setMinutes(0, 0, 0);
-    do next.setHours(next.getHours() + 1); while (next.getHours() !== 6 && next.getHours() !== 18);
-    try { localStorage.setItem('site-theme-until', String(next.getTime())); localStorage.setItem('site-theme', t); } catch { /* storage blocked */ }
-  }
   async function openPreview() {
     if (!(await sendDraft())) return;
     const names = Object.fromEntries(sections());
@@ -668,6 +663,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       stage.style.width = k < 1 ? '' : width + 'px';
     };
     const go = () => { frame.src = '/admin/xem-truoc/' + sel.value; };
+    const siteTheme = (t) => frame.contentWindow.MNT?.setSiteTheme(t); // the site's own switch (js/main.js): kept until 6:00 or 18:00, followed by every open page
     const sizeBtns = SIZES.map(([t, w]) => btn(`${t} ${w}`, () => { width = w; paint(); fit(); }));
     const paint = () => sizeBtns.forEach((b, i) => b.classList.toggle('ring-2', SIZES[i][1] === width));
     sel.addEventListener('change', go);
@@ -923,7 +919,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       if (res.status === 409) {
         setStatus(body.error, true);
         problemsBox.replaceChildren(h('div', { class: 'flex flex-wrap items-center gap-2 text-xs text-rose-700' }, 'Bản đang sửa vẫn được giữ trong máy này.',
-          btn('Tải bản mới nhất (bỏ thay đổi của tab này)', () => { localStorage.removeItem(DRAFT); problemsBox.replaceChildren(); load(false); }),
+          btn('Tải bản mới nhất (bỏ thay đổi của tab này)', async () => { await load(false); if (!dirty()) { clearTimeout(draftTimer); localStorage.removeItem(DRAFT); problemsBox.replaceChildren(); } }), // not loaded: the draft and this choice stay
           btn('Ghi đè bản trên web bằng bản này', overwrite)));
         return;
       }

@@ -31,12 +31,7 @@
     if (!(await window.MNT.copyText(text))) return toast('Trình duyệt chặn sao chép: hãy bôi đen rồi Ctrl+C', 'error');
     toast(`Đã sao chép ${what || 'kết quả'}`);
   }
-  function download(name, data, type) {
-    const url = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type }));
-    const a = Object.assign(document.createElement('a'), { href: url, download: name });
-    document.body.append(a); a.click(); a.remove();
-    setTimeout(() => URL.revokeObjectURL(url), 4000);
-  }
+  const download = (name, data, type) => window.MNT.downloadBlob(data instanceof Blob ? data : new Blob([data], { type }), name);
   const XLSX_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
   const saveCsv = (name, headers, rows) => download(`${name}-${localDate()}.csv`, new Blob([V.toUtf16le(V.toCsv(headers, rows))], { type: 'text/csv;charset=utf-16le' }));
   async function readText(file) {
@@ -64,7 +59,6 @@
     }
     return V.parseDelimited(text);
   }
-  const rowsToText = (rows) => rows.map(r => r.join('\t')).join('\n');
   async function busy(btn, fn) {
     if (btn) { btn.disabled = true; btn.dataset.label = btn.innerHTML; btn.textContent = 'Đang xử lý…'; }
     try { return await fn(); }
@@ -134,21 +128,18 @@
   const TYPE_OPTIONS = [['skip', 'Bỏ qua'], ['name', 'Họ tên'], ['cccd', 'CCCD / số định danh'], ['mst', 'Mã số thuế'], ['bhxh', 'Mã BHXH'], ['phone', 'Số điện thoại'],
     ['email', 'Email'], ['date', 'Ngày tháng'], ['gender', 'Giới tính'], ['address', 'Địa chỉ'], ['text', 'Chữ (chỉ theo quy tắc)']];
   const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0 }; // run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
-  function guessFromValues(rows, c) {
-    const count = {};
-    // cột chỉ có chữ số (số tiền, số lượng): không phải họ tên
-    rows.slice(0, 30).forEach(r => { const v = (r[c] || '').trim(); if (v) { const t = /^[\d\s.,+\-]+$/.test(v) && V.detectType(v) === 'name' ? 'skip' : V.detectType(v); count[t] = (count[t] || 0) + 1; } });
-    const best = Object.entries(count).sort((a, b) => b[1] - a[1])[0];
-    return best ? best[0] : 'skip';
-  }
-  function loadTable(all, source, fileName) {
-    clearTimeout(tbTimer); tbTimer = 0;
+  // các dòng → tiêu đề, dữ liệu và loại cột, theo ô "dòng đầu là tiêu đề"
+  function setTable(all) {
     const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
     all = all.map(r => r.concat(Array(width - r.length).fill('')));
     const hasHead = $('tb-header').checked;
     tb.headers = hasHead && all.length ? all[0].map((h, i) => h || `Cột ${i + 1}`) : Array.from({ length: width }, (_, i) => `Cột ${i + 1}`);
     tb.rows = hasHead ? all.slice(1) : all;
-    tb.types = tb.headers.map((h, c) => { const g = hasHead ? V.guessColType(h) : 'skip'; return g === 'skip' && h !== V.MERGE_FROM ? guessFromValues(tb.rows, c) : g; });
+    tb.types = V.guessColTypes(tb.headers, tb.rows, hasHead);
+  }
+  function loadTable(all, source, fileName) {
+    clearTimeout(tbTimer); tbTimer = 0;
+    setTable(all);
     tb.run++; tb.result = null; tb.original.clear(); tb.undo = []; tb.rules = []; tb.source = source; tb.fileName = fileName || '';
     $('tb-undo').disabled = true; $('tb-statsbox').classList.add('hidden');
     showSrc();
@@ -221,7 +212,21 @@
   let tbTimer = 0;
   const readInput = () => { loadTable(V.parseDelimited($('tb-input').value), 'text'); };
   $('tb-input').addEventListener('input', () => { $('tb-sheet-wrap').classList.add('hidden'); clearTimeout(tbTimer); tbTimer = setTimeout(readInput, 300); });
-  $('tb-header').addEventListener('change', () => { if (tb.source === 'text') loadTable(V.parseDelimited($('tb-input').value), 'text'); else toast('Mở lại tệp để áp dụng', 'info'); });
+  // đổi ngay trên bảng đang có, không đọc lại ô dán: các ô đã sửa còn nguyên, và hoàn tác được
+  $('tb-header').addEventListener('change', (e) => {
+    if (tbTimer) return readInput(); // vừa dán xong
+    if (!tb.headers.length) return;
+    const on = e.target.checked, checked = !!tb.result, rules = tb.rules, marks = [...tb.original];
+    snapshot(!on);
+    setTable(on ? tb.rows : [tb.headers.map((h, i) => (h === `Cột ${i + 1}` ? '' : h)), ...tb.rows]);
+    tb.rules = rules;
+    tb.original = new Map(marks.map(([k, v]) => { const [r, c] = k.split(':'); return [(+r + (on ? -1 : 1)) + ':' + c, v]; }).filter(([k]) => k[0] !== '-'));
+    tb.run++; tb.result = null;
+    showSrc();
+    if (checked && tb.rows.length) return validate();
+    $('tb-resultbox').classList.add('hidden');
+    renderCols();
+  });
   $('tb-cross').addEventListener('change', () => { if (tb.result) validate(); });
   async function openTableFile(file) {
     let rows;
@@ -240,7 +245,7 @@
   }));
   async function showFileRows(rows, name) {
     if (!rows.length) return toast('Trang tính không có dữ liệu', 'error');
-    if (rows.length < 2000) { $('tb-input').value = rowsToText(rows); loadTable(rows, 'text'); }
+    if (rows.length < 2000) { $('tb-input').value = V.rowsToText(rows); loadTable(rows, 'text'); }
     else { $('tb-input').value = ''; loadTable(rows, 'file', name); } // bảng lớn: không đổ cả tệp vào ô nhập
     await validate();
   }
@@ -386,7 +391,7 @@
   const UNDO_MAX = 30;
   function pushUndo(step) { tb.undo.push(step); if (tb.undo.length > UNDO_MAX) tb.undo.shift(); $('tb-undo').disabled = false; }
   function edit(fn) { batch = []; let n = 0; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
-  function snapshot() { pushUndo({ snap: { headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
+  function snapshot(head = $('tb-header').checked) { pushUndo({ snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
   // dòng đếm dưới ô dán: gọi lại sau mỗi lần số dòng đổi (mở tệp, quét QR, hoàn tác)
   function showSrc() {
     const n = `${fmtN(tb.rows.length)} dòng, ${tb.headers.length} cột`;
@@ -396,7 +401,7 @@
     const step = tb.undo.pop();
     if (!step) return;
     if (step.pop) { tb.rows.pop(); $('tb-input').value = step.text; }
-    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; }
+    else if (step.snap) { Object.assign(tb, { headers: step.snap.headers, types: step.snap.types, rules: step.snap.rules, rows: step.snap.rows, original: step.snap.original }); $('tb-input').value = step.snap.text; $('tb-header').checked = step.snap.head; }
     else for (const x of step.cells.reverse()) { tb.rows[x.r][x.c] = x.old; const k = x.r + ':' + x.c; if (x.had) tb.original.set(k, x.orig); else tb.original.delete(k); }
     showSrc();
     if (tb.rows.length) validate(); else { tb.run++; tb.result = null; $('tb-resultbox').classList.add('hidden'); renderCols(); $('tb-undo').disabled = !tb.undo.length; }
@@ -504,7 +509,7 @@
     if (!used.has(0) && !used.has(2)) { out.innerHTML = '<span class="vb-err">Bảng đang mở không có cột CCCD hay họ tên để điền: xóa ô dán bảng rồi quét để lập bảng mới</span>'; return false; }
     pushUndo({ pop: true, text: $('tb-input').value }); // chỉ thêm 1 dòng: không chụp cả bảng
     tb.rows.push(row);
-    if (tb.source === 'text') $('tb-input').value = rowsToText([tb.headers, ...tb.rows]);
+    if (tb.source === 'text') $('tb-input').value = V.rowsToText([tb.headers, ...tb.rows]);
     showSrc();
     out.innerHTML = `<span class="vb-ok">Đã thêm dòng ${tb.rows.length}: ${esc(p[2] || p[0])}</span>`;
     validate();
@@ -686,7 +691,7 @@
   let cpTimer = 0;
   ['cp-a', 'cp-b'].forEach(id => {
     $(id).addEventListener('input', () => { clearTimeout(cpTimer); cpTimer = setTimeout(cpKeys, 300); });
-    $(id + '-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) busy(null, async () => { $(id).value = rowsToText(await readRows(f)); cpKeys(); toast(`Đã mở ${f.name}`); }); });
+    $(id + '-file').addEventListener('change', (e) => { const f = e.target.files[0]; e.target.value = ''; if (f) busy(null, async () => { $(id).value = V.rowsToText(await readRows(f)); cpKeys(); toast(`Đã mở ${f.name}`); }); });
   });
   const CP_STATUS = { changed: 'Khác giá trị', same: 'Giống nhau', onlyA: 'Chỉ có ở A', onlyB: 'Chỉ có ở B' };
   function cpItems() {
@@ -800,7 +805,8 @@
       case 'sortplain': out = input.filter(l => l.trim()).map(clean).sort(V.compareVi); break;
       case 'legacy': {
         const kinds = {};
-        out = each(l => { const r = V.fixLegacy(l, $('tx-legacy').value); kinds[r.kind] = (kinds[r.kind] || 0) + 1; return r.text; });
+        const fixed = V.fixLegacyLines(input, $('tx-legacy').value); // cả danh sách một lần: dòng không rõ bảng mã đi theo các dòng rõ
+        out = each((l, i) => { const r = fixed[i]; kinds[r.kind] = (kinds[r.kind] || 0) + 1; return r.text; });
         stat = 'Nhận ra: ' + Object.entries(kinds).map(([k, n]) => `${LEGACY_NAME[k]} ${n} dòng`).join(', ');
         break;
       }
@@ -884,12 +890,12 @@
      ======================================================================= */
   const mn = { rows: [] };
   $('mn-run').addEventListener('click', () => {
-    mn.rows = lines($('mn-input').value).filter(l => l.trim()).map(raw => { const n = V.parseMoney(raw); return { raw, n, ok: n != null && Number.isFinite(n) }; });
+    mn.rows = lines($('mn-input').value).filter(l => l.trim()).map(raw => { const n = V.parseMoney(raw); return { raw, n, ok: n != null && Number.isFinite(n), note: V.moneyNote(raw) }; });
     if (!mn.rows.length) return toast('Chưa có số tiền nào', 'info');
-    $('mn-table').innerHTML = `<table class="vb-table"><thead><tr><th>Gõ vào</th><th>Số tiền</th><th>Bằng chữ</th></tr></thead><tbody>${mn.rows.slice(0, MAX_VIEW).map(r => `<tr><td>${esc(r.raw)}</td>${r.ok ? `<td class="whitespace-nowrap font-semibold">${V.formatVND(r.n)} đ</td><td>${esc(V.moneyToWords(r.n))}</td>` : '<td colspan="2" class="is-err">Không đọc được số tiền</td>'}</tr>`).join('')}</tbody></table>`;
+    $('mn-table').innerHTML = `<table class="vb-table"><thead><tr><th>Gõ vào</th><th>Số tiền</th><th>Bằng chữ</th></tr></thead><tbody>${mn.rows.slice(0, MAX_VIEW).map(r => `<tr><td>${esc(r.raw)}</td>${r.ok ? `<td class="whitespace-nowrap font-semibold">${V.formatVND(r.n)} đ${r.note ? `<br /><span class="vb-warn text-xs font-normal">${esc(r.note)}</span>` : ''}</td><td>${esc(V.moneyToWords(r.n))}</td>` : `<td colspan="2" class="is-err">${esc(r.note || 'Không đọc được số tiền')}</td>`}</tr>`).join('')}</tbody></table>`;
     $('mn-words').value = mn.rows.map(r => (r.ok ? V.moneyToWords(r.n) : '')).join('\n');
   });
-  $('mn-csv').addEventListener('click', () => (mn.rows.length ? saveCsv('so-tien', ['Gõ vào', 'Số tiền (đồng)', 'Bằng chữ'], mn.rows.map(r => [r.raw, r.ok ? V.formatVND(r.n) : '', r.ok ? V.moneyToWords(r.n) : 'Không đọc được'])) : toast('Chưa có kết quả', 'info')));
+  $('mn-csv').addEventListener('click', () => (mn.rows.length ? saveCsv('so-tien', ['Gõ vào', 'Số tiền (đồng)', 'Bằng chữ'], mn.rows.map(r => [r.raw, r.ok ? V.formatVND(r.n) : '', r.ok ? V.moneyToWords(r.n) : r.note || 'Không đọc được'])) : toast('Chưa có kết quả', 'info')));
   const LUNAR_MONTH = (m) => (m === 1 ? 'Giêng' : m === 12 ? 'Chạp' : String(m));
   function lunarText(l) { return `Ngày ${l.day} tháng ${LUNAR_MONTH(l.month)}${l.leap ? ' (nhuận)' : ''} năm ${V.yearCanChi(l.year)} (${l.year})`; }
   function solarChanged() {
@@ -1036,7 +1042,7 @@
       busy(null, async () => {
         if (ta.id === 'tb-input') return openTables(files);
         const rows = await readRows(f);
-        ta.value = $('dd-table').checked || rows.some(r => r.length > 1) ? rowsToText(rows) : rows.map(r => r[0]).join('\n');
+        ta.value = $('dd-table').checked || rows.some(r => r.length > 1) ? V.rowsToText(rows) : rows.map(r => r[0]).join('\n');
         ta.dispatchEvent(new Event('input'));
         toast(`Đã mở ${f.name}`);
       });
