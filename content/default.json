@@ -1456,6 +1456,59 @@
             "Bấm **Cài từ tệp** và chọn tệp .zip trên USB. Chờ khoảng 1 phút, phần mềm tự mở lại."
           ]
         },
+        "history": {
+          "title": "Lịch sử cập nhật",
+          "button": "Xem lịch sử cập nhật",
+          "items": [
+            {
+              "version": "1.0.5",
+              "date": "24/12/2026",
+              "lines": [
+                "Đăng nhập nhanh hơn; khóa tạm máy nhập sai quá nhiều lần",
+                "Cảnh báo quản trị viên khi có tệp đính kèm bị mất; báo lỗi ổ đĩa đầy, tệp bị khóa bằng tiếng Việt",
+                "Cập nhật phần mềm không còn bắt mọi người chờ chép tệp đính kèm",
+                "Chuông: \"Đánh dấu đã đọc\" không bỏ sót thông báo vừa đến",
+                "Tìm trong tệp PDF nhẹ máy chủ hơn, đọc đúng tệp PDF đã sửa",
+                "Chọn \"Loại văn bản\" bằng phím mũi tên; sửa các lỗi nhỏ khác"
+              ]
+            },
+            {
+              "version": "1.0.4",
+              "date": "24/12/2026",
+              "lines": [
+                "Trang Giới thiệu cập nhật đủ các tính năng hiện có",
+                "Thống nhất tên \"Nhật ký hệ thống\" ở menu và cửa sổ",
+                "Bổ sung hướng dẫn sử dụng"
+              ]
+            },
+            {
+              "version": "1.0.3",
+              "date": "24/12/2026",
+              "lines": [
+                "Tiêu đề cửa sổ hiện số phiên bản đang dùng",
+                "Hộp \"Cập nhật phần mềm\": kết quả kiểm tra hiện ngay cạnh \"Bản đang dùng\"",
+                "Thông báo không còn bị lớp mờ che khi đang mở hộp thoại",
+                "Hướng dẫn tải gói cập nhật cho máy chủ không có Internet tại manh.info.vn/update-qlvb"
+              ]
+            },
+            {
+              "version": "1.0.2",
+              "date": "24/12/2026",
+              "lines": [
+                "Sửa một số lỗi khi cập nhật phần mềm (mất điện giữa chừng, mạng chậm, thông báo lỗi cũ)",
+                "Danh sách văn bản, thông báo và kiểm tra trùng nhanh hơn khi sổ có nhiều văn bản"
+              ]
+            },
+            {
+              "version": "1.0.1",
+              "date": "24/12/2026",
+              "lines": [
+                "Phần mềm tự kiểm tra và cập nhật phiên bản mới (chỉ quản trị viên thấy và bấm được)",
+                "Trong lúc cập nhật, mọi máy trạm hiện thông báo chờ và tạm dừng thao tác"
+              ]
+            }
+          ]
+        },
         "faq": {
           "title": "Câu hỏi thường gặp",
           "items": [

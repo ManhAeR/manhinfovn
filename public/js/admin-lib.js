@@ -79,7 +79,7 @@ export function looksLikeContent(x, base) {
   return Object.keys(base.pages).every((k) => isObj(p[k]) && (!Array.isArray(base.pages[k].blocks) || Array.isArray(p[k].blocks)));
 }
 
-// a copy made before a page, its texts or a field of its head could be edited takes them from base; home and the pages
+// a copy made before a page, a part of its texts or a field of its head could be edited takes them from base; home and the pages
 // with blocks are never filled in whole: without them the copy is not one of this site. The same object when nothing is missing
 export function fillPages(data, base) {
   if (!isObj(data) || !isObj(data.pages)) return data;
@@ -88,8 +88,8 @@ export function fillPages(data, base) {
     const pg = data.pages[k];
     if (pg === undefined) { if (k !== 'home' && !b.blocks) pages[k] = structuredClone(b); continue; }
     if (!isObj(pg) || !isObj(pg.meta)) continue;
-    const text = b.text && !pg.text, meta = Object.keys(b.meta).some((f) => !(f in pg.meta));
-    if (text || meta) pages[k] = { ...pg, meta: { ...b.meta, ...pg.meta }, ...(text ? { text: structuredClone(b.text) } : {}) };
+    const text = b.text && (!pg.text || (isObj(pg.text) && Object.keys(b.text).some((g) => !(g in pg.text)))), meta = Object.keys(b.meta).some((f) => !(f in pg.meta));
+    if (text || meta) pages[k] = { ...pg, meta: { ...b.meta, ...pg.meta }, ...(text ? { text: { ...structuredClone(b.text), ...pg.text } } : {}) };
   }
   return Object.keys(pages).length ? { ...data, pages: { ...data.pages, ...pages } } : data;
 }

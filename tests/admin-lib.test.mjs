@@ -195,5 +195,10 @@ test('a copy from before the tool pages had titles takes theirs from the content
   assert.equal(whole.pages['du-an'].meta.image, base.pages['du-an'].meta.image);
   assert.equal(whole.pages['du-an'].meta.imageAlt, '');
   assert.ok(!('text' in half.pages['update-qlvb']) && !('image' in half.pages['du-an'].meta));
+  // texts kept from before one of their parts existed: only that part is added
+  const part = structuredClone(DEFAULT); delete part.pages['update-qlvb'].text.history; part.pages['update-qlvb'].text.hero.title = 'Của tôi';
+  const filled = fillPages(part, base).pages['update-qlvb'].text;
+  assert.deepEqual(filled.history, base.pages['update-qlvb'].text.history);
+  assert.equal(filled.hero.title, 'Của tôi');
   for (const x of [null, 'x', {}, { pages: null }]) assert.equal(fillPages(x, base), x);
 });

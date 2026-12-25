@@ -7,6 +7,7 @@ import worker from '../src/index.js';
 import { DEFAULT } from '../src/content.js';
 import { routeFor } from '../src/render/routes.js';
 import { sitemapXml } from '../src/render/sitemap.js';
+import { validate } from '../src/admin/validate.js';
 import { env } from './fixtures/fake-env.mjs';
 
 const js = new URL('../public/js/update-qlvb.js', import.meta.url);
@@ -49,6 +50,7 @@ test('the history: what changed in every published version, newest first', () =>
   assert.equal(got[1].date, '2026-12-24T05:21:11Z');
   assert.deepEqual(qlvbHistory(['1.0.1', '1.0.2', '1.0.3', '1.0.4', '1.0.5', '1.0.6', '1.0.7'].map((v) => rel(v, { body: v === '1.0.6' ? '' : '- x' }))).map((x) => x.version),
     ['1.0.7', '1.0.5', '1.0.4', '1.0.3', '1.0.2'], 'the last five that say something');
+  assert.deepEqual(qlvbHistory([rel('1.0.7', { body: '- x' }), rel('1.0.6', { body: '- x' })], ['1.0.6']).map((x) => x.version), ['1.0.7'], 'a version written in /admin is not taken from GitHub');
   assert.deepEqual(qlvbHistory({ message: 'API rate limit exceeded' }), []);
 });
 
@@ -60,6 +62,29 @@ test('/update-qlvb/ is rebuilt from content and looks like the home shell', asyn
   assert.ok(html.includes('href="../#gioi-thieu"') && !html.includes('href="#gioi-thieu"'), 'the menu leads back to the home page');
   assert.ok(html.includes('logo-spin-wrap'), 'the logo of the home page');
   assert.match(html, /<footer id="main-footer" class="fixed bottom-4/, 'the floating footer of the home page');
+});
+
+test('the history written in /admin: newest first, five at most, a hidden version is only named', async () => {
+  const d = structuredClone(DEFAULT), h = d.pages['update-qlvb'].text.history;
+  h.title = 'Có gì mới'; h.button = 'Xem có gì mới';
+  h.items = ['1.0.9', '1.0.10', '1.0.2', '1.0.3', '1.0.4', '1.0.5', '1.0.6'].map((v) => ({ version: v, date: v === '1.0.9' ? '' : '24/12/2026', lines: [`**Mới** ở <${v}>`] }));
+  h.items[1].hidden = true;
+  assert.deepEqual(validate(d), []);
+  const html = await (await worker.fetch(new Request('https://manh.info.vn/update-qlvb/'), env({ content: { version: 2, data: d } }))).text();
+  const box = html.match(/<!--c:history\.items-->([\s\S]*?)<!--\/c:history\.items-->/)[1], rows = box.split('<template')[0];
+  assert.deepEqual([...rows.matchAll(/<div class="faq-item[^>]*data-version="([^"]+)"/g)].map((m) => m[1]), ['1.0.9', '1.0.6', '1.0.5', '1.0.4', '1.0.3']);
+  assert.ok(rows.includes('<div hidden data-version="1.0.10"></div>') && !rows.includes('&lt;1.0.10&gt;'));
+  assert.deepEqual([...rows.matchAll(/aria-expanded="(\w+)"/g)].map((m) => m[1]), ['true', 'false', 'false', 'false', 'false']);
+  assert.ok(rows.includes('<span>Phiên bản 1.0.9</span>') && rows.includes('<span>Phiên bản 1.0.6 (24/12/2026)</span>'));
+  assert.ok(rows.includes('<li><b>Mới</b> ở &lt;1.0.9&gt;</li>'));
+  assert.ok(box.includes('<template id="qlvb-history-row">'), 'the row js/update-qlvb.js fills for a version that is only on GitHub');
+  assert.ok(html.includes('Có gì mới') && html.includes('Xem có gì mới'));
+});
+
+test('a version in /admin is three numbers, once', () => {
+  const wrong = (f) => { const d = structuredClone(DEFAULT); f(d.pages['update-qlvb'].text.history.items); return validate(d).map((x) => x.path); };
+  for (const v of ['', 'v1.0.6', '1.0', '1.0.6 ']) assert.deepEqual(wrong((x) => { x[0].version = v; }), ['pages.update-qlvb.text.history.items.0.version'], v);
+  assert.deepEqual(wrong((x) => { x[1].version = x[0].version; }), ['pages.update-qlvb.text.history.items.1.version']);
 });
 
 test('the sitemap lists /update-qlvb/', () => {

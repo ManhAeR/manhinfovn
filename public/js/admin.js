@@ -169,7 +169,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       const drop = () => { const o = get(false); if (o && o[f.name] && empty(o[f.name])) { delete o[f.name]; changed(); } };
       return h('fieldset', { class: 'rounded-xl border border-slate-200 p-3 space-y-3', 'data-path': path, onchange: drop }, h('legend', { class: 'px-1 text-xs font-bold text-slate-600', text: `${label(f)} (để trống hết thì bỏ)` }), form(sub, f.fields, path));
     }
-    if (f.kind === 'list') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), listEditor(() => (get(true)[f.name] ??= []), Array.isArray(v) ? v : [], f, path));
+    if (f.kind === 'list') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), f.hint ? h('p', { class: 'text-[11px] text-slate-500 mb-1', text: f.hint }) : null, listEditor(() => (get(true)[f.name] ??= []), Array.isArray(v) ? v : [], f, path));
     if (f.kind === 'blocks') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), blockList(null, (get(true)[f.name] ??= []), path, true));
     let input;
     const common = { id, 'data-path': path, class: INPUT, disabled: f.readonly };
@@ -404,7 +404,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   // ---------- lists ----------
   function itemTitle(it) {
     if (it === null || typeof it !== 'object') return String(it);
-    return plain(it.title || it.name || it.label || it.q || it.key || it.value || '');
+    return plain(it.title || it.name || it.label || it.q || it.version || it.key || it.value || '');
   }
 
   function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed(); render(); }

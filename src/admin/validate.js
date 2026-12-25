@@ -61,6 +61,7 @@ function check(data) {
   const field = (f, v, p) => {
     if ((f.kind === 'text' || f.kind === 'rich') && len(v) > MAX_TEXT) bad(p, `Dài quá ${MAX_TEXT} ký tự.`);
     if (f.name === 'email' && v !== '' && !EMAIL.test(v)) bad(p, 'Email không đúng dạng ten@tenmien.');
+    if (f.name === 'version' && !/^\d+\.\d+\.\d+$/.test(v)) bad(p, 'Phiên bản gồm 3 số cách nhau bằng dấu chấm, ví dụ 1.0.6.');
     if (f.kind === 'href' && v !== '' && safeHref(v) !== v) bad(p, 'Liên kết phải bắt đầu bằng https://, mailto:, # hoặc / (trang trong site).');
     if (f.kind === 'icon' && v !== '' && !(v.startsWith('svg:') ? own(SVGS, v.slice(4)) : ICONS.has(v))) bad(p, `Không có biểu tượng "${v}".`);
     if (f.kind === 'accent' && v !== '' && !own(ACCENTS, v)) bad(p, `Không có màu "${v}".`);
@@ -77,6 +78,7 @@ function check(data) {
       if (f.kind === 'list' && f.fields[0].name) {
         v.forEach((it, i) => visit(it, f.fields, `${p}.${i}`));
         if (f.fields.some((x) => x.name === 'key')) keys(v, p, ID);
+        if (f.fields.some((x) => x.name === 'version')) v.forEach((it, i) => { if (v.findIndex((x) => x.version === it.version) < i) bad(`${p}.${i}.version`, `Phiên bản "${it.version}" bị trùng.`); });
       }
       if (f.kind === 'blocks') v.forEach((b, i) => block(b, `${p}.${i}`));
     }

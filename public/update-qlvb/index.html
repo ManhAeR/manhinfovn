@@ -187,26 +187,26 @@
     <!-- GIỚI THIỆU + NÚT TẢI -->
     <section class="bento-card rounded-3xl p-6 sm:p-10">
       <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
-        <div class="lg:col-span-8">
+        <div class="lg:col-span-7">
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
             <i data-lucide="monitor-down" class="w-3.5 h-3.5"></i> <!--c:hero.badge-->Phần mềm cho Windows<!--/c:hero.badge-->
           </span>
           <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"><!--c:hero.title-->Quản lý văn bản đến<!--/c:hero.title--></h1>
           <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed"><!--c:hero.desc-->Vào sổ văn bản đến, giao người xử lý, nhắc hạn và tra cứu lại khi cần. Cả cơ quan dùng chung một sổ, thay cho sổ giấy và các tệp Excel rời.<!--/c:hero.desc--></p>
-          <div class="mt-6 flex flex-wrap justify-center gap-2">
-            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+          <div class="mt-6 grid sm:grid-flow-col sm:grid-rows-2 justify-center gap-2">
+            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
               <i data-lucide="download" class="w-4 h-4"></i> <span><!--c:hero.download-->Tải bản mới nhất<!--/c:hero.download--></span>
             </a>
-            <a href="#cap-nhat" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
-              <i data-lucide="rotate-cw" class="w-4 h-4"></i> <!--c:hero.usb-->Cập nhật bằng USB<!--/c:hero.usb-->
+            <a href="#lich-su" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="clock" class="w-4 h-4"></i> <!--c:history.button-->Xem lịch sử cập nhật<!--/c:history.button-->
             </a>
-            <a href="#lich-su" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
-              <i data-lucide="clock" class="w-4 h-4"></i> Xem lịch sử cập nhật
+            <a href="#cap-nhat" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i> <!--c:hero.usb-->Cập nhật bằng USB<!--/c:hero.usb-->
             </a>
           </div>
           <p id="qlvb-release" class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400" role="status"><!--c:hero.release-->Tệp &quot;.zip&quot; cho Windows, dùng cho cả cài mới và cập nhật.<!--/c:hero.release--></p>
         </div>
-        <div class="lg:col-span-4 group relative h-56 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-4 overflow-hidden flex items-center justify-center" aria-hidden="true">
+        <div class="lg:col-span-5 group relative h-56 rounded-2xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-4 overflow-hidden flex items-center justify-center" aria-hidden="true">
           <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
           <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
                 <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
@@ -394,22 +394,56 @@
       </section>
     </div>
 
-    <!-- LỊCH SỬ CẬP NHẬT: js/update-qlvb.js điền từ ghi chú của 5 bản phát hành gần nhất trên GitHub -->
+    <!-- LỊCH SỬ CẬP NHẬT: 5 bản gần nhất, sửa trong /admin; js/update-qlvb.js thêm bản mới chỉ có trên GitHub -->
     <section id="lich-su" aria-labelledby="lich-su-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
       <div class="relative z-10">
-        <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white">Lịch sử cập nhật</h2>
-        <div class="mt-5 space-y-3" id="qlvb-history">
-          <p class="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Xem nội dung cập nhật của từng phiên bản tại <a href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="font-semibold text-indigo-600 dark:text-indigo-400">trang phát hành trên GitHub</a>.</p>
+        <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
+        <div class="mt-5 space-y-3" id="qlvb-history"><!--c:history.items-->
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.5">
+              <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.5 (24/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
+              </button>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Đăng nhập nhanh hơn; khóa tạm máy nhập sai quá nhiều lần</li><li>Cảnh báo quản trị viên khi có tệp đính kèm bị mất; báo lỗi ổ đĩa đầy, tệp bị khóa bằng tiếng Việt</li><li>Cập nhật phần mềm không còn bắt mọi người chờ chép tệp đính kèm</li><li>Chuông: &quot;Đánh dấu đã đọc&quot; không bỏ sót thông báo vừa đến</li><li>Tìm trong tệp PDF nhẹ máy chủ hơn, đọc đúng tệp PDF đã sửa</li><li>Chọn &quot;Loại văn bản&quot; bằng phím mũi tên; sửa các lỗi nhỏ khác</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.4">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.4 (24/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu cập nhật đủ các tính năng hiện có</li><li>Thống nhất tên &quot;Nhật ký hệ thống&quot; ở menu và cửa sổ</li><li>Bổ sung hướng dẫn sử dụng</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.3">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.3 (24/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Tiêu đề cửa sổ hiện số phiên bản đang dùng</li><li>Hộp &quot;Cập nhật phần mềm&quot;: kết quả kiểm tra hiện ngay cạnh &quot;Bản đang dùng&quot;</li><li>Thông báo không còn bị lớp mờ che khi đang mở hộp thoại</li><li>Hướng dẫn tải gói cập nhật cho máy chủ không có Internet tại manh.info.vn/update-qlvb</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.2">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.2 (24/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Sửa một số lỗi khi cập nhật phần mềm (mất điện giữa chừng, mạng chậm, thông báo lỗi cũ)</li><li>Danh sách văn bản, thông báo và kiểm tra trùng nhanh hơn khi sổ có nhiều văn bản</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.1">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.1 (24/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Phần mềm tự kiểm tra và cập nhật phiên bản mới (chỉ quản trị viên thấy và bấm được)</li><li>Trong lúc cập nhật, mọi máy trạm hiện thông báo chờ và tạm dừng thao tác</li></ul></div>
+            </div>
+            <template id="qlvb-history-row">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản </span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"></ul></div>
+            </div>
+            </template><!--/c:history.items-->
         </div>
-        <template id="qlvb-history-row">
-          <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
-            <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-              <span></span>
-              <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-            </button>
-            <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"></ul></div>
-          </div>
-        </template>
       </div>
     </section>
 

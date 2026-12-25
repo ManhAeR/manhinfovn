@@ -102,7 +102,7 @@ Hai mục cuối menu trái sửa chữ của `/tools/ho-tro-tai/` và `/update-
 
 - Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
 - Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
-- Mục Lịch sử cập nhật của `/update-qlvb/` tự lấy từ ghi chú của 5 bản phát hành gần nhất trên GitHub: muốn đổi chữ thì sửa ghi chú của bản đó trên GitHub.
+- **Lịch sử cập nhật** của `/update-qlvb/`: web hiện 5 bản mới nhất, tự xếp theo số phiên bản. Bản mới phát hành trên GitHub mà chưa có trong danh sách thì web tự thêm từ ghi chú phát hành. Muốn đổi chữ của bản đó: bấm **+ Thêm mục**, gõ đúng số phiên bản và nội dung; từ đó web dùng chữ ở đây, sửa ghi chú trên GitHub không còn đổi web. Không muốn hiện một bản: bấm **Ẩn** (xóa thì web lấy lại từ GitHub).
 - Ô dán link và nút Kiểm tra link của trang tải video gắn với mã nên không sửa ở đây.
 
 ## Ảnh & tệp

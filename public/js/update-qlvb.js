@@ -1,6 +1,6 @@
 /* JS riêng của trang giới thiệu phần mềm Quản lý văn bản đến (update-qlvb/), chạy sau home.js.
    Nút tải: hỏi GitHub Releases bản mới nhất rồi trỏ thẳng vào gói .zip; không hỏi được thì giữ link trang phát hành trong HTML.
-   Lịch sử cập nhật: ghi chú của từng bản phát hành, cùng câu trả lời đó. */
+   Lịch sử cập nhật: thêm bản mới chưa có trong /admin, lấy ghi chú phát hành từ cùng câu trả lời đó. */
 (function () {
   // #region qlvb-helpers (pure functions, checked by tests/update-qlvb.test.mjs)
   // published versions of the document software, highest first (the repo also holds other projects, each with its own tag prefix)
@@ -18,9 +18,9 @@
     }
     return null;
   }
-  // what changed in the last five versions: the lines of its release notes, without the Markdown marks
-  function qlvbHistory(list) {
-    return qlvbReleases(list).map(r => ({
+  // what changed in the last five versions but the known ones: the lines of their release notes, without the Markdown marks
+  function qlvbHistory(list, known = []) {
+    return qlvbReleases(list).filter(r => !known.includes(r.version)).map(r => ({
       version: r.version, date: r.published_at || '',
       lines: String(r.body || '').split(/\r?\n/).map(s => s.replace(/^\s*([-*]|#+)\s+/, '').replace(/\*\*|`/g, '').trim()).filter(Boolean),
     })).filter(x => x.lines.length).slice(0, 5);
@@ -29,21 +29,26 @@
 
   const vn = { timeZone: 'Asia/Ho_Chi_Minh' };
 
-  // one row a version, opened and closed like the questions below it (home.js, data-action="faq"); the newest is open
-  function showHistory(history) {
-    if (!history.length) return; // the link to GitHub stays
-    const row = document.getElementById('qlvb-history-row');
-    document.getElementById('qlvb-history').replaceChildren(...history.map((x, i) => {
-      const el = row.content.firstElementChild.cloneNode(true), at = new Date(x.date);
+  // the page comes with the versions written in /admin (src/render/texts.js); a newer one that is only on GitHub joins them
+  function showHistory(list) {
+    const box = document.getElementById('qlvb-history'), empty = document.getElementById('qlvb-history-row');
+    const rows = [...box.querySelectorAll('[data-version]')], version = (el) => el.dataset.version;
+    const fresh = qlvbHistory(list, rows.map(version)).map(x => {
+      const el = empty.content.firstElementChild.cloneNode(true), at = new Date(x.date);
+      el.dataset.version = x.version;
       el.querySelector('span').textContent = `Phiên bản ${x.version}${isNaN(at) ? '' : ` (${at.toLocaleDateString('vi-VN', vn)})`}`;
       el.querySelector('ul').append(...x.lines.map(s => Object.assign(document.createElement('li'), { textContent: s })));
-      if (!i) {
-        el.querySelector('button').setAttribute('aria-expanded', 'true');
-        el.querySelector('.faq-content').classList.remove('hidden');
-        el.querySelector('.faq-icon').classList.add('rotate-180');
-      }
       return el;
-    }));
+    });
+    const top = [...rows.filter(el => !el.hidden), ...fresh].sort((a, b) => version(b).localeCompare(version(a), 'en', { numeric: true })).slice(0, 5);
+    if (!top.some(el => fresh.includes(el))) return;
+    // the newest is open, like when the page comes with it
+    top.forEach((el, i) => {
+      el.querySelector('button').setAttribute('aria-expanded', String(!i));
+      el.querySelector('.faq-content').classList.toggle('hidden', !!i);
+      el.querySelector('.faq-icon').classList.toggle('rotate-180', !i);
+    });
+    box.replaceChildren(...top);
     if (window.lucide) window.lucide.createIcons();
   }
 
@@ -53,7 +58,7 @@
       const res = await fetch('https://api.github.com/repos/ManhAeR/cac-du-an-cua-toi/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
       if (res.ok) list = await res.json();
     } catch (_) { /* no network or GitHub down: the buttons keep the releases page */ }
-    showHistory(qlvbHistory(list));
+    showHistory(list);
     const rel = pickQlvbRelease(list);
     if (!rel) return;
     const size = rel.size ? ` (${(rel.size / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB)` : '';

@@ -33,6 +33,16 @@ const steps = (v) => shown(v).map((s, i) => `
 // the colours of YouTube, TikTok and Facebook, in the order of the list
 const BRANDS = ['bg-red-500/10 text-red-600 dark:text-red-400', 'bg-slate-900/10 dark:bg-white/10 text-slate-900 dark:text-white', 'bg-blue-500/10 text-blue-600 dark:text-blue-400'];
 
+// one version in the history; js/update-qlvb.js fills a copy of the empty one for a version that is only on GitHub
+const version = (x, open) => `
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="${esc(x.version)}">
+              <button type="button" data-action="faq" aria-expanded="${open}" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản ${esc(x.version)}${x.date ? ` (${esc(x.date)})` : ''}</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300${open ? ' rotate-180' : ''}"></i>
+              </button>
+              <div class="faq-content${open ? '' : ' hidden'} px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5">${shown(x.lines).map((s) => `<li>${body(s)}</li>`).join('')}</ul></div>
+            </div>`;
+
 export const PAGE_TEXTS = {
   'update-qlvb': {
     fields: [
@@ -42,6 +52,7 @@ export const PAGE_TEXTS = {
       group('roles', 'Vai trò', [t('title'), items([t('title', 'Tên vai trò'), r('desc')])]),
       group('install', 'Cài lần đầu', [t('title'), lines('steps', 'Các bước'), r('note')]),
       group('update', 'Cập nhật không có Internet', [t('title'), lines('steps', 'Các bước'), r('note')]),
+      group('history', 'Lịch sử cập nhật', [t('title'), t('button', 'Nhãn nút ở đầu trang'), { ...items([t('version', 'Phiên bản (ví dụ 1.0.6)'), t('date', 'Ngày (ví dụ 24/12/2026)'), lines('lines', 'Các thay đổi')], 'Các phiên bản'), hint: 'Web hiện 5 bản mới nhất. Bản mới chỉ có trên GitHub thì web tự thêm; bản có ở đây thì web dùng chữ ở đây. Không muốn hiện một bản thì bấm Ẩn, vì xóa thì web lấy lại từ GitHub.' }]),
       group('faq', 'Câu hỏi thường gặp', [t('title'), items([t('q'), r('a'), { name: 'open', kind: 'bool' }])]),
       group('needs', 'Yêu cầu máy', [t('title'), lines('lines', 'Các dòng')]),
       group('help', 'Cần hỗ trợ', [t('title'), r('desc'), t('button', 'Nhãn nút')]),
@@ -65,6 +76,12 @@ export const PAGE_TEXTS = {
           </div>`).join(''),
       'install.steps': steps,
       'update.steps': steps,
+      // a hidden version is still named, so the script does not bring it back from GitHub
+      'history.items': (v) => shown(v).sort((a, b) => String(b.version).localeCompare(String(a.version), 'en', { numeric: true })).slice(0, 5).map((x, i) => version(x, !i)).join('')
+        + (Array.isArray(v) ? v : []).filter((x) => x?.hidden).map((x) => `
+            <div hidden data-version="${esc(x.version)}"></div>`).join('') + `
+            <template id="qlvb-history-row">${version({ version: '' }, false)}
+            </template>`,
       'faq.items': (v) => shown(v).map((x) => `
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
               <button type="button" data-action="faq" aria-expanded="${x.open === true}" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
