@@ -117,3 +117,35 @@ test('the Studio guide leaves the sitemap with the Studio', () => {
   d.site.tools.find((t) => t.key === 'studio').hidden = true;
   assert.ok(!sitemapXml(d).includes('huong-dan-su-dung'));
 });
+
+test('the video page is closed (404) while its tool is hidden or gone, and opens again when it is shown', async () => {
+  const get = (data, path, method = 'GET') => worker.fetch(new Request('https://manh.info.vn' + path, { method }), env({ content: { version: 2, data } }));
+  const off = structuredClone(SHOWN); off.site.tools.find((t) => t.key === 'ho-tro-tai').hidden = true;
+  const gone = structuredClone(SHOWN); gone.site.tools = gone.site.tools.filter((t) => t.key !== 'ho-tro-tai');
+  for (const d of [off, gone]) {
+    for (const path of ['/tools/ho-tro-tai/', '/tools/ho-tro-tai/index.html', '/tools/ho-tro-tai/?url=x']) {
+      const res = await get(d, path), html = await res.text();
+      assert.equal(res.status, 404, path);
+      assert.ok(html.includes(d.site.notFound.title), path);
+      if (d === off) assert.ok(!/youtube|tiktok|ho-tro-tai|tải video/i.test(html), path); // deleting in /admin takes the button of the 404 page out itself
+    }
+    assert.equal((await get(d, '/tools/ho-tro-tai/', 'HEAD')).status, 404);
+  }
+  assert.equal((await get(off, '/tools/ho-tro-tai/icon-192.png')).status, 200, 'the data tool uses this icon');
+  const on = await get(SHOWN, '/tools/ho-tro-tai/');
+  assert.equal(on.status, 200);
+  assert.ok((await on.text()).includes('id="vd-url"'));
+  const pdf = structuredClone(SHOWN); pdf.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
+  assert.equal((await get(pdf, '/tools/pdf-pro/')).status, 200, 'other hidden tools still open by a direct link');
+});
+
+test('the Studio footer links the other tools shown, not the hidden ones', async () => {
+  const footer = async (data) => (await (await worker.fetch(new Request('https://manh.info.vn/tools/studio-xu-ly-anh-pro/'), env({ content: { version: 2, data } }))).text()).match(/<footer>[\s\S]*?<\/footer>/)[0];
+  const all = await footer(SHOWN);
+  for (const s of ['<a href="../pdf-pro/">PDF Pro</a>', '<a href="../tien-ich-tra-cuu-vbhc/">Dữ liệu hành chính</a>', '<a href="../ho-tro-tai/">Tải video</a>']) assert.ok(all.includes(s), s);
+  assert.ok(!all.includes('Studio ảnh</a>'), 'not itself');
+  const d = structuredClone(SHOWN); d.site.tools.find((t) => t.key === 'ho-tro-tai').hidden = true;
+  assert.ok(!(await footer(d)).includes('Tải video') && (await footer(d)).includes('PDF Pro'));
+  d.site.tools.forEach((t) => { t.hidden = true; });
+  assert.ok(!(await footer(d)).includes('Công cụ khác'));
+});

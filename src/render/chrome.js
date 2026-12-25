@@ -15,6 +15,12 @@ const toolAttrs = (route, t) => t.open === 'tab'
   ? `href="${esc(safeHref(t.href))}" target="_blank" rel="noopener"`
   : `href="${esc(siteLink(route, t.href))}"`;
 
+// "Công cụ khác" in the footer of Studio: the other tools shown in the menu
+export function renderOtherTools(data, route) {
+  const tools = data.site.tools.filter((t) => !t.hidden && t.href !== '/' + route.self);
+  return tools.length ? `Công cụ khác: ${tools.map((t) => `<a ${toolAttrs(route, t)}>${esc(t.name)}</a>`).join(' • ')}` : '';
+}
+
 export function renderHeader(data, route) {
   const h = data.site.header, home = route.variant === 'home', shell = home || route.shell;
   const nav = h.nav.filter((n) => !n.hidden);

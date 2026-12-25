@@ -52,6 +52,9 @@ export default {
       const xml = sitemapXml(await loadContent(env));
       return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
     }
+    if (routeFor(url.pathname, 200)?.offWithTool && !(await loadContent(env)).site.tools.some((t) => !t.hidden && routeFor(t.href, 200) === routeFor(url.pathname, 200))) {
+      return servePage(new Request(new URL('/khong-co', url), request), '/khong-co', env); // no such file: the 404 page
+    }
     return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env);
   },
 };

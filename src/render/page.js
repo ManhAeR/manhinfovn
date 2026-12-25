@@ -1,6 +1,6 @@
 // Builds a page: every <!--c:name-->…<!--/c:name--> region of the file is replaced with HTML made from the content.
 // One function for the Worker (each request) and scripts/sync-static.mjs (the files in public/).
-import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound } from './chrome.js';
+import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound, renderOtherTools } from './chrome.js';
 import { ROUTES } from './routes.js';
 import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
 import { textRegions } from './texts.js';
@@ -40,6 +40,7 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
     header: () => renderHeader(data, route),
     footer: () => renderFooter(data, route),
     coffee: () => renderCoffee(data, route),
+    othertools: () => renderOtherTools(data, route),
     notfound: () => renderNotFound(data, route),
     blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
     modals: () => renderModals(data.pages[route.page]),

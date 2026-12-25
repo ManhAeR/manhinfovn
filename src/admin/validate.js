@@ -49,7 +49,7 @@ export function validate(data) {
   }
 }
 const marks = (...names) => names.map((n) => `<!--c:${n}--><!--/c:${n}-->`).join('');
-const REGIONS = marks('data', 'header', 'footer', 'coffee', 'notfound', 'meta', 'blocks', 'modals');
+const REGIONS = marks('data', 'header', 'footer', 'coffee', 'othertools', 'notfound', 'meta', 'blocks', 'modals');
 
 function check(data) {
   if (!isContent(data)) return [{ path: '', msg: 'Nội dung thiếu phần chính (thanh trên, menu, các trang).' }];

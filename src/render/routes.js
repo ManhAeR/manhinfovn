@@ -2,6 +2,7 @@
 // /tools/a/ and /tools/a/index.html). base: prefix that turns a site path ("", "tools/pdf-pro/") into the link the file
 // uses today, so the static files keep working on a plain local server. self: the tool's own folder, linked as "./".
 // shell: a page of its own with the look of index.html (spinning logo, floating footer, wide coffee window).
+// offWithTool: the page answers 404 while no tool shown in the menu opens it (src/index.js); the file stays, showing the tool brings it back.
 // metaTags: the head tags of the page that carry its text (a page without a tag keeps going without it)
 const section = (file, page, metaTags = ['title', 'og']) => ({ file: `src/${file}.html`, paths: [`/src/${file}`, `/src/${file}.html`], page, variant: 'section', base: '../', metaTags });
 const FULL = ['title', 'description', 'og'];
@@ -17,7 +18,7 @@ export const ROUTES = [
   section('dich-vu', 'dich-vu'),
   section('goc-chia-se', 'ghi-chu'),
   section('lien-he', 'lien-he'),
-  tool('ho-tro-tai', 'video'),
+  tool('ho-tro-tai', 'video', { offWithTool: true }),
   tool('pdf-pro', 'pdf-pro'),
   tool('tien-ich-tra-cuu-vbhc', 'tien-ich'),
   tool('studio-xu-ly-anh-pro', 'studio', { variant: 'studio', coffeeH: 'h2' }),

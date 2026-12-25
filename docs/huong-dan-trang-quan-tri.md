@@ -117,7 +117,7 @@ Mục **Ảnh & tệp** tải ảnh (JPG, PNG, WebP) và tệp (PDF, Word, Excel
 ## Đổi mã, ẩn, xóa, sửa công cụ
 
 - **Đổi mã** một công cụ, dự án hay bài viết đã có trên web: mã cũ tự ghi vào mục **Chuyển hướng mã**, link cũ đã chia sẻ (`/#pdf-pro`, `/#du-an/studio`) vẫn mở đúng mã mới. Xóa một dòng ở mục đó thì link cũ thôi chuyển.
-- **Ẩn công cụ** trong Menu Công cụ: trên web ẩn luôn mọi thẻ dự án, nút và mục trỏ tới công cụ đó (nút "Liên quan" liệt kê chúng). Hiện lại thì tất cả có lại. Trang của công cụ (`/tools/…`) vẫn mở được bằng link trực tiếp.
+- **Ẩn công cụ** trong Menu Công cụ: trên web ẩn luôn mọi thẻ dự án, nút và mục trỏ tới công cụ đó (nút "Liên quan" liệt kê chúng). Hiện lại thì tất cả có lại. Trang của công cụ (`/tools/…`) vẫn mở được bằng link trực tiếp; riêng trang Hỗ trợ tải video thì đóng hẳn (báo 404) khi công cụ ẩn. Muốn đưa trang này lên lại: hiện công cụ Tải video rồi Lưu.
 - **Xóa công cụ**: hộp liệt kê mọi chỗ liên quan, chọn "Xóa cả các mục liên quan" hoặc "Chỉ gỡ nút liên kết" (thẻ dự án giữ lại, mất nút).
 - **Sửa công cụ** (nút Sửa): đổi đường dẫn hay mã thì mọi link trỏ tới công cụ đổi theo; đổi tên thì được hỏi có mở Tìm & thay để sửa các chỗ còn ghi tên cũ không.
 - Chữ nhắc tới công cụ trong các đoạn văn không tự đổi: sửa tay hoặc dùng Tìm & thay.
