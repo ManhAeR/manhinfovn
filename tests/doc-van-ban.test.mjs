@@ -399,3 +399,14 @@ test('abbreviations that look like words, in capitals or small letters', () => s
 test('money after a slash is money, not a document symbol', () => same({
   'tỷ giá 26000/USD': 'tỷ giá hai mươi sáu nghìn, đô la Mỹ', '500/VNĐ': 'năm trăm, đồng',
 }));
+
+test('at 1× every voice reads at the same natural pace, the speed chosen counts from there', async () => {
+  // syllables a second without the pauses, measured on the voices as their models give them (6 sentences read twice, 26/12/2026); people reading aloud: 5.22 (Pellegrino 2011)
+  const model = { vais: 4.86, 'ngoc-lan': 5.16, 'minh-anh': 6.24, 'quang-huy': 6.04, 'thu-ha': 5.53, 'yen-nhi': 4.31 };
+  assert.deepEqual(Object.keys(VOICES), Object.keys(model));
+  for (const [v, rate] of Object.entries(model)) assert.ok(Math.abs(rate * VOICES[v].pace - 4.87) < 0.06, `${v}: ${rate * VOICES[v].pace}`);
+  const w = fakeWorker(); await w.call('load', { voice: 'thu-ha' });
+  const said = async (speed) => (await w.call('synth', { text: 'a', speed, voice: 'thu-ha' })).result.length;
+  assert.deepEqual([await said(1), await said(1.5)], [Math.round(10 / 0.88), Math.round(10 / (1.5 * 0.88))]);
+  assert.equal((await w.call('status')).result['thu-ha'].pace, 0.88); // for the recorded samples
+});

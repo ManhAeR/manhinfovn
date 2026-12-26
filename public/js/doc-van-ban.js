@@ -14,7 +14,7 @@
   const pauseAfter = (s) => (s.endsParagraph ? 0.6 : /[.!?…]\W*$/.test(s.text) ? 0.25 : 0.05); // giây lặng sau đoạn, sau câu, giữa câu dài bị cắt đôi
   const CANCELLED = 'Đã hủy tải giọng đọc.', SWITCHED = 'đổi giọng';
   const rate = () => Number(speed.value);
-  const SAVED = 'doc-van-ban-'; // nhớ trên máy này: giong, toc-do, cach-doc
+  const SAVED = 'doc-van-ban-'; // nhớ trên máy này: giong, nhip-doc (tốc độ; tên cũ toc-do bỏ, vì mức 1× trước đây mỗi giọng một khác), cach-doc
   const recall = (k) => { try { return localStorage.getItem(SAVED + k); } catch { return null; } };
   const keep = (k, v) => { try { localStorage.setItem(SAVED + k, v); return true; } catch { return false; } };
 
@@ -25,7 +25,7 @@
 
   /* ---------- 1. Giọng tải về, chạy trong Web Worker ---------- */
   let worker = null, lastId = 0;
-  let info = null; // giọng → { mb còn phải tải, open: đang mở, size }, xem status() trong worker
+  let info = null; // giọng → { mb còn phải tải, open: đang mở, size, pace }, xem status() trong worker
   const calls = new Map();
   function call(op, data, onProgress) {
     if (!worker) {
@@ -247,7 +247,7 @@
   view.addEventListener('click', (e) => { const el = e.target.closest('.dv-s'); if (!el || String(getSelection()) || mode === 'loading') return; if (moved) { at = +el.dataset.i; mark(at); readOn().catch(fail); } else begin(+el.dataset.i); });
   const showSpeed = () => { $('dv-speed-out').textContent = `${rate().toLocaleString('vi-VN')}×`; };
   speed.addEventListener('input', showSpeed);
-  speed.addEventListener('change', () => { forget(at, at); keep('toc-do', speed.value); }); // câu đang phát giữ nguyên, câu sau theo tốc độ mới
+  speed.addEventListener('change', () => { forget(at, at); keep('nhip-doc', speed.value); }); // câu đang phát giữ nguyên, câu sau theo tốc độ mới
   pick.addEventListener('change', guard(async () => {
     keep('giong', pick.value); hush();
     const mine = ++picks;
@@ -274,6 +274,7 @@
   $('dv-try').addEventListener('click', () => {
     if (sample) return hush();
     const mine = sample = new Audio(`mau/${pick.value}.mp3`);
+    mine.playbackRate = rate() * (info?.[pick.value]?.pace ?? 1); // đoạn thu theo nhịp gốc của mô hình; trình duyệt giữ nguyên cao độ
     $('dv-try-label').textContent = 'Dừng nghe thử';
     mine.onended = hush;
     mine.play().catch(() => { if (sample === mine) { hush(); toast('Không phát được đoạn nghe thử. Kiểm tra kết nối mạng.', 'error'); } });
@@ -342,7 +343,7 @@
   dict.addEventListener('input', () => { checkDict(); if (!keep('cach-doc', dict.value)) $('dv-dict-note').textContent += ' Trình duyệt không cho lưu, danh sách mất khi đóng trang.'; });
 
   /* ---------- 6. Khởi động ---------- */
-  if (recall('toc-do')) speed.value = recall('toc-do');
+  if (recall('nhip-doc')) speed.value = recall('nhip-doc');
   dict.value = recall('cach-doc') || '';
   showSpeed(); checkDict(); listVoices(); synth?.addEventListener?.('voiceschanged', listVoices);
   count();
