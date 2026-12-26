@@ -309,7 +309,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     const c = S.schema.choices;
     let opts = f.kind === 'icon' ? ['', ...c.svgIcons, ...c.icons] : f.kind === 'accent' ? ['', ...c.accents] : f.kind === 'illustration' ? ['', ...c.illustrations] : f.options;
     if (v && !opts.includes(v)) opts = [v, ...opts]; // keep a value the list does not know, the Worker reports it
-    const sel = h('select', { ...common, onchange: (e) => pick(e.target.value) },
+    const sel = h('select', { ...common, onchange: (e) => (f.kind === 'choice' ? set : pick)(e.target.value) }, // a choice has no picture to repaint
       opts.map((o) => h('option', { value: o, text: o === '' ? (f.kind === 'choice' ? '(mặc định)' : '(không có)') : CHOICE_TEXT[o] || o, selected: o === (v ?? '') })));
     if (!['icon', 'illustration', 'accent'].includes(f.kind)) return sel;
     const pic = f.kind === 'illustration', acc = f.kind === 'accent';

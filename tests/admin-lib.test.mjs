@@ -1,4 +1,5 @@
 // Pure helpers of the admin page, shared with the Worker (public/js/admin-lib.js). Run: node --test tests/
+import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
@@ -201,4 +202,14 @@ test('a copy from before the tool pages had titles takes theirs from the content
   assert.deepEqual(filled.history, base.pages['update-qlvb'].text.history);
   assert.equal(filled.hero.title, 'Của tôi');
   for (const x of [null, 'x', {}, { pages: null }]) assert.equal(fillPages(x, base), x);
+});
+
+test('a choice without a picture (how a tool opens) is stored when picked, and throws nothing', () => {
+  const src = readFileSync(new URL('../public/js/admin.js', import.meta.url), 'utf8').match(/\n  function picker\([\s\S]*?\n  }\n/)[0];
+  const h = (tag, attrs = {}) => ({ tag, ...attrs });
+  const picker = new Function('S', 'h', 'CHOICE_TEXT', `${src}; return picker;`)({ schema: { choices: {} } }, h, {});
+  const got = [];
+  const sel = picker({ kind: 'choice', name: 'open', options: ['frame', 'tab'] }, 'frame', {}, (v) => got.push(v));
+  sel.onchange({ target: { value: 'tab' } });
+  assert.deepEqual([sel.tag, got], ['select', ['tab']]);
 });
