@@ -25,7 +25,7 @@
 
   /* ---------- 1. Giọng tải về, chạy trong Web Worker ---------- */
   let worker = null, lastId = 0;
-  let info = null; // giọng → { mb còn phải tải, open: đang mở, size, pace }, xem status() trong worker
+  let info = null; // giọng → { mb còn phải tải, open: đang mở, size }, xem status() trong worker
   const calls = new Map();
   function call(op, data, onProgress) {
     if (!worker) {
@@ -245,7 +245,11 @@
   $('dv-stop').addEventListener('click', () => { stop(); $('dv-play').focus(); });
   $('dv-cancel').addEventListener('click', () => { if (mode === 'loading') { dropWorker(CANCELLED); askInfo().catch(() => {}); } else { run++; say('Đang hủy…'); } });
   view.addEventListener('click', (e) => { const el = e.target.closest('.dv-s'); if (!el || String(getSelection()) || mode === 'loading') return; if (moved) { at = +el.dataset.i; mark(at); readOn().catch(fail); } else begin(+el.dataset.i); });
-  const showSpeed = () => { $('dv-speed-out').textContent = `${rate().toLocaleString('vi-VN')}×`; };
+  // đoạn nghe thử thu theo nhịp gốc của mô hình: phát nhanh, chậm chừng này thì đúng nhịp giọng đang đọc (VOICES trong worker); trình duyệt giữ nguyên cao độ
+  const SAMPLE_PACE = { 'ngoc-lan': 0.94, 'minh-anh': 0.81, 'quang-huy': 0.86, 'thu-ha': 0.88, 'yen-nhi': 1.13 };
+  let sample = null; // đoạn nghe thử đang phát
+  const samplePace = () => rate() * (SAMPLE_PACE[pick.value] || 1);
+  const showSpeed = () => { if (sample) sample.playbackRate = samplePace(); $('dv-speed-out').textContent = `${fmt(rate())}×`; };
   speed.addEventListener('input', showSpeed);
   speed.addEventListener('change', () => { forget(at, at); keep('nhip-doc', speed.value); }); // câu đang phát giữ nguyên, câu sau theo tốc độ mới
   pick.addEventListener('change', guard(async () => {
@@ -269,12 +273,11 @@
   }));
 
   // Nghe thử: đoạn thu sẵn trong mau/, nghe được trước khi tải giọng
-  let sample = null;
   function hush() { sample?.pause(); sample = null; $('dv-try-label').textContent = 'Nghe thử'; }
   $('dv-try').addEventListener('click', () => {
     if (sample) return hush();
     const mine = sample = new Audio(`mau/${pick.value}.mp3`);
-    mine.playbackRate = rate() * (info?.[pick.value]?.pace ?? 1); // đoạn thu theo nhịp gốc của mô hình; trình duyệt giữ nguyên cao độ
+    mine.playbackRate = samplePace();
     $('dv-try-label').textContent = 'Dừng nghe thử';
     mine.onended = hush;
     mine.play().catch(() => { if (sample === mine) { hush(); toast('Không phát được đoạn nghe thử. Kiểm tra kết nối mạng.', 'error'); } });

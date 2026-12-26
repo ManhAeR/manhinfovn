@@ -10,13 +10,13 @@ const FILES = {
   phonemizerData: { mb: 1, url: 'giong/piper_phonemize.data', size: 867679, sha256: '5db2b213aa2e16e17512551092b70d55800e73885ddf5aacfff7f937dc499aa2' },
 };
 const ENGINE = ['ort', 'phonemizer', 'phonemizerData']; // dùng chung cho mọi giọng
-// tên giọng trong ô chọn của trang → tệp mô hình (FILES), người đọc trong mô hình; noise, length, noiseW: tác giả từng giọng khuyên dùng; gain: bộ năm giọng nhỏ tiếng hơn VAIS;
-// pace: các mô hình đọc nhanh chậm khác nhau (4,3 đến 6,2 tiếng một giây), nhân thêm số này thì mức 1× của giọng nào cũng khoảng 4,9, gần nhịp người đọc bình thường
+// tên giọng trong ô chọn của trang → tệp mô hình (FILES), người đọc trong mô hình; noise, noiseW: tác giả từng giọng khuyên dùng; gain: bộ năm giọng nhỏ tiếng hơn VAIS;
+// length: lớn thì đọc chậm; đã đo để mức 1× của giọng nào cũng 4,8 đến 5,2 tiếng một giây, gần nhịp người đọc bình thường (theo số tác giả khuyên, 1 hoặc 1,2, thì từ 4,3 đến 6,2). Đổi thì đo lại, sửa cả SAMPLE_PACE trong js/doc-van-ban.js
 const CAKE = { model: 'cake', noise: 0.667, noiseW: 0.8, gain: 1.6 };
 const VOICES = {
-  vais: { model: 'vais', noise: 0.5, length: 1, noiseW: 0.333, gain: 1, pace: 1 },
-  'ngoc-lan': { ...CAKE, sid: 0, length: 1, pace: 0.95 }, 'minh-anh': { ...CAKE, sid: 1, length: 1.2, pace: 0.78 }, 'quang-huy': { ...CAKE, sid: 2, length: 1.2, pace: 0.81 },
-  'thu-ha': { ...CAKE, sid: 3, length: 1.2, pace: 0.88 }, 'yen-nhi': { ...CAKE, sid: 4, length: 1, pace: 1.13 },
+  vais: { model: 'vais', noise: 0.5, length: 1, noiseW: 0.333, gain: 1 },
+  'ngoc-lan': { ...CAKE, sid: 0, length: 1.06 }, 'minh-anh': { ...CAKE, sid: 1, length: 1.95 }, 'quang-huy': { ...CAKE, sid: 2, length: 1.9 },
+  'thu-ha': { ...CAKE, sid: 3, length: 1.6 }, 'yen-nhi': { ...CAKE, sid: 4, length: 0.78 },
 };
 const CACHE = 'giong-doc', SAMPLE_RATE = 22050;
 const keyOf = (f) => new URL('giong/' + f.sha256, self.location.href).href; // tên theo mã: đổi phiên bản là tải lại, không lẫn bản cũ
@@ -47,10 +47,10 @@ async function keptFiles() {
   const cache = await openCache(), kept = new Set(cache ? (await cache.keys()).map((r) => r.url) : []);
   return (n) => kept.has(keyOf(FILES[n])) || (!cache && engine && ENGINE.includes(n));
 }
-// mỗi giọng: mb còn phải tải (0: có đủ trên máy hoặc đang mở), open: đang mở sẵn, size: dung lượng của bộ giọng, pace: xem VOICES
+// mỗi giọng: mb còn phải tải (0: có đủ trên máy hoặc đang mở), open: đang mở sẵn, size: dung lượng của bộ giọng
 async function status() {
   const has = await keptFiles();
-  return Object.fromEntries(Object.entries(VOICES).map(([id, v]) => [id, { mb: v.model === model ? 0 : [v.model, ...ENGINE].reduce((s, n) => s + (has(n) ? 0 : FILES[n].mb), 0), open: v.model === model, size: FILES[v.model].mb, pace: v.pace }]));
+  return Object.fromEntries(Object.entries(VOICES).map(([id, v]) => [id, { mb: v.model === model ? 0 : [v.model, ...ENGINE].reduce((s, n) => s + (has(n) ? 0 : FILES[n].mb), 0), open: v.model === model, size: FILES[v.model].mb }]));
 }
 async function load({ id, voice }) {
   const want = VOICES[voice].model;
@@ -107,7 +107,7 @@ async function phonemeIds(text) {
 }
 
 // nhanh, chậm mà giữ cao độ (WSOLA): ghép các khung 46 ms chồng nửa, mỗi khung dời tối đa 12 ms tới chỗ khớp sóng nhất với khung trước.
-// Không dùng tham số độ dài của mô hình: đặt 1,8× nó chỉ nhanh lên khoảng 1,2 lần.
+// Tốc độ người dùng chọn không dùng tham số độ dài của mô hình: đặt 1,8× nó chỉ nhanh lên khoảng 1,2 lần.
 function stretch(x, speed) {
   if (speed === 1) return x;
   const HALF = 512, SEEK = 256, out = new Float32Array(Math.round(x.length / speed)), at = (i) => x[i] || 0;
@@ -132,6 +132,18 @@ function stretch(x, speed) {
   return out;
 }
 
+// phần gần lặng (chỉ có tiếng thở) mô hình để ở đầu và cuối câu, có câu gần 1 giây: chừa lại nhiều nhất 0,15 giây mỗi bên
+function trim(x) {
+  const STEP = 220, KEEP = 0.15 * SAMPLE_RATE, power = [];
+  for (let i = 0; i + STEP <= x.length; i += STEP) { let p = 0; for (let j = i; j < i + STEP; j++) p += x[j] * x[j]; power.push(p); }
+  const spoken = (p) => p > 0.0009 * loudest, loudest = power.reduce((a, b) => Math.max(a, b), 0); // 3% độ to
+  const first = power.findIndex(spoken);
+  if (first < 0) return x;
+  let last = power.length - 1;
+  while (!spoken(power[last])) last--;
+  return x.slice(Math.max(0, first * STEP - KEEP), (last + 1) * STEP + KEEP);
+}
+
 async function synth({ text, speed, voice }) {
   const v = VOICES[voice];
   if (v.model !== model) throw new Error('Giọng đọc chưa mở. Bấm Đọc lại.');
@@ -144,7 +156,7 @@ async function synth({ text, speed, voice }) {
   if ('sid' in v) feeds.sid = new ort.Tensor('int64', BigInt64Array.of(BigInt(v.sid)), [1]);
   const { output } = await session.run(feeds), pcm = Float32Array.from(output.data, (a) => Math.max(-1, Math.min(1, a * v.gain)));
   output.dispose();
-  return stretch(pcm, speed * v.pace);
+  return stretch(trim(pcm), speed);
 }
 
 const OPS = {

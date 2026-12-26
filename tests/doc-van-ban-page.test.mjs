@@ -24,7 +24,7 @@ function page({ stored = [], saved = {} } = {}) {
   let hold = null; // lệnh load đang chờ mạng
   class Worker {
     constructor() { this.model = null; }
-    status() { return Object.fromEntries(['vais', 'thu-ha', 'yen-nhi'].map((v) => [v, { mb: kept.has(MODEL(v)) ? 0 : 67, open: this.model === MODEL(v), size: 63, pace: v === 'thu-ha' ? 0.88 : 1 }])); }
+    status() { return Object.fromEntries(['vais', 'thu-ha', 'yen-nhi'].map((v) => [v, { mb: kept.has(MODEL(v)) ? 0 : 67, open: this.model === MODEL(v), size: 63 }])); }
     reply(id, m) { setImmediate(() => { if (!this.dead) this.onmessage({ data: { id, ...m } }); }); }
     terminate() { this.dead = true; hold = null; }
     postMessage({ id, op, voice, text }) {
@@ -124,10 +124,12 @@ test('reading that starts after a download does not take the cursor from a box b
     assert.equal(p.doc.activeElement.id, want, at);
   }
 });
-test('the recorded sample plays at the pace the voice will read with', async () => {
-  const p = page({ saved: { 'toc-do': '1.6' } }); await tick(); // a speed kept from before the voices were evened out is not used
-  p.$('dv-voice').value = 'thu-ha'; p.$('dv-try').click();
+test('the recorded sample plays at the pace the voice reads with, from the first click on, and follows the speed slider', async () => {
+  const p = page({ saved: { 'toc-do': '1.6' } }); // a speed kept from before the voices were evened out is not used
+  p.pick('thu-ha'); p.$('dv-try').click(); // the worker has not answered yet
   assert.equal(p.doc.sample.playbackRate, 0.88);
-  p.$('dv-try').click(); p.$('dv-speed').value = '1.5'; p.$('dv-try').click();
+  p.$('dv-speed').value = '1.5'; p.$('dv-speed').fire('input');
   assert.equal(p.doc.sample.playbackRate, 1.5 * 0.88);
+  p.pick('vais'); p.$('dv-try').click();
+  assert.equal(p.doc.sample.playbackRate, 1.5);
 });

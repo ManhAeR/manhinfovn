@@ -301,12 +301,12 @@ test('Word files: a passage moved with Track Changes is read once', async () => 
 });
 
 // the worker with a small store, small files and an engine that makes no sound
-function fakeWorker({ broken } = {}) {
+function fakeWorker({ broken, wave } = {}) {
   const store = new Map(), waiting = new Map(), got = [], data = (n) => new TextEncoder().encode('tệp ' + n);
   const cache = { match: async (k) => store.get(k)?.clone(), put: async (k, r) => { store.set(k, r); }, delete: async (k) => store.delete(k.url || k), keys: async () => [...store.keys()].map((url) => ({ url })) };
   const caches = { open: async () => cache, delete: async () => store.clear() };
   const self = { location: { href: 'https://x.vn/tools/doc-van-ban/giong-doc.worker.js' } };
-  const ort = { env: { wasm: {} }, Tensor: class {}, InferenceSession: { create: async (b) => { if (broken && new TextDecoder().decode(b) === 'tệp ' + broken) throw new Error('hết bộ nhớ'); return { release: async () => {}, run: async () => ({ output: { data: new Float32Array(10), dispose() {} } }) }; } } };
+  const ort = { env: { wasm: {} }, Tensor: class {}, InferenceSession: { create: async (b) => { if (broken && new TextDecoder().decode(b) === 'tệp ' + broken) throw new Error('hết bộ nhớ'); return { release: async () => {}, run: async () => ({ output: { data: wave || new Float32Array(10), dispose() {} } }) }; } } };
   const F = new Function('self', 'caches', 'fetch', 'importScripts', 'ort', 'WebAssembly', 'createPiperPhonemize', 'postMessage', worker + ';return FILES;')(self, caches,
     async (url) => { got.push(url); return new Response(data(url)); }, () => {}, ort, { compile: async () => ({}) }, async (o) => ({ callMain: () => o.print('{"phoneme_ids":[1]}') }), (m) => { if (!('progress' in m)) waiting.get(m.id)(m); });
   for (const [n, f] of Object.entries(F)) { f.url = n; f.size = data(n).length; f.sha256 = createHash('sha256').update(data(n)).digest('hex'); }
@@ -400,13 +400,24 @@ test('money after a slash is money, not a document symbol', () => same({
   'tỷ giá 26000/USD': 'tỷ giá hai mươi sáu nghìn, đô la Mỹ', '500/VNĐ': 'năm trăm, đồng',
 }));
 
-test('at 1× every voice reads at the same natural pace, the speed chosen counts from there', async () => {
-  // syllables a second without the pauses, measured on the voices as their models give them (6 sentences read twice, 26/12/2026); people reading aloud: 5.22 (Pellegrino 2011)
-  const model = { vais: 4.86, 'ngoc-lan': 5.16, 'minh-anh': 6.24, 'quang-huy': 6.04, 'thu-ha': 5.53, 'yen-nhi': 4.31 };
-  assert.deepEqual(Object.keys(VOICES), Object.keys(model));
-  for (const [v, rate] of Object.entries(model)) assert.ok(Math.abs(rate * VOICES[v].pace - 4.87) < 0.06, `${v}: ${rate * VOICES[v].pace}`);
+test('at 1× the models themselves read at a natural pace: no sound is stretched, and the recorded samples are played to match', async () => {
+  // [length, syllables a second with it, syllables a second in the sample of mau/], without the pauses, 6 sentences, 26/12/2026; people reading aloud: 5.22 (Pellegrino 2011). Another length needs a new measurement
+  const measured = { vais: [1, 4.86, 4.86], 'ngoc-lan': [1.06, 4.83, 5.16], 'minh-anh': [1.95, 5.06, 6.24], 'quang-huy': [1.9, 5.2, 6.04], 'thu-ha': [1.6, 4.85, 5.53], 'yen-nhi': [0.78, 4.88, 4.31] };
+  const samplePace = new Function('return ' + readFileSync(new URL('../public/js/doc-van-ban.js', import.meta.url), 'utf8').match(/SAMPLE_PACE = (\{.*?\});/)[1])();
   const w = fakeWorker(); await w.call('load', { voice: 'thu-ha' });
-  const said = async (speed) => (await w.call('synth', { text: 'a', speed, voice: 'thu-ha' })).result.length;
-  assert.deepEqual([await said(1), await said(1.5)], [Math.round(10 / 0.88), Math.round(10 / (1.5 * 0.88))]);
-  assert.equal((await w.call('status')).result['thu-ha'].pace, 0.88); // for the recorded samples
+  for (const [voice, { length, model }] of Object.entries(VOICES)) {
+    const [measuredLength, now, inSample] = measured[voice];
+    assert.equal(length, measuredLength, voice);
+    assert.ok(Math.abs((samplePace[voice] || 1) - now / inSample) < 0.01, voice);
+    if (model === 'cake') assert.equal((await w.call('synth', { text: 'a', speed: 1.8, voice })).result.length, Math.round(10 / 1.8), voice);
+  }
+});
+
+test('the near silence a voice leaves around a sentence is cut short, the speech itself is kept whole', async () => {
+  const S = 22050, hiss = (i) => 0.002 * Math.sin(i * 2.1), tone = (i) => 0.3 * Math.sin(i * 0.06);
+  const made = async (wave) => { const w = fakeWorker({ wave }); await w.call('load', { voice: 'vais' }); return (await w.call('synth', { text: 'a', speed: 1, voice: 'vais' })).result; };
+  const y = await made(Float32Array.from({ length: 2.2 * S }, (_, i) => (i < 0.8 * S || i > 1.8 * S ? hiss(i) : tone(i))));
+  assert.ok(Math.abs(y.length / S - 1.3) < 0.03, String(y.length / S)); // 0.15 s left on each side of the 1 s spoken
+  assert.ok(Math.abs(y.filter((v) => Math.abs(v) > 0.01).length / S - 1) < 0.03);
+  for (const wave of [Float32Array.from({ length: S }, (_, i) => tone(i)), new Float32Array(S), new Float32Array(10).fill(0.1)]) assert.equal((await made(wave)).length, wave.length); // no silence, only silence, very short: left alone
 });
