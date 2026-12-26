@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber };')();
+const { pdfSealPages, pdfHalfSize, pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber } =
+  new Function(region[0] + '\nreturn { pdfSealPages, pdfHalfSize, pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -192,4 +192,20 @@ test('contents page: names the number printed on the sheet, or the sheet itself 
   assert.equal(at(1, true, 1, true), 1);
   assert.equal(at(1, true, 5, false), 6);
   assert.equal(at(0, true, 1, true), null); // the sheet left without a number
+});
+
+test('cross-page seal on the chosen pages: a part without any of them gets none', () => {
+  const pages = [{ selected: true }, {}, { selected: true }];
+  assert.deepEqual(pdfSealPages(pages, pages, 1, 4), [1, 3]); // after one page of contents
+  assert.deepEqual(pdfSealPages([pages[1]], pages, 0, 1), []);
+  assert.deepEqual(pdfSealPages([pages[2]], pages, 0, 1), [0]);
+  assert.deepEqual(pdfSealPages([{}, {}], [{}, {}], 1, 3), [0, 1, 2]); // nothing chosen anywhere: the whole set
+});
+
+test('half of a photographed book spread is laid out by its own shape', () => {
+  const size = (part, ratio) => pdfHalfSize({ splitPart: part, splitRatio: ratio }, 1600, 1130);
+  assert.deepEqual(size('left', 0.5), [800, 1130]);
+  assert.deepEqual([size('left', 0.25), size('right', 0.25)], [[400, 1130], [1200, 1130]]);
+  assert.deepEqual([size('top', 0.5), size('bottom'), size()], [[1600, 565], [1600, 565], [1600, 1130]]);
+  assert.deepEqual(pdfImagePageSize('a4-auto', ...size('right', 0.5), 0), [595.28, 841.89]);
 });

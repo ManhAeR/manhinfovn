@@ -500,10 +500,7 @@
         ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
         if (opts.mode === 'fixed') {
           if (opts.fitMode === 'blur') {
-            const sCov = Math.max(tw / sw, th / sh);
-            ctx.save(); ctx.filter = 'blur(22px)';
-            ctx.drawImage(srcCanvas, (tw - sw * sCov) / 2, (th - sh * sCov) / 2, sw * sCov, sh * sCov);
-            ctx.restore();
+            blurFill(ctx, srcCanvas, tw, th);
             ctx.fillStyle = 'rgba(0,0,0,0.12)'; ctx.fillRect(0, 0, tw, th);
             const sCon = Math.min(tw / sw, th / sh);
             ctx.drawImage(srcCanvas, (tw - sw * sCon) / 2, (th - sh * sCon) / 2, sw * sCon, sh * sCon);
@@ -588,6 +585,13 @@
       }
 
       // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
+      // "Giữ như gốc": browsers write PNG, WEBP and JPEG only, so every other kind becomes JPEG
+      const outputType = (format, origType) => (format !== 'keep' ? format : ['image/png', 'image/webp'].includes(origType) ? origType : 'image/jpeg');
+      // the picture itself, blurred, as the backdrop of a tw × th frame; drawn 3 blur radii larger on every side, where a blur fades out
+      function blurFill(ctx, src, tw, th) {
+        const R = 22, k = Math.max((tw + 6 * R) / src.width, (th + 6 * R) / src.height), w = src.width * k, h = src.height * k;
+        ctx.save(); ctx.filter = `blur(${R}px)`; ctx.drawImage(src, (tw - w) / 2, (th - h) / 2, w, h); ctx.restore();
+      }
       function formatBatchName(tpl, origName, idx, start, pad, w, h, mime, listName = '') {
         const base = slugifyVN(origName.replace(/\.[^/.]+$/, '')) || 'anh';
         const stt = String(start + idx).padStart(pad, '0');
@@ -644,7 +648,7 @@
           for (let i = 0; i < rState.items.length; i++) {
             const it = rState.items[i];
             try {
-              const mime = opts.format === 'keep' ? (it.origType === 'image/png' ? 'image/png' : 'image/jpeg') : opts.format;
+              const mime = outputType(opts.format, it.origType);
               let outC = renderResizedCanvas(await itemCanvas(it), { ...opts, format: mime, focalX: it.focalX, focalY: it.focalY });
               capped = capped || outC.capped;
               applyWatermark(outC, wm);
@@ -837,6 +841,18 @@
       // the effect is now part of the picture: choose none, or it would run a second time; its name stays for the file
       function keepEffect(st) { if (st.fx !== 'none') st.kept = st.fx; st.fx = 'none'; st.stack++; }
       const effectFileName = (st, ext) => `hieu-ung-${st.fx === 'none' && st.kept ? st.kept : st.fx}.${ext}`;
+      // Replaces x, y, w, h of ctx by the same area of src blurred by r px. A blur fades out near the edge of its picture, so what is
+      // blurred here has its edge pixels carried on for 3 r around. A wide blur works on a small copy: same look, within canvas limits.
+      function applyBlur(ctx, src, x, y, w, h, r) {
+        const f = Math.min(1, 8 / r), tw = Math.max(1, Math.round(w * f)), th = Math.max(1, Math.round(h * f)), p = Math.ceil(3 * r * Math.max(tw / w, th / h));
+        const tmp = document.createElement('canvas'); tmp.width = tw + 2 * p; tmp.height = th + 2 * p;
+        const t = tmp.getContext('2d'); t.imageSmoothingQuality = 'high';
+        for (const [sx, sw, dx, dw] of [[x, 1, 0, p], [x, w, p, tw], [x + w - 1, 1, p + tw, p]])
+          for (const [sy, sh, dy, dh] of [[y, 1, 0, p], [y, h, p, th], [y + h - 1, 1, p + th, p]]) t.drawImage(src, sx, sy, sw, sh, dx, dy, dw, dh);
+        const kx = w / tw, ky = h / th;
+        ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.clearRect(x, y, w, h); ctx.filter = `blur(${r}px)`;
+        ctx.drawImage(tmp, x - p * kx, y - p * ky, tmp.width * kx, tmp.height * ky); ctx.restore();
+      }
       // #endregion studio-helpers
       bindDropZone('#eDropZone', '#eFileInput', { multiple: false, maxMB: 20, maxCount: 1, label: 'Tab 2', onFiles: async ([f]) => loadEffectFile(f) });
 
@@ -847,8 +863,7 @@
         const c = cloneCanvas(src), w = c.width, h = c.height, ctx = c.getContext('2d');
         if (t <= 0 || fxId === 'none') return c;
         if (fxId === 'blur') {
-          const tmp = cloneCanvas(src); ctx.clearRect(0, 0, w, h); ctx.filter = `blur(${(t * 8 * pxScale).toFixed(2)}px)`;
-          ctx.drawImage(tmp, 0, 0); ctx.filter = 'none'; return c;
+          applyBlur(ctx, src, 0, 0, w, h, t * 8 * pxScale); return c;
         }
         const imgData = ctx.getImageData(0, 0, w, h), d = imgData.data, orig = new Uint8ClampedArray(d);
         if (fxId === 'docscan') {
@@ -1279,6 +1294,7 @@
       const mState = { src: null, boxes: [], dragging: false, sx: 0, sy: 0, curBox: null };
       bindDropZone('#oRedactDropZone', '#mFileInput', { multiple: false, maxMB: 20, maxCount: 1, label: 'Tab 4A', onFiles: async ([f]) => loadRedactFile(f) });
 
+      // #region studio-helpers (pure functions, checked by tests/studio.test.mjs)
       function renderRedactedCanvas(src, boxes) {
         const c = cloneCanvas(src), ctx = c.getContext('2d');
         boxes.forEach(b => {
@@ -1289,15 +1305,17 @@
           // strength is in px: on a 4000 px photo 18 px left an ID number readable, so never go below a quarter of the box
           const k = Math.max(4, b.strength, Math.min(w, h) / 4);
           // Safari before 18 has no ctx.filter: a "blur" there would leave the box readable, so it pixelates instead
-          if (b.mode === 'blur' && 'filter' in CanvasRenderingContext2D.prototype) { ctx.save(); ctx.beginPath(); ctx.rect(x, y, w, h); ctx.clip(); ctx.filter = `blur(${k}px)`; ctx.drawImage(src, 0, 0); ctx.restore(); }
+          if (b.mode === 'blur' && 'filter' in CanvasRenderingContext2D.prototype) applyBlur(ctx, src, x, y, w, h, k);
           else {
             const sw = Math.max(1, Math.round(w / k)), sh = Math.max(1, Math.round(h / k));
             const tmp = document.createElement('canvas'); tmp.width = sw; tmp.height = sh; tmp.getContext('2d').drawImage(src, x, y, w, h, 0, 0, sw, sh);
+            ctx.clearRect(x, y, w, h); // squares made from a see-through picture are see-through too: the original must not stay under them
             ctx.save(); ctx.imageSmoothingEnabled = false; ctx.drawImage(tmp, 0, 0, sw, sh, x, y, w, h); ctx.restore();
           }
         });
         return c;
       }
+      // #endregion studio-helpers
       function renderRedactPreview() {
         if (!mState.src) return;
         const out = renderRedactedCanvas(mState.src, mState.curBox ? [...mState.boxes, mState.curBox] : mState.boxes);

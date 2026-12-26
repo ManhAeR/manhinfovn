@@ -356,11 +356,5 @@
     const id = Object.keys(info).find((k) => !info[k].mb) || (voices[0]?.localService && DEVICE + voices[0].voiceURI);
     if (id) { choose(id); refresh(); }
   }, () => {});
-  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !location.pathname.startsWith('/admin/')) { // mở được khi mất mạng
-    const first = !navigator.serviceWorker.controller;
-    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
-      const used = performance.getEntriesByType('resource').filter((r) => ['script', 'link', 'css', 'other'].includes(r.initiatorType)).map((r) => new URL(r.name)).filter((u) => u.origin === location.origin && /\.(js|css|woff2)$/.test(u.pathname)).map((u) => u.href);
-      if (first) reg.active.postMessage([location.pathname, new URL('giong-doc.worker.js', location.href).href, ...used]);
-    }).catch(() => {});
-  }
+  window.MNT.keepOffline('giong-doc.worker.js'); // mở được khi mất mạng
 })();

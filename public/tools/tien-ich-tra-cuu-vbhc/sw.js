@@ -8,6 +8,8 @@ self.addEventListener('install', (e) => { // lưu sẵn Web Worker: trang chỉ 
 self.addEventListener('activate', (e) => e.waitUntil(
   caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('vbhc-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
+// lần mở đầu tiên trang tải xong trước khi có service worker: trang gửi địa chỉ những tệp nó đã dùng để lưu
+self.addEventListener('message', (e) => e.waitUntil(caches.open(CACHE).then(c => Promise.all(e.data.map(u => c.add(u).catch(() => {}))))));
 self.addEventListener('fetch', (e) => {
   const req = e.request;
   // chỉ những gì trang cần để tự vẽ (cả vbhc-worker.js); liên hệ, mã QR cà phê luôn đi mạng

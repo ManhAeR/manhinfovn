@@ -69,3 +69,47 @@ test('a kept effect does not run twice, and the file is still named after it', (
   assert.equal(effectFileName({ ...st, fx: 'sepia' }, 'png'), 'hieu-ung-sepia.png');
   assert.equal(effectFileName({ fx: 'none', kept: '' }, 'png'), 'hieu-ung-none.png');
 });
+
+test('"Giữ như gốc" keeps PNG and WEBP; what a browser cannot write comes out as JPG', () => {
+  const { outputType } = new Function(regions.join('\n') + '\nreturn { outputType };')();
+  assert.deepEqual(['image/png', 'image/webp', 'image/jpeg', 'image/gif', 'image/heic', ''].map((t) => outputType('keep', t)), ['image/png', 'image/webp', 'image/jpeg', 'image/jpeg', 'image/jpeg', 'image/jpeg']);
+  assert.equal(outputType('image/jpeg', 'image/webp'), 'image/jpeg');
+});
+
+// canvases that only write down what is drawn on them
+function drawing(fn) {
+  const ops = [];
+  const canvas = (w = 0, h = 0, name = 'phụ') => { const c = { width: w, height: h, name }, ctx = { filter: 'none' };
+    for (const k of ['save', 'restore', 'beginPath', 'rect', 'clip', 'clearRect', 'fillRect']) ctx[k] = (...a) => ops.push({ on: name, k, a });
+    ctx.drawImage = (img, ...a) => ops.push({ on: name, k: 'drawImage', from: img, a, filter: ctx.filter });
+    c.getContext = () => ctx; return c; };
+  class CanvasRenderingContext2D { get filter() { return ''; } }
+  const env = new Function('document', 'CanvasRenderingContext2D', 'cloneCanvas', regions.join('\n') + '\nreturn { renderRedactedCanvas, applyBlur, blurFill };')({ createElement: () => canvas() }, CanvasRenderingContext2D, (s) => canvas(s.width, s.height, 'ảnh ra'));
+  fn(env, canvas); return ops;
+}
+// the area a blurred picture is painted on, and the blur radius
+const painted = (o) => { const [x, y, w, h] = o.a.slice(-4); return { x, y, right: x + w, bottom: y + h, r: +o.filter.match(/blur\(([\d.]+)px\)/)[1] }; };
+
+test('a covered box holds nothing of the original: it is emptied first, and the blur reaches past every edge', () => {
+  for (const mode of ['blur', 'pixel']) for (const box of [{ x: 0, y: 0, w: 300, h: 60 }, { x: 200, y: 150, w: 300, h: 60 }, { x: 500, y: 340, w: 300, h: 60 }]) {
+    const ops = drawing((env, canvas) => env.renderRedactedCanvas(canvas(800, 400, 'gốc'), [{ ...box, mode, strength: 18 }])).filter((o) => o.on === 'ảnh ra');
+    const wiped = ops.findIndex((o) => o.k === 'clearRect'), put = ops.findIndex((o) => o.k === 'drawImage');
+    assert.deepEqual(ops[wiped]?.a, [box.x, box.y, box.w, box.h], mode); assert.ok(wiped < put, mode);
+    if (mode === 'pixel') continue;
+    const p = painted(ops[put]), far = 3 * p.r - 0.01; // three radii out nothing of the see-through rim is left
+    assert.ok(p.x <= box.x - far && p.y <= box.y - far && p.right >= box.x + box.w + far && p.bottom >= box.y + box.h + far, JSON.stringify(p));
+  }
+});
+
+test('a blurred backdrop and the blur effect have no see-through rim', () => {
+  for (const [w, h, use] of [[600, 600, (env, c, src) => env.blurFill(c.getContext('2d'), src, 600, 600)], [800, 400, (env, c, src) => env.applyBlur(c.getContext('2d'), src, 0, 0, 800, 400, 8)]]) {
+    const p = painted(drawing((env, canvas) => use(env, canvas(w, h, 'ảnh ra'), canvas(800, 400, 'gốc'))).find((o) => o.on === 'ảnh ra' && o.k === 'drawImage')), far = 3 * p.r - 0.01;
+    assert.ok(p.x <= -far && p.y <= -far && p.right >= w + far && p.bottom >= h + far, JSON.stringify(p));
+  }
+});
+
+test('blurring a big box works on a small copy, not one larger than a phone can hold', () => {
+  let most = 0;
+  drawing((env, canvas) => env.renderRedactedCanvas(canvas(8192, 8192, 'gốc'), [{ x: 0, y: 0, w: 8192, h: 8192, mode: 'blur', strength: 18 }])).forEach((o) => { if (o.k === 'drawImage' && o.from.name === 'phụ') most = Math.max(most, o.from.width * o.from.height); });
+  assert.ok(most > 0 && most < 4e6, String(most));
+});

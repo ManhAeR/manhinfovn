@@ -38,7 +38,7 @@ function page({ stored = [], saved = {} } = {}) {
     }
   }
   class AudioContext { resume() {} suspend() {} createBuffer() { return { getChannelData: () => ({ set() {} }) }; } createBufferSource() { return { connect() {}, start() {}, stop() {} }; } }
-  const window = { DVB: D, MNT: {}, showToast: (m) => toasts.push(m) };
+  const window = { DVB: D, MNT: { keepOffline() {} }, showToast: (m) => toasts.push(m) };
   const localStorage = { getItem: (k) => saved[k.replace('doc-van-ban-', '')] ?? null, setItem() {} };
   new Function('window', 'document', 'localStorage', 'Worker', 'AudioContext', 'Audio', 'navigator', 'location', 'setTimeout', code)(
     window, Object.assign(doc, { getElementById: $, createElement: () => el('span'), body: el('body') }), localStorage, Worker, AudioContext, class { constructor() { doc.sample = this; } pause() {} play() { return Promise.resolve(); } }, {}, { protocol: 'https:', pathname: '/' }, (f, ms) => setTimeout(f, ms / 100));

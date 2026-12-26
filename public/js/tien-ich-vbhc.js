@@ -1126,5 +1126,5 @@
 
   ddUi();
   icons();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !location.pathname.startsWith('/admin/')) navigator.serviceWorker.register('sw.js').catch(() => {}); // mở được khi mất mạng
+  window.MNT.keepOffline(); // mở được khi mất mạng
 })();

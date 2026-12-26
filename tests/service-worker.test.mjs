@@ -33,10 +33,25 @@ test('a service worker removes only its own old caches', async () => {
 });
 
 // the first visit loads the page before the service worker is there, so the page hands over what it loaded
-test('doc-van-ban: the files of the first visit are kept, and one that fails does not lose the others', async () => {
-  const on = {}, kept = [], src = readFileSync(new URL('../public/tools/doc-van-ban/sw.js', import.meta.url), 'utf8');
+for (const tool of ['doc-van-ban', 'tien-ich-tra-cuu-vbhc']) test(`${tool}: the files of the first visit are kept, and one that fails does not lose the others`, async () => {
+  const on = {}, kept = [], src = readFileSync(new URL(`../public/tools/${tool}/sw.js`, import.meta.url), 'utf8');
   const self = { addEventListener: (k, fn) => { on[k] = fn; }, skipWaiting() {}, clients: { claim() {} } };
   new Function('self', 'location', 'caches', 'fetch', src)(self, {}, { open: async () => ({ add: async (u) => { if (u === '/hong.js') throw new Error('404'); kept.push(u); } }) }, null);
-  let work; on.message({ data: ['/tools/doc-van-ban/', '/hong.js', '/js/doc-van-ban.js'], waitUntil: (p) => { work = p; } }); await work;
+  let work; assert.ok(on.message); on.message({ data: ['/tools/doc-van-ban/', '/hong.js', '/js/doc-van-ban.js'], waitUntil: (p) => { work = p; } }); await work;
   assert.deepEqual(kept, ['/tools/doc-van-ban/', '/js/doc-van-ban.js']);
+});
+
+test('the first visit hands the service worker the page and the files it used; later visits send nothing', async () => {
+  const region = readFileSync(new URL('../public/js/main.js', import.meta.url), 'utf8').match(/\/\/ #region offline[\s\S]*?\/\/ #endregion offline/)[0];
+  const visit = async (controller, pathname = '/tools/x/') => {
+    const sent = [], reg = { active: { postMessage: (m) => sent.push(m) } }, serviceWorker = { controller, register: async () => reg, ready: Promise.resolve(reg) };
+    const entries = [['/js/a.js', 'script'], ['/css/b.css', 'link'], ['/api/c', 'fetch'], ['/anh.png', 'img']].map(([u, initiatorType]) => ({ name: 'https://x.vn' + u, initiatorType })).concat({ name: 'https://khac.vn/d.js', initiatorType: 'script' });
+    const location = { protocol: 'https:', pathname, origin: 'https://x.vn', href: 'https://x.vn' + pathname };
+    new Function('navigator', 'location', 'performance', region + '\nreturn keepOffline;')({ serviceWorker }, location, { getEntriesByType: () => entries })('w.js');
+    await new Promise((ok) => setTimeout(ok, 5)); return sent;
+  };
+  assert.deepEqual(await visit(null), [['/tools/x/', 'https://x.vn/tools/x/w.js', 'https://x.vn/js/a.js', 'https://x.vn/css/b.css']]);
+  assert.deepEqual(await visit({}), []);
+  assert.deepEqual(await visit(null, '/admin/xem'), []);
+  for (const f of ['doc-van-ban', 'tien-ich-vbhc']) assert.match(readFileSync(new URL(`../public/js/${f}.js`, import.meta.url), 'utf8'), /keepOffline\(/, f);
 });

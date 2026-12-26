@@ -42,6 +42,16 @@
     if (mode === 'orig') return [w * 0.75 + marginPt * 2, h * 0.75 + marginPt * 2]; // 96 DPI, like the image shown at 100 %
     return w > h ? [A4H, A4W] : [A4W, A4H];
   }
+  // size of the part a page keeps from a w × h picture cut in two (the whole picture when it is not cut)
+  function pdfHalfSize({ splitPart, splitRatio = 0.5 }, w, h) {
+    const k = splitPart === 'left' || splitPart === 'top' ? splitRatio : 1 - splitRatio;
+    return splitPart === 'left' || splitPart === 'right' ? [w * k, h] : splitPart ? [w, h * k] : [w, h];
+  }
+  // sheets of one file that get the cross-page seal: the chosen pages, after `offset` pages of contents; nothing chosen in the whole set: every sheet
+  function pdfSealPages(pages, allPages, offset, total) {
+    if (!allPages.some(p => p.selected)) return Array.from({ length: total }, (_, i) => i);
+    return pages.map((p, i) => p.selected ? i + offset : -1).filter(i => i >= 0);
+  }
   // n-up: where to draw a w × h page with /Rotate `rotation` so it fits the cell (x, y, cw, ch) with `margin`, as the reader sees it.
   // An embedded page drops its /Rotate (clockwise), so it is turned back here; drawPage rotates counter-clockwise around (x, y).
   function pdfNupPlacement(rotation, w, h, cell, margin) {
@@ -1218,13 +1228,11 @@
     });
     // width (pt) the content of this page has on paper, so a stamp comes out at its real size
     async function contentWidthPt(p) {
-      const src = state.sources.get(p.sourceId), side = p.splitPart === 'left' || p.splitPart === 'right' ? 'w' : p.splitPart ? 'h' : '';
-      const part = !p.splitPart ? 1 : p.splitPart === 'left' || p.splitPart === 'top' ? p.splitRatio : 1 - p.splitRatio;
-      if (src.type !== 'image') return await visualWidthPt(p, src) * (side === 'w' ? part : 1);
+      const src = state.sources.get(p.sourceId);
+      if (src.type !== 'image') return pdfHalfSize(p, await visualWidthPt(p, src), 1)[0];
       const turned = p.rotation % 180, marginPt = +$('img-margin').value * MM;
-      const w = turned ? src.height : src.width, h = turned ? src.width : src.height;
-      const [pw, ph] = pdfImagePageSize($('opt-norm-a4').checked ? 'a4-auto' : $('img-page-size').value, w, h, marginPt);
-      const iw = w * (side === 'w' ? part : 1), ih = h * (side === 'h' ? part : 1);
+      const [iw, ih] = pdfHalfSize(p, turned ? src.height : src.width, turned ? src.width : src.height);
+      const [pw, ph] = pdfImagePageSize($('opt-norm-a4').checked ? 'a4-auto' : $('img-page-size').value, iw, ih, marginPt);
       return iw * Math[$('img-fit').value === 'cover' ? 'max' : 'min']((pw - marginPt * 2) / iw, (ph - marginPt * 2) / ih);
     }
     // Mẫu dấu "ĐẾN", Phụ lục IV mục V Nghị định 30/2020/NĐ-CP: khung 50 × 35 mm, 5 dòng
@@ -1557,10 +1565,10 @@
     async function rasterPage(outDoc, p, src, dpi, jpgQ, normA4, canvas) {
       if (src.type === 'image') {
         const marginPt = +$('img-margin').value * MM;
-        const iw = (p.rotation % 180 ? src.height : src.width), ih = (p.rotation % 180 ? src.width : src.height);
+        const fullW = p.rotation % 180 ? src.height : src.width, [iw, ih] = pdfHalfSize(p, fullW, p.rotation % 180 ? src.width : src.height);
         const [pw, ph] = pdfImagePageSize(normA4 ? 'a4-auto' : $('img-page-size').value, iw, ih, marginPt);
         const availW = Math.max(10, pw - marginPt * 2), availH = Math.max(10, ph - marginPt * 2);
-        await renderPageToCanvas(p, canvas, availW * dpi / 72, true);
+        await renderPageToCanvas(p, canvas, availW * dpi / 72 * fullW / iw, true); // the width asked for is that of the picture before the cut
         let img = canvas;
         if ($('img-fit').value === 'cover') { // cut the picture to the page's shape, then fill the page
           const want = availW / availH, have = canvas.width / canvas.height;
@@ -1757,8 +1765,8 @@
       // giáp lai: across every page, or (1 page per sheet only) across the chosen pages
       let giapPages = [];
       if ($('giaplai-enable').checked && state.giapLaiImg) {
-        if ($('giaplai-scope').value === 'selected' && nup === 1) giapPages = pageList.map((p, i) => p.selected ? i + tocCount : -1).filter(i => i >= 0);
-        if (!giapPages.length) giapPages = pages.map((_, i) => i); // nothing chosen: stamp the whole set
+        const chosen = $('giaplai-scope').value === 'selected' && nup === 1 ? state.pages : []; // the whole set, not just the pages of this file
+        giapPages = pdfSealPages(pageList, chosen, tocCount, total);
       }
       const fSize = Math.max(6, Math.min(40, +$('pgnum-size').value || 11));
       for (let i = 0; i < total; i++) {

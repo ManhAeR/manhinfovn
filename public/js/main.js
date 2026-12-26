@@ -217,5 +217,18 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
+  // #region offline (checked by tests/service-worker.test.mjs)
+  // Tool pages open without a network: registers the page's sw.js. The first visit loads everything before the service worker is there,
+  // so the page hands over the files it used (and `extra`) to be kept.
+  function keepOffline(...extra) {
+    if (!('serviceWorker' in navigator) || location.protocol === 'file:' || location.pathname.startsWith('/admin/')) return;
+    const first = !navigator.serviceWorker.controller;
+    navigator.serviceWorker.register('sw.js').then(() => navigator.serviceWorker.ready).then((reg) => {
+      const used = performance.getEntriesByType('resource').filter((r) => ['script', 'link', 'css', 'other'].includes(r.initiatorType)).map((r) => new URL(r.name)).filter((u) => u.origin === location.origin && /\.(js|css|woff2)$/.test(u.pathname)).map((u) => u.href);
+      if (first) reg.active.postMessage([location.pathname, ...extra.map((f) => new URL(f, location.href).href), ...used]);
+    }).catch(() => {});
+  }
+  // #endregion offline
+
+  window.MNT = { site, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
 })();
