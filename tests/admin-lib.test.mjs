@@ -109,10 +109,10 @@ test('tools: a hidden tool takes its cards and buttons off the pages, and only t
   d.site.tools.find((t) => t.key === 'pdf-pro').hidden = true;
   d.site.x = { link: { label: 'Mở', href: '/#pdf-pro' } };
   const shown = withoutHiddenTools(d);
-  assert.deepEqual(shown.pages['du-an'].blocks[0].items.map((x) => x.key), ['studio', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
+  assert.deepEqual(shown.pages['du-an'].blocks[0].items.map((x) => x.key), ['studio', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner', 'doc-van-ban']);
   assert.ok(!shown.site.notFound.buttons.some((b) => b.label === 'PDF Pro'));
   assert.equal(shown.site.x.link, undefined);
-  assert.equal(d.pages['du-an'].blocks[0].items.length, 6, 'the saved content is untouched');
+  assert.equal(d.pages['du-an'].blocks[0].items.length, 7, 'the saved content is untouched');
   assert.ok(shown.site.tools.some((t) => t.key === 'pdf-pro'), 'the tool itself stays (the menu skips hidden tools)');
 });
 
@@ -143,7 +143,7 @@ test('tools: a copy of a tool never takes the links of the original', async () =
   copy.href = pdf.href; copy.hidden = true;
   assert.deepEqual(withoutHiddenTools(d).pages, d.pages, 'hiding the copy hides nothing of the original');
   pdf.hidden = true;
-  assert.equal(withoutHiddenTools(d).pages['du-an'].blocks[0].items.length, 5, 'both hidden: the cards go');
+  assert.equal(withoutHiddenTools(d).pages['du-an'].blocks[0].items.length, 6, 'both hidden: the cards go');
 });
 
 test('find & replace leaves addresses alone and matches both ways of writing a Vietnamese accent', () => {

@@ -226,7 +226,7 @@ test('timeline and skills render items in data order', () => {
 test('projects page: filters, cards and modal data come from one block', () => {
   const r = routeFor('/src/du-an', 200);
   const sd = siteData(r, SHOWN);
-  assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner']);
+  assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner', 'doc-van-ban']);
   const d = structuredClone(SHOWN);
   const pb = d.pages['du-an'].blocks.find(b => b.type === 'projects');
   pb.items[0].detail.features = ['<img src=x onerror=alert(1)>'];
@@ -236,7 +236,7 @@ test('projects page: filters, cards and modal data come from one block', () => {
   assert.equal([...html.matchAll(/data-action="project"/g)].length, pb.items.filter(i => !i.hidden).length);
   pb.items[1].hidden = true;
   const h2 = renderHtml(readPage('src/du-an.html'), r, d);
-  assert.ok(h2.includes('Tất cả (5)') && !h2.includes('data-arg="pdfpro"') && !('pdfpro' in siteData(r, d).projects));
+  assert.ok(h2.includes('Tất cả (6)') && !h2.includes('data-arg="pdfpro"') && !('pdfpro' in siteData(r, d).projects));
 });
 
 test('home.js holds no project or article text', () => {
