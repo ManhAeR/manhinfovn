@@ -858,3 +858,43 @@ test('two lists side by side: cells past the header keep a column of their own',
   assert.deepEqual(r.rowsB, [['Bình', '2', '', 'b@c.vn', 'ghi chú B'], ['', '3', '', '', '']]);
   assert.deepEqual(r.at, [1, 0, -1]);
 });
+
+test('citations: a subject after a finished symbol stays apart, and a bare fraction is no symbol', () => {
+  const want = {
+    'Kế hoạch số 12/KH-UBND - PCCC năm 2026': 'Kế hoạch số 12/KH-UBND - PCCC năm 2026',
+    'Báo cáo số 45/BC-UBND - CCHC quý I': 'Báo cáo số 45/BC-UBND - CCHC quý I',
+    '15/QĐ-UBND - 2024': '15/QĐ-UBND - 2024',
+    'nghị định 30/2020/nđ-cp - PCCC': 'Nghị định số 30/2020/NĐ-CP - PCCC',
+    'tỷ lệ 20/hs-gv': 'Tỷ lệ 20/hs-gv', 'phòng 3/a-b': 'Phòng 3/a-b', 'trang 12/bc - bảng 3': 'Trang 12/bc - bảng 3',
+    'theo 15/qđ-ubnd': 'Theo 15/QĐ-UBND', 'công văn 15/sgdđt-vp': 'Công văn số 15/SGDĐT-VP',
+  };
+  for (const [a, b] of Object.entries(want)) assert.equal(V.normalizeCitation(a).text, b);
+  for (const a of ['tỷ lệ 20/hs-gv', 'phòng 3/a-b']) assert.match(V.normalizeCitation(a).notes[0], /Không thấy số/);
+});
+
+test('dates followed by a weekday, a part of the day or "lúc" are read', () => {
+  for (const s of ['5/3/2026 (thứ Năm)', '5/3/2026, thứ 5', '5/3/2026 (CN)', '5/3/2026 08:30 sáng', '5/3/2026 lúc 08:30', '5/3/2026 vào lúc 8h30', '5/3/2026 08:30 giờ', '5/3/2026 8 giờ 30 phút sáng', '5/3/2026 chiều', '5/3/2026, 08:30',
+    '2026-03-05 08:30:00 UTC', 'ngày 5 tháng 3 năm 2026 lúc 08:30 (thứ Năm)']) {
+    const d = V.parseVNDate(s);
+    assert.deepEqual([d.y, d.m, d.d], [2026, 3, 5], s);
+  }
+  for (const s of ['5/3/2026 sáng họp', '5/3/2026 lúc họp', '5/3/2026 thứ Năm trực', '5/3/2026 chiều tối đi Huế']) assert.match(V.parseVNDate(s).err || '', /Không đọc được/, s);
+});
+
+test('P12 and Q3 are read as a ward and a district only when they stand alone', () => {
+  assert.match(V.normalizeAddress('P12 CT5, Hoàng Liệt, Hà Nội'), /^P12 /);
+  assert.match(V.normalizeAddress('P12 chung cư A, Hà Nội'), /^P12 /);
+  assert.match(V.normalizeAddress('P12, chung cư CT5, Hoàng Liệt, Hà Nội'), /^P12, /);
+  assert.match(V.normalizeAddress('Q3 Tower, 12 Lê Lợi'), /^Q3 /);
+  assert.equal(V.normalizeAddress('P5, Q3, TP.HCM'), 'phường 5, quận 3, Thành phố Hồ Chí Minh');
+  assert.equal(V.normalizeAddress('P5 Q3 TP.HCM'), 'phường 5 quận 3 thành phố Hồ Chí Minh');
+  assert.equal(V.normalizeAddress('12 Lê Lợi, P5 TP.HCM'), '12 Lê Lợi, phường 5 thành phố Hồ Chí Minh');
+});
+
+test('"đường huyện", "huyện lộ" and "nhà ở xã hội" are no level of the address: P5, Q3 are still read', () => {
+  assert.equal(V.normalizeAddress('12/5 đường huyện 10, P5, Q3'), '12/5 đường huyện 10, phường 5, quận 3');
+  assert.equal(V.normalizeAddress('12 huyện lộ 5, P5, Q3'), '12 huyện lộ 5, phường 5, quận 3');
+  assert.match(V.normalizeAddress('Chung cư nhà ở xã hội HQC, P5, Q8, TP.HCM'), /, phường 5, quận 8, /);
+  assert.match(V.normalizeAddress('Chung cư xã hội, P5, Q8'), /, phường 5, quận 8$/);
+  assert.equal(V.normalizeAddress('P12, xã Hội Sơn, Nghệ An'), 'P12, xã Hội Sơn, Nghệ An');
+});

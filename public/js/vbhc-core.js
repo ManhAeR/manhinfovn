@@ -161,13 +161,16 @@
     const dt = new Date(Date.UTC(1899, 11, 30) + serial * 86400000);
     return { y: dt.getUTCFullYear(), m: dt.getUTCMonth() + 1, d: dt.getUTCDate() };
   }
-  // sau ngày chỉ được có giờ: "08:30", "8:30:00 SA", "T08:30:00.000Z", "8h30", "8 giờ 30 phút". Còn chữ khác ("họp", "đến 7/3") thì không phải ô ngày, đổi là mất chữ
-  const TIME_TAIL = '(?:[T\\s]\\s*\\d{1,2}(?::\\d{2}){1,2}(?:\\.\\d+)?\\s*(?:[ap]m|sa|ch|z|[+-]\\d{2}:?\\d{2})?|\\s+\\d{1,2}\\s*(?:h|giờ)\\s*(?:\\d{1,2}(?:\\s*phút)?)?)?$';
+  // sau ngày chỉ được có giờ, buổi, tên thứ: "08:30", "8:30:00 SA", "T08:30:00.000Z", "lúc 8h30", "8 giờ 30 phút sáng", "(thứ Năm)". Còn chữ khác ("họp", "đến 7/3") thì không phải ô ngày, đổi là mất chữ
+  const WEEKDAY = 'thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật';
+  const CLOCK = '(?:(?:vào\\s+)?lúc\\s+)?(?:\\d{1,2}(?::\\d{2}){1,2}(?:\\.\\d+)?\\s*(?:[ap]m|sa|ch|z|utc|giờ|[+-]\\d{2}:?\\d{2})?|\\d{1,2}\\s*(?:h|giờ)\\s*(?:\\d{1,2}(?:\\s*phút)?)?)';
+  const TIME_TAIL = '(?:(?:T|[,\\s]\\s*)' + CLOCK + ')?(?:\\s*(?:buổi\\s+)?(?:sáng|trưa|chiều|tối))?(?:[,\\s]+(?:' + WEEKDAY + '|cn)|\\s*\\((?:' + WEEKDAY + '|cn)\\))?$';
   const DATE_ISO = new RegExp('^(\\d{4})[/\\-.](\\d{1,2})[/\\-.](\\d{1,2})' + TIME_TAIL, 'iu'), DATE_DMY = new RegExp('^(\\d{1,2})[/\\-.](\\d{1,2})[/\\-.](\\d{4}|\\d{2})' + TIME_TAIL, 'iu');
   const DATE_WORDS = new RegExp('(?:ng[aà]y\\s*)?(\\d{1,2})\\s*(?:th[aá]ng|thg)\\s*(\\d{1,2})(?!\\d)[,\\s/]*(?:n[aă]m\\s*)?(\\d{2,4})' + TIME_TAIL, 'iu');
+  const DATE_HEAD = new RegExp('^(?:(?:' + WEEKDAY + ')[,\\s]+)?(?:ng[aà]y[\\s:]*)?(?=\\d)', 'iu');
   function parseVNDate(raw, amb = 'DMY', pivot = 35) {
     // "thứ Hai, ngày 5/3/2026.": bỏ tên thứ, chữ "ngày" và dấu cuối câu
-    const cell = stripInvisible(raw).normalize('NFC').trim(), s = cell.replace(/^(?:(?:thứ (?:hai|ba|tư|năm|sáu|bảy|[2-7])|chủ nhật)[,\s]+)?(?:ng[aà]y[\s:]*)?(?=\d)/iu, '').replace(/\s*[.,;]+$/, '');
+    const cell = stripInvisible(raw).normalize('NFC').trim(), s = cell.replace(DATE_HEAD, '').replace(/\s*[.,;]+$/, '');
     if (!s) return { ok: false, kind: 'Trống', err: 'Dòng trống' };
     const done = (y, m, d, kind) => (isValidDate(y, m, d) ? { ok: true, y, m, d, kind } : { ok: false, kind, err: `Ngày không có trên lịch (${d}/${m}/${y})` });
     let m1;
@@ -221,10 +224,12 @@
     [/(?<![\p{L}\p{N}])Q\.\s*/giu, 'quận '], [/(?<![\p{L}\p{N}])Q\s+(?=\p{L}|\d)/gu, 'quận '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\.\s*/giu, 'huyện '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)H\s+(?=\p{L})/gu, 'huyện '],
     [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\.\s*/giu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*)T\s+(?=\p{L})/gu, 'tỉnh '], [/(?<=(?:^|[,;]|\s[-–]\s)\s*|\d[\p{L}\d/\-]*\s+)Đ\.\s*/giu, 'đường '],
   ];
-  // "P5", "Q3", "P 12" đứng riêng một đoạn; P501 là số phòng. Địa chỉ đã ghi phường, quận bằng chữ thì P12, Q3 là số phòng, tên tòa nhà: [đã ghi, mẫu, cụm đầy đủ]
+  // "P5", "Q3", "P 12" đứng riêng một đoạn, hoặc đứng trước quận, thành phố; "P501", "P12 CT5", "Q3 Tower" là số phòng, tên tòa nhà. P12 ở ngay đầu địa chỉ
+  // cũng là số phòng, trừ khi phần sau chỉ còn quận, thành phố, tỉnh. Đã ghi phường, quận bằng chữ thì giữ nguyên: [đã ghi, mẫu, cụm đầy đủ]
   const NUMBER_ABBR = [
-    [/(?<!\p{L})(?:phường|(?<!thị )xã(?! đàn)|thị trấn|đặc khu)\s/iu, /(?<=(?:^|[,;]|\s[-–]\s)\s*)P\s*(?=\d{1,2}(?![\p{L}\p{N}/]))/giu, 'phường '],
-    [/(?<!\p{L})(?:quận|huyện)\s/iu, /(?<=(?:^|[,;]|\s[-–]\s|phường \d{1,2})\s*)Q\s*(?=\d{1,2}(?![\p{L}\p{N}/]))/giu, 'quận '],
+    [/(?<!\p{L})(?:phường|(?<!thị |(?:nhà|nhà ở|căn hộ|chung cư|khu) (?=xã hội))xã(?! đàn)|thị trấn|đặc khu)\s/iu,
+      /(?:(?<=(?:[,;]|\s[-–]\s)\s*)P\s*(?=\d{1,2}\s*(?:$|[,;]|[-–]\s|Q\s*\d|(?:quận|huyện|thị xã|thành phố|tỉnh)\s))|^\s*P\s*(?=\d{1,2}[\s,;–-]*(?:$|Q\s*\d|(?:quận|huyện|thị xã|thành phố|tỉnh)\s)))/giu, 'phường '],
+    [/(?<!\p{L}|đường )(?:quận|huyện(?! lộ(?!\p{L})))\s/iu, /(?<=(?:^|[,;]|\s[-–]\s|phường \d{1,2})\s*)Q\s*(?=\d{1,2}\s*(?:$|[,;]|[-–]\s|(?:thành phố|tỉnh)\s))/giu, 'quận '],
   ];
   function capAdminSegment(part) {
     let p = lowerVi(part.trim()).replace(/(?<![\p{L}])(hcm|tphcm|sài gòn)(?![\p{L}])/gu, 'hồ chí minh');
@@ -415,7 +420,9 @@
   function joinSymbol(k, hasYear) {
     const p = k.split(/(\s*-\s*)/), known = hasYear || knownAbbr(p[0]), abbr = (x) => /^[a-zđ]{2,}\d*$/i.test(x) && !isSyllable(x);
     let i = 1;
-    while (i < p.length && (p[i] === '-' || (i === 1 && knownAbbr(p[0]) && /^[a-zđ\d]{2,}$/i.test(p[2])) || /^[A-ZĐ\d]{2,}$/.test(p[i + 1]) || (known && abbr(p[i + 1])))) i += 2;
+    // đã có gạch viết liền ("12/KH-UBND") thì " - " là dấu ngăn trích yếu: "12/KH-UBND - PCCC năm 2026"
+    const apart = () => /^\s+-\s+$/.test(p[i]) && i > 1 && p.slice(1, i).some(x => x === '-');
+    while (i < p.length && !apart() && (p[i] === '-' || (i === 1 && knownAbbr(p[0]) && /^[a-zđ\d]{2,}$/i.test(p[2])) || /^[A-ZĐ\d]{2,}$/.test(p[i + 1]) || (known && abbr(p[i + 1])))) i += 2;
     const sym = p.slice(0, i).join('');
     return knownAbbr(p[0]) || (i > 1 && /^[a-zđ\d\s-]+$/i.test(sym)) ? docSymbol(sym) + p.slice(i).join('') : null; // "3/tháng-người" không phải ký hiệu
   }
@@ -427,7 +434,7 @@
     if (!s) return { text: '', notes };
     // ký hiệu văn bản viết hoa: 30/2020/nđ-cp → 30/2020/NĐ-CP
     s = s.replace(/(\d+)\s*\/\s*(\d{4})\s*\/\s*([\p{L}\d]+(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, y, k) => `${n}/${y}/${joinSymbol(k, true) ?? docSymbol(k.match(/^[^\s-]+/)[0]) + k.replace(/^[^\s-]+/, '')}`)
-      .replace(/(?<![\d/.,-])(\d+)\s*\/\s*(\p{L}[\p{L}\d]*(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, k, at, all) => { const x = joinSymbol(k); return x && (x.includes('-') || BEFORE_NO.test(all.slice(0, at)) || x === k) ? `${n}/${x}` : m; })
+      .replace(/(?<![\d/.,-])(\d+)\s*\/\s*(\p{L}[\p{L}\d]*(?:\s*-\s*[\p{L}\d]+)*)/gu, (m, n, k, at, all) => { const x = joinSymbol(k); return x && (BEFORE_NO.test(all.slice(0, at)) || x === k || (/^[^\s-]+-/.test(x) && (!at || knownAbbr(x.split('-')[0])))) ? `${n}/${x}` : m; })
       .replace(/(?<![\d/.,-])(\d+)\s*-\s*(\p{L}+)\s*\/\s*(\p{L}[\p{L}\d]*)/gu, (m, n, k, by) => (knownAbbr(k) ? `${n}-${docSymbol(k)}/${docSymbol(by)}` : m));
     // tên loại viết tắt trước số: "NĐ 30/2020/NĐ-CP", "tt số 86/2024/TT-BTC"
     s = s.replace(new RegExp(`(?<!\\p{L})(TTLT|NĐ|TT|QĐ|NQ|CT|KH|TB|HD|BC|KL)\\.?\\s*(?:số\\s*)?(?=${DOC_NO})`, 'giu'), (m, t) => DOC_TYPES[upperVi(t)] + ' số ');
