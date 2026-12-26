@@ -30,7 +30,7 @@ test('phone numbers and long codes are read digit by digit', () => same({
   'Gọi 0973 032 890 nhé': 'Gọi không chín bảy ba, không ba hai, tám chín không nhé',
   'Gọi 0225.3842.117': 'Gọi không hai hai năm, ba tám bốn hai, một một bảy',
   'Gọi 1900 1234': 'Gọi một chín không không, một hai ba bốn',
-  'CCCD 030095001234': 'căn cước công dân không ba không, không chín năm, không không một, hai ba bốn',
+  'CCCD 030095001234': 'xê xê xê dê không ba không, không chín năm, không không một, hai ba bốn',
 }));
 
 test('dates and times', () => same({
@@ -61,27 +61,41 @@ test('money and units', () => same({
   'Giá 20.000 đồng/m2': 'Giá hai mươi nghìn đồng trên mét vuông',
 }));
 
-test('document symbols: the kind is said once, the year and the issuer in words', () => same({
-  'Quyết định số 15/QĐ-UBND': 'Quyết định số mười lăm, ủy ban nhân dân',
-  'Theo 15/QĐ-UBND': 'Theo mười lăm, quyết định, ủy ban nhân dân',
-  'Nghị định số 30/2020/NĐ-CP ngày 05/3/2020 của Chính phủ': 'Nghị định số ba mươi, năm hai nghìn không trăm hai mươi ngày năm tháng ba năm hai nghìn không trăm hai mươi của Chính phủ',
-  'Luật số 72/2025/QH15': 'Luật số bảy mươi hai, năm hai nghìn không trăm hai mươi lăm, quốc hội khóa mười lăm',
-  'Nghị quyết số 27-NQ/TW': 'Nghị quyết số hai mươi bảy, trung ương',
-  'Công văn số 12/ABX-KTX': 'Công văn số mười hai, a bê ích, ca tê ích',
+test('document symbols: the number, the year in words, every letter by its name', () => same({
+  'số 15/QĐ-UBND': 'số mười lăm quy đê u bê en nờ dê',
+  'Quyết định số 15/QĐ-UBND ngày 05/3/2026': `Quyết định số mười lăm quy đê u bê en nờ dê ngày năm tháng ba ${Y26}`,
+  'Nghị định số 30/2020/NĐ-CP của Chính phủ': 'Nghị định số ba mươi, năm hai nghìn không trăm hai mươi, en nờ đê xê pê của Chính phủ',
+  'Luật số 72/2025/QH15': 'Luật số bảy mươi hai, năm hai nghìn không trăm hai mươi lăm, quy hát mười lăm',
+  '01/2025/UBTVQH15': 'một, năm hai nghìn không trăm hai mươi lăm, u bê tê vê quy hát mười lăm',
+  'Nghị quyết số 27-NQ/TW': 'Nghị quyết số hai mươi bảy en nờ quy tê vê kép',
+  'Quyết định 1234/QĐ-TTg': 'Quyết định một nghìn hai trăm ba mươi tư quy đê tê tê giê',
+  'Công văn số 12/ABX-KTX': 'Công văn số mười hai a bê ích ca tê ích',
+  '3/Tháng, 10-KM': 'ba, Tháng, mười ca em mờ',
+}))
+
+test('abbreviations are read letter by letter, ordinary capitals stay words', () => same({
+  'UBND xã và HĐND xã': 'u bê en nờ dê xã và hát đê en nờ dê xã',
+  'Bộ GD&ĐT, Sở LĐ-TB&XH': 'Bộ giê dê và đê tê, Sở e lờ đê tê bê và ích hát',
+  'CCCD, BHYT, BHXH, SĐT': 'xê xê xê dê, bê hát i dài tê, bê hát ích hát, ét sì đê tê',
+  'TTYT, CATP, UBKT, VPUBND, TƯ': 'tê tê i dài tê, xê a tê pê, u bê ca tê, vê pê u bê en nờ dê, tê ư',
+  'ubnd xã, cccd, bhyt': 'u bê en nờ dê xã, xê xê xê dê, bê hát i dài tê', 'theo ý TTg': 'theo ý tê tê giê',
+  'HTX, TNHH, KTXH': 'hát tê ích, tê en nờ hát hát, ca tê ích hát',
+  'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM': 'cộng hòa xã hội chủ nghĩa việt nam',
+  'Tệp PDF, cổng USB': 'Tệp pê dê ép, cổng u ét sì bê',
+  'Xe BMW R': 'Xe bê em mờ vê kép R',
 }));
 
-test('abbreviations become words, ordinary capitals stay words', () => same({
-  'UBND xã và HĐND xã': 'ủy ban nhân dân xã và hội đồng nhân dân xã',
+test('short forms before a name, money and "v.v." are still said in full', () => same({
   'TP. Hồ Chí Minh': 'thành phố Hồ Chí Minh',
   'TP.HCM': 'thành phố Hồ Chí Minh',
-  'Đ/c Nguyễn Văn An, SĐT': 'đồng chí Nguyễn Văn An, số điện thoại',
-  'ThS. Lê Bình, PGS.TS. Trần Hà': 'thạc sĩ Lê Bình, phó giáo sư, tiến sĩ Trần Hà',
+  'UBND TP Hải Phòng, các phường của TP': 'u bê en nờ dê thành phố Hải Phòng, các phường của thành phố',
+  'Đ/c Nguyễn Văn An': 'đồng chí Nguyễn Văn An',
+  'ThS. Lê Bình, PGS.TS. Trần Hà, TS Lê An': 'thạc sĩ Lê Bình, phó giáo sư, tiến sĩ Trần Hà, tiến sĩ Lê An',
   'V/v nghỉ lễ': 'về việc nghỉ lễ',
   'KT. CHỦ TỊCH': 'ký thay chủ tịch',
-  'CỘNG HÒA XÃ HỘI CHỦ NGHĨA VIỆT NAM': 'cộng hòa xã hội chủ nghĩa việt nam',
-  'Tệp PDF, cổng USB': 'Tệp pê dê ép, cổng u ét bê',
+  '5 USD, đơn vị tính: VNĐ': 'năm đô la Mỹ, đơn vị tính: đồng',
   'bút, vở, v.v.': 'bút, vở, vân vân',
-}));
+}))
 
 test('Roman numerals only after a word that counts', () => same({
   'Chương II, Mục IV': 'Chương hai, Mục bốn',
@@ -324,3 +338,26 @@ test('sentences made ahead and no longer wanted are skipped, later ones are made
   all.push(say());
   assert.deepEqual((await Promise.all(all)).map((m) => 'result' in m), [false, true, false, true]);
 });
+
+test('a day after the name of a weekday is a date, a share after "secondly" is not', () => same({
+  'Thứ Hai, 26/10: họp': 'Thứ Hai, hai mươi sáu tháng mười: họp', 'Thứ Hai (26/10)': 'Thứ Hai, hai mươi sáu tháng mười', 'Thứ 2, 26/10': 'Thứ hai, hai mươi sáu tháng mười',
+  'Sáng thứ Sáu 9/10 họp giao ban': 'Sáng thứ Sáu chín tháng mười họp giao ban', 'Chủ nhật, 5/4': 'Chủ nhật, năm tháng tư',
+  'Thứ hai, 2/3 số hộ đồng ý': 'Thứ hai, hai phần ba số hộ đồng ý', 'lần thứ ba, 4/5 xã đạt': 'lần thứ ba, bốn trên năm xã đạt',
+}));
+
+test('capitals nobody can say as a word are spelled, foreign words in capitals stay words', () => same({
+  BQLDA: 'bê quy e lờ dê a', ASXH: 'a ét sì ích hát',
+  UNESCO: 'unesco', ANDROID: 'android', FACEBOOK: 'facebook', CHROME: 'chrome', ENGLISH: 'english', 'QUYẾT ĐỊNH': 'quyết định',
+}));
+
+test('standards carry a year after the colon, a scale does not', () => same({
+  'TCVN 9001:2015': 'tê xê vê en nờ chín nghìn không trăm linh một, năm hai nghìn không trăm mười lăm',
+  'TCVN ISO 9001:2015': 'tê xê vê en nờ i ét sì o chín nghìn không trăm linh một, năm hai nghìn không trăm mười lăm',
+  'QCVN 01:2021/BXD': 'quy xê vê en nờ một, năm hai nghìn không trăm hai mươi mốt bê ích dê',
+  'tỉ lệ 1:2000': 'tỉ lệ một trên hai nghìn',
+}));
+
+test('numbers written the English way, with a decimal point', () => same({
+  '1,234.56': 'một nghìn hai trăm ba mươi tư phẩy năm mươi sáu', '1,234,567.5': 'một triệu hai trăm ba mươi tư nghìn năm trăm sáu mươi bảy phẩy năm',
+  '1,234': 'một phẩy hai ba bốn', 'dài 1,234. Hết': 'dài một phẩy hai ba bốn. Hết',
+}));

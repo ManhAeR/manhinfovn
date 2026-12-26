@@ -7,29 +7,18 @@
   'use strict';
 
   /* 1. TỪ ĐIỂN ============================================================ */
-  const LETTERS = { A: 'a', Ă: 'á', Â: 'ớ', B: 'bê', C: 'xê', D: 'dê', Đ: 'đê', E: 'e', Ê: 'ê', F: 'ép', G: 'giê', H: 'hát', I: 'i', J: 'gi', K: 'ca', L: 'lờ', M: 'mờ', N: 'nờ', O: 'o', Ô: 'ô', Ơ: 'ơ',
-    P: 'pê', Q: 'quy', R: 'rờ', S: 'ét', T: 'tê', U: 'u', Ư: 'ư', V: 'vê', W: 'vê kép', X: 'ích', Y: 'i dài', Z: 'dét' };
+  const LETTERS = { A: 'a', Ă: 'á', Â: 'ớ', B: 'bê', C: 'xê', D: 'dê', Đ: 'đê', E: 'e', Ê: 'ê', F: 'ép', G: 'giê', H: 'hát', I: 'i', J: 'gi', K: 'ca', L: 'e lờ', M: 'em mờ', N: 'en nờ', O: 'o', Ô: 'ô', Ơ: 'ơ',
+    P: 'pê', Q: 'quy', R: 'e rờ', S: 'ét sì', T: 'tê', U: 'u', Ư: 'ư', V: 'vê', W: 'vê kép', X: 'ích', Y: 'i dài', Z: 'dét' };
   const spell = (w) => [...V.upperVi(w)].map((c) => LETTERS[c] || c).join(' ');
-  // tên loại văn bản trong số, ký hiệu: 15/QĐ-UBND
-  const KINDS = { NĐ: 'nghị định', TT: 'thông tư', TTLT: 'thông tư liên tịch', QĐ: 'quyết định', NQ: 'nghị quyết', CT: 'chỉ thị', KH: 'kế hoạch', TB: 'thông báo', HD: 'hướng dẫn', BC: 'báo cáo', TTR: 'tờ trình',
-    CTR: 'chương trình', QC: 'quy chế', QYĐ: 'quy định', PA: 'phương án', ĐA: 'đề án', KL: 'kết luận', CV: 'công văn', GM: 'giấy mời', VBHN: 'văn bản hợp nhất' };
-  // chỉ đúng khi nằm trong ký hiệu văn bản ("CP" ở ngoài còn là cổ phần)
-  const ISSUERS = { CP: 'chính phủ', VP: 'văn phòng', CA: 'công an', TTG: 'thủ tướng' };
+  // tên loại văn bản trong số, ký hiệu: 15/QĐ-UBND, 27-NQ/TW
+  const KINDS = new Set('NĐ TT TTLT QĐ NQ CT KH TB HD BC TTR CTR QC QYĐ PA ĐA KL CV GM VBHN'.split(' '));
+  // viết tắt đọc từng chữ cái, trừ chữ đứng trước tên riêng, tên tiền và vài chữ đọc theo tiếng Anh
   const WORDS = {
-    UBND: 'ủy ban nhân dân', HĐND: 'hội đồng nhân dân', TTG: 'thủ tướng', TW: 'trung ương', TƯ: 'trung ương', VPCP: 'văn phòng chính phủ', MTTQ: 'mặt trận tổ quốc', UBMTTQ: 'ủy ban mặt trận tổ quốc',
-    BTC: 'bộ tài chính', BNV: 'bộ nội vụ', BGDĐT: 'bộ giáo dục và đào tạo', BYT: 'bộ y tế', BCA: 'bộ công an', BQP: 'bộ quốc phòng', BTP: 'bộ tư pháp', BXD: 'bộ xây dựng', BCT: 'bộ công thương', BNG: 'bộ ngoại giao',
-    BNNMT: 'bộ nông nghiệp và môi trường', BKHCN: 'bộ khoa học và công nghệ', BVHTTDL: 'bộ văn hóa, thể thao và du lịch', BLĐTBXH: 'bộ lao động, thương binh và xã hội', BTTTT: 'bộ thông tin và truyền thông',
-    BTNMT: 'bộ tài nguyên và môi trường', BGTVT: 'bộ giao thông vận tải', BKHĐT: 'bộ kế hoạch và đầu tư', BNNPTNT: 'bộ nông nghiệp và phát triển nông thôn', NHNN: 'ngân hàng nhà nước', KBNN: 'kho bạc nhà nước',
-    SNV: 'sở nội vụ', STC: 'sở tài chính', SGDĐT: 'sở giáo dục và đào tạo', SYT: 'sở y tế', STP: 'sở tư pháp', SXD: 'sở xây dựng', SCT: 'sở công thương', SKHCN: 'sở khoa học và công nghệ', SNNMT: 'sở nông nghiệp và môi trường',
-    QĐ: 'quyết định', NĐ: 'nghị định', NQ: 'nghị quyết', TTLT: 'thông tư liên tịch', KH: 'kế hoạch', CV: 'công văn', TTR: 'tờ trình', VBHN: 'văn bản hợp nhất',
-    BHXH: 'bảo hiểm xã hội', BHYT: 'bảo hiểm y tế', BHTN: 'bảo hiểm thất nghiệp', CCCD: 'căn cước công dân', CMND: 'chứng minh nhân dân', MST: 'mã số thuế', SĐT: 'số điện thoại', ĐT: 'điện thoại', STT: 'số thứ tự',
-    THCS: 'trung học cơ sở', THPT: 'trung học phổ thông', GDĐT: 'giáo dục và đào tạo', CNTT: 'công nghệ thông tin', CCHC: 'cải cách hành chính', TTHC: 'thủ tục hành chính', ĐVHC: 'đơn vị hành chính', QLVB: 'quản lý văn bản',
-    PCCC: 'phòng cháy chữa cháy', ATTP: 'an toàn thực phẩm', ATGT: 'an toàn giao thông', ANTT: 'an ninh trật tự', QPAN: 'quốc phòng an ninh', KTXH: 'kinh tế xã hội', XHCN: 'xã hội chủ nghĩa', NSNN: 'ngân sách nhà nước',
-    CBCC: 'cán bộ, công chức', CBCCVC: 'cán bộ, công chức, viên chức', HTX: 'hợp tác xã', DN: 'doanh nghiệp', TNHH: 'trách nhiệm hữu hạn', MTV: 'một thành viên', CTCP: 'công ty cổ phần', HĐ: 'hợp đồng', HĐLĐ: 'hợp đồng lao động',
-    GCN: 'giấy chứng nhận', QSDĐ: 'quyền sử dụng đất', GPMB: 'giải phóng mặt bằng', XDCB: 'xây dựng cơ bản', NTM: 'nông thôn mới', TNCS: 'thanh niên cộng sản', LHPN: 'liên hiệp phụ nữ', CCB: 'cựu chiến binh',
-    BCH: 'ban chấp hành', BCĐ: 'ban chỉ đạo', BTV: 'ban thường vụ', TDP: 'tổ dân phố', TP: 'thành phố', TX: 'thị xã', HCM: 'hồ chí minh', VN: 'việt nam', VND: 'đồng', VNĐ: 'đồng', USD: 'đô la Mỹ', EUR: 'ơ rô',
-    TS: 'tiến sĩ', THS: 'thạc sĩ', GS: 'giáo sư', PGS: 'phó giáo sư', BS: 'bác sĩ', KS: 'kỹ sư', LS: 'luật sư', NXB: 'nhà xuất bản', AI: 'ây ai', IT: 'ai ti', OK: 'ô kê',
+    TP: 'thành phố', TX: 'thị xã', TS: 'tiến sĩ', THS: 'thạc sĩ', GS: 'giáo sư', PGS: 'phó giáo sư', BS: 'bác sĩ', KS: 'kỹ sư', LS: 'luật sư',
+    VND: 'đồng', VNĐ: 'đồng', USD: 'đô la Mỹ', EUR: 'ơ rô', AI: 'ây ai', IT: 'ai ti', OK: 'ô kê',
   };
+  // có nguyên âm nên trông như một từ, mà không phải; gõ chữ thường (ubnd) cũng nhận ra
+  const SPELLED = new Set('UBND UBKT UBMTTQ BHYT TTYT CSYT QPAN ANQP CAND TAND CATP THADS TƯ QUTƯ'.split(' '));
   const L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   // viết tắt có dấu chấm, dấu gạch; chạy trước mọi quy tắc khác
   const SHORT = [
@@ -58,7 +47,7 @@
     while (d.length > 4) { out.push(d.slice(0, 3)); d = d.slice(3); }
     return [...out, d].map(each).join(', ');
   }
-  const NUMBER = /([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d+))?(?![\d]|\.\d)|([1-9]\d{0,2}(?:,\d{3}){2,})(?:\.(\d+))?(?!\d)|(\d+),(\d+)|\d+(?:\.\d+)*/g;
+  const NUMBER = /([1-9]\d{0,2}(?:\.\d{3})+)(?:,(\d+))?(?![\d]|\.\d)|([1-9]\d{0,2}(?:(?:,\d{3}){2,}|,\d{3}(?=\.\d)))(?:\.(\d+))?(?!\d)|(\d+),(\d+)|\d+(?:\.\d+)*/g;
   const number = (m, dot, dotF, comma, commaF, i, f) => ' ' + (dot || comma ? int((dot || comma).replace(/\D/g, '')) + (dotF || commaF ? ' phẩy ' + fraction(dotF || commaF) : '')
     : i ? plain(i) + ' phẩy ' + fraction(f) : m.split('.').map(plain).join(' chấm ')) + ' ';
   // "1 250 000", "12 500 m2"; "phòng 101 102 103" là ba số
@@ -75,23 +64,16 @@
   const isYear = (y) => +y >= 1900 && +y <= 2099;
   const afterWord = (all, at, re) => re.test(all.slice(Math.max(0, at - 40), at));
   const DAY_SAID = /(?:^|[^\p{L}])(?:ngày|mùng|mồng)\s*$/iu, DAY_AHEAD = /(?:^|[^\p{L}])(?:ngày|mùng|mồng|từ|đến|trước|sau|hết|sáng|trưa|chiều|tối|hôm|lễ)\s*$/iu;
+  // "Thứ Hai, 26/10" là ngày; "Thứ hai, 2/3 số hộ", "lần thứ ba, 4/5 xã" là phần
+  const WEEKDAY = /(?:^|[^\p{L}])(?:(?<!lần\s+)thứ\s+(?:[2-7]|hai|ba|tư|năm|sáu|bảy)|chủ nhật)[\s,(]*$/iu;
+  const SHARE_OF = /^\s+(?:số|tổng|đại biểu|thành viên|chỉ tiêu|tiêu chí|nhiệm vụ|nội dung|hộ|người|cán bộ|đơn vị|xã|phường|thôn|diện tích|ý kiến|phiếu|dự án)(?!\p{L})/iu;
   const NO_AHEAD = /(?:^|[^\p{L}])(?:số|nghị định|thông tư|liên tịch|quyết định|nghị quyết|chỉ thị|luật|kế hoạch|công văn|pháp lệnh|hướng dẫn|thông báo|báo cáo|tờ trình|đợt|khóa|khoá|lần|kỳ|kì|tập|vòng|phiên)[\s:]*$/iu;
   const HOLIDAYS = new Set(['3/2', '27/2', '8/3', '26/3', '30/4', '1/5', '1/6', '27/7', '19/8', '2/9', '20/10', '20/11', '22/12']);
   const SYMBOL = /(?<![\p{L}\d/.,-])(\d{1,6})(?:\/(\d{4})(?=\/))?([/-])(\p{Lu}[\p{L}\d]*(?:[-/]\p{Lu}[\p{L}\d]*)*)(?![\p{L}\d])/gu;
-  function symbol(m, no, year, sep, sym, at, all) {
-    const [kind, ...by] = sym.split(/[-/]/), K = V.upperVi(kind), known = K in KINDS;
+  function symbol(m, no, year, sep, sym) {
+    const kind = sym.split(/[-/]/)[0], known = KINDS.has(V.upperVi(kind));
     if (sep === '-' ? !(known && sym.includes('/')) : !known && !/^(?:\p{Lu}{2,}|(?:UBTV)?QH\d+)$/u.test(kind)) return m; // "3/Tháng", "10-KM"
-    const out = [int(no)];
-    if (year) out.push('năm ' + int(year));
-    if (known && !afterWord(all, at, new RegExp(KINDS[K] + '\\s*(?:số)?[\\s:]*$', 'iu'))) out.push(KINDS[K]);
-    // "Nghị định số 30/2020/NĐ-CP ngày 05/3/2020 của Chính phủ": cơ quan được nói ngay sau, không đọc hai lần
-    if (!/^[^.;\n]{0,45}\scủa\s/u.test(all.slice(at + m.length))) {
-      for (const c of known ? by : [kind, ...by]) {
-        const C = V.upperVi(c), q = C.match(/^(UBTV)?QH(\d+)$/);
-        out.push(q ? (q[1] ? 'ủy ban thường vụ ' : '') + 'quốc hội khóa ' + int(q[2]) : KINDS[C] || ISSUERS[C] || WORDS[C] || spell(c));
-      }
-    }
-    return out.join(', ');
+    return `${int(no)}${year ? `, năm ${int(year)},` : ''} ${sym.match(/\p{L}+|\d+/gu).map((c) => (/\d/.test(c) ? int(c) : spell(c))).join(' ')}`;
   }
   const QUARTERS = /(?<!\p{L})(quý)\s+((?:I{1,3}|IV|[1-4])(?:(?:\s*[,–-]\s*|\s+(?:và|đến)\s+)(?:I{1,3}|IV|[1-4])(?![\p{L}\d]))*)(?:\s*[/-]\s*(\d{4}))?(?![\p{L}\d])/giu;
   const DASH = '\\s*[-–—]\\s*', DM = '\\d{1,2}/\\d{1,2}(?:/(?:\\d{4}|\\d{2}))?(?![\\d/]|[.,]\\d)';
@@ -116,7 +98,7 @@
       .replace(QUARTERS, (x, q, row, y) => `${q} ${row.replace(/\s*[–-]\s*/g, ' đến ').replace(/IV|I{1,3}|[1-4]/gi, (n) => int(/\d/.test(n) ? n : roman(V.upperVi(n))))}${y ? ' năm ' + int(y) : ''}`)
       .replace(/(?<![\d/]|\d[.,-])(tháng\s+)?(\d{1,6})\s*[/-]\s*(\d{4})(?![\d/]|[.,-]\d)/giu, (x, t, n, y, at, all) => (!isYear(y) || (!t && /-/.test(x)) ? x // "tháng 4/2026"; "Thông tư 86/2024"
         : +n >= 1 && +n <= 12 && (t || !afterWord(all, at, NO_AHEAD)) ? `${t || 'tháng '}${month(n)} năm ${int(y)}` : `${t || ''}${int(n)}, năm ${int(y)}`))
-      .replace(/(?<![\d/]|\d[.,-])(\d{1,2})\/(\d{1,2})(?![\d/]|[.,-]\d|\s*%)/g, (x, d, m, at, all) => (validDate(d, m, 2000) && (HOLIDAYS.has(`${+d}/${+m}`) || afterWord(all, at, DAY_AHEAD)) ? `${int(+d)} tháng ${month(m)}` : x))
+      .replace(/(?<![\d/]|\d[.,-])(\d{1,2})\/(\d{1,2})(?![\d/]|[.,-]\d|\s*%)/g, (x, d, m, at, all) => (validDate(d, m, 2000) && (HOLIDAYS.has(`${+d}/${+m}`) || afterWord(all, at, DAY_AHEAD) || (afterWord(all, at, WEEKDAY) && !(+d < +m && SHARE_OF.test(all.slice(at + x.length))))) ? `${int(+d)} tháng ${month(m)}` : x))
       .replace(/(?<=(?:^|[^\p{L}])(?:thứ|tháng)\s+)0?4(?![\d.,/]\d|\d)/giu, 'tư')
       .replace(/(?<![\d:.,])([01]?\d|2[0-4])\s*(?:(h|giờ)\s*|:|g)([0-5]\d)(?::([0-5]\d))?(?:\s*(?:phút|p|'))?(?![\d:\p{L}]|[.,]\d)/giu, (x, h, w, mi, sec, at, all) => (!w && afterWord(all, at, /t[ỷỉ] (?:lệ|số)\s*$/iu) ? x
         : `${int(+h)} giờ${+mi || +sec ? ` ${int(+mi)} phút` : ''}${+sec ? ` ${int(+sec)} giây` : ''}`))
@@ -136,11 +118,14 @@
   };
   const value = (x) => Number((/^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(x) ? x.replace(/\./g, '') : /^[1-9]\d{0,2}(?:,\d{3}){2,}$/.test(x) ? x.replace(/,/g, '') : x).replace(',', '.'));
   const range = (m, a, unit, b, at, all) => (/\d\s*[-–—]\s*$/.test(all.slice(Math.max(0, at - 4), at)) || /^\s*[-–—]\s*\d/.test(all.slice(at + m.length)) || (!unit && value(a) >= value(b)) ? `${a}${unit}, ${b}` : `${a}${unit} đến ${b}`);
-  function capitals(w) { // "UBND" → từ đầy đủ; "QUYẾT ĐỊNH" → chữ thường; "PDF" → đọc từng chữ
-    const up = V.upperVi(w), caps = w === up;
-    if (WORDS[up] && (caps || (w.length >= 4 && !V.isSyllable(w)))) return WORDS[up];
-    if (!caps) return w;
-    return V.isSyllable(w) || (w.length > 3 && /[AEIOUYĂÂÊÔƠƯ]/.test(up.normalize('NFD'))) ? V.lowerVi(w) : spell(w);
+  // ba phụ âm liền ở đầu hay cuối thì không đọc được thành tiếng (UBKT, BQLDA), trừ các cụm của tiếng Anh (CHROME, FIRST)
+  const UNSAYABLE = /^(?!STR|SCH|CHR|SPR|SCR|THR)[^AEIOUY]{3}|(?!CKS|GHT|LDS|LSH|NDS|NGS|NKS|NTS|NTH|RDS|RKS|RLD|RST|RTS|RTH|TCH)[^AEIOUY]{3}$/;
+  function capitals(w) { // "UBND", "ubnd", "TTg", "PDF" → đọc từng chữ cái; "QUYẾT ĐỊNH", "ASEAN" → chữ thường
+    const up = V.upperVi(w), caps = w === up, bare = up.normalize('NFD').replace(/\p{M}/gu, '');
+    if (WORDS[up] && caps) return WORDS[up];
+    if (w.length > 3 && (SPELLED.has(up) || !/[AEIOUY]/.test(bare))) return spell(w);
+    if (!caps) return /^\p{Lu}{2,}\p{Ll}$/u.test(w) ? spell(w) : w;
+    return !SPELLED.has(up) && (V.isSyllable(w) || (w.length > 3 && !UNSAYABLE.test(bare))) ? V.lowerVi(w) : spell(w);
   }
   // cách đọc riêng người dùng tự ghi, mỗi dòng "viết = đọc"; đúng chữ hoa, chữ thường ("CA" là công an, "ca" trực thì không), cụm dài xét trước
   function dictionary(text) {
@@ -163,7 +148,8 @@
       .replace(/^ ([IVXL]+)(?=\.(?:\s|\d))/, (m, r) => (ROMAN.test(r) && r !== 'L' ? ' ' + int(roman(r)) : m)).replace(/^ ([a-zđ])[).](?=\s)/iu, (m, c) => ' ' + spell(c) + ',')
       .replace(WEB, web);
     for (const [re, w] of SHORT) s = s.replace(re, w);
-    s = s.replace(SYMBOL, symbol)
+    // "TCVN 9001:2015": năm ban hành, không phải tỷ lệ
+    s = s.replace(/(?<=(?<!\p{L})(?:TCVN|QCVN|TCXD|TCXDVN|ISO|IEC)[\s:]+[\d.-]*\d)\s?:\s?(?=(?:19|20)\d{2}(?!\d))/gu, ', năm ').replace(SYMBOL, symbol)
       // điện thoại viết cách nhóm, rồi số dài viết liền (CCCD, tài khoản)
       .replace(/(?<![\d.,/-])(\+84|\(?0\d{1,4}\)?|1[89]00)((?:[ .-]|(?<=\)))(?:\d{7,8}|\d[ .]\d{3}[ .]\d{3})|(?:[ .-]\d{2,4}){1,4})(?![\d/%]|[.,-]\d)/g, (m, head, rest) => {
         const n = (head + rest).replace(/\D/g, '').length, ok = head[0] === '1' ? n >= 8 && n <= 10 && !rest.includes('-') : head[0] === '+' ? n >= 10 && n <= 12 : n >= 9 && n <= 11;

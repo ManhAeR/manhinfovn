@@ -12,7 +12,7 @@
   const say = (msg) => { status.textContent = msg; };
   const fmt = (n) => n.toLocaleString('vi-VN');
   const pauseAfter = (s) => (s.endsParagraph ? 0.6 : /[.!?…]\W*$/.test(s.text) ? 0.25 : 0.05); // giây lặng sau đoạn, sau câu, giữa câu dài bị cắt đôi
-  const CANCELLED = 'Đã hủy tải giọng đọc.';
+  const CANCELLED = 'Đã hủy tải giọng đọc.', SWITCHED = 'đổi giọng';
   const rate = () => Number(speed.value);
   const SAVED = 'doc-van-ban-'; // nhớ trên máy này: giong, toc-do, cach-doc
   const recall = (k) => { try { return localStorage.getItem(SAVED + k); } catch { return null; } };
@@ -48,16 +48,18 @@
     info = null; // hỏi lại ở lần dùng sau, bằng worker mới
   }
   const askInfo = () => call('status').then((x) => { info = x; refresh(); });
+  const setOf = (id) => (id.startsWith(DEVICE) ? 'may' : id === 'vais' ? 'vais' : 'nam-giong'); // năm giọng còn lại chung một bộ, tải một lần là có cả
+  let opening = null, then = ''; // việc tải đang chạy { set, done }; việc sẽ làm ngay khi tải xong, ghi cạnh tiến độ
   async function loadVoice() {
     const back = mode === 'paused' ? 'paused' : 'idle', have = info?.[pick.value].mb === 0;
-    setMode('loading', back !== 'idle');
-    showBar(0); status.scrollIntoView({ block: 'nearest' }); say(have ? 'Đang mở giọng đọc…' : 'Đang tải giọng đọc…');
+    const show = (p) => { showBar(p); say((p < 1 ? `${have ? 'Đang mở' : 'Đang tải'} giọng đọc… ${Math.round(p * 100)}%` : 'Đang khởi động giọng đọc…') + then); };
+    setMode('loading', back !== 'idle'); show(0);
     try {
-      const { stored, voices } = await call('load', { voice: pick.value }, (p) => { showBar(p); say(p < 1 ? `${have ? 'Đang mở' : 'Đang tải'} giọng đọc… ${Math.round(p * 100)}%` : 'Đang khởi động giọng đọc…'); });
+      const { stored, voices } = await call('load', { voice: pick.value }, show);
       info = voices;
       say(stored ? 'Giọng đọc đã sẵn sàng, lần sau không phải tải lại.' : 'Giọng đọc đã sẵn sàng. Trình duyệt không cho lưu nên lần sau phải tải lại.');
     } catch (err) { info = null; askInfo().catch(() => {}); throw err; // bộ đang mở có thể đã đóng: hỏi lại
-    } finally { showBar(null); setMode(back); }
+    } finally { opening = null; showBar(null); setMode(back); }
   }
 
   /* ---------- 2. Phát tiếng ---------- */
@@ -125,22 +127,21 @@
   const useDevice = () => pick.value.startsWith(DEVICE);
   const where = (i) => `Đang đọc câu ${fmt(i + 1)}/${fmt(segs.length)}`;
   let viewing = false; // đang hiện văn bản có tô câu thay cho ô nhập
-  function setMode(m, midway = false) { mode = m; viewing = m === 'playing' || m === 'paused' || midway; refresh(); }
-  const isBusy = () => mode === 'loading' || mode === 'mp3';
+  let goOn = false; // đang nghe thì đổi giọng: chọn xong sẽ đọc tiếp, kể cả khi lướt qua nhiều giọng
+  function setMode(m, midway = false) { mode = m; goOn = false; viewing = m === 'playing' || m === 'paused' || midway; refresh(); }
+  const locked = () => mode === 'mp3' || (mode === 'loading' && viewing); // chữ đang được đọc hay ghi MP3 thì không đổi; chỉ đang tải giọng thì vẫn sửa được
   function refresh() {
-    const busy = isBusy(), reading = mode === 'playing' || mode === 'paused', device = useDevice(), v = info?.[pick.value];
-    $('dv-play').classList.toggle('hidden', viewing); $('dv-play').disabled = busy;
+    const busy = mode === 'loading' || mode === 'mp3', lock = locked(), reading = mode === 'playing' || mode === 'paused', device = useDevice(), v = info?.[pick.value];
+    $('dv-play').classList.toggle('hidden', viewing); $('dv-play').disabled = lock;
     $('dv-pause').classList.toggle('hidden', !viewing); $('dv-pause').disabled = busy;
     $('dv-pause-label').textContent = mode === 'playing' ? 'Tạm dừng' : 'Đọc tiếp';
     $('dv-pause').classList.toggle('is-paused', mode !== 'playing');
     $('dv-stop').disabled = !reading;
-    $('dv-mp3').disabled = busy;
+    $('dv-mp3').disabled = lock;
     $('dv-cancel').classList.toggle('hidden', !busy);
-    pick.disabled = $('dv-sample').disabled = $('dv-clear').disabled = $('dv-file').disabled = input.readOnly = busy; // chữ đang được đọc hay ghi MP3 thì không đổi
-    $('dv-note').textContent = device ? 'Nghe được ngay, không phải tải. Không lưu được MP3.' : !v ? '' : v.mb ? 'Chưa có trên máy này. Tải một lần, sau đó dùng được cả khi mất mạng.' : 'Đã có trên máy này.';
-    $('dv-try').classList.toggle('hidden', device); $('dv-try').disabled = busy || mode === 'playing';
-    $('dv-get').classList.toggle('hidden', device || !v?.mb); $('dv-get').disabled = busy;
-    $('dv-get-label').textContent = `Tải giọng (${v?.mb} MB)`;
+    pick.disabled = mode === 'mp3'; $('dv-sample').disabled = $('dv-clear').disabled = $('dv-file').disabled = input.readOnly = lock;
+    $('dv-note').textContent = device ? 'Nghe được ngay, không phải tải. Không lưu được MP3.' : !v ? '' : mode === 'loading' && v.mb ? `Đang tải ${v.mb} MB về máy này, chỉ một lần.` : v.mb ? `Chưa có trên máy này. Bấm Đọc là tự tải (${v.mb} MB), chỉ một lần, sau đó dùng được cả khi mất mạng.` : 'Đã có trên máy này.';
+    $('dv-try').classList.toggle('hidden', device); $('dv-try').disabled = mode === 'mp3' || mode === 'playing';
     $('dv-remove').classList.toggle('hidden', device || !v || v.mb > 0); $('dv-remove').disabled = busy || mode === 'playing';
     $('dv-remove-label').textContent = `Xóa khỏi máy (${v?.size} MB)`;
     $('dv-net').classList.toggle('hidden', deviceVoice()?.localService !== false);
@@ -154,14 +155,28 @@
     if (!segs.length) { toast(input.value.trim() ? 'Trong ô không có chữ nào đọc được' : 'Hãy dán chữ hoặc mở tệp trước', 'info'); input.focus(); }
     return segs.length > 0;
   }
-  async function voiceReady() { // chỉ tải khi người dùng bấm nút có ghi dung lượng
-    const me = ++run; // bấm Dừng, Xóa, đổi giọng hay bấm lại trong lúc chờ: lượt này bỏ
-    if (!info?.[pick.value].open) await askInfo(); // hỏi lại mỗi lần: giọng có thể vừa bị xóa ở tab khác
-    if (run !== me) return false;
-    if (info[pick.value].mb) { say('Cần tải giọng này trước, chỉ một lần.'); $('dv-get').focus(); $('dv-get').scrollIntoView({ block: 'nearest' }); return false; }
-    if (!info[pick.value].open) await loadVoice();
+  // mở giọng đang chọn, chưa có trên máy thì tải; đổi giọng trong lúc chờ thì mở giọng mới. next: việc làm ngay sau đó
+  async function voiceReady(next = '') {
+    const me = ++run; // bấm Dừng, Xóa hay bấm nút khác trong lúc chờ: lượt này bỏ
+    then = next;
+    while (run === me && !useDevice()) {
+      try {
+        if (opening) await opening.done;
+        else if (!info?.[pick.value].open) await askInfo(); // hỏi lại mỗi lần: giọng có thể vừa bị xóa ở tab khác
+        if (run !== me || useDevice() || info?.[pick.value].open) break;
+        const done = loadVoice(); opening = { set: setOf(pick.value), done }; await done;
+      } catch (err) {
+        if (run !== me) break; // lượt mới hơn báo lỗi
+        if (err.message !== SWITCHED) throw err;
+        say('Sắp mở giọng vừa chọn…' + then); switching = true; await settled(); switching = false;
+      }
+    }
+    if (run === me && useDevice()) say('');
     return run === me;
   }
+  // chờ người dùng chọn xong: lướt danh sách bằng phím mũi tên thì không tải giọng nào ở giữa
+  let picks = 0, switching = false;
+  async function settled() { let seen; do { seen = picks; await new Promise((ok) => setTimeout(ok, 1000)); } while (seen !== picks); }
   function draw() { // chữ trong ô, mỗi câu một thẻ để tô sáng và bấm vào nghe từ đó
     const text = input.value, out = [];
     let from = 0;
@@ -193,7 +208,7 @@
     playLoaded(me).catch((err) => { if (run === me) { stop(); toast(err.message, 'error'); } });
   }
   async function readOn() { // đọc tiếp từ câu đang dở, bằng giọng đang chọn
-    if (!useDevice() && !(wakeAudio(), await voiceReady())) return;
+    if (!useDevice() && !(wakeAudio(), await voiceReady(', xong sẽ đọc tiếp'))) return;
     begin(at);
   }
   function wakeAudio() { // gọi ngay trong cú bấm: Safari chỉ cho phát tiếng khi người dùng vừa bấm
@@ -202,13 +217,17 @@
     audio.resume();
   }
   function stop() { silence(); setMode('idle'); say(''); }
+  const halt = () => { if (mode !== 'loading') stop(); }; // đang tải giọng thì cứ tải
   function finish() { stop(); say('Đã đọc xong.'); }
   const fail = (err) => { if (err.message === CANCELLED) return say(CANCELLED); say(''); toast(err.message, 'error'); };
   const guard = (fn) => async (...a) => { try { await fn(...a); } catch (err) { fail(err); } };
 
   $('dv-play').addEventListener('click', guard(async () => {
     if (!take()) return;
-    if (!useDevice() && !(wakeAudio(), await voiceReady())) return;
+    if (!useDevice()) {
+      wakeAudio(); status.scrollIntoView({ block: 'nearest' });
+      if (!await voiceReady(', xong sẽ đọc ngay') || !take()) return; // chữ có thể đã sửa trong lúc tải
+    }
     draw(); begin(0); $('dv-pause').focus();
   }));
   $('dv-pause').addEventListener('click', guard(async () => {
@@ -220,18 +239,28 @@
   }));
   $('dv-stop').addEventListener('click', () => { stop(); $('dv-play').focus(); });
   $('dv-cancel').addEventListener('click', () => { if (mode === 'loading') { dropWorker(CANCELLED); askInfo().catch(() => {}); } else { run++; say('Đang hủy…'); } });
-  $('dv-get').addEventListener('click', guard(async () => { await loadVoice(); $(mode === 'paused' ? 'dv-pause' : 'dv-play').focus(); }));
   view.addEventListener('click', (e) => { const el = e.target.closest('.dv-s'); if (!el || String(getSelection()) || mode === 'loading') return; if (moved) { at = +el.dataset.i; mark(at); readOn().catch(fail); } else begin(+el.dataset.i); });
   const showSpeed = () => { $('dv-speed-out').textContent = `${rate().toLocaleString('vi-VN')}×`; };
   speed.addEventListener('input', showSpeed);
   speed.addEventListener('change', () => { forget(at, at); keep('toc-do', speed.value); }); // câu đang phát giữ nguyên, câu sau theo tốc độ mới
   pick.addEventListener('change', guard(async () => {
     keep('giong', pick.value); hush();
-    if (mode !== 'playing' && mode !== 'paused') return refresh();
-    const on = mode === 'playing';
-    silence(); moved = true; setMode('paused');
-    if (!useDevice() && info?.[pick.value].mb) say('Cần tải giọng này trước, chỉ một lần. Tải xong bấm Đọc tiếp.');
-    else if (on) { await readOn(); pick.focus(); } else say(`Đã đổi giọng. Bấm Đọc tiếp để nghe từ câu ${fmt(at + 1)}.`);
+    const mine = ++picks;
+    if (mode === 'loading' || switching) { if (opening && setOf(pick.value) !== opening.set) dropWorker(SWITCHED); return refresh(); } // lượt đang chờ (voiceReady) mở giọng mới
+    const on = mode === 'playing' || goOn;
+    if (on || mode === 'paused') { silence(); moved = true; setMode('paused'); goOn = on; } else refresh();
+    const now = mode;
+    if (!useDevice()) {
+      if (!info) await askInfo();
+      if (info[pick.value]?.mb) {
+        if (on) say('Sắp tải giọng này rồi đọc tiếp…');
+        await settled();
+      }
+    }
+    if (mine !== picks || mode !== now) return; // đã chọn giọng khác, hoặc đã bấm Đọc, Dừng
+    if (on) return readOn();
+    if (!useDevice() && info?.[pick.value].mb && !await voiceReady()) return;
+    if (mode === 'paused') say(`Đã đổi giọng. Bấm Đọc tiếp để nghe từ câu ${fmt(at + 1)}.`);
   }));
 
   // Nghe thử: đoạn thu sẵn trong mau/, nghe được trước khi tải giọng
@@ -252,11 +281,12 @@
     say('Đã xóa giọng khỏi máy này.'); pick.focus();
   }));
 
+  const NO_MP3 = 'Giọng có sẵn trên máy không lưu được MP3. Hãy chọn một giọng khác trong danh sách.';
   $('dv-mp3').addEventListener('click', guard(async () => {
-    if (useDevice()) return toast('Giọng có sẵn trên máy không lưu được MP3. Hãy chọn một giọng khác trong danh sách.', 'info');
-    if (mode !== 'idle') stop();
-    hush();
-    if (!take() || !await voiceReady()) return;
+    if (useDevice()) return toast(NO_MP3, 'info');
+    halt(); hush();
+    if (!take() || !await voiceReady(', xong sẽ tạo MP3') || !take()) return;
+    if (useDevice()) return toast(NO_MP3, 'info'); // đổi sang giọng của máy trong lúc tải
     const me = ++run, pace = rate();
     setMode('mp3'); showBar(0);
     try {
@@ -285,20 +315,20 @@
     if (ext !== '.txt' && ext !== '.docx') throw new Error('Chỉ mở được tệp .txt và .docx. Tệp khác: mở ra, chép chữ rồi dán vào ô.');
     const buf = await file.arrayBuffer(), text = ext === '.docx' ? await D.docxText(buf) : D.decodeText(buf);
     if (!text.trim()) throw new Error('Tệp không có chữ nào (có thể là ảnh chụp).');
-    if (isBusy()) throw new Error('Đang mở giọng hoặc tạo MP3. Chờ xong rồi mở lại tệp.');
-    stop(); input.value = text; count(); say(`Đã mở ${file.name}.`);
+    if (locked()) throw new Error('Đang mở giọng hoặc tạo MP3. Chờ xong rồi mở lại tệp.');
+    halt(); input.value = text; count(); say(`Đã mở ${file.name}.`);
   }
   $('dv-file').addEventListener('change', guard(async (e) => { const f = e.target.files[0]; e.target.value = ''; await openFile(f); }));
   input.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); input.classList.add('is-over'); } });
   input.addEventListener('dragleave', () => input.classList.remove('is-over'));
-  input.addEventListener('drop', guard(async (e) => { input.classList.remove('is-over'); if (!e.dataTransfer.files.length) return; e.preventDefault(); if (mode === 'idle') await openFile(e.dataTransfer.files[0]); }));
+  input.addEventListener('drop', guard(async (e) => { input.classList.remove('is-over'); if (!e.dataTransfer.files.length) return; e.preventDefault(); if (mode === 'idle' || mode === 'loading') await openFile(e.dataTransfer.files[0]); }));
   input.addEventListener('input', count);
   $('dv-sample').addEventListener('click', () => {
-    stop();
+    halt();
     input.value = 'Kính gửi: Các phòng, ban, đơn vị.\nCăn cứ Quyết định số 15/QĐ-UBND ngày 05/3/2026 của UBND thành phố, Văn phòng thông báo: 8h30 thứ 6, ngày 13/3/2026, tổ chức họp giao ban quý I.\nKinh phí chuẩn bị là 1.250.000đ, bằng 85% dự toán. Mọi thắc mắc xin gọi 0225 3842 117.\nTrân trọng cảm ơn!';
     count(); input.focus();
   });
-  $('dv-clear').addEventListener('click', () => { stop(); input.value = ''; count(); input.focus(); });
+  $('dv-clear').addEventListener('click', () => { halt(); input.value = ''; count(); input.focus(); });
 
   function checkDict() {
     const { size, bad } = D.dictionary(dict.value);

@@ -7,8 +7,8 @@ import { createRequire } from 'node:module';
 const src = readFileSync(new URL('../public/js/pdf-pro.js', import.meta.url), 'utf8');
 const region = src.match(/\/\/ #region pdf-helpers[\s\S]*?\/\/ #endregion pdf-helpers/);
 assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
-const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4 } =
-  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4 };')();
+const { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber } =
+  new Function(region[0] + '\nreturn { pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber };')();
 
 test('page ranges: open end, single pages, clamping, junk skipped', () => {
   assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
@@ -183,4 +183,13 @@ test('a cropped page stays cropped when it is fitted to A4 or placed on a shared
   const plain = doc.addPage([595, 842]);
   plain.setCropBox(-10, -10, 900, 900);
   assert.deepEqual(pdfVisibleBox(plain), { x: 0, y: 0, width: 595, height: 842 });
+});
+
+test('contents page: names the number printed on the sheet, or the sheet itself when none is printed', () => {
+  const at = (i, on, start, skip) => pdfSheetNumber(i, { on, start, skipFirst: skip });
+  assert.equal(at(1, false, 5, true), 2); // no numbers printed: the second sheet
+  assert.equal(at(1, true, 1, false), 2);
+  assert.equal(at(1, true, 1, true), 1);
+  assert.equal(at(1, true, 5, false), 6);
+  assert.equal(at(0, true, 1, true), null); // the sheet left without a number
 });

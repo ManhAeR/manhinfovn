@@ -95,6 +95,11 @@
     for (let j = i + 1; j < last; j++) if (size * weight(PDF_SQUEEZE[j]) / weight(PDF_SQUEEZE[i]) <= target) return j;
     return last;
   }
+  // the number printed on sheet i (from 0), or its place in the file when no numbers are printed; null: the sheet left without one
+  function pdfSheetNumber(i, { on, start, skipFirst }) {
+    if (!on) return i + 1;
+    return skipFirst && i === 0 ? null : start + i - (skipFirst ? 1 : 0);
+  }
   // the pages of doc, ready for embedPages() of another document: pdf-lib writes pictures only on flush/save (without it they
   // come out blank), and a page with no content cannot be embedded, so it gets an empty one
   async function pdfPagesToEmbed(doc) {
@@ -1612,7 +1617,7 @@
     }
     // filled fields, stamps, notes: lost when the page is placed on a shared sheet as a drawing
     const hasMarks = (pg) => pdfAnnots(PDFLib, pg).some(a => !['/Link', '/Popup'].includes(String(a.lookup(PDFLib.PDFName.of('Subtype')))));
-    async function drawTocPages(outDoc, groups, tocCount, nup) {
+    async function drawTocPages(outDoc, groups, tocCount, nup, numbering) {
       const PER_PAGE = 26;
       for (let t = 0; t < tocCount; t++) {
         const tc = document.createElement('canvas');
@@ -1632,7 +1637,8 @@
           if (label !== `${n}. ${g.name}`) label = label.slice(0, -1) + '…';
           x.fillText(label, 110, y);
           x.textAlign = 'right'; x.fillStyle = '#4f46e5';
-          x.fillText(`Trang ${Math.floor((g.start0 + tocCount) / nup) + 1}`, 1130, y);
+          const no = pdfSheetNumber(Math.floor((g.start0 + tocCount) / nup), numbering);
+          if (no !== null) x.fillText(`Trang ${no}`, 1130, y);
           x.fillStyle = '#e2e8f0'; x.fillRect(110, y + 14, 1020, 1.5);
           y += 52;
         });
@@ -1690,12 +1696,13 @@
       const jpgQ = comp ? comp[1] : simOn ? 0.8 : 0.92; // scan noise makes JPEG heavy
       const dpi = squeeze ? squeeze[0] : simOn ? 175 : comp ? comp[0] : 180;
       const nup = +$('nup-mode').value;
+      const numbering = { on: $('pgnum-enable').checked, start: Math.max(1, +$('pgnum-start').value || 1), skipFirst: $('pgnum-skip-first').checked };
 
       showProgress('Đang chuẩn bị xuất...', progressFrom);
       const groups = [];
       pageList.forEach((p, i) => { if (!groups.length || groups[groups.length - 1].name !== p.sourceName) groups.push({ name: p.sourceName, start0: i }); });
       const tocCount = toc && groups.length ? Math.ceil(groups.length / 26) : 0;
-      if (tocCount) await drawTocPages(outDoc, groups, tocCount, nup);
+      if (tocCount) await drawTocPages(outDoc, groups, tocCount, nup, numbering);
 
       // copy the pages of one file in one go: a font or picture shared by its pages is then stored once, not once per page
       const copies = new Map(), bySource = new Map(); // page uid → copied page
@@ -1747,15 +1754,12 @@
       const pages = finalDoc.getPages(), total = pages.length;
       const wmText = $('wm-enable').checked ? $('wm-text').value.trim() : '';
       const wm = wmText ? await textImage(finalDoc, wmText, $('wm-color').value, Math.max(5, Math.min(80, +$('wm-opacity').value || 18)) / 100) : null;
-      const pgnumOn = $('pgnum-enable').checked;
       // giáp lai: across every page, or (1 page per sheet only) across the chosen pages
       let giapPages = [];
       if ($('giaplai-enable').checked && state.giapLaiImg) {
         if ($('giaplai-scope').value === 'selected' && nup === 1) giapPages = pageList.map((p, i) => p.selected ? i + tocCount : -1).filter(i => i >= 0);
         if (!giapPages.length) giapPages = pages.map((_, i) => i); // nothing chosen: stamp the whole set
       }
-      const skipFirst = $('pgnum-skip-first').checked;
-      const startNum = Math.max(1, +$('pgnum-start').value || 1);
       const fSize = Math.max(6, Math.min(40, +$('pgnum-size').value || 11));
       for (let i = 0; i < total; i++) {
         const pg = pages[i];
@@ -1771,9 +1775,9 @@
           const at = pdfToPageSpace(rot, box, vx, vy, ang);
           pg.drawImage(wm, { x: at.x, y: at.y, width: w, height: h, rotate: degrees(at.rotate) });
         }
-        if (pgnumOn && !(skipFirst && i === 0)) {
-          const num = startNum + i - (skipFirst ? 1 : 0);
-          const tot = startNum + total - 1 - (skipFirst ? 1 : 0);
+        const num = numbering.on ? pdfSheetNumber(i, numbering) : null;
+        if (num !== null) {
+          const tot = pdfSheetNumber(total - 1, numbering);
           const fmt = $('pgnum-fmt').value;
           const txt = fmt === 'n' ? `${num}` : fmt === 'n/t' ? `${num} / ${tot}` : fmt === 'dash' ? `- ${num} -` : `Trang ${num} / ${tot}`;
           const pos = $('pgnum-pos').value;

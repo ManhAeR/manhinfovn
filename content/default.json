@@ -1002,8 +1002,8 @@
                 "desc": "Nghe lại bài phát biểu, thông báo trước khi ban hành, hoặc làm tệp MP3 để phát trên loa. Chữ được đổi thành lời ngay trên trình duyệt, không gửi lên máy chủ nào.",
                 "features": [
                   "Dán chữ hoặc mở tệp .docx, .txt; câu đang đọc được tô sáng, bấm vào câu nào thì nghe từ câu đó.",
-                  "Đọc thành lời 05/3/2026, 1.250.000đ, 15%, 8h30, 15/QĐ-UBND và các chữ viết tắt quen dùng như UBND, HĐND, CCCD, BHXH.",
-                  "Năm giọng nữ và một giọng nam; tải về máy một lần (67–81 MB), sau đó dùng được cả khi mất mạng.",
+                  "Đọc thành lời 05/3/2026, 1.250.000đ, 15%, 8h30; chữ viết tắt như 15/QĐ-UBND, CCCD, BHXH được đọc từng chữ cái.",
+                  "Năm giọng nữ và một giọng nam; chọn giọng là tự tải về máy, chỉ một lần (67–81 MB), sau đó dùng được cả khi mất mạng.",
                   "Lưu cả văn bản thành một tệp MP3, khoảng 0,5 MB cho mỗi phút.",
                   "Từ nào đọc chưa đúng thì ghi cách đọc riêng, dùng cho mọi giọng và cả MP3."
                 ],

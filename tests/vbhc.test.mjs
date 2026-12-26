@@ -346,6 +346,9 @@ test('house number before the street, names with an apostrophe', () => {
   assert.equal(V.normalizeAddress('12 lê lợi'), '12 Lê Lợi');
   assert.equal(V.titleCaseVN("h'hen niê"), "H'Hen Niê");
   assert.equal(V.titleCaseVN('y’moan ê-nuôl'), 'Y’Moan Ê-Nuôl');
+  assert.equal(V.titleCaseVN('nguyễn thị lan (hoa)'), 'Nguyễn Thị Lan (Hoa)'); // the first letter, not the bracket
+  assert.equal(V.normalizeAddress('số 5 Lê Lợi (Hồng Bàng), Hải Phòng'), 'số 5 Lê Lợi (Hồng Bàng), Hải Phòng');
+  assert.equal(V.titleCaseVN('tổ 2b'), 'Tổ 2b');
 });
 
 test('xlsx saved by Excel for Mac (1904 dates), time cells are not dates', async () => {

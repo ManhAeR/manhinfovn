@@ -25,19 +25,19 @@ let session = null, model = null, engine = false, phonemizerWasm = null, phonemi
 
 async function download(f, onBytes) {
   let res;
-  try { res = await fetch(f.url); } catch { throw new Error('Không tải được giọng đọc. Kiểm tra kết nối mạng rồi bấm lại.'); }
+  try { res = await fetch(f.url); } catch { throw new Error('Không tải được giọng đọc. Kiểm tra kết nối mạng rồi bấm Đọc để tải lại.'); }
   if (!res.ok) throw new Error(`Máy chủ giọng đọc trả lỗi ${res.status}. Thử lại sau ít phút.`);
   const bytes = new Uint8Array(f.size), reader = res.body.getReader();
   let at = 0;
   for (;;) {
-    const { done, value } = await reader.read().catch(() => { throw new Error('Mất kết nối khi đang tải giọng đọc. Bấm tải lại.'); });
+    const { done, value } = await reader.read().catch(() => { throw new Error('Mất kết nối khi đang tải giọng đọc. Bấm Đọc để tải lại.'); });
     if (done) break;
     if (at + value.length > f.size) { at = -1; break; }
     bytes.set(value, at); at += value.length;
     onBytes(value.length);
   }
   const hash = at === f.size && [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map((b) => b.toString(16).padStart(2, '0')).join('');
-  if (hash !== f.sha256) throw new Error('Tệp giọng đọc tải về bị hỏng nên không dùng. Bấm tải lại.');
+  if (hash !== f.sha256) throw new Error('Tệp giọng đọc tải về bị hỏng nên không dùng. Bấm Đọc để tải lại.');
   return bytes;
 }
 

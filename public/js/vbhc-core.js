@@ -204,7 +204,7 @@
   /* =====================================================================
      5. VIẾT HOA THEO NĐ 30/2020, ĐỊA CHỈ 2 CẤP (Luật 72/2025/QH15), CƠ QUAN, VIỆN DẪN VĂN BẢN
      ===================================================================== */
-  const capWord = (w) => w.split(/([-'’])/).map(p => (p ? upperVi(p[0]) + lowerVi(p.slice(1)) : '')).join(''); // Ê-đê, H'Hen
+  const capWord = (w) => w.split(/([-'’])/).map(p => lowerVi(p).replace(/^[^\p{L}\p{N}]*\p{L}/u, upperVi)).join(''); // Ê-đê, H'Hen
   const titleCaseVN = (s) => s.split(' ').map(capWord).join(' ');
   const ADMIN_PREFIXES = ['tỉnh', 'thành phố', 'quận', 'huyện', 'thị xã', 'phường', 'xã', 'thị trấn', 'đặc khu', 'thôn', 'xóm', 'ấp', 'bản', 'làng',
     'buôn', 'tổ', 'tổ dân phố', 'khu phố', 'khu dân cư', 'khóm', 'đường', 'phố', 'đại lộ', 'ngõ', 'ngách', 'hẻm', 'kiệt', 'số', 'nhà', 'tầng', 'tòa nhà',
