@@ -11,13 +11,13 @@ const MODEL = (v) => (v === 'vais' ? 'vais' : 'cake');
 const tick = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((ok) => setImmediate(ok)); };
 
 function page({ stored = [], saved = {} } = {}) {
-  const els = new Map(), kept = new Set(stored), log = [], toasts = [];
+  const doc = {}, els = new Map(), kept = new Set(stored), log = [], toasts = [];
   const el = (id) => {
     const on = {}, cls = new Set();
     return { id, value: '', textContent: '', disabled: false, dataset: {}, cls, style: {}, files: [],
       classList: { toggle: (c, v) => { if (v ?? !cls.has(c)) cls.add(c); else cls.delete(c); }, add: (c) => cls.add(c), remove: (c) => cls.delete(c) },
       addEventListener: (t, f) => { on[t] = f; }, fire: (t, e = {}) => on[t]({ target: { files: [] }, ...e }), click() { if (!this.disabled) on.click?.({}); },
-      focus() {}, scrollIntoView() {}, append() {}, remove() {}, replaceChildren() {}, querySelector: () => el('x') };
+      focus() { doc.activeElement = this; }, scrollIntoView() { doc.scrolled = true; }, append() {}, remove() {}, replaceChildren() {}, querySelector: () => el('x'), get parentElement() { return el(id + '-khung'); } };
   };
   const $ = (id) => { if (!els.has(id)) els.set(id, el(id)); return els.get(id); };
   $('dv-voice').value = 'vais'; $('dv-voice').selectedIndex = 0; $('dv-speed').value = '1';
@@ -41,9 +41,10 @@ function page({ stored = [], saved = {} } = {}) {
   const window = { DVB: D, MNT: {}, showToast: (m) => toasts.push(m) };
   const localStorage = { getItem: (k) => saved[k.replace('doc-van-ban-', '')] ?? null, setItem() {} };
   new Function('window', 'document', 'localStorage', 'Worker', 'AudioContext', 'Audio', 'navigator', 'location', 'setTimeout', code)(
-    window, { getElementById: $, createElement: () => el('span') }, localStorage, Worker, AudioContext, class { pause() {} play() { return Promise.resolve(); } }, {}, { protocol: 'https:', pathname: '/' }, (f, ms) => setTimeout(f, ms / 100));
+    window, Object.assign(doc, { getElementById: $, createElement: () => el('span'), body: el('body') }), localStorage, Worker, AudioContext, class { pause() {} play() { return Promise.resolve(); } }, {}, { protocol: 'https:', pathname: '/' }, (f, ms) => setTimeout(f, ms / 100));
   const settle = () => new Promise((ok) => setTimeout(ok, 40)).then(() => tick());
-  return { $, log, toasts, settle, net: () => hold, pick: (v) => { $('dv-voice').value = v; $('dv-voice').fire('change'); }, status: () => $('dv-status').textContent };
+  doc.activeElement = doc.body;
+  return { $, doc, log, toasts, settle, net: () => hold, pick: (v) => { $('dv-voice').value = v; $('dv-voice').fire('change'); }, status: () => $('dv-status').textContent };
 }
 
 test('opening the page downloads nothing; choosing a voice does, once the choice rests', async () => {
@@ -109,4 +110,17 @@ test("a voice of the device chosen during the download: the download ends and no
   const p = page(); await tick();
   p.pick('thu-ha'); await p.settle(); p.pick('may:x'); await p.settle();
   assert.deepEqual([p.log, p.status(), p.toasts], [['tải cake'], '', []]);
+});
+test('a download started by the choice of a voice brings its progress and Hủy into view', async () => {
+  const p = page(); await tick();
+  p.pick('thu-ha'); await p.settle();
+  assert.ok(p.doc.scrolled);
+});
+test('reading that starts after a download does not take the cursor from a box being typed in', async () => {
+  for (const [at, want] of [['dv-dict', 'dv-dict'], ['dv-text', 'dv-view'], ['dv-play', 'dv-pause']]) {
+    const p = page(); await tick();
+    p.$('dv-text').value = 'Một.'; p.$('dv-play').click(); await tick();
+    p.$(at).focus(); p.net().done(); await p.settle();
+    assert.equal(p.doc.activeElement.id, want, at);
+  }
 });

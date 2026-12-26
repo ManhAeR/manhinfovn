@@ -18,12 +18,12 @@
     VND: 'đồng', VNĐ: 'đồng', USD: 'đô la Mỹ', EUR: 'ơ rô', AI: 'ây ai', IT: 'ai ti', OK: 'ô kê',
   };
   // có nguyên âm nên trông như một từ, mà không phải; gõ chữ thường (ubnd) cũng nhận ra
-  const SPELLED = new Set('UBND UBKT UBMTTQ BHYT TTYT CSYT QPAN ANQP CAND TAND CATP THADS TƯ QUTƯ'.split(' '));
+  const SPELLED = new Set('UBND UBKT UBMTTQ BHYT TTYT CSYT QPAN ANQP CAND TAND CATP THADS ATTP ATGT ANTT VAT TƯ QUTƯ'.split(' '));
   const L = '(?<![\\p{L}\\p{N}])', R = '(?![\\p{L}\\p{N}])';
   // viết tắt có dấu chấm, dấu gạch; chạy trước mọi quy tắc khác
   const SHORT = [
     [/v\.\s?v(?:\.{3}|…|\.)?/giu, 'vân vân'], [/v\/v/giu, 'về việc '], [/(?<!(?:các|những)\s)đ\/c\.?\s*(?=:|\d|(?:số|thôn|xóm|ấp|tổ|khu|ngõ|đường|phố)\s)/giu, 'địa chỉ '], [/đ\/c\.?/giu, 'đồng chí '], [/t\/m\.?/giu, 'thay mặt '],
-    [/TP\.?\s?HCM/gu, 'thành phố Hồ Chí Minh'], [/(?:TP|Tp|T\.P)\.?\s*(?=\p{Lu})/gu, 'thành phố '], [/(?:TX|Tx)\.\s*(?=\p{Lu})/gu, 'thị xã '], [/(?:TT|Tt)\.\s*(?=\p{Lu}\p{Ll})/gu, 'thị trấn '],
+    [/(?:T\.?P\.?|thành phố)\s*HCM(?!\p{L})/giu, 'thành phố Hồ Chí Minh'], [/(?:TP|Tp|T\.P)\.?\s*(?=\p{Lu})/gu, 'thành phố '], [/(?:TX|Tx)\.\s*(?=\p{Lu})/gu, 'thị xã '], [/(?:TT|Tt)\.\s*(?=\p{Lu}\p{Ll})/gu, 'thị trấn '],
     [/Q\.\s*(?=\d|\p{Lu}\p{Ll})/gu, 'quận '], [/P\.\s*(?=\d{1,2}(?!\d))/gu, 'phường '],
     [/PGS[.,\s]*TS\.?/giu, 'phó giáo sư, tiến sĩ'], [/GS[.,\s]*TS\.?/giu, 'giáo sư, tiến sĩ'], [/PGS\./gu, 'phó giáo sư'], [/GS\./gu, 'giáo sư'], [/Th\.?S\.?(?!\p{L})/gu, 'thạc sĩ'], [/TS\./gu, 'tiến sĩ'], [/BS\./gu, 'bác sĩ'], [/KS\./gu, 'kỹ sư'],
     [/KT\./gu, 'ký thay'], [/TM\./gu, 'thay mặt'], [/TL\./gu, 'thừa lệnh'], [/TUQ\./gu, 'thừa ủy quyền'],
@@ -64,16 +64,19 @@
   const isYear = (y) => +y >= 1900 && +y <= 2099;
   const afterWord = (all, at, re) => re.test(all.slice(Math.max(0, at - 40), at));
   const DAY_SAID = /(?:^|[^\p{L}])(?:ngày|mùng|mồng)\s*$/iu, DAY_AHEAD = /(?:^|[^\p{L}])(?:ngày|mùng|mồng|từ|đến|trước|sau|hết|sáng|trưa|chiều|tối|hôm|lễ)\s*$/iu;
-  // "Thứ Hai, 26/10" là ngày; "Thứ hai, 2/3 số hộ", "lần thứ ba, 4/5 xã" là phần
-  const WEEKDAY = /(?:^|[^\p{L}])(?:(?<!lần\s+)thứ\s+(?:[2-7]|hai|ba|tư|năm|sáu|bảy)|chủ nhật)[\s,(]*$/iu;
-  const SHARE_OF = /^\s+(?:số|tổng|đại biểu|thành viên|chỉ tiêu|tiêu chí|nhiệm vụ|nội dung|hộ|người|cán bộ|đơn vị|xã|phường|thôn|diện tích|ý kiến|phiếu|dự án)(?!\p{L})/iu;
+  // "Thứ Hai, 26/10" là ngày; "Thứ hai, 2/3 số hộ", "lần thứ ba, 4/5 xã" là phần; "chủ nhật, 24/7" là cả ngày lẫn đêm
+  const WEEKDAY = /(?:^|[^\p{L}])(?:(?<!(?:lần|hạng|xếp|đứng)\s+)thứ\s+(?:[2-7]|hai|ba|tư|năm|sáu|bảy)|chủ nhật)[\s,(]*$/iu;
+  const AFTER_DAY = /^\s*(?:$|[^\p{L}\s]|(?:họp|nghỉ|làm|trực|đi|tổ chức|diễn ra|khai mạc|bắt đầu|lúc|tại|vào|sẽ|này|tới|sáng|trưa|chiều|tối|và|hoặc|đến)(?!\p{L}))/iu;
+  const dayAfterWeekday = (x, d, m, at, all) => afterWord(all, at, WEEKDAY) && x !== '24/7' && (+d > +m || AFTER_DAY.test(all.slice(at + x.length)));
   const NO_AHEAD = /(?:^|[^\p{L}])(?:số|nghị định|thông tư|liên tịch|quyết định|nghị quyết|chỉ thị|luật|kế hoạch|công văn|pháp lệnh|hướng dẫn|thông báo|báo cáo|tờ trình|đợt|khóa|khoá|lần|kỳ|kì|tập|vòng|phiên)[\s:]*$/iu;
   const HOLIDAYS = new Set(['3/2', '27/2', '8/3', '26/3', '30/4', '1/5', '1/6', '27/7', '19/8', '2/9', '20/10', '20/11', '22/12']);
   const SYMBOL = /(?<![\p{L}\d/.,-])(\d{1,6})(?:\/(\d{4})(?=\/))?([/-])(\p{Lu}[\p{L}\d]*(?:[-/]\p{Lu}[\p{L}\d]*)*)(?![\p{L}\d])/gu;
-  function symbol(m, no, year, sep, sym) {
+  const letters = (sym) => (sym.match(/\p{L}+|\d+/gu) || []).map((c) => (/\d/.test(c) ? int(c) : spell(c))).join(' ');
+  const symbol = (m, no, year, sep, sym) => symbolRead(letters, m, no, year, sep, sym);
+  function symbolRead(read, m, no, year, sep, sym) {
     const kind = sym.split(/[-/]/)[0], known = KINDS.has(V.upperVi(kind));
-    if (sep === '-' ? !(known && sym.includes('/')) : !known && !/^(?:\p{Lu}{2,}|(?:UBTV)?QH\d+)$/u.test(kind)) return m; // "3/Tháng", "10-KM"
-    return `${int(no)}${year ? `, năm ${int(year)},` : ''} ${sym.match(/\p{L}+|\d+/gu).map((c) => (/\d/.test(c) ? int(c) : spell(c))).join(' ')}`;
+    if (sep === '-' ? !(known && sym.includes('/')) : !known && !/^(?:(?!(?:VNĐ|VND|USD|EUR)$)\p{Lu}{2,}|(?:UBTV)?QH\d+)$/u.test(kind)) return m; // "3/Tháng", "10-KM", "26000/USD"
+    return `${int(no)}${year ? `, năm ${int(year)},` : ''} ${read(sym)}`;
   }
   const QUARTERS = /(?<!\p{L})(quý)\s+((?:I{1,3}|IV|[1-4])(?:(?:\s*[,–-]\s*|\s+(?:và|đến)\s+)(?:I{1,3}|IV|[1-4])(?![\p{L}\d]))*)(?:\s*[/-]\s*(\d{4}))?(?![\p{L}\d])/giu;
   const DASH = '\\s*[-–—]\\s*', DM = '\\d{1,2}/\\d{1,2}(?:/(?:\\d{4}|\\d{2}))?(?![\\d/]|[.,]\\d)';
@@ -98,7 +101,7 @@
       .replace(QUARTERS, (x, q, row, y) => `${q} ${row.replace(/\s*[–-]\s*/g, ' đến ').replace(/IV|I{1,3}|[1-4]/gi, (n) => int(/\d/.test(n) ? n : roman(V.upperVi(n))))}${y ? ' năm ' + int(y) : ''}`)
       .replace(/(?<![\d/]|\d[.,-])(tháng\s+)?(\d{1,6})\s*[/-]\s*(\d{4})(?![\d/]|[.,-]\d)/giu, (x, t, n, y, at, all) => (!isYear(y) || (!t && /-/.test(x)) ? x // "tháng 4/2026"; "Thông tư 86/2024"
         : +n >= 1 && +n <= 12 && (t || !afterWord(all, at, NO_AHEAD)) ? `${t || 'tháng '}${month(n)} năm ${int(y)}` : `${t || ''}${int(n)}, năm ${int(y)}`))
-      .replace(/(?<![\d/]|\d[.,-])(\d{1,2})\/(\d{1,2})(?![\d/]|[.,-]\d|\s*%)/g, (x, d, m, at, all) => (validDate(d, m, 2000) && (HOLIDAYS.has(`${+d}/${+m}`) || afterWord(all, at, DAY_AHEAD) || (afterWord(all, at, WEEKDAY) && !(+d < +m && SHARE_OF.test(all.slice(at + x.length))))) ? `${int(+d)} tháng ${month(m)}` : x))
+      .replace(/(?<![\d/]|\d[.,-])(\d{1,2})\/(\d{1,2})(?![\d/]|[.,-]\d|\s*%)/g, (x, d, m, at, all) => (validDate(d, m, 2000) && (HOLIDAYS.has(`${+d}/${+m}`) || afterWord(all, at, DAY_AHEAD) || dayAfterWeekday(x, d, m, at, all)) ? `${int(+d)} tháng ${month(m)}` : x))
       .replace(/(?<=(?:^|[^\p{L}])(?:thứ|tháng)\s+)0?4(?![\d.,/]\d|\d)/giu, 'tư')
       .replace(/(?<![\d:.,])([01]?\d|2[0-4])\s*(?:(h|giờ)\s*|:|g)([0-5]\d)(?::([0-5]\d))?(?:\s*(?:phút|p|'))?(?![\d:\p{L}]|[.,]\d)/giu, (x, h, w, mi, sec, at, all) => (!w && afterWord(all, at, /t[ỷỉ] (?:lệ|số)\s*$/iu) ? x
         : `${int(+h)} giờ${+mi || +sec ? ` ${int(+mi)} phút` : ''}${+sec ? ` ${int(+sec)} giây` : ''}`))
@@ -119,13 +122,16 @@
   const value = (x) => Number((/^[1-9]\d{0,2}(?:\.\d{3})+(?:,\d+)?$/.test(x) ? x.replace(/\./g, '') : /^[1-9]\d{0,2}(?:,\d{3}){2,}$/.test(x) ? x.replace(/,/g, '') : x).replace(',', '.'));
   const range = (m, a, unit, b, at, all) => (/\d\s*[-–—]\s*$/.test(all.slice(Math.max(0, at - 4), at)) || /^\s*[-–—]\s*\d/.test(all.slice(at + m.length)) || (!unit && value(a) >= value(b)) ? `${a}${unit}, ${b}` : `${a}${unit} đến ${b}`);
   // ba phụ âm liền ở đầu hay cuối thì không đọc được thành tiếng (UBKT, BQLDA), trừ các cụm của tiếng Anh (CHROME, FIRST)
-  const UNSAYABLE = /^(?!STR|SCH|CHR|SPR|SCR|THR)[^AEIOUY]{3}|(?!CKS|GHT|LDS|LSH|NDS|NGS|NKS|NTS|NTH|RDS|RKS|RLD|RST|RTS|RTH|TCH)[^AEIOUY]{3}$/;
-  function capitals(w) { // "UBND", "ubnd", "TTg", "PDF" → đọc từng chữ cái; "QUYẾT ĐỊNH", "ASEAN" → chữ thường
+  const UNSAYABLE = /^(?!STR|SCH|CHR|SPR|SCR|THR)[^AEIOUY]{3}|(?!CKS|GHT|LDS|LSH|NDS|NGS|NKS|NTS|NTH|RDS|RKS|RLD|RST|RTS|RTH|TCH)[^AEIOUY]{3}$|[^AEIOUY]{2}YT(?!H)/; // TBYT, VTYT
+  const isCapsWord = (w) => !!w && w.length > 1 && w === V.upperVi(w) && V.isSyllable(w);
+  function capitals(w, at, all) { // "UBND", "ubnd", "TTg", "PDF" → đọc từng chữ cái; "QUYẾT ĐỊNH", "ASEAN" → chữ thường
     const up = V.upperVi(w), caps = w === up, bare = up.normalize('NFD').replace(/\p{M}/gu, '');
     if (WORDS[up] && caps) return WORDS[up];
+    // "THÔNG TƯ", "TƯ VẤN" là tiếng thường; "Hội nghị TƯ", "BCH TƯ" là viết tắt
+    if (w === 'TƯ' && (isCapsWord(all.slice(Math.max(0, at - 12), at).match(/(\p{L}+)[\s-]*$/u)?.[1]) || isCapsWord(all.slice(at + 2, at + 14).match(/^[\s-]*(\p{L}+)/u)?.[1]))) return 'tư';
     if (w.length > 3 && (SPELLED.has(up) || !/[AEIOUY]/.test(bare))) return spell(w);
-    if (!caps) return /^\p{Lu}{2,}\p{Ll}$/u.test(w) ? spell(w) : w;
-    return !SPELLED.has(up) && (V.isSyllable(w) || (w.length > 3 && !UNSAYABLE.test(bare))) ? V.lowerVi(w) : spell(w);
+    if (!caps) return /^\p{Lu}{2,}\p{Ll}$/u.test(w) && !V.isSyllable(w) ? spell(w) : w; // "TTg"; "NGHị" là chữ hoa chuyển từ phông cũ
+    return !SPELLED.has(up) && (V.isSyllable(w) || (w.length > 3 && !UNSAYABLE.test(bare) && !(up === bare && /Đ/.test(up)))) ? V.lowerVi(w) : spell(w);
   }
   // cách đọc riêng người dùng tự ghi, mỗi dòng "viết = đọc"; đúng chữ hoa, chữ thường ("CA" là công an, "ca" trực thì không), cụm dài xét trước
   function dictionary(text) {
@@ -136,8 +142,12 @@
       if (key && say) says.set(key, say); else bad.push(i + 1);
     });
     const one = (k) => (/^[\p{L}\p{N}]/u.test(k) ? L : '') + k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + (/[\p{L}\p{N}]$/u.test(k) ? R : '');
-    const re = says.size && new RegExp([...says.keys()].sort((a, b) => b.length - a.length).map(one).join('|'), 'gu');
-    return { size: says.size, bad, apply: (s) => (re ? s.replace(re, (m) => says.get(m)) : s) };
+    const keys = [...says.keys()].sort((a, b) => b.length - a.length).map(one).join('|'), re = new RegExp(keys, 'gu');
+    // số ký hiệu văn bản xét cả cụm: "15/QĐ-UBND" có "QĐ = quyết định" vẫn là số ký hiệu, chữ không có trong danh sách thì đánh vần
+    const all = new RegExp(`(?:${keys})|(?<!\\d\\s?:\\s?)${SYMBOL.source}`, 'gu'), swap = (s) => s.replace(re, (m) => says.get(m));
+    const mixed = (sym) => { let out = '', from = 0; for (const m of sym.matchAll(re)) { out += `${letters(sym.slice(from, m.index))} ${says.get(m[0])} `; from = m.index + m[0].length; } return out + letters(sym.slice(from)); };
+    const read = (m, no, year, sep, sym) => { if (says.has(m)) return says.get(m); const said = symbolRead(mixed, m, no, year, sep, sym); return said === m ? swap(m) : said; };
+    return { size: says.size, bad, apply: (s) => (says.size ? s.replace(all, read) : s) };
   }
   // chữ giọng đọc sẽ đọc: chỉ còn chữ cái và dấu ngắt , . ; : ? !
   function spoken(text, dict) {
@@ -149,7 +159,7 @@
       .replace(WEB, web);
     for (const [re, w] of SHORT) s = s.replace(re, w);
     // "TCVN 9001:2015": năm ban hành, không phải tỷ lệ
-    s = s.replace(/(?<=(?<!\p{L})(?:TCVN|QCVN|TCXD|TCXDVN|ISO|IEC)[\s:]+[\d.-]*\d)\s?:\s?(?=(?:19|20)\d{2}(?!\d))/gu, ', năm ').replace(SYMBOL, symbol)
+    s = s.replace(/(?<=(?<!\p{L})(?:TCVN|QCVN|TCXD|TCXDVN|ISO|IEC)[\s:]+[\d.-]*\d)\s?:\s?((?:19|20)\d{2})(?!\d)(?:\/(?=\p{L}))?/gu, ', năm $1 ').replace(SYMBOL, symbol)
       // điện thoại viết cách nhóm, rồi số dài viết liền (CCCD, tài khoản)
       .replace(/(?<![\d.,/-])(\+84|\(?0\d{1,4}\)?|1[89]00)((?:[ .-]|(?<=\)))(?:\d{7,8}|\d[ .]\d{3}[ .]\d{3})|(?:[ .-]\d{2,4}){1,4})(?![\d/%]|[.,-]\d)/g, (m, head, rest) => {
         const n = (head + rest).replace(/\D/g, '').length, ok = head[0] === '1' ? n >= 8 && n <= 10 && !rest.includes('-') : head[0] === '+' ? n >= 10 && n <= 12 : n >= 9 && n <= 11;

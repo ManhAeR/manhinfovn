@@ -1252,6 +1252,12 @@ html.dark .launch-glass { --lg-a: #67e8f9; --lg-b: #a5b4fc; --lg-c: #f0abfc; --l
 /* khung đếm ngược: cùng hiệu ứng, dải màu vàng - cam - chanh để không lúc nào trùng màu với khung "Một diện mạo mới" */
 .launch-glass.launch-glass-time { --lg-glow: rgba(245, 158, 11, 0.45); --lg-line: rgba(245, 158, 11, 0.32); --lg-a: #b45309; --lg-b: #c2410c; --lg-c: #a16207; --lg-d: #4d7c0f; --lg-e: #9a3412; }
 html.dark .launch-glass.launch-glass-time { --lg-a: #fcd34d; --lg-b: #fdba74; --lg-c: #fde047; --lg-d: #bef264; --lg-e: #fb923c; }
+/* khung đường dẫn: ngược màu với hai khung trên dưới, dải màu thành nền đặc và chữ sáng (nền tối: chữ sẫm) */
+.launch-glass.launch-glass-invert { --lg-tint: 100%; padding-inline: 0.5rem; color: #fff; } /* lề hẹp: ba đường dẫn vừa một dòng trên điện thoại */
+html.dark .launch-glass.launch-glass-invert { --lg-tint: 100%; color: #0f172a; }
+.launch-glass-invert a { font-weight: 700; white-space: nowrap; color: inherit; text-decoration: none; border-radius: 0.25rem; transition: opacity 0.2s ease; }
+.launch-glass-invert a:hover { opacity: 0.8; }
+.launch-glass-invert a:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 .launch-glass-title { font-size: clamp(1.15rem, 0.8rem + 1.75vw, 1.9rem); line-height: 1.4; text-wrap: balance; }
 /* cùng một dải màu trôi: nền mờ phía sau (::before) và chữ; màu đầu = màu cuối nên lặp lại không bị giật */
 .launch-glass::before, .launch-glass span { background: linear-gradient(90deg, var(--lg-a), var(--lg-b), var(--lg-c), var(--lg-d), var(--lg-e), var(--lg-a)) 0 50% / 500% 100%; animation: launchHue 14s linear infinite; }

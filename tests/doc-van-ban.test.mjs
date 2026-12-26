@@ -361,3 +361,41 @@ test('numbers written the English way, with a decimal point', () => same({
   '1,234.56': 'một nghìn hai trăm ba mươi tư phẩy năm mươi sáu', '1,234,567.5': 'một triệu hai trăm ba mươi tư nghìn năm trăm sáu mươi bảy phẩy năm',
   '1,234': 'một phẩy hai ba bốn', 'dài 1,234. Hết': 'dài một phẩy hai ba bốn. Hết',
 }));
+
+test('TƯ is a word inside a line of capitals, an abbreviation elsewhere', () => same({
+  'BỘ TƯ PHÁP': 'bộ tư pháp', 'THÔNG TƯ': 'thông tư', 'DỰ ÁN ĐẦU TƯ CÔNG': 'dự án đầu tư công', 'theo THÔNG TƯ này': 'theo thông tư này',
+  'Hội nghị TƯ 8': 'Hội nghị tê ư tám', 'Bí thư TƯ Đảng': 'Bí thư tê ư Đảng', 'BCH TƯ': 'bê xê hát tê ư',
+}));
+
+test('Ho Chi Minh City in its usual short forms', () => same(Object.fromEntries(
+  ['TP.HCM', 'TPHCM', 'Tp.HCM', 'Tp. HCM', 'T.P HCM', 'T.P. HCM', 'TP.  HCM', 'thành phố HCM', 'Thành phố HCM'].map((x) => [`Ở ${x} nhé`, 'Ở thành phố Hồ Chí Minh nhé']))));
+
+test('a Vietnamese word in capitals with a small last letter stays a word', () => {
+  for (const w of ['NGHị', 'CHủ', 'NỘi', 'CHÍNh']) assert.equal(D.spoken(`Về ${w} này`).toLowerCase(), `về ${w.toLowerCase()} này`);
+  same({ 'theo ý TTg': 'theo ý tê tê giê' });
+});
+
+test('after a weekday: a share, a mark and 24/7 are no dates', () => same({
+  'Thứ hai, 2/3 học sinh đạt': 'Thứ hai, hai phần ba học sinh đạt', 'Thứ ba, 1/3 dân số': 'Thứ ba, một phần ba dân số', 'Thứ Sáu, 3/4 lớp nghỉ': 'Thứ Sáu, ba phần tư lớp nghỉ',
+  'xếp thứ hai, 8/10 điểm': 'xếp thứ hai, tám trên mười điểm', 'đứng thứ ba, 9/10.': 'đứng thứ ba, chín trên mười.',
+  'mở cửa cả chủ nhật, 24/7': 'mở cửa cả chủ nhật, hai mươi tư trên bảy', 'ngày 24/7': 'ngày hai mươi tư tháng bảy',
+  'Thứ Hai, 2/3: họp': 'Thứ Hai, hai tháng ba: họp', 'Thứ Hai 2/3 nghỉ': 'Thứ Hai hai tháng ba nghỉ', 'Thứ Hai (2/3), 8h họp': 'Thứ Hai, hai tháng ba, tám giờ họp', 'Thứ Sáu 9/10 8h họp': 'Thứ Sáu chín tháng mười tám giờ họp', 'Thứ Hai, 26/10 các đơn vị nộp': 'Thứ Hai, hai mươi sáu tháng mười các đơn vị nộp',
+}));
+
+test("the user's own readings inside a document symbol", () => {
+  const d = D.dictionary('QĐ = quyết định\nNĐ = nghị định\nTW = trung ương\nBXD = bộ xây dựng\nCP = Chính phủ\n7/QĐ-ABC = số đặc biệt');
+  for (const [a, b] of Object.entries({
+    'số 15/QĐ-UBND': 'số mười lăm quyết định u bê en nờ dê', '05/2020/NĐ-CP': 'năm, năm hai nghìn không trăm hai mươi, nghị định Chính phủ', '27-NQ/TW': 'hai mươi bảy en nờ quy trung ương',
+    'QCVN 01:2021/BXD': 'quy xê vê en nờ một, năm hai nghìn không trăm hai mươi mốt bộ xây dựng', 'theo 7/QĐ-ABC': 'theo số đặc biệt', '3/TB-VP': 'ba tê bê vê pê', 'QĐ này': 'quyết định này',
+  })) assert.equal(D.spoken(a, d), b, a);
+  assert.equal(D.spoken('15/QĐ-UBND', D.dictionary('UBND = ủy ban\nủy ban = sai')), 'mười lăm quy đê ủy ban'); // still read once
+});
+
+test('abbreviations that look like words, in capitals or small letters', () => same({
+  'TBYT, VTYT, NVYT, CBYT, DAĐT': 'tê bê i dài tê, vê tê i dài tê, en nờ vê i dài tê, xê bê i dài tê, dê a đê tê', 'thuế VAT 8%': 'thuế vê a tê tám phần trăm',
+  'attp, atgt, antt': 'a tê tê pê, a tê giê tê, a en nờ tê tê', 'PYTHON, MYTH, ĐOÀN': 'python, myth, đoàn',
+}));
+
+test('money after a slash is money, not a document symbol', () => same({
+  'tỷ giá 26000/USD': 'tỷ giá hai mươi sáu nghìn, đô la Mỹ', '500/VNĐ': 'năm trăm, đồng',
+}));

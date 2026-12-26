@@ -53,7 +53,7 @@
   async function loadVoice() {
     const back = mode === 'paused' ? 'paused' : 'idle', have = info?.[pick.value].mb === 0;
     const show = (p) => { showBar(p); say((p < 1 ? `${have ? 'Đang mở' : 'Đang tải'} giọng đọc… ${Math.round(p * 100)}%` : 'Đang khởi động giọng đọc…') + then); };
-    setMode('loading', back !== 'idle'); show(0);
+    setMode('loading', back !== 'idle'); show(0); reveal();
     try {
       const { stored, voices } = await call('load', { voice: pick.value }, show);
       info = voices;
@@ -148,6 +148,7 @@
     view.classList.toggle('hidden', !viewing); input.classList.toggle('hidden', viewing);
     $('dv-hint').classList.toggle('hidden', !reading);
   }
+  const reveal = () => status.parentElement.scrollIntoView({ block: 'nearest' }); // trên điện thoại, ô chọn giọng nằm dưới xa dòng tiến độ và nút Hủy
   function showBar(p) { bar.classList.toggle('hidden', p === null); if (p !== null) bar.value = p; }
   function take() { // chữ trong ô → các câu; '' thì nhắc
     input.value = input.value.normalize('NFC');
@@ -222,17 +223,21 @@
   const fail = (err) => { if (err.message === CANCELLED) return say(CANCELLED); say(''); toast(err.message, 'error'); };
   const guard = (fn) => async (...a) => { try { await fn(...a); } catch (err) { fail(err); } };
 
+  // con trỏ không ở chỗ nào khác: trong lúc chờ tải giọng người dùng có thể đã sang gõ ở ô khác
+  const atEase = () => [null, document.body, $('dv-play'), $('dv-pause')].includes(document.activeElement);
   $('dv-play').addEventListener('click', guard(async () => {
     if (!take()) return;
     if (!useDevice()) {
-      wakeAudio(); status.scrollIntoView({ block: 'nearest' });
+      wakeAudio();
       if (!await voiceReady(', xong sẽ đọc ngay') || !take()) return; // chữ có thể đã sửa trong lúc tải
     }
-    draw(); begin(0); $('dv-pause').focus();
+    const typing = document.activeElement === input, free = atEase();
+    draw(); begin(0);
+    if (free) $('dv-pause').focus(); else if (typing) view.focus(); // ô nhập vừa ẩn đi
   }));
   $('dv-pause').addEventListener('click', guard(async () => {
     hush();
-    if (mode === 'paused') return moved ? readOn().then(() => { if (mode === 'playing') $('dv-pause').focus(); }) : useDevice() ? begin(at) : (audio.resume(), setMode('playing'), say(where(at)));
+    if (mode === 'paused') return moved ? readOn().then(() => { if (mode === 'playing' && atEase()) $('dv-pause').focus(); }) : useDevice() ? begin(at) : (audio.resume(), setMode('playing'), say(where(at)));
     // speechSynthesis.pause() không chạy trên Android: dừng hẳn, đọc tiếp thì đọc lại từ đầu câu
     if (useDevice()) silence(); else audio.suspend();
     setMode('paused'); say(`Tạm dừng ở câu ${fmt(at + 1)}/${fmt(segs.length)}`);
