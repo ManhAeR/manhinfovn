@@ -1494,7 +1494,7 @@
           ]
         },
         "roles": {
-          "title": "Ba vai trò, mỗi người thấy đúng phần việc",
+          "title": "Bốn vai trò, mỗi người thấy đúng phần việc",
           "items": [
             {
               "title": "Quản trị viên",
@@ -1503,6 +1503,10 @@
             {
               "title": "Văn thư",
               "desc": "Vào sổ, sửa văn bản, đính kèm tệp và giao người xử lý."
+            },
+            {
+              "title": "Lãnh đạo",
+              "desc": "Xem toàn bộ sổ, cho ý kiến, giao người xử lý và hạn, duyệt gia hạn. Không bắt buộc: chưa có tài khoản này thì văn thư giao thẳng."
             },
             {
               "title": "Cán bộ xử lý",

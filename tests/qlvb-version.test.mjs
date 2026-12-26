@@ -1,4 +1,4 @@
-// The version of the document software comes from its source on GitHub (src/qlvb-version.js), never typed into the content. Run: node --test tests/
+// The version of the document software is the one released on GitHub (src/qlvb-version.js), never typed into the content. Run: node --test tests/
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -7,21 +7,23 @@ import { DEFAULT } from '../src/content.js';
 import { env } from './fixtures/fake-env.mjs';
 
 const TOKEN = '{phien-ban-qlvb}';
+// the file the software itself reads to find an update: a signed text in base64
+const file = (o) => JSON.stringify({ noiDung: Buffer.from(JSON.stringify(o)).toString('base64'), chuKy: 'x' });
 let asked, answer;
 beforeEach(() => {
   asked = [];
-  answer = () => new Response('[assembly: System.Reflection.AssemblyVersion("7.8.9")]');
+  answer = () => new Response(file({ phanMem: 'quan-ly-van-ban-den', phienBan: '7.8.9', ghiChu: 'Bản 1.2.3 cũ' }));
   globalThis.fetch = async (url) => { asked.push(String(url)); return answer(); };
 });
 const get = async (path, e = env()) => (await worker.fetch(new Request('https://manh.info.vn' + path), e)).text();
 
-test('every page that names the version shows the one on GitHub', async () => {
+test('every page that names the version shows the released one, the one its button downloads', async () => {
   for (const path of ['/src/du-an', '/src/nang-luc', '/src/hanh-trinh']) {
     const html = await get(path);
     assert.ok(html.includes('7.8.9'), path);
     assert.ok(!html.includes(TOKEN), path);
   }
-  assert.ok(asked.every((u) => u === 'https://raw.githubusercontent.com/ManhAeR/cac-du-an-cua-toi/main/quan-ly-van-ban-den/src/PhienBan.cs'));
+  assert.ok(asked.every((u) => u === 'https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/qlvb-moi-nhat/phien-ban.json'));
   // the window "Xem chi tiết" reads its text from site-data
   const sd = JSON.parse((await get('/src/du-an')).match(/id="site-data">([\s\S]*?)<\/script>/)[1]);
   assert.match(sd.projects['quan-ly-van-ban-den'].badge, /7\.8\.9/);
@@ -34,7 +36,7 @@ test('a page without the version does not ask GitHub', async () => {
 });
 
 test('GitHub down or an answer without a version: plain words, never the token or foreign text', async () => {
-  for (const bad of [() => { throw new Error('down'); }, () => new Response('x', { status: 500 }), () => new Response('AssemblyVersion("<b>1</b>")')]) {
+  for (const bad of [() => { throw new Error('down'); }, () => new Response('x', { status: 500 }), () => new Response('<html>'), () => new Response('null'), () => new Response('{"noiDung":"%%%"}'), () => new Response(file({ phienBan: '<b>1</b>' }))]) {
     answer = bad;
     const html = await get('/src/du-an');
     assert.ok(html.includes('Phiên bản mới nhất'));

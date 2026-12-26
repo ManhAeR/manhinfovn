@@ -1,13 +1,13 @@
-// {phien-ban-qlvb} in any text of the content becomes the version of the document software, read from its source on GitHub:
-// a commit there raises the number, so a push is enough for the site to follow (GitHub and Cloudflare each keep a copy for 5 minutes).
+// {phien-ban-qlvb} in any text of the content becomes the version of the document software, the released one:
+// phien-ban.json is the file the software reads to find an update, so the site names the version its button downloads (kept for 5 minutes).
 import { renderHtml, QLVB_TOKEN } from './render/page.js';
 
-const SOURCE = 'https://raw.githubusercontent.com/ManhAeR/cac-du-an-cua-toi/main/quan-ly-van-ban-den/src/PhienBan.cs';
+const SOURCE = 'https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/qlvb-moi-nhat/phien-ban.json';
 
 async function qlvbVersion() {
   try {
     const res = await fetch(SOURCE, { signal: AbortSignal.timeout(2000), cf: { cacheEverything: true, cacheTtlByStatus: { '200-299': 300, '300-599': 30 } } });
-    const m = res.ok && /AssemblyVersion\("(\d+\.\d+\.\d+)"\)/.exec(await res.text());
+    const m = res.ok && /"phienBan":\s*"(\d+\.\d+\.\d+)"/.exec(atob((await res.json())?.noiDung ?? '')); // base64 of a JSON text
     if (m) return m[1];
     console.error('qlvb version: no version in the answer, status', res.status);
   } catch (err) { console.error('qlvb version: GitHub not reached', String(err)); }

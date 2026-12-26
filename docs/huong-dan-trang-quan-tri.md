@@ -122,7 +122,7 @@ Mục **Ảnh & tệp** tải ảnh (JPG, PNG, WebP) và tệp (PDF, Word, Excel
 - **Xóa công cụ**: hộp liệt kê mọi chỗ liên quan, chọn "Xóa cả các mục liên quan" hoặc "Chỉ gỡ nút liên kết" (thẻ dự án giữ lại, mất nút).
 - **Sửa công cụ** (nút Sửa): đổi đường dẫn hay mã thì mọi link trỏ tới công cụ đổi theo; đổi tên thì được hỏi có mở Tìm & thay để sửa các chỗ còn ghi tên cũ không.
 - Chữ nhắc tới công cụ trong các đoạn văn không tự đổi: sửa tay hoặc dùng Tìm & thay.
-- **Số phiên bản phần mềm Quản lý văn bản đến**: viết `{phien-ban-qlvb}` ở bất kỳ ô chữ nào, web tự thay bằng số trong mã nguồn của phần mềm trên GitHub (chậm nhất khoảng 10 phút sau khi push). Không đọc được GitHub thì hiện chữ "mới nhất". Đừng gõ số bằng tay.
+- **Số phiên bản phần mềm Quản lý văn bản đến**: viết `{phien-ban-qlvb}` ở bất kỳ ô chữ nào, web tự thay bằng số của bản đã phát hành trên GitHub, trùng với bản tải được (chậm nhất khoảng 10 phút sau khi phát hành). Không đọc được GitHub thì hiện chữ "mới nhất". Đừng gõ số bằng tay.
 - **Số dự án**: viết `{so-du-an}` ở bất kỳ ô chữ nào, web tự thay bằng số dự án đang hiện (không tính dự án ẩn, dự án của công cụ đang ẩn).
 
 ## Cần biết
