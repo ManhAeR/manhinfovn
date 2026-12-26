@@ -79,10 +79,10 @@ test('markup typed into a text is not a problem: the pages escape it', () => {
 });
 
 test('framePaths lists the shown tools that open in the frame', () => {
-  assert.deepEqual(framePaths(SHOWN).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/ho-tro-tai/']);
+  assert.deepEqual(framePaths(SHOWN).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/ho-tro-tai/', '/tools/doc-van-ban/']);
   assert.equal(framePaths(SHOWN)[2].path, 'site.tools.2.href');
   const d = structuredClone(SHOWN); d.site.tools[0].hidden = true;
-  assert.equal(framePaths(d).length, 3);
+  assert.equal(framePaths(d).length, 4);
 });
 
 test('redirects: old → new codes of the home address, never to itself', () => {
@@ -124,7 +124,7 @@ test('framePaths also lists the template files of this site, also inside a stack
   const d = structuredClone(SHOWN), page = d.pages['dich-vu'];
   const i = page.blocks.findIndex((b) => b.type === 'resources'), b = page.blocks[i];
   b.items[0].file = '/mau-bieu/a.xlsx'; b.items[1].file = 'https://example.com/b.xlsx'; b.items[2].file = '/mau-bieu/c.pdf'; b.items[2].hidden = true;
-  const files = () => framePaths(d).slice(4);
+  const files = () => framePaths(d).filter((x) => x.file);
   assert.deepEqual(files(), [{ path: `pages.dich-vu.blocks.${i}.items.0.file`, href: '/mau-bieu/a.xlsx', file: true }]);
   assert.deepEqual(validate(d), []);
   b.hidden = true;

@@ -21,6 +21,7 @@ export const ROUTES = [
   tool('ho-tro-tai', 'video', { offWithTool: true }),
   tool('pdf-pro', 'pdf-pro'),
   tool('tien-ich-tra-cuu-vbhc', 'tien-ich'),
+  tool('doc-van-ban', 'doc-van-ban'),
   tool('studio-xu-ly-anh-pro', 'studio', { variant: 'studio', coffeeH: 'h2' }),
   { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: 'huong-dan', variant: 'studio', base: '../', metaTags: FULL },
   { file: 'update-qlvb/index.html', paths: ['/update-qlvb/', '/update-qlvb/index.html'], page: 'update-qlvb', variant: 'page', shell: true, base: '../', metaTags: FULL }, // the document software prints this address: keep it

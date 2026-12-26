@@ -99,6 +99,16 @@
         "open": "frame",
         "hidden": true,
         "updatedAt": "2026-12-23"
+      },
+      {
+        "key": "doc-van-ban",
+        "name": "Đọc văn bản",
+        "desc": "Chữ thành giọng nói, lưu MP3",
+        "icon": "svg:doc-van-ban",
+        "href": "/tools/doc-van-ban/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2026-12-26"
       }
     ],
     "footer": {
@@ -187,6 +197,11 @@
           "label": "Dữ liệu hành chính",
           "icon": "table",
           "href": "/tools/tien-ich-tra-cuu-vbhc/"
+        },
+        {
+          "label": "Đọc văn bản",
+          "icon": "volume-2",
+          "href": "/tools/doc-van-ban/"
         }
       ]
     }
@@ -1253,6 +1268,14 @@
         "imageAlt": "Bộ tiện ích dữ liệu hành chính: kiểm tra CCCD, MST, BHXH, lọc trùng, tra 34 tỉnh"
       }
     },
+    "doc-van-ban": {
+      "meta": {
+        "title": "Đọc văn bản thành tiếng Việt, lưu MP3 miễn phí — MạnhNT",
+        "description": "Dán chữ hoặc mở tệp Word để nghe đọc bằng tiếng Việt và lưu MP3. Đọc đúng ngày tháng, số tiền, số ký hiệu văn bản, chữ viết tắt hành chính. Giọng đọc chạy ngay trên máy, không gửi chữ đi đâu.",
+        "image": "/og/og-doc-van-ban.jpg",
+        "imageAlt": "Đọc văn bản thành tiếng Việt, lưu MP3"
+      }
+    },
     "video": {
       "meta": {
         "title": "Hỗ trợ tải video YouTube, Facebook, TikTok — MạnhNT",
@@ -1332,8 +1355,8 @@
     },
     "huong-dan": {
       "meta": {
-        "title": "Hướng dẫn sử dụng — Studio ảnh, PDF Pro & Dữ liệu hành chính",
-        "description": "Hướng dẫn Studio Xử Lý Ảnh Pro (nén ảnh nộp hồ sơ, scan, tách chữ ký, ảnh thẻ), PDF Pro (ghép, tách, ký, đánh số trang, giáp lai, OCR) và bộ tiện ích dữ liệu hành chính (CCCD, MST, BHXH).",
+        "title": "Hướng dẫn sử dụng — Studio ảnh, PDF Pro, Dữ liệu hành chính & Đọc văn bản",
+        "description": "Hướng dẫn Studio Xử Lý Ảnh Pro (nén ảnh nộp hồ sơ, scan, tách chữ ký, ảnh thẻ), PDF Pro (ghép, tách, ký, đánh số trang, giáp lai, OCR), bộ tiện ích dữ liệu hành chính (CCCD, MST, BHXH) và Đọc văn bản.",
         "image": "/og/og-studio.jpg",
         "imageAlt": "Hướng dẫn Studio Xử Lý Ảnh Pro và PDF Pro"
       }

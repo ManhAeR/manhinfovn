@@ -505,7 +505,7 @@
     document.addEventListener('error', (e) => useFallback(e.target), true);
     document.querySelectorAll('img[data-fallback]').forEach(img => { if (img.complete && !img.naturalWidth) useFallback(img); }); // failed before this script ran
     contactForm?.addEventListener('submit', handleContactSubmit);
-    Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js, tien-ich-vbhc.js
+    Object.assign(window, { closeModal, showToast }); // pdf-pro.js, ho-tro-tai.js, tien-ich-vbhc.js, doc-van-ban.js
   }
 
   document.addEventListener('DOMContentLoaded', initHome);

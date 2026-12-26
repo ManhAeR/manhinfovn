@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-for (const tool of ['tien-ich-tra-cuu-vbhc', 'ho-tro-tai']) {
+for (const tool of ['tien-ich-tra-cuu-vbhc', 'ho-tro-tai', 'doc-van-ban']) {
   test(`${tool}: files of other sites are left to the browser (the CSP stops a worker from fetching the fonts)`, () => {
     const on = {}, self = { addEventListener: (k, fn) => { on[k] = fn; }, location: { origin: 'https://manh.info.vn' }, skipWaiting() {}, clients: { claim() {} } };
     const src = readFileSync(new URL(`../public/tools/${tool}/sw.js`, import.meta.url), 'utf8');
@@ -19,3 +19,24 @@ for (const tool of ['tien-ich-tra-cuu-vbhc', 'ho-tro-tai']) {
     assert.equal(answers('https://manh.info.vn/css/style.css', 'style'), true);
   });
 }
+
+// the caches belong to the whole site: a tool that wipes the others' takes away the 80 MB voice of the reading tool
+test('a service worker removes only its own old caches', async () => {
+  for (const tool of ['tien-ich-tra-cuu-vbhc', 'ho-tro-tai', 'doc-van-ban']) {
+    const on = {}, src = readFileSync(new URL(`../public/tools/${tool}/sw.js`, import.meta.url), 'utf8'), own = src.match(/CACHE = '([\w-]+)-v\d+'/)[1];
+    const others = ['vbhc-v1', 'ho-tro-tai-v1', 'doc-van-ban-v1', 'giong-doc'].filter((k) => !k.startsWith(own + '-v')), gone = [];
+    const self = { addEventListener: (k, fn) => { on[k] = fn; }, skipWaiting() {}, clients: { claim() {} } };
+    new Function('self', 'location', 'caches', 'fetch', src)(self, {}, { keys: async () => [...others, own + '-v0'], delete: async (k) => gone.push(k) }, null);
+    let work; on.activate({ waitUntil: (p) => { work = p; } }); await work;
+    assert.deepEqual(gone, [own + '-v0'], tool);
+  }
+});
+
+// the first visit loads the page before the service worker is there, so the page hands over what it loaded
+test('doc-van-ban: the files of the first visit are kept, and one that fails does not lose the others', async () => {
+  const on = {}, kept = [], src = readFileSync(new URL('../public/tools/doc-van-ban/sw.js', import.meta.url), 'utf8');
+  const self = { addEventListener: (k, fn) => { on[k] = fn; }, skipWaiting() {}, clients: { claim() {} } };
+  new Function('self', 'location', 'caches', 'fetch', src)(self, {}, { open: async () => ({ add: async (u) => { if (u === '/hong.js') throw new Error('404'); kept.push(u); } }) }, null);
+  let work; on.message({ data: ['/tools/doc-van-ban/', '/hong.js', '/js/doc-van-ban.js'], waitUntil: (p) => { work = p; } }); await work;
+  assert.deepEqual(kept, ['/tools/doc-van-ban/', '/js/doc-van-ban.js']);
+});

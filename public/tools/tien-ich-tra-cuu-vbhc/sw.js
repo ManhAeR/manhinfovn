@@ -6,7 +6,7 @@ self.addEventListener('install', (e) => { // lưu sẵn Web Worker: trang chỉ 
   e.waitUntil(caches.open(CACHE).then(c => c.add('vbhc-worker.js')).catch(() => {}));
 });
 self.addEventListener('activate', (e) => e.waitUntil(
-  caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(keys => Promise.all(keys.filter(k => k.startsWith('vbhc-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', (e) => {
   const req = e.request;

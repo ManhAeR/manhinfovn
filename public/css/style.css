@@ -1379,3 +1379,34 @@ html.in-home-frame:where([data-tool="tien-ich-vbhc"]) .vb-tabs { top: 5rem; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-bars td { padding: 0.2rem 0.4rem; border: 0; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-bar { display: block; height: 0.5rem; min-width: 2px; border-radius: 999px; background: var(--vb-accent); }
 @media print { html[data-tool="tien-ich-vbhc"] .vb-tabs, html[data-tool="tien-ich-vbhc"] .vb-btn { display: none !important; } }
+
+/* =========================================================================
+   ĐỌC VĂN BẢN THÀNH TIẾNG (tools/doc-van-ban/, data-tool="doc-van-ban"): lớp dv- chỉ có ở trang này
+   ========================================================================= */
+html[data-tool="doc-van-ban"] { --dv-line: rgb(15 23 42 / 0.16); --dv-soft: rgb(255 255 255 / 0.8); --dv-accent: #4f46e5; --dv-accent-hover: #4338ca; --dv-mark: #e0e7ff; --dv-mark-fg: #1e1b4b; }
+html.dark[data-tool="doc-van-ban"] { --dv-line: rgb(255 255 255 / 0.16); --dv-soft: rgb(255 255 255 / 0.05); --dv-accent: #6366f1; --dv-accent-hover: #4f46e5; --dv-mark: #3730a3; --dv-mark-fg: #fff; }
+.dv-text { display: block; width: 100%; height: 18rem; padding: 0.9rem 1rem; border-radius: 1rem; border: 1px solid var(--dv-line); background: var(--dv-soft); color: inherit; font-size: 1rem; line-height: 1.7; resize: vertical; overflow-y: auto; }
+.dv-dict { height: 8rem; font-size: 0.9375rem; }
+.dv-text::placeholder { color: rgb(71 85 105); opacity: 1; }
+html.dark .dv-text::placeholder { color: rgb(203 213 225); }
+.dv-text.is-over { outline: 2px dashed var(--dv-accent); outline-offset: 3px; }
+.dv-view { position: relative; white-space: pre-wrap; overflow-wrap: anywhere; }
+.dv-s { cursor: pointer; border-radius: 0.3rem; }
+.dv-s:hover { text-decoration: underline; text-decoration-color: var(--dv-accent); text-underline-offset: 0.25em; }
+.dv-s.is-on { background: var(--dv-mark); color: var(--dv-mark-fg); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.dv-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem; padding: 0.6rem 1rem; border-radius: 0.9rem; border: 1px solid var(--dv-line); background: var(--dv-soft); font-size: 0.875rem; font-weight: 600; transition: background-color .15s, transform .15s; }
+.dv-btn:hover { background: rgb(99 102 241 / 0.14); }
+.dv-btn:active { transform: scale(0.97); }
+.dv-btn:disabled { opacity: 0.5; pointer-events: none; }
+.dv-btn:has(:disabled) { opacity: 0.5; pointer-events: none; }
+.dv-btn-main { min-width: 8.5rem; background: var(--dv-accent); border-color: transparent; color: #fff; }
+.dv-btn-main:hover { background: var(--dv-accent-hover); }
+#dv-pause:not(.is-paused) .dv-i-play, #dv-pause.is-paused .dv-i-pause { display: none; }
+.dv-text:focus-visible, .dv-btn:focus-visible, .dv-btn:focus-within, .dv-select:focus-visible, .dv-range:focus-visible, .dv-link:focus-visible { outline: 2px solid var(--dv-accent); outline-offset: 2px; }
+.dv-select { width: 100%; padding: 0.5rem 0.75rem; border-radius: 0.8rem; border: 1px solid var(--dv-line); background: var(--dv-soft); color: inherit; font-size: 0.875rem; }
+html.dark .dv-select :is(option, optgroup) { background: #0f172a; }
+.dv-range { width: 100%; accent-color: var(--dv-accent); }
+.dv-bar { flex: 1 1 10rem; max-width: 20rem; height: 0.5rem; accent-color: var(--dv-accent); }
+.dv-link { text-decoration: underline; text-underline-offset: 0.2em; }
+.dv-link:hover { color: var(--dv-accent); }
+html.dark .dv-link:hover { color: #a5b4fc; }

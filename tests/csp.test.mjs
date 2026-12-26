@@ -49,7 +49,7 @@ const finalHeader = (path, name) => { // value a request for this exact rule pat
 test('camera is allowed only where a page needs it (PDF Pro, data tool; the home page: tests/worker-pages.test.mjs)', () => {
   for (const p of ['/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=(self)', p);
   for (const p of ['/trang-dang-hoan-thien', '/src/trang-chu.html', '/tools/studio-xu-ly-anh-pro/', '/tools/ho-tro-tai/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=()', p);
-  for (const p of ['/', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/', '/tools/tien-ich-tra-cuu-vbhc/']) assert.equal((finalHeader(p, 'Content-Security-Policy') || '').match(/default-src/g)?.length, 1, `${p}: exactly one CSP`);
+  for (const p of ['/', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/doc-van-ban/']) assert.equal((finalHeader(p, 'Content-Security-Policy') || '').match(/default-src/g)?.length, 1, `${p}: exactly one CSP`);
 });
 
 test('every script loaded from the CDN has an SRI hash in js/main.js', () => {

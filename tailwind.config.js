@@ -11,7 +11,8 @@ module.exports = {
     './public/tools/pdf-pro/index.html',
     './public/tools/ho-tro-tai/index.html',
     './public/tools/tien-ich-tra-cuu-vbhc/index.html',
-    './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc,update-qlvb}.js',
+    './public/tools/doc-van-ban/index.html',
+    './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc,doc-van-ban,update-qlvb}.js',
     './public/admin/index.html',
     './public/js/admin.js',
     './src/render/*.js', // block widths and accent colours an editor can pick (blocks.js SPAN, ACCENTS)
