@@ -20,34 +20,34 @@ export const ACCENTS = {
     dot: 'bg-indigo-600 ring-4 ring-indigo-500/20', bar: 'from-indigo-600 to-sky-400', bullet: 'bg-indigo-500', hover: 'hover:border-indigo-500/40', pill: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20',
     title: 'group-hover:text-indigo-600 dark:group-hover:text-indigo-400', icon: 'text-indigo-500', btn: 'hover:bg-indigo-600 dark:hover:bg-indigo-400', link: 'text-indigo-600 dark:text-indigo-400',
     pale: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300', soft: 'bg-indigo-500/15 text-indigo-700 dark:text-indigo-300', solid: 'bg-indigo-600 hover:bg-indigo-700' },
-  sky: { text: 'text-sky-600 dark:text-sky-400', chip: 'bg-sky-500/15 text-sky-600 dark:text-sky-400', badge: 'bg-sky-500/10 text-sky-600 dark:text-sky-400', tag: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
-    dot: 'bg-sky-500 ring-4 ring-sky-500/20', bar: 'from-sky-500 to-cyan-400', bullet: 'bg-sky-500', hover: 'hover:border-sky-500/40', pill: 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20',
-    title: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', icon: 'text-sky-500', btn: 'hover:bg-sky-600 dark:hover:bg-sky-400', link: 'text-sky-600 dark:text-sky-400',
-    pale: 'bg-sky-500/10 text-sky-600 dark:text-sky-300', soft: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', solid: 'bg-sky-600 hover:bg-sky-700' },
-  emerald: { text: 'text-emerald-600 dark:text-emerald-400', chip: 'bg-emerald-500/15 text-emerald-600 dark:text-emerald-400', badge: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400', tag: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
-    dot: 'bg-emerald-500 ring-4 ring-emerald-500/20', bar: 'from-emerald-500 to-teal-400', bullet: 'bg-emerald-500', hover: 'hover:border-emerald-500/40', pill: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20',
-    title: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', icon: 'text-emerald-500', btn: 'hover:bg-emerald-600 dark:hover:bg-emerald-400', link: 'text-emerald-600 dark:text-emerald-400',
-    pale: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300', soft: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', solid: 'bg-emerald-600 hover:bg-emerald-700' },
-  amber: { text: 'text-amber-600 dark:text-amber-400', chip: 'bg-amber-500/15 text-amber-600 dark:text-amber-400', badge: 'bg-amber-500/10 text-amber-600 dark:text-amber-400', tag: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
-    dot: 'bg-amber-500 ring-4 ring-amber-500/20', bar: 'from-amber-500 to-orange-400', bullet: 'bg-amber-500', hover: 'hover:border-amber-500/40', pill: 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20',
+  sky: { text: 'text-sky-700 dark:text-sky-400', chip: 'bg-sky-500/15 text-sky-700 dark:text-sky-400', badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-400', tag: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
+    dot: 'bg-sky-500 ring-4 ring-sky-500/20', bar: 'from-sky-500 to-cyan-400', bullet: 'bg-sky-500', hover: 'hover:border-sky-500/40', pill: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20',
+    title: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', icon: 'text-sky-500', btn: 'hover:bg-sky-600 dark:hover:bg-sky-400', link: 'text-sky-700 dark:text-sky-400',
+    pale: 'bg-sky-500/10 text-sky-700 dark:text-sky-300', soft: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', solid: 'bg-sky-600 hover:bg-sky-700' },
+  emerald: { text: 'text-emerald-700 dark:text-emerald-400', chip: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400', badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', tag: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
+    dot: 'bg-emerald-500 ring-4 ring-emerald-500/20', bar: 'from-emerald-500 to-teal-400', bullet: 'bg-emerald-500', hover: 'hover:border-emerald-500/40', pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20',
+    title: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', icon: 'text-emerald-500', btn: 'hover:bg-emerald-600 dark:hover:bg-emerald-400', link: 'text-emerald-700 dark:text-emerald-400',
+    pale: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', soft: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', solid: 'bg-emerald-600 hover:bg-emerald-700' },
+  amber: { text: 'text-amber-700 dark:text-amber-400', chip: 'bg-amber-500/15 text-amber-700 dark:text-amber-400', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400', tag: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
+    dot: 'bg-amber-500 ring-4 ring-amber-500/20', bar: 'from-amber-500 to-orange-400', bullet: 'bg-amber-500', hover: 'hover:border-amber-500/40', pill: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20',
     title: 'group-hover:text-amber-600 dark:group-hover:text-amber-400', icon: 'text-amber-500', btn: 'hover:bg-amber-600 dark:hover:bg-amber-400', link: 'text-amber-700 dark:text-amber-400',
-    pale: 'bg-amber-500/10 text-amber-600 dark:text-amber-300', soft: 'bg-amber-500/15 text-amber-700 dark:text-amber-300', solid: 'bg-amber-600 hover:bg-amber-700' },
-  orange: { text: 'text-orange-600 dark:text-orange-400', chip: 'bg-orange-500/15 text-orange-600 dark:text-orange-400', badge: 'bg-orange-500/10 text-orange-600 dark:text-orange-400', tag: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
-    dot: 'bg-orange-500 ring-4 ring-orange-500/20', bar: 'from-orange-500 to-amber-400', bullet: 'bg-orange-500', hover: 'hover:border-orange-500/40', pill: 'bg-orange-500/10 text-orange-600 dark:text-orange-300 border border-orange-500/20',
-    title: 'group-hover:text-orange-600 dark:group-hover:text-orange-400', icon: 'text-orange-500', btn: 'hover:bg-orange-600 dark:hover:bg-orange-400', link: 'text-orange-600 dark:text-orange-400',
-    pale: 'bg-orange-500/10 text-orange-600 dark:text-orange-300', soft: 'bg-orange-500/15 text-orange-700 dark:text-orange-300', solid: 'bg-orange-600 hover:bg-orange-700' },
-  rose: { text: 'text-rose-600 dark:text-rose-400', chip: 'bg-rose-500/15 text-rose-600 dark:text-rose-400', badge: 'bg-rose-500/10 text-rose-600 dark:text-rose-400', tag: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
-    dot: 'bg-rose-500 ring-4 ring-rose-500/20', bar: 'from-rose-500 to-pink-400', bullet: 'bg-rose-500', hover: 'hover:border-rose-500/40', pill: 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20',
-    title: 'group-hover:text-rose-600 dark:group-hover:text-rose-400', icon: 'text-rose-500', btn: 'hover:bg-rose-600 dark:hover:bg-rose-400', link: 'text-rose-600 dark:text-rose-400',
-    pale: 'bg-rose-500/10 text-rose-600 dark:text-rose-300', soft: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', solid: 'bg-rose-600 hover:bg-rose-700' },
+    pale: 'bg-amber-500/10 text-amber-700 dark:text-amber-300', soft: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', solid: 'bg-amber-600 hover:bg-amber-700' },
+  orange: { text: 'text-orange-700 dark:text-orange-400', chip: 'bg-orange-500/15 text-orange-700 dark:text-orange-400', badge: 'bg-orange-500/10 text-orange-700 dark:text-orange-400', tag: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
+    dot: 'bg-orange-500 ring-4 ring-orange-500/20', bar: 'from-orange-500 to-amber-400', bullet: 'bg-orange-500', hover: 'hover:border-orange-500/40', pill: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border border-orange-500/20',
+    title: 'group-hover:text-orange-600 dark:group-hover:text-orange-400', icon: 'text-orange-500', btn: 'hover:bg-orange-600 dark:hover:bg-orange-400', link: 'text-orange-700 dark:text-orange-400',
+    pale: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', soft: 'bg-orange-500/15 text-orange-700 dark:text-orange-300', solid: 'bg-orange-600 hover:bg-orange-700' },
+  rose: { text: 'text-rose-700 dark:text-rose-400', chip: 'bg-rose-500/15 text-rose-700 dark:text-rose-400', badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-400', tag: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
+    dot: 'bg-rose-500 ring-4 ring-rose-500/20', bar: 'from-rose-500 to-pink-400', bullet: 'bg-rose-500', hover: 'hover:border-rose-500/40', pill: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20',
+    title: 'group-hover:text-rose-600 dark:group-hover:text-rose-400', icon: 'text-rose-500', btn: 'hover:bg-rose-600 dark:hover:bg-rose-400', link: 'text-rose-700 dark:text-rose-400',
+    pale: 'bg-rose-500/10 text-rose-700 dark:text-rose-300', soft: 'bg-rose-500/15 text-rose-700 dark:text-rose-300', solid: 'bg-rose-600 hover:bg-rose-700' },
   violet: { text: 'text-violet-600 dark:text-violet-400', chip: 'bg-violet-500/15 text-violet-600 dark:text-violet-400', badge: 'bg-violet-500/10 text-violet-600 dark:text-violet-400', tag: 'bg-violet-500/10 text-violet-700 dark:text-violet-300',
     dot: 'bg-violet-500 ring-4 ring-violet-500/20', bar: 'from-violet-500 to-fuchsia-400', bullet: 'bg-violet-500', hover: 'hover:border-violet-500/40', pill: 'bg-violet-500/10 text-violet-600 dark:text-violet-300 border border-violet-500/20',
     title: 'group-hover:text-violet-600 dark:group-hover:text-violet-400', icon: 'text-violet-500', btn: 'hover:bg-violet-600 dark:hover:bg-violet-400', link: 'text-violet-600 dark:text-violet-400',
     pale: 'bg-violet-500/10 text-violet-600 dark:text-violet-300', soft: 'bg-violet-500/15 text-violet-700 dark:text-violet-300', solid: 'bg-violet-600 hover:bg-violet-700' },
-  fuchsia: { text: 'text-fuchsia-600 dark:text-fuchsia-400', chip: 'bg-fuchsia-500/15 text-fuchsia-600 dark:text-fuchsia-400', badge: 'bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-400', tag: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300',
-    dot: 'bg-fuchsia-500 ring-4 ring-fuchsia-500/20', bar: 'from-fuchsia-500 to-pink-400', bullet: 'bg-fuchsia-500', hover: 'hover:border-fuchsia-500/40', pill: 'bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300 border border-fuchsia-500/20',
-    title: 'group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400', icon: 'text-fuchsia-500', btn: 'hover:bg-fuchsia-600 dark:hover:bg-fuchsia-400', link: 'text-fuchsia-600 dark:text-fuchsia-400',
-    pale: 'bg-fuchsia-500/10 text-fuchsia-600 dark:text-fuchsia-300', soft: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300', solid: 'bg-fuchsia-600 hover:bg-fuchsia-700' },
+  fuchsia: { text: 'text-fuchsia-700 dark:text-fuchsia-400', chip: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-400', badge: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-400', tag: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300',
+    dot: 'bg-fuchsia-500 ring-4 ring-fuchsia-500/20', bar: 'from-fuchsia-500 to-pink-400', bullet: 'bg-fuchsia-500', hover: 'hover:border-fuchsia-500/40', pill: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300 border border-fuchsia-500/20',
+    title: 'group-hover:text-fuchsia-600 dark:group-hover:text-fuchsia-400', icon: 'text-fuchsia-500', btn: 'hover:bg-fuchsia-600 dark:hover:bg-fuchsia-400', link: 'text-fuchsia-700 dark:text-fuchsia-400',
+    pale: 'bg-fuchsia-500/10 text-fuchsia-700 dark:text-fuchsia-300', soft: 'bg-fuchsia-500/15 text-fuchsia-700 dark:text-fuchsia-300', solid: 'bg-fuchsia-600 hover:bg-fuchsia-700' },
 };
 const accent = (name) => own(ACCENTS, name) || ACCENTS.indigo;
 const STRONG = 'font-semibold text-slate-900 dark:text-white';
@@ -99,7 +99,7 @@ export const BLOCK_TYPES = {
                 </span>
                 ${esc(b.status)}
               </div>
-              <span class="text-xs font-medium text-slate-500 dark:text-slate-400 bg-slate-100/90 dark:bg-white/5 px-3 py-1 rounded-full border border-slate-200/70 dark:border-white/10">
+              <span class="text-xs font-medium text-slate-600 dark:text-slate-400 bg-slate-100/90 dark:bg-white/5 px-3 py-1 rounded-full border border-slate-200/70 dark:border-white/10">
                 ${esc(b.tag)}
               </span>
             </div>
@@ -170,7 +170,7 @@ export const BLOCK_TYPES = {
                   ${icon(b.icon, 'w-3.5 h-3.5 text-rose-500')}
                   ${esc(b.label)}
                 </span>
-                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-600 dark:text-sky-300 font-medium">
+                <span class="text-xs px-2.5 py-0.5 rounded-full bg-sky-500/10 text-sky-700 dark:text-sky-300 font-medium">
                   ${esc(b.badge)}
                 </span>
               </div>
@@ -180,7 +180,7 @@ export const BLOCK_TYPES = {
                     <h2 class="font-display font-bold text-lg text-slate-900 dark:text-white">
                       ${esc(b.place)}
                     </h2>
-                    <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                    <p class="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
                       ${esc(b.placeNote)}
                     </p>
                   </div>
@@ -455,7 +455,7 @@ export const BLOCK_TYPES = {
                 ${icon(b.icon, 'w-3.5 h-3.5')}
                 ${esc(b.eyebrow)}
               </span>
-              <span class="text-xs text-slate-400">${esc(b.note)}</span>
+              <span class="text-xs text-slate-600 dark:text-slate-400">${esc(b.note)}</span>
             </div>
             <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               ${esc(b.title)}
@@ -513,7 +513,7 @@ export const BLOCK_TYPES = {
       <div data-block="${esc(b.id)}" class="${cls(ctx.span, 'mt-2 grid grid-cols-1 md:grid-cols-3 gap-6')}">${list(b.items).map((x) => `
         <article class="bento-card rounded-3xl p-6 flex flex-col justify-between group">
           <div class="relative z-10">
-            <div class="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400 mb-3">
+            <div class="flex items-center justify-between gap-2 text-xs text-slate-600 dark:text-slate-400 mb-3">
               <span class="px-2.5 py-1 rounded-full ${accent(x.accent).pale} font-semibold">
                 ${esc(x.category)}
               </span>
@@ -530,7 +530,7 @@ export const BLOCK_TYPES = {
             </p>
           </div>
           <div class="relative z-10 mt-6 pt-4 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between">
-            <span class="text-xs text-slate-400">${esc(x.date)}</span>
+            <span class="text-xs text-slate-600 dark:text-slate-400">${esc(x.date)}</span>
             <button
               type="button"
               data-action="article" data-arg="${esc(x.key)}"
@@ -613,7 +613,7 @@ export const BLOCK_TYPES = {
                     maxlength="100"
                     autocomplete="name"
                     placeholder="${esc(P.name)}"
-                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
 
@@ -628,7 +628,7 @@ export const BLOCK_TYPES = {
                     maxlength="150"
                     autocomplete="email"
                     placeholder="${esc(P.contact)}"
-                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                   />
                 </div>
               </div>
@@ -655,7 +655,7 @@ export const BLOCK_TYPES = {
                   required
                   maxlength="3500"
                   placeholder="${esc(P.message)}"
-                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
+                  class="w-full px-4 py-2.5 rounded-2xl bg-slate-100/85 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 text-sm text-slate-900 dark:text-white placeholder:text-slate-500 dark:placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 resize-none"
                 ></textarea>
               </div>
               <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="hidden" />
@@ -834,7 +834,7 @@ export function renderProjectModal(b) {
     aria-labelledby="modal-project-title"
     class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/60 backdrop-blur-md transition-opacity"
   >
-    <div class="relative w-full max-w-xl rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8 overflow-hidden duration-200">
+    <div class="relative w-full max-w-xl max-h-[92vh] overflow-y-auto rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-white/15 shadow-2xl p-6 sm:p-8">
       <button
         type="button"
         data-action="close" data-arg="project-modal"

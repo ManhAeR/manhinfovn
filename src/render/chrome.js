@@ -161,7 +161,7 @@ export function renderFooter(data, route) {
                   ${esc(h.logo)}
                 </div>
                 <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
-                  ${esc(f.owner)} <span class="text-slate-400 font-normal text-sm">• ${esc(f.fullName)}</span>
+                  ${esc(f.owner)} <span class="text-slate-600 dark:text-slate-400 font-normal text-sm">• ${esc(f.fullName)}</span>
                 </span>
               </div>
               <p class="text-sm text-slate-600 dark:text-slate-400 max-w-md">
@@ -251,7 +251,7 @@ export function renderCoffee(data, route) {
   `;
   const wide = route.variant === 'home' || route.shell;
   const cupBtn = (n) => `
-        <button type="button" data-cups="${esc(n)}" aria-pressed="${n === 1}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-600 aria-pressed:border-amber-600 aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
+        <button type="button" data-cups="${esc(n)}" aria-pressed="${n === 1}" data-action="coffee" data-arg="${esc(n)}" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-700 aria-pressed:border-amber-700 aria-pressed:text-white dark:aria-pressed:text-white transition-colors">${esc(n)} ${esc(L.cup)}</button>`;
   // shown when VietQR does not answer: drawn here, so the account number goes to no other site
   const line = (y, text) => `<text x="160" y="${y}" font-family="sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#0f172a">${esc(text)}</text>`;
   const fallback = `data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320"><rect width="320" height="320" fill="#fff"/>${line(150, c.bankShort)}${line(190, c.account)}</svg>`)}`;
@@ -316,21 +316,21 @@ ${wide ? `
 
       <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
         <div class="flex items-center justify-between">
-          <span class="text-slate-500 dark:text-slate-400">${esc(L.amount)}:</span>
-          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-600 dark:text-amber-400">
+          <span class="text-slate-600 dark:text-slate-400">${esc(L.amount)}:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-700 dark:text-amber-400">
             ${vnd(c.price)}
           </span>
         </div>
         <div class="flex items-center justify-between">
-          <span class="text-slate-500 dark:text-slate-400">${esc(L.bank)}:</span>
+          <span class="text-slate-600 dark:text-slate-400">${esc(L.bank)}:</span>
           <span class="font-bold text-indigo-600 dark:text-indigo-400">${esc(c.bankName)}</span>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500 dark:text-slate-400">${esc(L.holder)}:</span>
+          <span class="text-slate-600 dark:text-slate-400">${esc(L.holder)}:</span>
           <span class="font-semibold text-slate-900 dark:text-white">${esc(c.holder)}</span>
         </div>
         <div class="flex items-center justify-between gap-2">
-          <span class="text-slate-500 dark:text-slate-400">${esc(L.account)}:</span>
+          <span class="text-slate-600 dark:text-slate-400">${esc(L.account)}:</span>
           <button
             type="button"
             data-action="copy" data-arg="${esc(c.account)}" data-toast="Đã sao chép số tài khoản ${esc(c.bankShort)}: ${esc(c.account)}!"
@@ -341,7 +341,7 @@ ${wide ? `
           </button>
         </div>
         <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
-          <span class="text-slate-500 dark:text-slate-400 block text-xs mb-1">${esc(L.note)}:</span>
+          <span class="text-slate-600 dark:text-slate-400 block text-xs mb-1">${esc(L.note)}:</span>
           <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
             <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
               ${esc(one.note)}
@@ -349,7 +349,7 @@ ${wide ? `
             <button
               type="button"
               data-action="copy" data-copy-from="qr-note-text" data-toast="${esc(c.noteToast)}"
-              class="shrink-0 text-[11px] font-bold text-amber-600 dark:text-amber-400 hover:underline"
+              class="shrink-0 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline"
             >
               ${esc(L.copy)}
             </button>

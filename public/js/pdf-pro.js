@@ -1,7 +1,7 @@
 /* JS riêng của PDF Pro (tools/pdf-pro/), chạy sau home.js.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { loadScriptOnce, copyText, downloadBlob } = window.MNT;
+  const { loadScriptOnce, copyText, downloadBlob, stripVN } = window.MNT;
 
   /* ======================================================================
      PDF PRO — tools/pdf-pro/index.html (khung giống index.html, data-tool="pdf-pro")
@@ -1444,7 +1444,7 @@
     }
 
     /* ---------- tìm từ khóa & OCR ---------- */
-    const fold = (s) => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase().replace(/\s+/g, '');
+    const fold = (s) => stripVN(s).replace(/\s+/g, '');
     let ocrWorker = null, ocrWorkerLang = '', ocrLogger = null;
     async function getOcrWorker(lang, onProgress) {
       const Tesseract = await loadScriptOnce(CDN + 'tesseract.js@5.1.1/dist/tesseract.min.js', 'Tesseract');

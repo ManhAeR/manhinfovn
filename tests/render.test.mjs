@@ -341,6 +341,14 @@ test('a hidden tool: its project card is not on the page; shown again, it is bac
   assert.ok(renderHtml(html, r, d).includes('data-arg="pdfpro"'));
 });
 
+test('every pop-up window of the pages fits the screen and scrolls inside', () => {
+  for (const r of ROUTES) {
+    const html = renderHtml('<!--c:modals--><!--/c:modals-->', r, DEFAULT);
+    for (const m of html.matchAll(/id="((?:project|article|coffee)-modal)"[\s\S]*?<div class="([^"]*)"/g)) assert.match(m[2], /max-h-\[/, `${r.file} ${m[1]}`);
+  }
+  assert.match(renderHtml('<!--c:modals--><!--/c:modals-->', ROUTES.find((x) => x.page === 'du-an'), DEFAULT), /id="project-modal"[\s\S]*?<div class="[^"]*overflow-y-auto/);
+});
+
 test('a projects or articles block inside a column group keeps its detail window', () => {
   const r = ROUTES.find((x) => x.page === 'du-an'), d = structuredClone(DEFAULT), page = d.pages['du-an'];
   const i = page.blocks.findIndex((b) => b.type === 'projects'), { width, ...inner } = page.blocks[i];

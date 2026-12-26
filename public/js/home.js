@@ -1,7 +1,7 @@
-/* JS riêng của trang chủ index.html, các trang mục src/*.html, trang 404 và khung chung của PDF Pro / Tải video.
+/* JS riêng của trang chủ index.html, các trang mục src/*.html, trang 404 và khung chung của các công cụ.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
+  const { site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
 
   /* ======================================================================
      TRANG CHỦ — index.html (địa chỉ /)
@@ -256,6 +256,7 @@
       modal.classList.toggle('flex', open);
       document.body.style.overflow = open ? 'hidden' : '';
       if (open === wasOpen) return; // the coffee window re-opens on every key in its cups box: leave focus there
+      if (open) modal.querySelectorAll('.overflow-y-auto').forEach(e => { e.scrollTop = 0; }); // the browser keeps the place of the text shown last
       if (open) { openers.set(modal, document.activeElement); modal.querySelector('button, a[href], input')?.focus({ preventScroll: true }); }
       else { openers.get(modal)?.focus?.({ preventScroll: true }); openers.delete(modal); }
     }

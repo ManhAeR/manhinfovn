@@ -1,9 +1,7 @@
 /* JS dùng chung cho mọi trang: theme sáng/tối, chuyển mục của khung trang chủ.
    Nạp trong <head> (không defer): theme phải được đặt trước khi trang được vẽ (không nháy màu).
-   Phần riêng của từng trang nằm ở js/home.js, pdf-pro.js, ho-tro-tai.js, studio.js, guide.js (nạp sau, defer). */
+   Phần riêng của từng trang nằm ở các file js khác (nạp sau, defer). */
 (function () {
-  const page = document.documentElement.dataset.page;
-
   /* ======================================================================
      GIAO DIỆN SÁNG / TỐI DÙNG CHUNG CHO MỌI TRANG — chạy ngay trong <head>
      Trang chủ đọc class "dark" (Tailwind), Studio & Hướng dẫn đọc data-theme:
@@ -150,8 +148,7 @@
     return load;
   }
 
-
-  // chữ thường không dấu, và tên tệp/đường dẫn không dấu (Studio, Hướng dẫn)
+  // chữ thường không dấu, và tên tệp/đường dẫn không dấu
   const stripVN = (str) => String(str || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
   const slugifyVN = (str) => stripVN(str).replace(/[^a-z0-9\s_-]/g, '').trim().replace(/\s+/g, '-').replace(/-+/g, '-');
   // tải một Blob về máy
@@ -173,10 +170,9 @@
   }
 
   /* ======================================================================
-     MỜI CÀ PHÊ — popup VietQR dùng chung cho Studio và Hướng dẫn
-     (cùng tài khoản và giá với trang chủ; link home trên nút chỉ là dự phòng khi không có JS)
+     MỜI CÀ PHÊ — giá, tài khoản và nội dung chuyển khoản ở một chỗ cho mọi trang (home.js, Studio, Hướng dẫn)
+     Studio và Hướng dẫn dùng chung popup ở initCoffee; link home trên nút chỉ là dự phòng khi không có JS
      ====================================================================== */
-  // Mời cà phê: giá, tài khoản và nội dung chuyển khoản ở một chỗ cho mọi trang (home.js, Studio, Hướng dẫn)
   // same as coffeeTransfer() in src/render/chrome.js; the note has no diacritics: many banks strip or reject them
   // cups: số ly gõ vào, đưa về 1–100
   const coffeeQr = (typed) => {
@@ -221,5 +217,5 @@
     document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#coffeeModal').classList.contains('hidden')) closeCoffee(); });
   }
 
-  window.MNT = { page, site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
+  window.MNT = { site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
 })();

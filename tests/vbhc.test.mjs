@@ -276,6 +276,17 @@ test('mergeTables: two columns of one name both kept, unnamed column with data k
   assert.deepEqual(plain.rows, [['x', 'y', 'a'], ['z', '', 'b']]);
 });
 
+test('.xlsx from other programs: an empty shared text, a style without a number format, formatCode before numFmtId', async () => {
+  const file = V.zipStore(Object.entries({
+    'xl/workbook.xml': '<workbook><sheets><sheet name="A" sheetId="1" r:id="r1"/></sheets></workbook>',
+    'xl/_rels/workbook.xml.rels': '<Relationships><Relationship Id="r1" Target="worksheets/sheet1.xml"/></Relationships>',
+    'xl/sharedStrings.xml': '<sst><si><t>Họ tên</t></si><si/><si xml:space="preserve"><t>Lê An</t></si><si><t>Hải Phòng</t></si></sst>',
+    'xl/styles.xml': '<styleSheet><numFmts count="1"><numFmt formatCode="dd/mm/yyyy" numFmtId="164"/></numFmts><cellXfs count="4"><xf fontId="0"/><xf numFmtId="0"/><xf numFmtId="14"></xf><xf numFmtId="164"/></cellXfs></styleSheet>',
+    'xl/worksheets/sheet1.xml': '<worksheet><sheetData><row r="1"><c r="A1" t="s"><v>0</v></c><c r="B1" t="s"><v>1</v></c><c r="C1" t="s"><v>2</v></c><c r="D1" t="s"><v>3</v></c></row><row r="2"><c r="A2" s="1"><v>45000</v></c><c r="B2" s="2"><v>45000</v></c><c r="C2" s="3"><v>45000</v></c><c r="D2" s="0"><v>45000</v></c></row></sheetData></worksheet>',
+  }).map(([name, t]) => ({ name, data: Buffer.from(t) })));
+  assert.deepEqual(await V.readXlsx(file), [['Họ tên', '', 'Lê An', 'Hải Phòng'], ['45000', '15/03/2023', '15/03/2023', '45000']]);
+});
+
 // a small .docx as Word writes it: compressed parts, a field cut into several runs, a picture that must come through untouched
 const DOC = (body) => '<?xml version="1.0"?><w:document xmlns:w="w"><w:body>' + body + '<w:sectPr><w:pgSz w:w="11906"/></w:sectPr></w:body></w:document>';
 const run = (t) => '<w:r><w:t xml:space="preserve">' + t + '</w:t></w:r>';

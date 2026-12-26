@@ -1,8 +1,8 @@
 // Lõi của trang Đọc văn bản (tools/doc-van-ban/): chia câu, đổi chữ viết thành chữ đọc ("15%" → "mười lăm phần trăm"), đọc tệp .txt, .docx.
-// Hàm thuần, không đụng tới trang; dùng số thành chữ và bộ mở tệp của vbhc-core.js. Kiểm tra: tests/doc-van-ban.test.mjs
+// Hàm thuần, không đụng tới trang; dùng số thành chữ và bộ mở tệp của van-ban-chung.js. Kiểm tra: tests/doc-van-ban.test.mjs
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory(require('./vbhc-core.js'));
-  else root.DVB = factory(root.VBHC);
+  if (typeof module === 'object' && module.exports) module.exports = factory(require('./van-ban-chung.js'));
+  else root.DVB = factory(root.VBCHUNG);
 })(typeof self !== 'undefined' ? self : this, function (V) {
   'use strict';
 

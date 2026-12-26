@@ -87,12 +87,12 @@ npx wrangler tail --format pretty
 
 ## Tiêu đề trình duyệt
 
-Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 15 trang: Trang chủ, 7 trang mục, 4 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến và trang 404.
+Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 16 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến và trang 404.
 
 - Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
 - `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
 - Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả và ảnh chia sẻ.
-- **Ảnh khi chia sẻ link**: chọn một trong 8 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
+- **Ảnh khi chia sẻ link**: chọn một trong 9 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
 - **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
 - Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ hai trang phần mềm): nạp vào thì các phần đó giữ như đang dùng.
 

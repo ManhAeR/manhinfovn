@@ -8,7 +8,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   const API = '/api/admin/content';
   const DRAFT = 'admin-draft';
   const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
-  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), problems: [], note: '' };
+  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), note: '' };
   const app = document.getElementById('admin-app');
 
   // ---------- small helpers ----------
@@ -297,7 +297,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     if (!v) return h('span', { class: 'text-slate-400 text-xs', text: '—' });
     if (kind === 'accent') {
       const a = p.accents[v] || { bullet: 'bg-slate-300', pale: 'bg-slate-100 text-slate-500' };
-      return h('span', { class: 'flex items-center gap-1.5' }, h('span', { class: `w-4 h-4 rounded-full ${a.bullet}` }), h('span', { class: `px-1.5 py-0.5 rounded-md text-[11px] font-bold ${a.pale}`, text: 'Aa' }));
+      return h('span', { class: 'flex items-center gap-1.5' }, h('span', { class: `w-4 h-4 rounded-full ${a.bullet}` }), h('span', { class: 'flex rounded-md', style: 'background:#fff' }, h('span', { class: `px-1.5 py-0.5 rounded-md text-[11px] font-bold ${a.pale}`, text: 'Aa' })));
     }
     if (kind === 'illustration') { const pic = p.illustrations[v]; return pic ? fromMarkup(pic.svg) : h('span', { class: 'text-[10px]', text: v }); }
     if (v.startsWith('svg:')) return fromMarkup(p.svgIcons[v]);
@@ -488,7 +488,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       const body = S.opened.has(b) && t ? h('div', { class: 'pt-3 space-y-3' },
         h('p', { class: 'text-[11px] text-slate-500', text: `Mã khối: ${b.id}` }),
         form(() => b, t.fields, p),
-        b.type === 'projects' ? projectTools(b, p) : null) : null;
+        b.type === 'projects' ? projectTools(b) : null) : null;
       return h('div', { class: `rounded-xl border ${b.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50 p-3`, 'data-path': p }, head, body);
     });
     const n = countTypes(pg);
@@ -505,7 +505,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   }
 
   // projects: put a project in the Tools menu, so /#<key> opens its page in the home frame
-  function projectTools(b, p) {
+  function projectTools(b) {
     const items = Array.isArray(b.items) ? b.items : [];
     if (!items.length) return null;
     const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Dự án' }, items.map((x, i) => h('option', { value: i, text: plain(x.title) || x.key })));
@@ -535,7 +535,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
         btn('Sửa', (e) => { const d = e.target.closest('details'); d.open = !d.open; }),
         btn(t.hidden ? `Ẩn cùng ${linked} mục liên quan` : `Liên quan (${refs.length})`, () => showToolRefs(t)),
         btn('Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }),
-        btn('Xóa', () => deleteTool(t, i)),
+        btn('Xóa', () => deleteTool(t)),
       ];
     });
     return h('div', { class: 'space-y-2' }, ed, btn('+ Thêm công cụ', () => {
@@ -558,7 +558,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       texts ? btn(`Tìm & thay "${t.name}"`, () => openFind(t.name)) : null);
   }
 
-  function deleteTool(t, i) {
+  function deleteTool(t) {
     const refs = toolRefs(S.data, t), linked = refs.filter((r) => r.kind !== 'text'), texts = refs.length - linked.length;
     const remove = (refsToDrop, what) => {
       dropToolRefs(S.data, refsToDrop);

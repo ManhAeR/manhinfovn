@@ -1,5 +1,5 @@
-/* CSS dùng chung cho cả 3 trang.
-   Mỗi trang đặt <html data-page="home|studio|guide">; quy tắc của trang nào chỉ áp dụng cho trang đó.
+/* CSS dùng chung cho cả website (trang quản trị dùng admin.css).
+   Mỗi trang đặt <html data-page="home|studio|guide">, công cụ thêm data-tool="..."; quy tắc của trang nào chỉ áp dụng cho trang đó.
    Phần phân vùng nằm trong :where() nên không làm thay đổi độ ưu tiên (specificity) của selector gốc. */
 
 /* ======================================================================
@@ -268,6 +268,7 @@ html.dark .nav-pill-item:hover { background-color: rgb(255 255 255 / 0.12); }
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
   --accent: #6366f1;
+  --accent-text: #a5b4fc; /* accent as text: #6366f1 is only 3:1 on the dark glass */
   --accent-2: #06b6d4;
   --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
   --accent-soft: rgba(99, 102, 241, 0.18);
@@ -305,6 +306,7 @@ html.dark .nav-pill-item:hover { background-color: rgb(255 255 255 / 0.12); }
   --text-secondary: #334155;
   --text-muted: #475569;
   --accent: #4f46e5;
+  --accent-text: #4f46e5;
   --accent-2: #0891b2;
   --accent-grad: linear-gradient(135deg, #4f46e5 0%, #06b6d4 100%);
   --accent-soft: rgba(79, 70, 229, 0.11);
@@ -450,7 +452,7 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
 }
 :where(html[data-page="studio"]) .sec-num {
   font-size: 10.5px; font-weight: 800; font-variant-numeric: tabular-nums;
-  padding: 2px 7px; border-radius: 7px; background: var(--accent-soft); color: var(--accent);
+  padding: 2px 7px; border-radius: 7px; background: var(--accent-soft); color: var(--accent-text);
 }
 
 /* =====================================================================
@@ -547,7 +549,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 :where(html[data-page="studio"]) .slider-head { display: flex; align-items: center; justify-content: space-between; font-size: 12px; }
 :where(html[data-page="studio"]) .val-pill {
   font-size: 11px; font-weight: 700; font-variant-numeric: tabular-nums;
-  padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent);
+  padding: 1px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent-text);
 }
 :where(html[data-page="studio"]) input[type="range"] {
   -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
@@ -606,7 +608,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
   display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px;
   border-radius: 999px; font-size: 11px; font-weight: 700;
 }
-:where(html[data-page="studio"], html[data-page="guide"]) .badge-accent { background: var(--accent-soft); color: var(--accent); }
+:where(html[data-page="studio"], html[data-page="guide"]) .badge-accent { background: var(--accent-soft); color: var(--accent-text); }
 :where(html[data-page="studio"], html[data-page="guide"]) .badge-ok { background: var(--success-soft); color: var(--success); }
 :where(html[data-page="studio"], html[data-page="guide"]) .badge-warn { background: var(--warn-soft); color: var(--warn); }
 :where(html[data-page="studio"], html[data-page="guide"]) .badge-err { background: var(--danger-soft); color: var(--danger); }
@@ -629,7 +631,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 }
 :where(html[data-page="studio"]) .drop-ico-badge {
   width: 38px; height: 38px; margin: 0 auto 8px; border-radius: 12px;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
   display: flex; align-items: center; justify-content: center;
 }
 :where(html[data-page="studio"]) .dropzone.compact .drop-ico-badge { width: 32px; height: 32px; margin-bottom: 6px; border-radius: 10px; }
@@ -642,7 +644,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
   background: var(--glass-strong); border: 1px solid var(--border-hairline);
   font-size: 11.5px; color: var(--text-muted); line-height: 1.45;
 }
-:where(html[data-page="studio"]) .drop-hint-pill svg { width: 14px; height: 14px; color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+:where(html[data-page="studio"]) .drop-hint-pill svg { width: 14px; height: 14px; color: var(--accent-text); flex-shrink: 0; margin-top: 2px; }
 
 /* Progress Bar */
 :where(html[data-page="studio"]) .progress-track { height: 7px; border-radius: 999px; background: var(--glass-subtle); overflow: hidden; border: 1px solid var(--border-hairline); }
@@ -674,6 +676,9 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 :where(html[data-page="studio"]) .bg-white { background: #ffffff !important; }
 :where(html[data-page="studio"]) .bg-dark { background: #0f172a !important; }
 :where(html[data-page="studio"]) .bg-paper { background: #fef3c7 !important; }
+/* the empty-stage hint follows the chosen backdrop, not the theme */
+:where(html[data-page="studio"]) .stage:is(.bg-checker, .bg-white, .bg-paper) .text-muted { color: #475569; }
+:where(html[data-page="studio"]) .stage.bg-dark .text-muted { color: #cbd5e1; }
 
 /* Effect Grid */
 :where(html[data-page="studio"]) .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
@@ -716,7 +721,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
 }
 /* leave room so the floating coffee button never covers the footer links when scrolled to the bottom */
 :where(html[data-page="studio"], html[data-page="guide"]) footer { padding-bottom: 64px; }
-:where(html[data-page="studio"], html[data-page="guide"]) footer a { color: var(--accent); font-weight: 600; text-decoration: none; }
+:where(html[data-page="studio"], html[data-page="guide"]) footer a { color: var(--accent-text); font-weight: 600; text-decoration: none; }
 :where(html[data-page="studio"], html[data-page="guide"]) footer a:hover { text-decoration: underline; }
 
 /* ======================================================================
@@ -760,7 +765,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 :where(html[data-page="guide"]) .brand-title { font-size: 14.5px; font-weight: 700; letter-spacing: -0.02em; }
 :where(html[data-page="guide"]) .brand-sub {
   font-size: 10.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
 }
 
 /* Live Search */
@@ -773,7 +778,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 }
 :where(html[data-page="guide"]) .search-input:focus { background: var(--glass-strong); border-color: var(--accent); box-shadow: var(--accent-glow); }
 :where(html[data-page="guide"]) .search-meta { position: absolute; right: 10px; display: flex; align-items: center; gap: 6px; }
-:where(html[data-page="guide"]) .search-count { font-size: 11px; font-weight: 700; color: var(--accent); }
+:where(html[data-page="guide"]) .search-count { font-size: 11px; font-weight: 700; color: var(--accent-text); }
 :where(html[data-page="guide"]) .search-clear {
   border: none; background: var(--border-strong); color: var(--text-primary);
   width: 20px; height: 20px; border-radius: 999px; cursor: pointer;
@@ -803,6 +808,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   padding: 2px 9px; border-radius: 999px; font-size: 11px; font-weight: 700;
 }
 
+:where(html[data-page="guide"]) main a:not([class]) { color: var(--accent-text); }
 :where(html[data-page="guide"]) kbd {
   display: inline-block; padding: 2px 7px; font-size: 11.5px; font-family: var(--font-mono);
   font-weight: 600; color: var(--text-primary); background: var(--glass-strong);
@@ -811,7 +817,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 :where(html[data-page="guide"]) code {
   font-family: var(--font-mono); font-size: 12.5px;
   padding: 1px 6px; border-radius: 6px; background: var(--glass-subtle);
-  border: 1px solid var(--border-hairline); color: var(--accent);
+  border: 1px solid var(--border-hairline); color: var(--accent-text);
 }
 
 /* =====================================================================
@@ -837,7 +843,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 :where(html[data-page="guide"]) .sc-ico {
   width: 36px; height: 36px; border-radius: 11px; flex-shrink: 0;
   display: flex; align-items: center; justify-content: center;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
 }
 :where(html[data-page="guide"]) .scenario-card strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
 :where(html[data-page="guide"]) .scenario-card span { display: block; font-size: 12px; color: var(--text-muted); }
@@ -862,7 +868,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   text-decoration: none; transition: all 0.15s ease; border: 1px solid transparent;
 }
 :where(html[data-page="guide"]) .toc-link:hover { background: var(--glass-subtle); color: var(--text-primary); }
-:where(html[data-page="guide"]) .toc-link.active { background: var(--accent-soft); color: var(--accent); border-color: rgba(99, 102, 241, 0.25); }
+:where(html[data-page="guide"]) .toc-link.active { background: var(--accent-soft); color: var(--accent-text); border-color: rgba(99, 102, 241, 0.25); }
 :where(html[data-page="guide"]) .toc-num {
   width: 21px; height: 21px; border-radius: 7px; font-size: 11px; font-variant-numeric: tabular-nums;
   display: inline-flex; align-items: center; justify-content: center;
@@ -903,7 +909,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 :where(html[data-page="guide"]) .sec-ico {
   width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
   display: inline-flex; align-items: center; justify-content: center;
-  background: var(--accent-soft); color: var(--accent);
+  background: var(--accent-soft); color: var(--accent-text);
 }
 
 :where(html[data-page="guide"]) .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -928,7 +934,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
 }
 :where(html[data-page="guide"]) .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 10px; }
 :where(html[data-page="guide"]) .var-chip {
-  border: 1px solid var(--border-strong); background: var(--glass-strong); color: var(--accent);
+  border: 1px solid var(--border-strong); background: var(--glass-strong); color: var(--accent-text);
   font-family: var(--font-mono); font-size: 12px; font-weight: 700;
   padding: 4px 10px; border-radius: 999px; cursor: pointer; transition: all 0.14s ease;
 }
@@ -995,7 +1001,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   color: var(--text-primary); background: transparent; border: none; padding: 13px 16px;
   cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px;
 }
-:where(html[data-page="guide"]) .faq-q:hover { color: var(--accent); }
+:where(html[data-page="guide"]) .faq-q:hover { color: var(--accent-text); }
 :where(html[data-page="guide"]) .faq-chevron { transition: transform 0.2s ease; flex-shrink: 0; }
 :where(html[data-page="guide"]) .faq-item.open .faq-chevron { transform: rotate(180deg); }
 :where(html[data-page="guide"]) .faq-a {
@@ -1036,6 +1042,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
     --text-secondary: #1e293b !important;
     --text-muted: #475569 !important;
     --accent: #3730a3 !important;
+    --accent-text: #3730a3 !important;
   }
   :where(html[data-page="guide"]) body { background: #fff !important; color: #0f172a !important; }
   :where(html[data-page="guide"]) .ambient-mesh, :where(html[data-page="guide"]) .topbar-wrap, :where(html[data-page="guide"]) .sidebar, :where(html[data-page="guide"]) .mobile-toc, :where(html[data-page="guide"]) .scenario-grid, :where(html[data-page="guide"]) .btn, :where(html[data-page="guide"]) #toastWrap, :where(html[data-page="guide"]) .coffee-fab { display: none !important; }
@@ -1058,7 +1065,7 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   --pdf-input: rgba(255, 255, 255, 0.9);
   --pdf-text: #0f172a;
   --pdf-sub: #475569;
-  --pdf-muted: #64748b;
+  --pdf-muted: #56657a;
   --pdf-accent: #4f46e5;
   --pdf-accent-soft: rgba(79, 70, 229, 0.14);
   --pdf-thumb: #e2e8f0;
@@ -1118,7 +1125,7 @@ html.dark #pdf-app {
 :where(#pdf-app) .btn:disabled { opacity: 0.45; cursor: not-allowed; }
 :where(#pdf-app) .btn-primary { background: linear-gradient(135deg, #4f46e5, #6366f1); color: #fff; border-color: transparent; box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3); }
 :where(#pdf-app) .btn-primary:hover:not(:disabled) { filter: brightness(1.08); border-color: transparent; }
-:where(#pdf-app) .btn-danger { background: rgba(239, 68, 68, 0.1); color: #dc2626; border-color: rgba(239, 68, 68, 0.3); }
+:where(#pdf-app) .btn-danger { background: rgba(239, 68, 68, 0.1); color: #b91c1c; border-color: rgba(239, 68, 68, 0.3); }
 html.dark :where(#pdf-app) .btn-danger { color: #f87171; }
 :where(#pdf-app) .btn-danger:hover:not(:disabled) { background: #ef4444; color: #fff; border-color: #ef4444; }
 :where(#pdf-app) .btn-success { background: linear-gradient(135deg, #065f46, #047857); color: #fff; border-color: transparent; }
@@ -1130,6 +1137,7 @@ html.dark :where(#pdf-app) .btn-danger { color: #f87171; }
 :where(#pdf-app) .tab-btn.active { background: var(--pdf-accent); color: #fff; box-shadow: 0 3px 10px rgba(79, 70, 229, 0.28); }
 :where(#pdf-app) .grid-size-btn { color: var(--pdf-muted); }
 :where(#pdf-app) .grid-size-btn.active { background: var(--pdf-accent); color: #fff; }
+html.dark :where(#pdf-app) :is(.tab-btn, .grid-size-btn).active { background: #4f46e5; } /* the light dark-theme accent is too pale under white text */
 :where(#pdf-app) .bento-sec { background: var(--pdf-input); border: 1px solid var(--pdf-border); border-radius: 0.9rem; padding: 0.78rem; }
 :where(#pdf-app) .bento-title {
   display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
@@ -1301,7 +1309,7 @@ html.dark .launch-input::placeholder { color: #94a3b8; }
   --vb-err-bg: #fee2e2; --vb-err-fg: #991b1b; --vb-warn-bg: #fef3c7; --vb-warn-fg: #92400e; --vb-ok-fg: #065f46; --vb-ins-bg: #dcfce7;
 }
 :where(html.dark[data-tool="tien-ich-vbhc"]) {
-  --vb-line: rgb(255 255 255 / 0.12); --vb-soft: rgb(255 255 255 / 0.05); --vb-accent: #0d9488; --vb-accent-hover: #14b8a6;
+  --vb-line: rgb(255 255 255 / 0.12); --vb-soft: rgb(255 255 255 / 0.05); --vb-accent: #0f766e; --vb-accent-hover: #0d7f76;
   --vb-err-bg: rgb(244 63 94 / 0.22); --vb-err-fg: #fecdd3; --vb-warn-bg: rgb(245 158 11 / 0.2); --vb-warn-fg: #fde68a; --vb-ok-fg: #6ee7b7; --vb-ins-bg: rgb(16 185 129 / 0.22);
 }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-input {
@@ -1309,6 +1317,7 @@ html.dark .launch-input::placeholder { color: #94a3b8; }
   color: inherit; font-size: 0.875rem; line-height: 1.4;
 }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-input.w-auto { width: auto; }
+html.dark:where([data-tool="tien-ich-vbhc"]) .vb-input :is(option, optgroup) { background: #0f172a; } /* else light text on a white list */
 :where(html[data-tool="tien-ich-vbhc"]) textarea.vb-input {
   font-family: ui-monospace, "Cascadia Mono", Consolas, "Liberation Mono", monospace; font-size: 0.8125rem; line-height: 1.55; resize: vertical; min-height: 8rem; white-space: pre; overflow-wrap: normal; overflow-x: auto;
 }
@@ -1353,7 +1362,8 @@ html.in-home-frame:where([data-tool="tien-ich-vbhc"]) .vb-tabs { top: 5rem; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table { width: 100%; border-collapse: collapse; font-size: 0.8125rem; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table th { position: sticky; top: 0; z-index: 1; text-align: left; font-weight: 700; white-space: nowrap; background: var(--card-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table th, :where(html[data-tool="tien-ich-vbhc"]) .vb-table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid var(--vb-line); vertical-align: top; }
-:where(html[data-tool="tien-ich-vbhc"]) .vb-table td.num { font-variant-numeric: tabular-nums; color: rgb(100 116 139); text-align: right; width: 1%; }
+:where(html[data-tool="tien-ich-vbhc"]) .vb-table td.num { font-variant-numeric: tabular-nums; color: rgb(71 85 105); text-align: right; width: 1%; }
+html.dark:where([data-tool="tien-ich-vbhc"]) .vb-table td.num { color: rgb(148 163 184); }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table td[contenteditable] { cursor: text; min-width: 6rem; white-space: nowrap; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table td[contenteditable]:focus { outline: 2px solid var(--vb-accent); outline-offset: -2px; }
 :where(html[data-tool="tien-ich-vbhc"]) .vb-table .is-err { background: var(--vb-err-bg); color: var(--vb-err-fg); }

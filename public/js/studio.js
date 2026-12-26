@@ -1346,7 +1346,7 @@
       bindDropZone('#oCollageDropZone', '#cFileInput', { multiple: true, maxMB: 20, maxCount: 50, label: 'Tab 4B', onFiles: addCollageFiles });
 
       function renderCollageCanvas(items, layout, gap, bgColor, radius = 0) {
-        let cols = 2, rows = 2;
+        let cols, rows;
         if (layout === 'auto') { cols = Math.max(1, Math.ceil(Math.sqrt(items.length))); rows = Math.max(1, Math.ceil(items.length / cols)); }
         else [cols, rows] = layout.split('x').map(Number);
         const cellW = 600, cellH = 450, c = document.createElement('canvas');

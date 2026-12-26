@@ -286,9 +286,8 @@
   /* ---------- trộn bảng vào mẫu Word ---------- */
   const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
   const mg = { doc: null, name: '' };
-  const fieldKey = (s) => V.fold(s).replace(/\s+/g, ' ').trim();
   function mgInfo() {
-    const keys = new Set(tb.headers.map(fieldKey)), rows = tb.rows.length;
+    const keys = new Set(tb.headers.map(V.fieldKey)), rows = tb.rows.length;
     $('mg-fields').textContent = tb.headers.length ? tb.headers.map(h => `{{${h}}}`).join('   ') : 'Chưa có bảng: dán bảng hoặc mở tệp ở trên trước.';
     const pick = $('mg-name'), old = pick.value;
     pick.innerHTML = tb.headers.map((h, c) => `<option value="${c}">${esc(h)}</option>`).join('');
@@ -296,7 +295,7 @@
     $('mg-name-wrap').classList.toggle('hidden', $('mg-mode').value !== 'zip');
     $('mg-run').disabled = !mg.doc || !rows;
     if (!mg.doc) return void ($('mg-info').innerHTML = '');
-    const miss = mg.doc.fields.filter(f => !keys.has(fieldKey(f)));
+    const miss = mg.doc.fields.filter(f => !keys.has(V.fieldKey(f)));
     $('mg-info').innerHTML = !mg.doc.fields.length ? note('err', `${esc(mg.name)}: không thấy ô nào dạng {{Tên cột}}. Mở mẫu bằng Word, gõ các ô rồi lưu lại.`)
       : note(miss.length ? 'warn' : 'ok', `${esc(mg.name)}: ${mg.doc.fields.length} ô điền, ${fmtN(rows)} dòng dữ liệu.` + (miss.length ? ` Bảng không có cột cho ${miss.map(f => esc(`{{${f}}}`)).join(', ')}: các ô này sẽ để nguyên.` : ''))
       + ($('mg-mode').value === 'one' && mg.doc.numbered && rows > 1 ? note('warn', 'Mẫu có danh sách đánh số tự động của Word: trong một tệp chung, số sẽ chạy tiếp từ người này sang người sau. Cần số bắt đầu lại từ 1 thì chọn "Mỗi dòng một tệp".') : '');
@@ -394,7 +393,7 @@
   let batch = null;
   const UNDO_MAX = 30;
   function pushUndo(step) { tb.undo.push(step); if (tb.undo.length > UNDO_MAX) tb.undo.shift(); $('tb-undo').disabled = false; }
-  function edit(fn) { batch = []; let n = 0; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
+  function edit(fn) { batch = []; let n; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
   function snapshot(head = $('tb-header').checked) { pushUndo({ snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], picked: new Set(tb.picked), rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
   // dòng đếm dưới ô dán: gọi lại sau mỗi lần số dòng đổi (mở tệp, quét QR, hoàn tác)
   function showSrc() {

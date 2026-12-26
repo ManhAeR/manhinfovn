@@ -12,7 +12,7 @@ import { DEFAULT } from '../src/content.js';
 const pub = fileURLToPath(new URL('../public/', import.meta.url));
 const check = process.argv.includes('--check'), force = process.argv.includes('--force');
 // same page for the browser: comments dropped (but the region markers), runs of white space are one space, white space between two tags is nothing
-export const norm = (s) => s.replace(/<!--(?!\/?c:)[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
+const norm = (s) => s.replace(/<!--(?!\/?c:)[\s\S]*?-->/g, '').replace(/\s+/g, ' ').replace(/> </g, '><').trim();
 
 let changed = 0, blocked = 0;
 for (const r of ROUTES) {
