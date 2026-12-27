@@ -87,23 +87,23 @@ npx wrangler tail --format pretty
 
 ## Tiêu đề trình duyệt
 
-Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 16 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến và trang 404.
+Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 17 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến, Nhắc hết giờ làm việc và trang 404.
 
 - Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
 - `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
 - Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả và ảnh chia sẻ.
 - **Ảnh khi chia sẻ link**: chọn một trong 9 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
 - **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
-- Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ hai trang phần mềm): nạp vào thì các phần đó giữ như đang dùng.
+- Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ ba trang ở mục dưới): nạp vào thì các phần đó giữ như đang dùng.
 
 ## Trang Hỗ trợ tải video, Quản lý văn bản đến và Nhắc hết giờ làm việc
 
-Ba mục cuối menu trái sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/` và `/nhac-het-gio/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
+Ba mục tên bắt đầu bằng "Trang" ở menu trái (trừ Trang 404) sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/` và `/nhac-het-gio/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
 
 - Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
 - Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
 - **Lịch sử cập nhật** của `/update-qlvb/` và `/nhac-het-gio/`: web hiện 5 bản mới nhất, tự xếp theo số phiên bản. Bản mới phát hành trên GitHub mà chưa có trong danh sách thì web tự thêm từ ghi chú phát hành (Nhắc hết giờ: từ tệp `nhac-thoi-gian/phien-ban.txt`). Muốn đổi chữ của bản đó: bấm **+ Thêm mục**, gõ đúng số phiên bản và nội dung; từ đó web dùng chữ ở đây, sửa ghi chú trên GitHub không còn đổi web. Không muốn hiện một bản: bấm **Ẩn** (xóa thì web lấy lại từ GitHub).
-- Thanh tiêu đề của `/nhac-het-gio/` chỉ có logo và nút sáng/tối, không theo mục Đầu trang & menu.
+- Thanh tiêu đề của `/nhac-het-gio/` chỉ có logo và nút sáng/tối, không có các nút menu của mục **Thanh trên**.
 - Ô dán link và nút Kiểm tra link của trang tải video gắn với mã nên không sửa ở đây.
 
 ## Ảnh & tệp
