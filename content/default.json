@@ -792,7 +792,7 @@
                 }
               ],
               "title": "Quản lý văn bản đến",
-              "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô đỏ để không bị sót. Chạy trong mạng nội bộ, không cần Internet.",
+              "desc": "Phần mềm giúp văn thư và chuyên viên tổng hợp vào sổ văn bản đến, giao người xử lý, theo dõi hạn và tra cứu lại khi cần. Văn bản sắp đến hạn được tô vàng, đến hạn hoặc quá hạn tô đỏ để không bị sót. Chạy trong mạng nội bộ, không cần Internet.",
               "features": [],
               "note": "Phiên bản {phien-ban-qlvb}",
               "detailLabel": "Xem chi tiết",
@@ -804,11 +804,12 @@
                 "features": [
                   "Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.",
                   "Tô màu theo hạn xử lý: đỏ là quá hạn hoặc còn 24 giờ trở xuống, vàng là còn 72 giờ trở xuống, xanh là còn trên 72 giờ.",
-                  "Tìm theo trích yếu, cơ quan ban hành hoặc người chủ trì giải quyết.",
-                  "Thống kê tình hình giải quyết văn bản theo tháng và theo người xử lý, xuất ra Excel."
+                  "Tìm theo trích yếu, cơ quan ban hành, người xử lý và cả chữ trong tệp PDF đính kèm; gõ không dấu vẫn ra.",
+                  "Thống kê tình hình giải quyết văn bản theo tháng và theo người xử lý, xuất ra Excel.",
+                  "In sổ đăng ký văn bản đến, sổ theo dõi giải quyết và phiếu giải quyết theo Nghị định 30/2020/NĐ-CP."
                 ],
                 "tags": [
-                  "HTML / Tailwind CSS",
+                  "C# / HTML / CSS",
                   "JavaScript",
                   "Lưu dữ liệu trên máy",
                   "Giao diện văn phòng"
@@ -1487,7 +1488,8 @@
               "lines": [
                 "Số đến tự tăng theo năm, sửa được khi cần.",
                 "Nhập cả danh sách từ tệp Excel mẫu, xem trước rồi mới vào sổ.",
-                "Báo khi trùng số ký hiệu và cơ quan ban hành."
+                "Báo khi trùng số ký hiệu và cơ quan ban hành.",
+                "Văn bản có độ mật: cảnh báo và hỏi lại trước khi lưu tệp đính kèm."
               ]
             },
             {
@@ -1497,7 +1499,8 @@
               "lines": [
                 "Người đứng đầu là chủ trì, những người sau phối hợp.",
                 "Biết ai đã mở văn bản, ai đã xong phần của mình.",
-                "Trao đổi ý kiến ngay trong văn bản."
+                "Trao đổi ý kiến ngay trong văn bản.",
+                "Có tài khoản Lãnh đạo thì văn bản mới tự trình lãnh đạo cho ý kiến."
               ]
             },
             {
@@ -1507,7 +1510,8 @@
               "lines": [
                 "Đỏ: quá hạn hoặc còn 24 giờ trở xuống.",
                 "Vàng: còn 72 giờ trở xuống. Xanh: còn trên 72 giờ.",
-                "Gia hạn có lý do, giữ lại mọi lần đổi hạn."
+                "Gia hạn có lý do, giữ lại mọi lần đổi hạn.",
+                "Nhắc nộp báo cáo tháng, quý, 6 tháng, năm trước hạn 5 ngày."
               ]
             },
             {
@@ -1517,7 +1521,8 @@
               "lines": [
                 "Gõ không dấu vẫn ra: \"bao cao\" tìm được \"Báo cáo\".",
                 "Tìm cả chữ trong tệp PDF đính kèm (trừ bản scan ảnh và PDF có mật khẩu).",
-                "Lọc theo năm, loại văn bản, trạng thái và hạn."
+                "Lọc theo năm, loại văn bản, trạng thái và hạn.",
+                "Lập danh mục hồ sơ, xem và in mục lục văn bản của từng hồ sơ."
               ]
             },
             {
@@ -1525,7 +1530,8 @@
               "accent": "indigo",
               "title": "In sổ, thống kê",
               "lines": [
-                "In sổ đăng ký văn bản đến 9 cột theo Nghị định 30/2020/NĐ-CP.",
+                "In sổ đăng ký văn bản đến 10 cột theo Nghị định 30/2020/NĐ-CP.",
+                "In sổ theo dõi giải quyết, phiếu giải quyết văn bản.",
                 "Thống kê theo tháng và theo người xử lý, có tỷ lệ đúng hạn.",
                 "Xuất danh sách và thống kê ra Excel."
               ]
@@ -1537,7 +1543,8 @@
               "lines": [
                 "Sao lưu mỗi ngày và mỗi khi tắt máy chủ, giữ 30 bản gần nhất.",
                 "Chép thêm sang ổ đĩa khác hoặc USB.",
-                "Văn bản xóa nhầm còn trong Thùng rác 30 ngày."
+                "Văn bản xóa nhầm còn trong Thùng rác 30 ngày.",
+                "Báo quản trị viên khi sao lưu lỗi hoặc tệp đính kèm bị mất."
               ]
             }
           ]
@@ -1551,7 +1558,7 @@
             },
             {
               "title": "Văn thư",
-              "desc": "Vào sổ, sửa văn bản, đính kèm tệp và giao người xử lý."
+              "desc": "Vào sổ, sửa văn bản, đính kèm tệp, giao người xử lý, duyệt gia hạn và lập danh mục hồ sơ."
             },
             {
               "title": "Lãnh đạo",
@@ -1565,17 +1572,17 @@
         },
         "install": {
           "title": "Cài lần đầu",
-          "note": "Địa chỉ máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → **Thông tin máy chủ và nhật ký**. Hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.",
+          "note": "Máy trạm không tự tìm thấy máy chủ thì nhập địa chỉ. Xem địa chỉ trên máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → **Thông tin máy chủ và nhật ký**. Hướng dẫn từng vai trò có trong phần mềm, ở **☰ Khác → Hướng dẫn sử dụng**; hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.",
           "steps": [
             "Trên máy làm máy chủ, tải tệp .zip và **giải nén** ra một thư mục cố định.",
             "Bấm đúp **Quản lý văn bản đến.exe**, chọn **Máy chủ**. Phần mềm hỏi mở tường lửa thì bấm **Có**.",
-            "Tạo tài khoản quản trị, nhập tên cơ quan, rồi tạo tài khoản cho văn thư và cán bộ.",
-            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên, chọn **Máy trạm** và nhập địa chỉ máy chủ."
+            "Tạo tài khoản quản trị ngay trên máy chủ, nhập tên cơ quan, rồi tạo tài khoản cho lãnh đạo (nếu có), văn thư và cán bộ.",
+            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên và chọn **Máy trạm**. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn **Enter**. Máy chủ phải đang bật."
           ]
         },
         "update": {
           "title": "Cập nhật máy chủ không có Internet",
-          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo khi có bản mới, bấm **Cập nhật ngay** là xong. Máy trạm tự lấy bản mới từ máy chủ.",
+          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm **Cập nhật ngay** là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn **Cập nhật phần mềm**. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau.",
           "steps": [
             "Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.",
             "Chép tệp .zip vào USB. **Không giải nén.**",
@@ -1587,6 +1594,82 @@
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "1.1.8",
+              "date": "27/12/2026",
+              "lines": [
+                "Cài đặt máy trạm: tìm thấy nhiều máy chủ thì nhấn phím số để kết nối ngay, phím số 0 để tự nhập địa chỉ khác.",
+                "Nhập sai địa chỉ: phím số 1 để nhập lại, phím số 2 để thoát sau 3 giây.",
+                "Cửa sổ cài đặt tự đóng sau 5 giây khi kết nối thành công, sau 10 giây khi nhập sai quá 10 lần; nhấn phím bất kỳ để đóng ngay."
+              ]
+            },
+            {
+              "version": "1.1.7",
+              "date": "27/12/2026",
+              "lines": [
+                "Bổ sung ghi nguồn và giấy phép của mã tạo QR (Project Nayuki, MIT). Không thay đổi tính năng."
+              ]
+            },
+            {
+              "version": "1.1.5",
+              "date": "27/12/2026",
+              "lines": [
+                "Cài máy trạm: tự tìm máy chủ trong mạng nội bộ; nhập sai địa chỉ thì cảnh báo và cho nhập lại; xong tự đóng cửa sổ. Máy chủ phải đang bật khi cài máy trạm.",
+                "Mọi ô nhập cao bằng nút; ô nhiều chữ tự giãn khi gõ quá một dòng.",
+                "Menu khay thêm \"Cập nhật phần mềm\"; quản trị viên đăng nhập thì tự kiểm tra bản mới.",
+                "Cập nhật thông tin Liên hệ hỗ trợ."
+              ]
+            },
+            {
+              "version": "1.1.4",
+              "date": "27/12/2026",
+              "lines": [
+                "Tài khoản quản trị đầu tiên chỉ tạo được trên chính máy chủ, máy khác trong mạng không tạo được",
+                "Máy trạm có thư mục www cạnh tệp chương trình (do giải nén cả gói) nay cũng tự cập nhật. Máy trạm như vậy đang ở bản cũ: xóa thư mục www trên máy trạm đó (không xóa trên máy chủ) rồi mở lại phần mềm một lần"
+              ]
+            },
+            {
+              "version": "1.1.0",
+              "date": "26/12/2026",
+              "lines": [
+                "Sổ có nhiều văn bản: nhiều máy cùng mở thì tải nhanh hơn, máy chủ tốn ít bộ nhớ hơn nhiều",
+                "Sao lưu cơ sở dữ liệu bị lỗi thì tệp đính kèm mới vẫn được sao lưu",
+                "Quản trị viên đổi cùng lúc tên đăng nhập và họ tên của mình: mục \"sửa gần nhất\" của văn bản ghi đúng tên mới",
+                "Cửa sổ hẹp: trang Liên hệ và Danh mục hồ sơ không còn phải cuộn ngang"
+              ]
+            },
+            {
+              "version": "1.0.8",
+              "date": "26/12/2026",
+              "lines": [
+                "Thêm \"Hướng dẫn sử dụng\" trong menu Khác: mỗi vai trò thấy đúng phần việc của mình",
+                "Nút, tên phần mềm và tiêu đề trang đậm màu hơn, dễ đọc hơn",
+                "Tệp đính kèm bị sửa hoặc hỏng ngoài phần mềm: bản trước đó vẫn được giữ trong bản sao lưu",
+                "Đang nhập từ Excel mà chuyển trang hoặc đăng xuất thì phần mềm báo chờ nhập xong; tệp rỗng được bỏ qua và báo tên",
+                "In sổ gồm nhiều năm thì số đến ghi kèm năm",
+                "Cửa sổ chọn tệp sao lưu bỏ quên trên máy chủ không còn chặn cập nhật; phần mềm nhẹ hơn khi sổ có nhiều văn bản"
+              ]
+            },
+            {
+              "version": "1.0.7",
+              "date": "25/12/2026",
+              "lines": [
+                "Nhập từ Excel mà hết phiên đăng nhập giữa chừng: đăng nhập lại, mở lại phần nhập là nhập tiếp được, không phải chọn lại tệp",
+                "Vừa tạo hoặc khóa tài khoản Lãnh đạo thì các máy đang mở phần mềm tự đổi đúng nút \"Gia hạn\" / \"Xin gia hạn\", không cần tải lại trang"
+              ]
+            },
+            {
+              "version": "1.0.6",
+              "date": "25/12/2026",
+              "lines": [
+                "Thêm vai trò Lãnh đạo: văn bản mới tự trình lãnh đạo cho ý kiến, giao việc; cán bộ xin gia hạn. Đơn vị không tạo tài khoản Lãnh đạo thì dùng như cũ",
+                "Văn bản có độ mật: cảnh báo và hỏi lại trước khi lưu tệp đính kèm",
+                "Nhắc nộp báo cáo định kỳ trước hạn 5 ngày",
+                "In phiếu giải quyết văn bản, sổ theo dõi giải quyết; thêm Danh mục hồ sơ, mục lục văn bản",
+                "Nhập từ Excel bị mất mạng giữa chừng thì nhập tiếp được, không bị trùng",
+                "Đổi mật khẩu sai 5 lần thì tạm khóa đổi 5 phút; sửa các lỗi nhỏ khác"
+              ]
+            },
             {
               "version": "1.0.5",
               "date": "24/12/2026",
@@ -1655,6 +1738,11 @@
               "open": false
             },
             {
+              "q": "Máy trạm không tự lên bản mới thì sao?",
+              "a": "Thường do máy trạm bản cũ hơn 1.1.4 có thư mục www cạnh tệp chương trình, vì đã giải nén cả gói. Xóa thư mục www trên máy trạm đó rồi mở lại phần mềm một lần. **Không xóa thư mục www trên máy chủ.**",
+              "open": false
+            },
+            {
               "q": "Phần mềm diệt virus chặn tệp mới thì sao?",
               "a": "Bản cũ vẫn chạy bình thường. Thêm thư mục phần mềm vào danh sách loại trừ của phần mềm diệt virus rồi cập nhật lại.",
               "open": false
@@ -1697,7 +1785,7 @@
           ]
         }
       },
-      "updatedAt": "2026-12-25"
+      "updatedAt": "2026-12-27"
     },
     "nhac-het-gio": {
       "meta": {

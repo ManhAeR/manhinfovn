@@ -141,6 +141,8 @@ test('every text of the two software pages comes from the content, escaped, with
     const d = structuredClone(DEFAULT), marks = [];
     const mark = (v) => { if (typeof v === 'string') { marks.push('CHỮ-' + marks.length + '-<i>'); return marks.at(-1); } return v; };
     const walk = (o) => { for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') walk(o[k]); else if (k !== 'icon' && k !== 'accent') o[k] = mark(o[k]); };
+    const h = d.pages[r.page].text.history;
+    if (h) h.items = h.items.slice(0, 5); // the page shows no more than five versions
     walk(d.pages[r.page].text);
     const html = renderHtml(readPage(r.file), r, d);
     assert.ok(marks.length > 25);
