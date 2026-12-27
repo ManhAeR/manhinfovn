@@ -425,7 +425,7 @@
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Trên máy làm máy chủ, tải tệp .zip và <b>giải nén</b> ra một thư mục cố định.</li>
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Bấm đúp <b>Quản lý văn bản đến.exe</b>, chọn <b>Máy chủ</b>. Phần mềm hỏi mở tường lửa thì bấm <b>Có</b>.</li>
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Tạo tài khoản quản trị ngay trên máy chủ, nhập tên cơ quan, rồi tạo tài khoản cho lãnh đạo (nếu có), văn thư và cán bộ.</li>
-            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Trên mỗi máy trạm, chép riêng tệp <b>Quản lý văn bản đến.exe</b> sang, mở lên và chọn <b>Máy trạm</b>. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn <b>Enter</b>. Máy chủ phải đang bật.</li><!--/c:install.steps-->
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Trên mỗi máy trạm, chép riêng tệp <b>Quản lý văn bản đến.exe</b> sang, mở lên và chọn <b>Máy trạm</b>. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn <b>Enter</b>, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật.</li><!--/c:install.steps-->
           </ol>
           <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:install.note-->Máy trạm không tự tìm thấy máy chủ thì nhập địa chỉ. Xem địa chỉ trên máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → <b>Thông tin máy chủ và nhật ký</b>. Hướng dẫn từng vai trò có trong phần mềm, ở <b>☰ Khác → Hướng dẫn sử dụng</b>; hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.<!--/c:install.note--></p>
         </div>
@@ -454,12 +454,19 @@
       <div class="relative z-10">
         <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
         <div class="mt-5 space-y-3" id="version-history"><!--c:history.items-->
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.0">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.1">
               <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.2.0 (27/12/2026)</span>
+                <span>Phiên bản 1.2.1 (27/12/2026)</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
               </button>
-              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Công cụ PDF mở và lưu tệp nhiều trang nhanh hơn; xoay trang trong Sắp xếp PDF không còn khựng.</li><li>Tách sheet Excel nhanh hơn; chọn tệp khác khi tệp trước còn đang đọc thì giữ đúng tệp chọn sau.</li><li>Máy yếu: cửa sổ công cụ không phải thử lại hiệu ứng mỗi lần mở.</li><li>Sắp xếp PDF: hàng nút dưới mỗi trang nằm gọn trong thẻ.</li></ul></div>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu, Hướng dẫn sử dụng và Liên hệ ghi đúng cách cài máy trạm hiện nay: phần mềm tự tìm máy chủ, có nhiều máy chủ thì nhấn phím số để chọn.</li><li>Trang Giới thiệu và tệp HUONG-DAN.txt bổ sung thông tin về Công cụ hỗ trợ.</li><li>Không thay đổi tính năng.</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.0">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.2.0 (27/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Công cụ PDF mở và lưu tệp nhiều trang nhanh hơn; xoay trang trong Sắp xếp PDF không còn khựng.</li><li>Tách sheet Excel nhanh hơn; chọn tệp khác khi tệp trước còn đang đọc thì giữ đúng tệp chọn sau.</li><li>Máy yếu: cửa sổ công cụ không phải thử lại hiệu ứng mỗi lần mở.</li><li>Sắp xếp PDF: hàng nút dưới mỗi trang nằm gọn trong thẻ.</li></ul></div>
             </div>
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.1.9">
               <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
@@ -481,13 +488,6 @@
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
               <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Bổ sung ghi nguồn và giấy phép của mã tạo QR (Project Nayuki, MIT). Không thay đổi tính năng.</li></ul></div>
-            </div>
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.1.5">
-              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.1.5 (27/12/2026)</span>
-                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-              </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Cài máy trạm: tự tìm máy chủ trong mạng nội bộ; nhập sai địa chỉ thì cảnh báo và cho nhập lại; xong tự đóng cửa sổ. Máy chủ phải đang bật khi cài máy trạm.</li><li>Mọi ô nhập cao bằng nút; ô nhiều chữ tự giãn khi gõ quá một dòng.</li><li>Menu khay thêm &quot;Cập nhật phần mềm&quot;; quản trị viên đăng nhập thì tự kiểm tra bản mới.</li><li>Cập nhật thông tin Liên hệ hỗ trợ.</li></ul></div>
             </div>
             <template id="version-history-row">
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">

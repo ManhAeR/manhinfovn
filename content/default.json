@@ -1611,7 +1611,7 @@
             "Trên máy làm máy chủ, tải tệp .zip và **giải nén** ra một thư mục cố định.",
             "Bấm đúp **Quản lý văn bản đến.exe**, chọn **Máy chủ**. Phần mềm hỏi mở tường lửa thì bấm **Có**.",
             "Tạo tài khoản quản trị ngay trên máy chủ, nhập tên cơ quan, rồi tạo tài khoản cho lãnh đạo (nếu có), văn thư và cán bộ.",
-            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên và chọn **Máy trạm**. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn **Enter**. Máy chủ phải đang bật."
+            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên và chọn **Máy trạm**. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn **Enter**, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật."
           ]
         },
         "update": {
@@ -1628,6 +1628,15 @@
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "1.2.1",
+              "date": "27/12/2026",
+              "lines": [
+                "Trang Giới thiệu, Hướng dẫn sử dụng và Liên hệ ghi đúng cách cài máy trạm hiện nay: phần mềm tự tìm máy chủ, có nhiều máy chủ thì nhấn phím số để chọn.",
+                "Trang Giới thiệu và tệp HUONG-DAN.txt bổ sung thông tin về Công cụ hỗ trợ.",
+                "Không thay đổi tính năng."
+              ]
+            },
             {
               "version": "1.2.0",
               "date": "27/12/2026",
