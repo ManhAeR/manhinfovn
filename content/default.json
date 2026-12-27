@@ -802,11 +802,12 @@
                 "title": "Quản lý văn bản đến",
                 "desc": "Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Phần mềm chạy trong mạng nội bộ, dữ liệu nằm trên máy chủ của cơ quan.",
                 "features": [
-                  "Vào sổ văn bản đến với số đến tự tăng; báo ngay nếu số ký hiệu đã được nhập trước đó.",
+                  "Vào sổ văn bản đến với số đến tự tăng theo năm; báo khi trùng số ký hiệu và cơ quan ban hành.",
                   "Tô màu theo hạn xử lý: đỏ là quá hạn hoặc còn 24 giờ trở xuống, vàng là còn 72 giờ trở xuống, xanh là còn trên 72 giờ.",
                   "Tìm theo trích yếu, cơ quan ban hành, người xử lý và cả chữ trong tệp PDF đính kèm; gõ không dấu vẫn ra.",
-                  "Thống kê tình hình giải quyết văn bản theo tháng và theo người xử lý, xuất ra Excel.",
-                  "In sổ đăng ký văn bản đến, sổ theo dõi giải quyết và phiếu giải quyết theo Nghị định 30/2020/NĐ-CP."
+                  "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày và theo người xử lý, xuất ra Excel.",
+                  "In sổ đăng ký văn bản đến, sổ theo dõi giải quyết và phiếu giải quyết theo Nghị định 30/2020/NĐ-CP.",
+                  "Kèm 16 công cụ xử lý PDF, ảnh, Excel và văn bản, chạy ngay trên máy, không gửi tệp đi đâu."
                 ],
                 "tags": [
                   "C# / HTML / CSS",
@@ -1532,7 +1533,7 @@
               "lines": [
                 "In sổ đăng ký văn bản đến 10 cột theo Nghị định 30/2020/NĐ-CP.",
                 "In sổ theo dõi giải quyết, phiếu giải quyết văn bản.",
-                "Thống kê theo tháng và theo người xử lý, có tỷ lệ đúng hạn.",
+                "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày và theo người xử lý, có tỷ lệ đúng hạn.",
                 "Xuất danh sách và thống kê ra Excel."
               ]
             },
@@ -1545,6 +1546,39 @@
                 "Chép thêm sang ổ đĩa khác hoặc USB.",
                 "Văn bản xóa nhầm còn trong Thùng rác 30 ngày.",
                 "Báo quản trị viên khi sao lưu lỗi hoặc tệp đính kèm bị mất."
+              ]
+            },
+            {
+              "icon": "bell-ring",
+              "accent": "amber",
+              "title": "Thông báo đúng người",
+              "lines": [
+                "Chuông báo văn bản mới giao, văn bản trình, ý kiến mới và gia hạn.",
+                "Đăng nhập là được nhắc văn bản đến hạn, quá hạn.",
+                "Người chủ trì biết khi người phối hợp xong phần mình."
+              ]
+            },
+            {
+              "icon": "rotate-cw",
+              "accent": "sky",
+              "title": "Tự cập nhật",
+              "lines": [
+                "Máy chủ có Internet tự báo quản trị viên khi có bản mới, bấm một nút là xong.",
+                "Máy chủ không có Internet thì cài từ tệp chép qua USB.",
+                "Tự sao lưu trước khi cập nhật, bản mới lỗi thì tự quay về bản cũ.",
+                "Máy trạm tự lấy bản mới từ máy chủ."
+              ]
+            },
+            {
+              "icon": "file-stack",
+              "accent": "indigo",
+              "title": "16 công cụ hỗ trợ",
+              "lines": [
+                "PDF: gộp, tách, sắp xếp, đánh số trang, nén, so sánh 2 tệp.",
+                "Chuyển ảnh sang PDF, PDF sang ảnh, PDF sang Word (chỉ lấy phần chữ).",
+                "Nén ảnh, đổi HEIC sang JPG, che thông tin, ghép 2 mặt CCCD ra A4.",
+                "Gộp, tách tệp Excel; so sánh 2 văn bản.",
+                "Tệp được xử lý ngay trên máy, không gửi đi đâu."
               ]
             }
           ]
@@ -1594,6 +1628,27 @@
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "1.2.0",
+              "date": "27/12/2026",
+              "lines": [
+                "Công cụ PDF mở và lưu tệp nhiều trang nhanh hơn; xoay trang trong Sắp xếp PDF không còn khựng.",
+                "Tách sheet Excel nhanh hơn; chọn tệp khác khi tệp trước còn đang đọc thì giữ đúng tệp chọn sau.",
+                "Máy yếu: cửa sổ công cụ không phải thử lại hiệu ứng mỗi lần mở.",
+                "Sắp xếp PDF: hàng nút dưới mỗi trang nằm gọn trong thẻ."
+              ]
+            },
+            {
+              "version": "1.1.9",
+              "date": "27/12/2026",
+              "lines": [
+                "Thêm menu \"Công cụ hỗ trợ\" cạnh nút Giới thiệu: rê chuột vào là hiện 16 công cụ, bấm công cụ nào thì mở ở cửa sổ riêng. Tệp được xử lý ngay trên máy, không gửi đi đâu.",
+                "PDF: gộp, tách và trích trang, sắp xếp / xoay / xóa trang, đánh số trang, nén, so sánh 2 tệp.",
+                "Chuyển đổi: ảnh sang PDF, PDF sang ảnh, PDF sang Word (chỉ lấy phần chữ).",
+                "Ảnh, giấy tờ: nén và đổi định dạng ảnh, HEIC sang JPG, che thông tin trên ảnh, ghép 2 mặt CCCD ra A4.",
+                "Excel, văn bản: gộp Excel / CSV, tách sheet Excel, so sánh 2 văn bản."
+              ]
+            },
             {
               "version": "1.1.8",
               "date": "27/12/2026",
