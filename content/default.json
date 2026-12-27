@@ -844,7 +844,7 @@
                 }
               ],
               "title": "Nhắc hết giờ làm việc",
-              "desc": "Phần mềm nhỏ ở khay hệ thống: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam lấy từ mạng. Làm được ca đêm, có sẵn lịch nghỉ lễ 2027.",
+              "desc": "Phần mềm nhỏ ở khay hệ thống: nhắc trước 60, 30, 15 và 5 phút, báo khi hết giờ làm việc theo giờ Việt Nam lấy từ mạng. Làm được ca đêm, có sẵn lịch nghỉ lễ 2027.",
               "features": [],
               "note": "Miễn phí",
               "detailLabel": "Xem chi tiết",
@@ -854,7 +854,7 @@
                 "title": "Nhắc hết giờ làm việc",
                 "desc": "Phần mềm nằm ở khay hệ thống, nhắc bạn khi sắp hết giờ và báo khi đến giờ về, để kịp lưu file, dọn bàn và tan làm đúng giờ. Giờ lấy từ mạng nên máy chạy sai giờ vẫn nhắc đúng. Cài xong, phần mềm hiện tên là Nhắc thời gian.",
                 "features": [
-                  "Nhắc trước 60 phút và 30 phút; hết giờ thì báo tới khi bấm TẮT, cần làm thêm thì nhắc lại sau 10 phút.",
+                  "Nhắc trước 60, 30, 15 và 5 phút; hết giờ thì báo tới khi bấm TẮT, cần làm thêm thì nhắc lại sau 10 phút.",
                   "Đặt được giờ tan làm từ 00:00 đến 23:59, kể cả ca đêm; đổi giờ riêng cho hôm nay.",
                   "Có sẵn lịch nghỉ lễ năm 2027, thêm được ngày nghỉ riêng của cơ quan.",
                   "Linh vật đồng hồ đếm ngược, dòng chữ vui và pháo hoa lúc tan làm; tắt được từng phần."
@@ -1854,7 +1854,7 @@
     "nhac-het-gio": {
       "meta": {
         "title": "Nhắc hết giờ làm việc trên Windows — MạnhNT",
-        "description": "Phần mềm nhỏ cho Windows 10, 11: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam. Có ca đêm, ngày nghỉ lễ 2027. Tải miễn phí.",
+        "description": "Phần mềm nhỏ cho Windows 10, 11: nhắc trước 60, 30, 15 và 5 phút, báo khi hết giờ làm việc theo giờ Việt Nam. Có ca đêm, ngày nghỉ lễ 2027. Tải miễn phí.",
         "image": "/og/og-home.jpg",
         "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
       },
@@ -1896,7 +1896,7 @@
               "accent": "indigo",
               "title": "Nhắc trước khi hết giờ",
               "lines": [
-                "Nhắc trước 60 phút, 30 phút, hoặc cả hai.",
+                "Nhắc trước 60, 30, 15 và 5 phút; bật tắt riêng từng mốc.",
                 "Cửa sổ nhắc kèm viền đỏ nháy quanh màn hình nên khó bỏ lỡ.",
                 "Có chuông, tắt được."
               ]
@@ -1961,8 +1961,8 @@
               "desc": "Cửa sổ nhắc hiện ra rồi tự ẩn sau 1 phút. Nút TẮT bấm được sau 5 giây."
             },
             {
-              "title": "Còn 30 phút",
-              "desc": "Nhắc thêm lần nữa, cũng tự ẩn sau 1 phút. Nút TẮT bấm được sau 10 giây."
+              "title": "Còn 30, 15 và 5 phút",
+              "desc": "Mỗi mốc nhắc thêm một lần, cũng tự ẩn sau 1 phút. Nút TẮT bấm được sau 10 giây."
             },
             {
               "title": "Hết giờ",
@@ -1987,7 +1987,7 @@
         "daily": {
           "title": "Dùng hằng ngày",
           "steps": [
-            "**Đổi giờ, ngày làm, chuông:** bấm chuột phải vào biểu tượng ở khay, chọn **Mở ứng dụng**.",
+            "**Đổi giờ, ngày làm, mốc nhắc, chuông:** bấm chuột phải vào biểu tượng ở khay, chọn **Mở ứng dụng**.",
             "**Tăng ca hoặc về sớm:** chọn **Chỉ hôm nay**, gõ giờ về. Tăng ca qua nửa đêm thì gõ như 0030.",
             "**Xem, thêm ngày nghỉ:** chọn **Ngày nghỉ lễ trong năm**.",
             "**Tìm bản mới ngay:** chọn **Kiểm tra cập nhật**."
@@ -1998,6 +1998,14 @@
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "1.1.0",
+              "date": "28/12/2026",
+              "lines": [
+                "Thêm nhắc trước 15 phút và 5 phút, chạy như mốc 60 và 30 phút; bật tắt riêng từng mốc ở \"Mở ứng dụng\"",
+                "Máy đang bật cả 60 và 30 phút thì tự có thêm hai mốc mới, máy đã tắt bớt thì giữ nguyên"
+              ]
+            },
             {
               "version": "1.0.9",
               "date": "27/12/2026",
@@ -2103,7 +2111,7 @@
           "button": "Gửi lời nhắn"
         }
       },
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     }
   }
 }
