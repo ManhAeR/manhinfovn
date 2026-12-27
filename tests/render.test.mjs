@@ -173,7 +173,7 @@ test('{so-du-an} counts the projects shown on the web: not the hidden ones, nor 
   const items = d.pages['du-an'].blocks[0].items;
   const shown = (n) => { const h = renderHtml(readPage(intro.file), intro, d); assert.ok(!h.includes('{so-du-an}')); assert.match(h, new RegExp('>\\s*' + n + '\\s*<[\\s\\S]{0,200}Dự án cá nhân')); };
   shown(items.length);
-  items[4].hidden = true; shown(items.length - 1);
+  items[5].hidden = true; shown(items.length - 1);
   d.site.tools.find((t) => t.key === 'ho-tro-tai').hidden = true; shown(items.length - 2);
   assert.equal(siteData(intro, d).owner, SHOWN.site.footer.owner);
 });
@@ -226,7 +226,7 @@ test('timeline and skills render items in data order', () => {
 test('projects page: filters, cards and modal data come from one block', () => {
   const r = routeFor('/src/du-an', 200);
   const sd = siteData(r, SHOWN);
-  assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'videodl', 'portfolio', 'datacleaner', 'doc-van-ban']);
+  assert.deepEqual(Object.keys(sd.projects), ['studio', 'pdfpro', 'quan-ly-van-ban-den', 'nhac-het-gio', 'videodl', 'portfolio', 'datacleaner', 'doc-van-ban']);
   const d = structuredClone(SHOWN);
   const pb = d.pages['du-an'].blocks.find(b => b.type === 'projects');
   pb.items[0].detail.features = ['<img src=x onerror=alert(1)>'];
@@ -236,7 +236,7 @@ test('projects page: filters, cards and modal data come from one block', () => {
   assert.equal([...html.matchAll(/data-action="project"/g)].length, pb.items.filter(i => !i.hidden).length);
   pb.items[1].hidden = true;
   const h2 = renderHtml(readPage('src/du-an.html'), r, d);
-  assert.ok(h2.includes('Tất cả (6)') && !h2.includes('data-arg="pdfpro"') && !('pdfpro' in siteData(r, d).projects));
+  assert.ok(h2.includes('Tất cả (7)') && !h2.includes('data-arg="pdfpro"') && !('pdfpro' in siteData(r, d).projects));
 });
 
 test('home.js holds no project or article text', () => {

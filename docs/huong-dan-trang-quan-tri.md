@@ -96,13 +96,14 @@ Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô t�
 - **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
 - Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ hai trang phần mềm): nạp vào thì các phần đó giữ như đang dùng.
 
-## Trang Hỗ trợ tải video và Quản lý văn bản đến
+## Trang Hỗ trợ tải video, Quản lý văn bản đến và Nhắc hết giờ làm việc
 
-Hai mục cuối menu trái sửa chữ của `/tools/ho-tro-tai/` và `/update-qlvb/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
+Ba mục cuối menu trái sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/` và `/nhac-het-gio/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
 
 - Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
 - Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
-- **Lịch sử cập nhật** của `/update-qlvb/`: web hiện 5 bản mới nhất, tự xếp theo số phiên bản. Bản mới phát hành trên GitHub mà chưa có trong danh sách thì web tự thêm từ ghi chú phát hành. Muốn đổi chữ của bản đó: bấm **+ Thêm mục**, gõ đúng số phiên bản và nội dung; từ đó web dùng chữ ở đây, sửa ghi chú trên GitHub không còn đổi web. Không muốn hiện một bản: bấm **Ẩn** (xóa thì web lấy lại từ GitHub).
+- **Lịch sử cập nhật** của `/update-qlvb/` và `/nhac-het-gio/`: web hiện 5 bản mới nhất, tự xếp theo số phiên bản. Bản mới phát hành trên GitHub mà chưa có trong danh sách thì web tự thêm từ ghi chú phát hành (Nhắc hết giờ: từ tệp `nhac-thoi-gian/phien-ban.txt`). Muốn đổi chữ của bản đó: bấm **+ Thêm mục**, gõ đúng số phiên bản và nội dung; từ đó web dùng chữ ở đây, sửa ghi chú trên GitHub không còn đổi web. Không muốn hiện một bản: bấm **Ẩn** (xóa thì web lấy lại từ GitHub).
+- Thanh tiêu đề của `/nhac-het-gio/` chỉ có logo và nút sáng/tối, không theo mục Đầu trang & menu.
 - Ô dán link và nút Kiểm tra link của trang tải video gắn với mã nên không sửa ở đây.
 
 ## Ảnh & tệp

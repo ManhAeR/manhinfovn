@@ -76,10 +76,10 @@ export function renderHeader(data, route) {
           </span>
         </div>
       </a>
-
+${route.bareHeader ? '' : `
       <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">${before.map(pill).join('')}${toolsMenu}${after.map(pill).join('')}
       </div>
-
+`}
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           id="theme-toggle"
@@ -89,7 +89,7 @@ export function renderHeader(data, route) {
         >
           <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
           <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
-        </button>
+        </button>${route.bareHeader ? '' : `
         <button
           id="mobile-menu-btn"
           type="button"
@@ -97,10 +97,10 @@ export function renderHeader(data, route) {
           class="xl:hidden w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-slate-200 border border-slate-900/[0.06] dark:border-white/10 transition-all"
         >
           <i data-lucide="menu" class="w-4 h-4"></i>
-        </button>
+        </button>`}
       </div>
     </nav>
-
+${route.bareHeader ? '' : `
     <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
       <div class="grid sm:grid-cols-2 gap-1">${nav.map((n) => mobileLink(`href="${esc(navHref(n.key))}"`, n.icon, n.label)).join('')}
       </div>${tools.length ? `
@@ -108,7 +108,7 @@ export function renderHeader(data, route) {
       <div class="grid sm:grid-cols-2 gap-1">${tools.map((t) => mobileLink(toolAttrs(route, t), t.icon, t.name)).join('')}
       </div>` : ''}
     </div>
-  </header>
+`}  </header>
   `;
 }
 

@@ -1,4 +1,4 @@
-// /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide and the document software
+// /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide and the two Windows programs
 import { esc, inSite } from './util.js';
 import { routeFor } from './routes.js';
 
@@ -14,7 +14,7 @@ export function sitemapXml(data) {
     ['/', data.pages.home.updatedAt],
     ...[...new Map(tools.map((t) => [t.href, [t.href, latest(t.href, t.updatedAt)]])).values()], // two tools on one page: one entry
     ...(studio && !studio.hidden ? [['/src/huong-dan-su-dung', latest('/src/huong-dan-su-dung', studio.updatedAt)]] : []), // the guide is Studio's: it changes and goes with it
-    ['/update-qlvb/', latest('/update-qlvb/')],
+    ...['/update-qlvb/', '/nhac-het-gio/'].map((p) => [p, latest(p)]),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">

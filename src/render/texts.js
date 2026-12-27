@@ -1,4 +1,4 @@
-// The words of the two software pages (/update-qlvb/, /tools/ho-tro-tai/): pages.<key>.text in the content.
+// The words of the software pages (/update-qlvb/, /nhac-het-gio/, /tools/ho-tro-tai/): pages.<key>.text in the content.
 // The markup stays in the html files. A single text has its own region there, <!--c:<group>.<name>-->; a list is one region, drawn here.
 import { esc, rich, own } from './util.js';
 import { icon } from './icon.js';
@@ -33,7 +33,7 @@ const steps = (v) => shown(v).map((s, i) => `
 // the colours of YouTube, TikTok and Facebook, in the order of the list
 const BRANDS = ['bg-red-500/10 text-red-600 dark:text-red-400', 'bg-slate-900/10 dark:bg-white/10 text-slate-900 dark:text-white', 'bg-blue-500/10 text-blue-600 dark:text-blue-400'];
 
-// one version in the history; js/update-qlvb.js fills a copy of the empty one for a version that is only on GitHub
+// one version in the history; js/lich-su-ban.js fills a copy of the empty one for a version that is only on GitHub
 const version = (x, open) => `
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="${esc(x.version)}">
               <button type="button" data-action="faq" aria-expanded="${open}" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
@@ -43,22 +43,24 @@ const version = (x, open) => `
               <div class="faq-content${open ? '' : ' hidden'} px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5">${shown(x.lines).map((s) => `<li>${body(s)}</li>`).join('')}</ul></div>
             </div>`;
 
-export const PAGE_TEXTS = {
-  'update-qlvb': {
-    fields: [
-      group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút tải (khi chưa hỏi được GitHub)'), t('usb', 'Nút Cập nhật bằng USB'), t('release', 'Dòng dưới nút (khi chưa hỏi được GitHub)')]),
-      group('points', 'Ba điểm chính', [items([...pic, t('title'), r('desc')])]),
-      group('features', 'Làm được gì', [t('title'), items([...pic, t('title'), lines('lines', 'Các dòng')])]),
-      group('roles', 'Vai trò', [t('title'), items([t('title', 'Tên vai trò'), r('desc')])]),
-      group('install', 'Cài lần đầu', [t('title'), lines('steps', 'Các bước'), r('note')]),
-      group('update', 'Cập nhật không có Internet', [t('title'), lines('steps', 'Các bước'), r('note')]),
-      group('history', 'Lịch sử cập nhật', [t('title'), t('button', 'Nhãn nút ở đầu trang'), { ...items([t('version', 'Phiên bản (ví dụ 1.0.6)'), t('date', 'Ngày (ví dụ 24/12/2026)'), lines('lines', 'Các thay đổi')], 'Các phiên bản'), hint: 'Web hiện 5 bản mới nhất. Bản mới chỉ có trên GitHub thì web tự thêm; bản có ở đây thì web dùng chữ ở đây. Không muốn hiện một bản thì bấm Ẩn, vì xóa thì web lấy lại từ GitHub.' }]),
-      group('faq', 'Câu hỏi thường gặp', [t('title'), items([t('q'), r('a'), { name: 'open', kind: 'bool' }])]),
-      group('needs', 'Yêu cầu máy', [t('title'), lines('lines', 'Các dòng')]),
-      group('help', 'Cần hỗ trợ', [t('title'), r('desc'), t('button', 'Nhãn nút')]),
-    ],
-    lists: {
-      'points.items': (v) => shown(v).map((x) => `
+// parts the pages of the Windows programs share
+const part = {
+  points: group('points', 'Ba điểm chính', [items([...pic, t('title'), r('desc')])]),
+  features: group('features', 'Làm được gì', [t('title'), items([...pic, t('title'), lines('lines', 'Các dòng')])]),
+  install: group('install', 'Cài lần đầu', [t('title'), lines('steps', 'Các bước'), r('note')]),
+  history: group('history', 'Lịch sử cập nhật', [t('title'), t('button', 'Nhãn nút ở đầu trang'), { ...items([t('version', 'Phiên bản (ví dụ 1.0.6)'), t('date', 'Ngày (ví dụ 24/12/2026)'), lines('lines', 'Các thay đổi')], 'Các phiên bản'), hint: 'Web hiện 5 bản mới nhất. Bản mới chỉ có trên GitHub thì web tự thêm; bản có ở đây thì web dùng chữ ở đây. Không muốn hiện một bản thì bấm Ẩn, vì xóa thì web lấy lại từ GitHub.' }]),
+  faq: group('faq', 'Câu hỏi thường gặp', [t('title'), items([t('q'), r('a'), { name: 'open', kind: 'bool' }])]),
+  needs: group('needs', 'Yêu cầu máy', [t('title'), lines('lines', 'Các dòng')]),
+  help: group('help', 'Cần hỗ trợ', [t('title'), r('desc'), t('button', 'Nhãn nút')]),
+};
+
+const terms = (v) => shown(v).map((x) => `
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">${esc(x.title)}</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${body(x.desc)}</dd>
+          </div>`).join('');
+const LISTS = {
+  'points.items': (v) => shown(v).map((x) => `
       <div class="bento-card rounded-3xl p-6">
         <div class="relative z-10 flex items-start gap-4">
           ${chip(x, badge(x))}
@@ -68,21 +70,19 @@ export const PAGE_TEXTS = {
           </div>
         </div>
       </div>`).join(''),
-      'features.items': (v) => shown(v).map((x) => card(x, badge(x))).join(''),
-      'roles.items': (v) => shown(v).map((x) => `
-          <div>
-            <dt class="font-display font-bold text-slate-900 dark:text-white">${esc(x.title)}</dt>
-            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${body(x.desc)}</dd>
-          </div>`).join(''),
-      'install.steps': steps,
-      'update.steps': steps,
-      // a hidden version is still named, so the script does not bring it back from GitHub
-      'history.items': (v) => shown(v).sort((a, b) => String(b.version).localeCompare(String(a.version), 'en', { numeric: true })).slice(0, 5).map((x, i) => version(x, !i)).join('')
-        + (Array.isArray(v) ? v : []).filter((x) => x?.hidden).map((x) => `
+  'features.items': (v) => shown(v).map((x) => card(x, badge(x))).join(''),
+  'roles.items': terms,
+  'times.items': terms,
+  'install.steps': steps,
+  'update.steps': steps,
+  'daily.steps': steps,
+  // a hidden version is still named, so the script does not bring it back from GitHub
+  'history.items': (v) => shown(v).sort((a, b) => String(b.version).localeCompare(String(a.version), 'en', { numeric: true })).slice(0, 5).map((x, i) => version(x, !i)).join('')
+      + (Array.isArray(v) ? v : []).filter((x) => x?.hidden).map((x) => `
             <div hidden data-version="${esc(x.version)}"></div>`).join('') + `
-            <template id="qlvb-history-row">${version({ version: '' }, false)}
+            <template id="version-history-row">${version({ version: '' }, false)}
             </template>`,
-      'faq.items': (v) => shown(v).map((x) => `
+  'faq.items': (v) => shown(v).map((x) => `
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
               <button type="button" data-action="faq" aria-expanded="${x.open === true}" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span>${esc(x.q)}</span>
@@ -90,9 +90,40 @@ export const PAGE_TEXTS = {
               </button>
               <div class="faq-content${x.open === true ? '' : ' hidden'} px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${body(x.a)}</div>
             </div>`).join(''),
-      'needs.lines': (v) => shown(v).map((s) => `
+  'needs.lines': (v) => shown(v).map((s) => `
               <li>${strong(s)}</li>`).join(''),
-    },
+};
+
+export const PAGE_TEXTS = {
+  'update-qlvb': {
+    fields: [
+      group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút tải (khi chưa hỏi được GitHub)'), t('usb', 'Nút Cập nhật bằng USB'), t('release', 'Dòng dưới nút (khi chưa hỏi được GitHub)')]),
+      part.points,
+      part.features,
+      group('roles', 'Vai trò', [t('title'), items([t('title', 'Tên vai trò'), r('desc')])]),
+      part.install,
+      group('update', 'Cập nhật không có Internet', [t('title'), lines('steps', 'Các bước'), r('note')]),
+      part.history,
+      part.faq,
+      part.needs,
+      part.help,
+    ],
+    lists: LISTS,
+  },
+  'nhac-het-gio': {
+    fields: [
+      group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút tải (khi chưa hỏi được GitHub)'), t('release', 'Dòng dưới nút (khi chưa hỏi được GitHub)')]),
+      part.points,
+      part.features,
+      group('times', 'Các lần nhắc', [t('title'), items([t('title', 'Lần nhắc'), r('desc')])]),
+      part.install,
+      group('daily', 'Dùng hằng ngày', [t('title'), lines('steps', 'Các việc'), r('note')]),
+      part.history,
+      part.faq,
+      part.needs,
+      part.help,
+    ],
+    lists: LISTS,
   },
   video: {
     fields: [

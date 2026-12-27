@@ -29,6 +29,7 @@
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
   <script src="../js/stars.js" defer></script>
+  <script src="../js/lich-su-ban.js" defer></script>
   <script src="../js/update-qlvb.js" defer></script>
   <link rel="stylesheet" href="../css/style.css" />
   <link rel="stylesheet" href="../css/tailwind.css" />
@@ -406,11 +407,11 @@
       </section>
     </div>
 
-    <!-- LỊCH SỬ CẬP NHẬT: 5 bản gần nhất, sửa trong /admin; js/update-qlvb.js thêm bản mới chỉ có trên GitHub -->
+    <!-- LỊCH SỬ CẬP NHẬT: 5 bản gần nhất, sửa trong /admin; js/lich-su-ban.js thêm bản mới chỉ có trên GitHub -->
     <section id="lich-su" aria-labelledby="lich-su-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
       <div class="relative z-10">
         <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
-        <div class="mt-5 space-y-3" id="qlvb-history"><!--c:history.items-->
+        <div class="mt-5 space-y-3" id="version-history"><!--c:history.items-->
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.5">
               <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span>Phiên bản 1.0.5 (24/12/2026)</span>
@@ -446,7 +447,7 @@
               </button>
               <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Phần mềm tự kiểm tra và cập nhật phiên bản mới (chỉ quản trị viên thấy và bấm được)</li><li>Trong lúc cập nhật, mọi máy trạm hiện thông báo chờ và tạm dừng thao tác</li></ul></div>
             </div>
-            <template id="qlvb-history-row">
+            <template id="version-history-row">
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">
               <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span>Phiên bản </span>

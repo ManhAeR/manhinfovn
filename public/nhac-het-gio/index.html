@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth home-shell" data-page="home">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<!--c:meta-->
+  <title>Nhắc hết giờ làm việc trên Windows — MạnhNT</title>
+  <meta name="description" content="Phần mềm nhỏ cho Windows 10, 11: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam. Có ca đêm, ngày nghỉ lễ 2027. Tải miễn phí." />
+  <meta property="og:title" content="Nhắc hết giờ làm việc trên Windows — MạnhNT" />
+  <meta property="og:description" content="Phần mềm nhỏ cho Windows 10, 11: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam. Có ca đêm, ngày nghỉ lễ 2027. Tải miễn phí." />
+  <meta property="og:site_name" content="MạnhNT" />
+  <meta property="og:image" content="https://manh.info.vn/og/og-home.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web" />
+  <!--/c:meta-->
+  <link rel="canonical" href="https://manh.info.vn/nhac-het-gio/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="vi_VN" />
+  <meta property="og:url" content="https://manh.info.vn/nhac-het-gio/" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#0b1120" />
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script defer src="../js/vendor/lucide.min.js"></script>
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/","doc-van-ban":"tools/doc-van-ban/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản và phần mềm Quản lý văn bản đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn","owner":"MạnhNT"}</script><!--/c:data-->
+  <script src="../js/main.js"></script>
+  <script src="../js/home.js" defer></script>
+  <script src="../js/stars.js" defer></script>
+  <script src="../js/lich-su-ban.js" defer></script>
+  <script src="../js/nhac-het-gio.js" defer></script>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="../css/tailwind.css" />
+</head>
+<body id="top" class="text-slate-800 dark:text-slate-100 antialiased selection:bg-indigo-500 selection:text-white">
+  <!-- nền giống index.html -->
+  <canvas id="home-canvas" aria-hidden="true"></canvas>
+  <div class="hs-aurora" aria-hidden="true"><div class="hs-orb hs-orb-1"></div><div class="hs-orb hs-orb-2"></div><div class="hs-orb hs-orb-3"></div></div>
+  <div class="hs-dots" aria-hidden="true"></div>
+  <div class="hs-grain" aria-hidden="true"></div>
+
+<!--c:header-->
+  <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
+    <nav id="main-navbar" aria-label="Điều hướng chính" style="--delay: 0.05s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
+      <a href="../" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">M</span></span>
+        <div class="flex flex-col">
+          <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
+            Mạnh<span class="text-indigo-600 dark:text-indigo-400">NT</span>
+          </span>
+          <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium hidden sm:inline-block mt-0.5">
+            manh.info.vn
+          </span>
+        </div>
+      </a>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button
+          id="theme-toggle"
+          type="button"
+          aria-label="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)" title="Chuyển giao diện Sáng / Tối (tự đổi theo giờ trên máy: Sáng 06:00–18:00, Tối 18:00–06:00)"
+          class="w-9 h-9 rounded-full flex items-center justify-center bg-slate-900/[0.04] hover:bg-slate-900/[0.08] dark:bg-white/10 dark:hover:bg-white/15 text-slate-700 dark:text-amber-300 border border-slate-900/[0.06] dark:border-white/10 transition-all active:scale-95"
+        >
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:block"></i>
+          <i data-lucide="moon" class="w-4 h-4 block dark:hidden"></i>
+        </button>
+      </div>
+    </nav>
+  </header>
+  <!--/c:header-->
+
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 pt-28 pb-28 space-y-6">
+
+    <!-- GIỚI THIỆU + NÚT TẢI -->
+    <section class="bento-card rounded-3xl p-6 sm:p-10">
+      <div class="relative z-10 grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7">
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+            <i data-lucide="monitor-down" class="w-3.5 h-3.5"></i> <!--c:hero.badge-->Phần mềm cho Windows<!--/c:hero.badge-->
+          </span>
+          <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"><!--c:hero.title-->Nhắc hết giờ làm việc<!--/c:hero.title--></h1>
+          <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed"><!--c:hero.desc-->Phần mềm nhỏ nằm ở khay hệ thống, nhắc bạn khi sắp hết giờ và báo khi đến giờ về, để kịp lưu file, dọn bàn và tan làm đúng giờ. Cài xong, phần mềm hiện tên là <b>Nhắc thời gian</b>.<!--/c:hero.desc--></p>
+          <div class="mt-6 flex flex-col sm:flex-row justify-center gap-2">
+            <a data-nhac-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/nhac-het-gio/NhacHetGio-moi-nhat.zip" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+              <i data-lucide="download" class="w-4 h-4"></i> <span><!--c:hero.download-->Tải bản mới nhất<!--/c:hero.download--></span>
+            </a>
+            <a href="#lich-su" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="clock" class="w-4 h-4"></i> <!--c:history.button-->Xem lịch sử cập nhật<!--/c:history.button-->
+            </a>
+          </div>
+          <p id="nhac-release" class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400" role="status"><!--c:hero.release-->Tệp &quot;.zip&quot; cho Windows 10 và 11.<!--/c:hero.release--></p>
+        </div>
+        <div class="lg:col-span-5 group relative h-56 rounded-2xl bg-gradient-to-br from-slate-800 via-indigo-800 to-rose-700 p-4 overflow-hidden flex items-center justify-center" aria-hidden="true">
+          <div class="absolute inset-0 opacity-20 bg-[radial-gradient(#fff_1px,transparent_1px)] [background-size:14px_14px]"></div>
+          <svg viewBox="0 0 280 150" class="w-full h-full drop-shadow-xl transform group-hover:scale-105 transition-transform duration-500" fill="none">
+                <rect x="14" y="12" width="252" height="126" rx="14" fill="#0F172A" fill-opacity="0.88" stroke="#FFFFFF" stroke-opacity="0.2" />
+                <rect x="18.5" y="16.5" width="243" height="117" rx="10.5" stroke="#EF4444" stroke-width="5" />
+                <!-- cửa sổ nhắc -->
+                <rect x="50" y="29" width="180" height="92" rx="9" fill="#FFFFFF" stroke="#EF4444" stroke-width="3" />
+                <text x="140" y="46" text-anchor="middle" font-size="10.5" font-weight="800" fill="#B91C1C">ĐÃ HẾT GIỜ LÀM VIỆC</text>
+                <!-- đồng hồ báo thức -->
+                <g stroke-linecap="round">
+                  <path d="M73 101l-5 7M97 101l5 7M85 61v-5" stroke="#282D33" stroke-width="4" />
+                  <circle cx="70" cy="64" r="6.5" fill="#FFB900" />
+                  <circle cx="100" cy="64" r="6.5" fill="#FFB900" />
+                  <circle cx="85" cy="84" r="20" fill="#FFFFFF" stroke="#F20012" stroke-width="5" />
+                  <circle cx="78" cy="81" r="2" fill="#282D33" />
+                  <circle cx="92" cy="81" r="2" fill="#282D33" />
+                  <path d="M78 88q7 7 14 0" stroke="#282D33" stroke-width="2.5" />
+                </g>
+                <!-- câu nói -->
+                <path d="M116 72l-6 5 6 4z" fill="#E0E7FF" />
+                <rect x="116" y="55" width="102" height="28" rx="7" fill="#E0E7FF" />
+                <text x="167" y="72" text-anchor="middle" font-size="8.5" font-weight="700" fill="#4338CA">Về nhà ăn cơm thôi!</text>
+                <rect x="141" y="92" width="52" height="19" rx="6" fill="#C8102E" />
+                <text x="167" y="105.5" text-anchor="middle" font-size="10" font-weight="800" fill="#FFFFFF">TẮT</text>
+              </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- ĐIỂM CHÍNH -->
+    <section aria-label="Điểm chính" class="grid md:grid-cols-3 gap-6"><!--c:points.items-->
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="clock" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Đúng giờ Việt Nam</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Giờ GMT+7 lấy từ mạng, không theo đồng hồ của máy. Máy chạy sai giờ vẫn nhắc đúng.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-400 flex items-center justify-center"><i data-lucide="package" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Giải nén là chạy</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Mở lên, gõ giờ tan làm, bấm Lưu là xong. Từ hôm sau phần mềm tự chạy cùng Windows.</p>
+          </div>
+        </div>
+      </div>
+      <div class="bento-card rounded-3xl p-6">
+        <div class="relative z-10 flex items-start gap-4">
+          <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="rotate-cw" class="w-5 h-5"></i></div>
+          <div>
+            <h2 class="font-display font-bold text-base text-slate-900 dark:text-white">Tự cập nhật</h2>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Có bản mới thì phần mềm tự tải, tự cài rồi mở lại, giữ nguyên cài đặt của bạn.</p>
+          </div>
+        </div>
+      </div><!--/c:points.items-->
+    </section>
+
+    <!-- TÍNH NĂNG -->
+    <section id="tinh-nang" aria-labelledby="tinh-nang-h" class="pt-10 space-y-6 scroll-mt-28">
+      <h2 id="tinh-nang-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:features.title-->Làm được gì<!--/c:features.title--></h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6"><!--c:features.items-->
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 flex items-center justify-center"><i data-lucide="bell-ring" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Nhắc trước khi hết giờ</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Nhắc trước 60 phút, 30 phút, hoặc cả hai.</li>
+              <li>Cửa sổ nhắc kèm viền đỏ nháy quanh màn hình nên khó bỏ lỡ.</li>
+              <li>Có chuông, tắt được.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-violet-500/10 text-violet-600 dark:text-violet-400 flex items-center justify-center"><i data-lucide="moon" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Làm được ca đêm</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Giờ tan làm đặt được từ 00:00 đến 23:59.</li>
+              <li>Tan làm trước 09:00 được tính là ca bắt đầu từ hôm trước.</li>
+              <li>Gõ 2245 tự thành 22:45.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="calendar-days" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Biết ngày nghỉ lễ</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Có sẵn lịch nghỉ lễ năm 2027.</li>
+              <li>Thêm ngày nghỉ riêng của cơ quan, xóa ngày không nghỉ.</li>
+              <li>Chọn những ngày làm trong tuần.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-400 flex items-center justify-center"><i data-lucide="calendar-check" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Đổi riêng hôm nay</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Về sớm hay tăng ca: chọn <b>Chỉ hôm nay</b> rồi gõ giờ về.</li>
+              <li>Nghỉ đột xuất: chọn <b>Không nhắc hôm nay</b>.</li>
+              <li>Hết ca, phần mềm tự về giờ thường ngày.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-amber-500/10 text-amber-700 dark:text-amber-400 flex items-center justify-center"><i data-lucide="party-popper" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Vui một chút</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Linh vật đồng hồ ở góc màn hình, đếm ngược tới giờ về.</li>
+              <li>Dòng chữ vui khi còn 5, 4, 3 và 2 tiếng; pháo hoa lúc tan làm.</li>
+              <li>Tắt được từng phần; tự ẩn khi trình chiếu hay xem phim toàn màn hình.</li>
+            </ul>
+          </div>
+        </article>
+        <article class="bento-card rounded-3xl p-6">
+          <div class="relative z-10">
+            <div class="w-11 h-11 shrink-0 rounded-2xl bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5"></i></div>
+            <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Cập nhật an toàn</h3>
+            <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
+              <li>Kiểm tra bản mới sau khi mở và mỗi ngày một lần.</li>
+              <li>Đang nhắc hoặc đang mở cửa sổ phần mềm thì chờ xong mới cài.</li>
+              <li>Bản mới không chạy được thì tự quay về bản đang dùng.</li>
+            </ul>
+          </div>
+        </article><!--/c:features.items-->
+      </div>
+    </section>
+
+    <!-- CÁC LẦN NHẮC -->
+    <section aria-labelledby="cac-lan-nhac-h" class="bento-card rounded-3xl p-6 sm:p-8">
+      <div class="relative z-10">
+        <h2 id="cac-lan-nhac-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:times.title-->Mỗi ngày làm việc, phần mềm nhắc thế nào<!--/c:times.title--></h2>
+        <dl class="mt-5 grid sm:grid-cols-2 lg:grid-cols-4 gap-6"><!--c:times.items-->
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Còn 60 phút</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Cửa sổ nhắc hiện ra rồi tự ẩn sau 1 phút. Nút TẮT bấm được sau 5 giây.</dd>
+          </div>
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Còn 30 phút</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Nhắc thêm lần nữa, cũng tự ẩn sau 1 phút. Nút TẮT bấm được sau 10 giây.</dd>
+          </div>
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Hết giờ</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Báo liên tục tới khi bạn bấm TẮT. Nút TẮT bấm được sau 15 giây.</dd>
+          </div>
+          <div>
+            <dt class="font-display font-bold text-slate-900 dark:text-white">Cần làm thêm</dt>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bấm <b>Nhắc lại sau 10 phút</b>, phần mềm sẽ báo lại.</dd>
+          </div><!--/c:times.items-->
+        </dl>
+      </div>
+    </section>
+
+    <!-- CÀI ĐẶT & DÙNG HẰNG NGÀY -->
+    <div class="pt-10 grid lg:grid-cols-2 gap-6">
+      <section id="cai-dat" aria-labelledby="cai-dat-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+        <div class="relative z-10">
+          <h2 id="cai-dat-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:install.title-->Cài lần đầu<!--/c:install.title--></h2>
+          <ol class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300"><!--c:install.steps-->
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Tải tệp .zip và <b>giải nén</b> ra một thư mục cố định, ví dụ D:\NhacHetGio. Không để trong C:\Program Files vì ở đó phần mềm không lưu được cài đặt.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Mở <b>NhacHetGio.exe</b>. Biểu tượng đồng hồ hiện ở khay hệ thống, có thể nằm sau mũi tên <b>^</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Gõ giờ tan làm hoặc bấm <b>−</b> <b>+</b> để đổi từng 15 phút.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Bấm <b>Lưu</b>. Từ lúc này phần mềm tự nhắc mỗi ngày làm việc.</li><!--/c:install.steps-->
+          </ol>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:install.note-->Hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.<!--/c:install.note--></p>
+        </div>
+      </section>
+      <section id="hang-ngay" aria-labelledby="hang-ngay-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+        <div class="relative z-10">
+          <h2 id="hang-ngay-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:daily.title-->Dùng hằng ngày<!--/c:daily.title--></h2>
+          <ol class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300"><!--c:daily.steps-->
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> <b>Đổi giờ, ngày làm, chuông:</b> bấm chuột phải vào biểu tượng ở khay, chọn <b>Mở ứng dụng</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> <b>Tăng ca hoặc về sớm:</b> chọn <b>Chỉ hôm nay</b>, gõ giờ về. Tăng ca qua nửa đêm thì gõ như 0030.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> <b>Xem, thêm ngày nghỉ:</b> chọn <b>Ngày nghỉ lễ trong năm</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> <b>Tìm bản mới ngay:</b> chọn <b>Kiểm tra cập nhật</b>.</li><!--/c:daily.steps-->
+          </ol>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:daily.note-->Linh vật che mất chỗ đang làm? Kéo sang chỗ khác, hoặc bấm chuột phải vào nó để ẩn trong hôm nay.<!--/c:daily.note--></p>
+        </div>
+      </section>
+    </div>
+
+    <!-- LỊCH SỬ CẬP NHẬT: 5 bản gần nhất, sửa trong /admin; js/lich-su-ban.js thêm bản mới chỉ có trên GitHub -->
+    <section id="lich-su" aria-labelledby="lich-su-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
+      <div class="relative z-10">
+        <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
+        <div class="mt-5 space-y-3" id="version-history"><!--c:history.items-->
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.9">
+              <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.9 (27/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
+              </button>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Tự cập nhật: có bản mới thì phần mềm tự tải, tự cài rồi mở lại, không cần bấm</li><li>Đổi tên phần mềm thành &quot;Nhắc thời gian&quot;; tiêu đề các cửa sổ ghi kèm số phiên bản</li><li>Menu khay: &quot;Đặt thời gian nghỉ&quot; đổi thành &quot;Mở ứng dụng&quot;</li><li>Sửa tên hai ngày lễ: Ngày Thương binh liệt sĩ, Ngày Quốc khánh nước CHXHCN Việt Nam</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.8">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.8 (27/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Thoát phần mềm thì biểu tượng dưới khay được xóa ngay, kể cả khi phần mềm gặp lỗi</li><li>Trên Windows 10, mỗi lần mở và thoát sẽ dọn luôn biểu tượng cũ còn nằm lại dưới khay</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.7">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.7 (27/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Cập nhật an toàn hơn: bản mới không cài được hoặc sập ngay khi mở thì phần mềm tự quay về bản đang dùng</li><li>Ngày nghỉ gõ nhầm năm quá xa (sau 2100) thì báo dòng sai, không còn làm phần mềm không mở được</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.6">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.6 (26/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Hỗ trợ ca đêm: giờ tan làm đặt được từ 00:00 đến 23:59, nhắc và đếm ngược chạy qua nửa đêm</li><li>Tan làm trước 09:00 là ca bắt đầu từ hôm trước; ngày làm và ngày nghỉ lễ chọn theo ngày bắt đầu ca</li><li>&quot;Chỉ hôm nay&quot;, &quot;Không nhắc hôm nay&quot; và ẩn linh vật giữ hiệu lực cho cả ca, kể cả khi đã qua nửa đêm</li><li>Gõ 2245 tự thành 22:45; nút − + đi vòng qua nửa đêm</li><li>Bổ sung ca đêm và cách gõ giờ nhanh vào hướng dẫn</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.0.5">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.0.5 (26/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Linh vật đồng hồ ở góc màn hình: đếm ngược tới giờ tan làm, nét mặt và câu nói đổi theo giờ</li><li>Dòng chữ vui chạy ngang khi còn 5, 4, 3, 2 tiếng; pháo hoa sau khi bấm TẮT lúc hết giờ</li><li>Cửa sổ nhắc: đồng hồ lên trên cùng, thêm câu slogan nhiều màu lấp lánh, mỗi lần nhắc một câu khác</li><li>Giao diện mới: linh vật nói câu slogan trong cửa sổ nhắc, nút và công tắc bo góc, gõ giờ tan làm hoặc bấm − +</li><li>Biểu tượng mới hình đồng hồ báo thức; bật sẵn tự chạy cùng Windows, tắt được trong cửa sổ Đặt thời gian nghỉ</li><li>Cửa sổ Ngày nghỉ lễ trong năm: xem, thêm, xóa ngày nghỉ; lịch năm 2027 theo Thông báo 11483/TB-BNV</li><li>Mọi cửa sổ tự thu nhỏ cho vừa màn hình đang dùng, kể cả khi đổi độ phân giải hay cắm rút màn hình</li><li>Mở trang manh.ap.vn mỗi lần chạy phần mềm</li><li>Phiên bản và bản quyền gộp một dòng, ghi giống nhau ở cửa sổ nhắc và Giới thiệu</li><li>Bật, tắt từng phần giải trí trong cửa sổ Đặt thời gian nghỉ; tự ẩn khi trình chiếu hay xem phim toàn màn hình</li><li>Sửa lỗi mất &quot;Chỉ hôm nay&quot; và &quot;Không nhắc hôm nay&quot; đã chọn khi mở lại phần mềm rồi bấm Lưu</li></ul></div>
+            </div>
+            <template id="version-history-row">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản </span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"></ul></div>
+            </div>
+            </template><!--/c:history.items-->
+        </div>
+      </div>
+    </section>
+
+    <!-- YÊU CẦU & CÂU HỎI -->
+    <div class="grid lg:grid-cols-12 gap-6 items-start">
+      <section aria-labelledby="hoi-dap-h" class="bento-card rounded-3xl p-6 sm:p-8 lg:col-span-7">
+        <div class="relative z-10">
+          <h2 id="hoi-dap-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:faq.title-->Câu hỏi thường gặp<!--/c:faq.title--></h2>
+          <div class="mt-5 space-y-3" id="faq-accordion"><!--c:faq.items-->
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Windows hiện &quot;Windows protected your PC&quot; thì làm sao?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
+              </button>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Phần mềm chưa mua chữ ký số nên Windows hỏi ở lần mở đầu tiên. Nếu bạn tải từ trang này, bấm <b>More info</b> rồi <b>Run anyway</b>. Máy cơ quan khóa bước này thì nhờ bộ phận công nghệ thông tin.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Vì sao mở máy lên lại thấy trang manh.ap.vn?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Mỗi lần chạy, kể cả khi tự chạy cùng Windows, phần mềm mở trang manh.ap.vn của mình bằng trình duyệt một lần. Hiện chưa có nút tắt riêng cho việc này.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Không muốn phần mềm tự chạy cùng Windows?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Chế độ này bật sẵn. Muốn tắt: bấm chuột phải vào biểu tượng ở khay, chọn <b>Mở ứng dụng</b>, tắt <b>Tự chạy cùng Windows</b> rồi bấm <b>Lưu</b>.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phần mềm có cần Internet không?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Cần có mạng lúc mở phần mềm để lấy giờ. Sau đó mất mạng vẫn nhắc bình thường.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Máy đang ngủ thì có nhắc không?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Không. Máy tắt hoặc đang ngủ thì phần mềm không nhắc được.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Gỡ phần mềm thế nào?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Vào <b>Mở ứng dụng</b>, tắt <b>Tự chạy cùng Windows</b>, bấm <b>Lưu</b>. Sau đó bấm chuột phải vào biểu tượng ở khay, chọn <b>Tắt phần mềm</b> rồi xóa thư mục phần mềm.</div>
+            </div><!--/c:faq.items-->
+          </div>
+        </div>
+      </section>
+      <div class="lg:col-span-5 space-y-6">
+        <section aria-labelledby="yeu-cau-h" class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10">
+            <h2 id="yeu-cau-h" class="font-display text-xl font-bold text-slate-900 dark:text-white"><!--c:needs.title-->Yêu cầu máy<!--/c:needs.title--></h2>
+            <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300"><!--c:needs.lines-->
+              <li><b class="text-slate-900 dark:text-white">Windows 10, 11:</b> dùng được ngay.</li>
+              <li><b class="text-slate-900 dark:text-white">Mạng:</b> cần lúc mở phần mềm để lấy giờ và khi tải bản mới.</li>
+              <li><b class="text-slate-900 dark:text-white">Thư mục:</b> nơi bạn được phép ghi tệp, không nằm trong C:\Program Files.</li><!--/c:needs.lines-->
+            </ul>
+          </div>
+        </section>
+        <section aria-labelledby="lien-he-h" class="bento-card rounded-3xl p-6 sm:p-8">
+          <div class="relative z-10">
+            <h2 id="lien-he-h" class="font-display text-xl font-bold text-slate-900 dark:text-white"><!--c:help.title-->Cần hỗ trợ?<!--/c:help.title--></h2>
+            <p class="mt-3 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><!--c:help.desc-->Gặp lỗi khi cài, phần mềm nhắc sai giờ hoặc muốn góp ý tính năng, bạn nhắn cho mình.<!--/c:help.desc--></p>
+            <a href="../#lien-he" class="mt-4 inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="send" class="w-4 h-4"></i> <!--c:help.button-->Gửi lời nhắn<!--/c:help.button-->
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+<!--c:footer-->
+  <footer id="main-footer" class="fixed bottom-4 inset-x-0 z-40 px-4">
+    <div style="--delay: 0.3s;" class="hs-reveal liquid-glass-nav max-w-6xl mx-auto rounded-full pl-1.5 pr-1.5 py-1.5 flex items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
+      <button type="button" data-action="coffee" title="Mình làm các công cụ này miễn phí. Thấy có ích thì mời mình 1 ly nhé!" class="hs-coffee shrink-0 inline-flex items-center gap-1.5 h-8 px-3 rounded-full font-semibold text-white">
+        <i data-lucide="coffee" class="w-4 h-4"></i><span>Mời cà phê</span>
+      </button>
+      <p class="truncate flex-1 min-w-0">
+        © 2026 <strong class="text-slate-700 dark:text-slate-200">MạnhNT</strong><span class="hidden sm:inline"> (manh.info.vn) - TP Hải Phòng.</span>
+      </p>
+      <div class="flex items-center gap-0.5 shrink-0">
+        <a href="mailto:contact@manh.info.vn" aria-label="Email contact@manh.info.vn" title="contact@manh.info.vn" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="mail" class="w-4 h-4"></i><span class="hidden md:inline">contact@manh.info.vn</span>
+        </a>
+        <a href="https://manh.info.vn/" aria-label="Website manh.info.vn" title="Website chính thức" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="globe" class="w-4 h-4"></i></a>
+        <a href="#top" aria-label="GitHub MạnhNT" title="GitHub" data-action="info" data-arg="Đang cập nhật liên kết GitHub cá nhân của MạnhNT" class="hidden sm:flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="code-xml" class="w-4 h-4"></i></a>
+        <button type="button" aria-label="Chia sẻ trang này" title="Chia sẻ trang này" data-action="share" class="flex w-8 h-8 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 items-center justify-center transition-all"><i data-lucide="share-2" class="w-4 h-4"></i></button>
+        <a href="#top" aria-label="Lên đầu trang" title="Lên đầu trang" class="inline-flex items-center gap-1.5 h-8 px-3 rounded-full bg-slate-900/5 hover:bg-indigo-600 text-slate-700 hover:text-white dark:bg-white/10 dark:hover:bg-indigo-600 dark:text-slate-200 font-semibold transition-all">
+          <i data-lucide="arrow-up" class="w-3.5 h-3.5"></i><span class="hidden sm:inline">Lên đầu trang</span>
+        </a>
+      </div>
+    </div>
+  </footer>
+  <!--/c:footer-->
+
+<!--c:coffee-->
+  <div
+    id="coffee-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-coffee-title"
+    class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-slate-950/65 backdrop-blur-md"
+  >
+    <div class="no-scrollbar relative w-full max-w-[69rem] max-h-[calc(100dvh-2rem)] sm:max-h-[calc(100dvh-3rem)] overflow-y-auto overscroll-contain rounded-3xl bg-white dark:bg-slate-900 border border-amber-500/30 dark:border-white/15 shadow-2xl p-6 sm:p-8 lg:p-10 text-center">
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal"
+        aria-label="Đóng cửa sổ mời cà phê"
+        class="absolute top-4 right-4 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-white/10 dark:hover:bg-white/20 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-colors"
+      >
+        <i data-lucide="x" class="w-4 h-4"></i>
+      </button>
+
+      <div class="grid md:grid-cols-[minmax(0,1fr)_auto] md:gap-x-10 lg:gap-x-14 md:text-left">
+      <div class="md:pr-10">
+      <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-xs font-bold mb-2">
+        <span>☕</span>
+        <span>Quét mã VietQR ủng hộ</span>
+      </div>
+
+      <h3 id="modal-coffee-title" class="font-display text-xl font-extrabold text-slate-900 dark:text-white">
+        Cảm ơn bạn đã mời cà phê!
+      </h3>
+      <p id="qr-cups-display" class="text-xs text-slate-500 dark:text-slate-400 mt-1">
+        (Tương đương 1 ly cà phê gửi MạnhNT)
+      </p>
+      </div>
+
+      <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản và phần mềm Quản lý văn bản đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.</strong> <br>Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
+      </p>
+
+      <div class="mt-4 mb-4 flex flex-wrap items-center justify-center gap-2" role="group" aria-label="Chọn số ly cà phê">
+        <button type="button" data-cups="1" aria-pressed="true" data-action="coffee" data-arg="1" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-700 aria-pressed:border-amber-700 aria-pressed:text-white dark:aria-pressed:text-white transition-colors">1 ly</button>
+        <button type="button" data-cups="2" aria-pressed="false" data-action="coffee" data-arg="2" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-700 aria-pressed:border-amber-700 aria-pressed:text-white dark:aria-pressed:text-white transition-colors">2 ly</button>
+        <button type="button" data-cups="3" aria-pressed="false" data-action="coffee" data-arg="3" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-700 aria-pressed:border-amber-700 aria-pressed:text-white dark:aria-pressed:text-white transition-colors">3 ly</button>
+        <button type="button" data-cups="5" aria-pressed="false" data-action="coffee" data-arg="5" class="coffee-modal-cup px-3.5 py-1.5 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 hover:bg-amber-500/15 aria-pressed:bg-amber-700 aria-pressed:border-amber-700 aria-pressed:text-white dark:aria-pressed:text-white transition-colors">5 ly</button>
+        <label class="inline-flex items-center gap-1.5 pl-3 pr-2 py-1 rounded-full text-xs font-bold border border-amber-500/40 text-amber-800 dark:text-amber-300 focus-within:ring-2 focus-within:ring-amber-500/50">
+          Khác
+          <input id="coffee-modal-custom" type="number" min="1" max="100" inputmode="numeric" placeholder="10" aria-label="Số ly tùy chọn (1–100)"
+            data-coffee-custom
+            class="w-12 px-1 py-0.5 rounded-md bg-amber-500/10 text-center text-slate-900 dark:text-white outline-none" />
+          ly
+        </label>
+      </div>
+
+      <div class="mb-5 mx-auto w-full max-w-[18rem] sm:max-w-[20rem] lg:max-w-[22rem] aspect-square md:w-[20rem] lg:w-[22rem] md:my-0 md:col-start-2 md:row-start-1 md:row-span-5 md:self-center rounded-3xl bg-white p-3.5 shadow-md border-2 border-amber-500/35 flex items-center justify-center relative overflow-hidden">
+        <img
+          id="vietqr-image"
+          loading="lazy"
+          src="https://img.vietqr.io/image/MB-0973032890-qr_only.png?amount=30000&amp;addInfo=Moi%20ManhNT%201%20ly%20ca%20phe&amp;accountName=NGUYEN%20TIEN%20MANH"
+          alt="Mã VietQR MB Bank - 0973032890"
+          class="w-full h-full object-contain rounded-2xl"
+          data-fallback="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%20320%20320%22%3E%3Crect%20width%3D%22320%22%20height%3D%22320%22%20fill%3D%22%23fff%22%2F%3E%3Ctext%20x%3D%22160%22%20y%3D%22150%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%230f172a%22%3EMB%20Bank%3C%2Ftext%3E%3Ctext%20x%3D%22160%22%20y%3D%22190%22%20font-family%3D%22sans-serif%22%20font-size%3D%2228%22%20font-weight%3D%22700%22%20text-anchor%3D%22middle%22%20fill%3D%22%230f172a%22%3E0973032890%3C%2Ftext%3E%3C%2Fsvg%3E"
+        />
+      </div>
+
+      <div class="rounded-2xl bg-slate-100/90 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 p-4 text-left space-y-2.5 text-xs sm:text-sm">
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-400">Số tiền:</span>
+          <span id="qr-amount-display" class="font-display font-extrabold text-base text-amber-700 dark:text-amber-400">
+            30.000 VNĐ
+          </span>
+        </div>
+        <div class="flex items-center justify-between">
+          <span class="text-slate-600 dark:text-slate-400">Ngân hàng:</span>
+          <span class="font-bold text-indigo-600 dark:text-indigo-400">MB Bank (Quân Đội)</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-400">Chủ tài khoản:</span>
+          <span class="font-semibold text-slate-900 dark:text-white">NGUYEN TIEN MANH</span>
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-slate-600 dark:text-slate-400">Số tài khoản:</span>
+          <button
+            type="button"
+            data-action="copy" data-arg="0973032890" data-toast="Đã sao chép số tài khoản MB Bank: 0973032890!"
+            class="inline-flex items-center gap-1.5 font-mono font-bold text-indigo-600 dark:text-indigo-400 hover:underline"
+          >
+            <span>0973032890</span>
+            <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+        <div class="pt-2 border-t border-slate-200/70 dark:border-white/10">
+          <span class="text-slate-600 dark:text-slate-400 block text-xs mb-1">Nội dung chuyển khoản:</span>
+          <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-white dark:bg-slate-950/70 border border-slate-200/70 dark:border-white/10">
+            <span id="qr-note-text" class="text-xs font-medium text-slate-800 dark:text-slate-200 truncate">
+              Moi ManhNT 1 ly ca phe
+            </span>
+            <button
+              type="button"
+              data-action="copy" data-copy-from="qr-note-text" data-toast="Đã sao chép lời nhắn!"
+              class="shrink-0 text-[11px] font-bold text-amber-700 dark:text-amber-400 hover:underline"
+            >
+              Copy
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        data-action="close" data-arg="coffee-modal" data-toast="Cảm ơn tấm lòng của bạn rất nhiều! ❤️"
+        class="mt-5 w-full py-3 rounded-2xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 font-display font-bold text-xs sm:text-sm hover:opacity-90 transition-opacity"
+      >
+        Hoàn tất &amp; Đóng
+      </button>
+      </div>
+    </div>
+  </div>
+  <!--/c:coffee-->
+
+  <div id="toast-container" aria-live="polite" class="fixed bottom-24 right-5 z-[70] flex flex-col gap-2 pointer-events-none max-w-xs sm:max-w-sm"></div>
+</body>
+</html>

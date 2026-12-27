@@ -77,7 +77,7 @@ test('the history written in /admin: newest first, five at most, a hidden versio
   assert.deepEqual([...rows.matchAll(/aria-expanded="(\w+)"/g)].map((m) => m[1]), ['true', 'false', 'false', 'false', 'false']);
   assert.ok(rows.includes('<span>Phiên bản 1.0.9</span>') && rows.includes('<span>Phiên bản 1.0.6 (24/12/2026)</span>'));
   assert.ok(rows.includes('<li><b>Mới</b> ở &lt;1.0.9&gt;</li>'));
-  assert.ok(box.includes('<template id="qlvb-history-row">'), 'the row js/update-qlvb.js fills for a version that is only on GitHub');
+  assert.ok(box.includes('<template id="version-history-row">'), 'the row js/lich-su-ban.js fills for a version that is only on GitHub');
   assert.ok(html.includes('Có gì mới') && html.includes('Xem có gì mới'));
 });
 

@@ -820,6 +820,55 @@
               }
             },
             {
+              "key": "nhac-het-gio",
+              "hidden": false,
+              "featured": false,
+              "imageRight": false,
+              "category": "automation",
+              "illustration": "nhac-het-gio",
+              "accent": "amber",
+              "tags": [
+                {
+                  "label": "Phần mềm Windows",
+                  "accent": "indigo"
+                },
+                {
+                  "label": "Giờ Việt Nam",
+                  "accent": "amber"
+                },
+                {
+                  "label": "Mới",
+                  "accent": "emerald"
+                }
+              ],
+              "title": "Nhắc hết giờ làm việc",
+              "desc": "Phần mềm nhỏ ở khay hệ thống: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam lấy từ mạng. Làm được ca đêm, có sẵn lịch nghỉ lễ 2027.",
+              "features": [],
+              "note": "Miễn phí",
+              "detailLabel": "Xem chi tiết",
+              "detailIcon": "arrow-right",
+              "detail": {
+                "badge": "Phần mềm Windows • Miễn phí",
+                "title": "Nhắc hết giờ làm việc",
+                "desc": "Phần mềm nằm ở khay hệ thống, nhắc bạn khi sắp hết giờ và báo khi đến giờ về, để kịp lưu file, dọn bàn và tan làm đúng giờ. Giờ lấy từ mạng nên máy chạy sai giờ vẫn nhắc đúng. Cài xong, phần mềm hiện tên là Nhắc thời gian.",
+                "features": [
+                  "Nhắc trước 60 phút và 30 phút; hết giờ thì báo tới khi bấm TẮT, cần làm thêm thì nhắc lại sau 10 phút.",
+                  "Đặt được giờ tan làm từ 00:00 đến 23:59, kể cả ca đêm; đổi giờ riêng cho hôm nay.",
+                  "Có sẵn lịch nghỉ lễ năm 2027, thêm được ngày nghỉ riêng của cơ quan.",
+                  "Linh vật đồng hồ đếm ngược, dòng chữ vui và pháo hoa lúc tan làm; tắt được từng phần."
+                ],
+                "tags": [
+                  "C# / Windows Forms",
+                  "Chạy ở khay hệ thống",
+                  "Tự cập nhật"
+                ]
+              },
+              "link": {
+                "label": "Giới thiệu & tải về",
+                "href": "/nhac-het-gio/"
+              }
+            },
+            {
               "key": "videodl",
               "hidden": false,
               "featured": false,
@@ -1649,6 +1698,260 @@
         }
       },
       "updatedAt": "2026-12-25"
+    },
+    "nhac-het-gio": {
+      "meta": {
+        "title": "Nhắc hết giờ làm việc trên Windows — MạnhNT",
+        "description": "Phần mềm nhỏ cho Windows 10, 11: nhắc trước 60 và 30 phút, báo khi hết giờ làm việc theo giờ Việt Nam. Có ca đêm, ngày nghỉ lễ 2027. Tải miễn phí.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Nguyễn Mạnh, chuyên viên hành chính và phát triển ứng dụng web"
+      },
+      "text": {
+        "hero": {
+          "badge": "Phần mềm cho Windows",
+          "title": "Nhắc hết giờ làm việc",
+          "desc": "Phần mềm nhỏ nằm ở khay hệ thống, nhắc bạn khi sắp hết giờ và báo khi đến giờ về, để kịp lưu file, dọn bàn và tan làm đúng giờ. Cài xong, phần mềm hiện tên là **Nhắc thời gian**.",
+          "download": "Tải bản mới nhất",
+          "release": "Tệp \".zip\" cho Windows 10 và 11."
+        },
+        "points": {
+          "items": [
+            {
+              "icon": "clock",
+              "accent": "indigo",
+              "title": "Đúng giờ Việt Nam",
+              "desc": "Giờ GMT+7 lấy từ mạng, không theo đồng hồ của máy. Máy chạy sai giờ vẫn nhắc đúng."
+            },
+            {
+              "icon": "package",
+              "accent": "sky",
+              "title": "Giải nén là chạy",
+              "desc": "Mở lên, gõ giờ tan làm, bấm Lưu là xong. Từ hôm sau phần mềm tự chạy cùng Windows."
+            },
+            {
+              "icon": "rotate-cw",
+              "accent": "emerald",
+              "title": "Tự cập nhật",
+              "desc": "Có bản mới thì phần mềm tự tải, tự cài rồi mở lại, giữ nguyên cài đặt của bạn."
+            }
+          ]
+        },
+        "features": {
+          "title": "Làm được gì",
+          "items": [
+            {
+              "icon": "bell-ring",
+              "accent": "indigo",
+              "title": "Nhắc trước khi hết giờ",
+              "lines": [
+                "Nhắc trước 60 phút, 30 phút, hoặc cả hai.",
+                "Cửa sổ nhắc kèm viền đỏ nháy quanh màn hình nên khó bỏ lỡ.",
+                "Có chuông, tắt được."
+              ]
+            },
+            {
+              "icon": "moon",
+              "accent": "violet",
+              "title": "Làm được ca đêm",
+              "lines": [
+                "Giờ tan làm đặt được từ 00:00 đến 23:59.",
+                "Tan làm trước 09:00 được tính là ca bắt đầu từ hôm trước.",
+                "Gõ 2245 tự thành 22:45."
+              ]
+            },
+            {
+              "icon": "calendar-days",
+              "accent": "emerald",
+              "title": "Biết ngày nghỉ lễ",
+              "lines": [
+                "Có sẵn lịch nghỉ lễ năm 2027.",
+                "Thêm ngày nghỉ riêng của cơ quan, xóa ngày không nghỉ.",
+                "Chọn những ngày làm trong tuần."
+              ]
+            },
+            {
+              "icon": "calendar-check",
+              "accent": "sky",
+              "title": "Đổi riêng hôm nay",
+              "lines": [
+                "Về sớm hay tăng ca: chọn **Chỉ hôm nay** rồi gõ giờ về.",
+                "Nghỉ đột xuất: chọn **Không nhắc hôm nay**.",
+                "Hết ca, phần mềm tự về giờ thường ngày."
+              ]
+            },
+            {
+              "icon": "party-popper",
+              "accent": "amber",
+              "title": "Vui một chút",
+              "lines": [
+                "Linh vật đồng hồ ở góc màn hình, đếm ngược tới giờ về.",
+                "Dòng chữ vui khi còn 5, 4, 3 và 2 tiếng; pháo hoa lúc tan làm.",
+                "Tắt được từng phần; tự ẩn khi trình chiếu hay xem phim toàn màn hình."
+              ]
+            },
+            {
+              "icon": "shield-check",
+              "accent": "emerald",
+              "title": "Cập nhật an toàn",
+              "lines": [
+                "Kiểm tra bản mới sau khi mở và mỗi ngày một lần.",
+                "Đang nhắc hoặc đang mở cửa sổ phần mềm thì chờ xong mới cài.",
+                "Bản mới không chạy được thì tự quay về bản đang dùng."
+              ]
+            }
+          ]
+        },
+        "times": {
+          "title": "Mỗi ngày làm việc, phần mềm nhắc thế nào",
+          "items": [
+            {
+              "title": "Còn 60 phút",
+              "desc": "Cửa sổ nhắc hiện ra rồi tự ẩn sau 1 phút. Nút TẮT bấm được sau 5 giây."
+            },
+            {
+              "title": "Còn 30 phút",
+              "desc": "Nhắc thêm lần nữa, cũng tự ẩn sau 1 phút. Nút TẮT bấm được sau 10 giây."
+            },
+            {
+              "title": "Hết giờ",
+              "desc": "Báo liên tục tới khi bạn bấm TẮT. Nút TẮT bấm được sau 15 giây."
+            },
+            {
+              "title": "Cần làm thêm",
+              "desc": "Bấm **Nhắc lại sau 10 phút**, phần mềm sẽ báo lại."
+            }
+          ]
+        },
+        "install": {
+          "title": "Cài lần đầu",
+          "steps": [
+            "Tải tệp .zip và **giải nén** ra một thư mục cố định, ví dụ D:\\NhacHetGio. Không để trong C:\\Program Files vì ở đó phần mềm không lưu được cài đặt.",
+            "Mở **NhacHetGio.exe**. Biểu tượng đồng hồ hiện ở khay hệ thống, có thể nằm sau mũi tên **^**.",
+            "Gõ giờ tan làm hoặc bấm **−** **+** để đổi từng 15 phút.",
+            "Bấm **Lưu**. Từ lúc này phần mềm tự nhắc mỗi ngày làm việc."
+          ],
+          "note": "Hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải."
+        },
+        "daily": {
+          "title": "Dùng hằng ngày",
+          "steps": [
+            "**Đổi giờ, ngày làm, chuông:** bấm chuột phải vào biểu tượng ở khay, chọn **Mở ứng dụng**.",
+            "**Tăng ca hoặc về sớm:** chọn **Chỉ hôm nay**, gõ giờ về. Tăng ca qua nửa đêm thì gõ như 0030.",
+            "**Xem, thêm ngày nghỉ:** chọn **Ngày nghỉ lễ trong năm**.",
+            "**Tìm bản mới ngay:** chọn **Kiểm tra cập nhật**."
+          ],
+          "note": "Linh vật che mất chỗ đang làm? Kéo sang chỗ khác, hoặc bấm chuột phải vào nó để ẩn trong hôm nay."
+        },
+        "history": {
+          "title": "Lịch sử cập nhật",
+          "button": "Xem lịch sử cập nhật",
+          "items": [
+            {
+              "version": "1.0.9",
+              "date": "27/12/2026",
+              "lines": [
+                "Tự cập nhật: có bản mới thì phần mềm tự tải, tự cài rồi mở lại, không cần bấm",
+                "Đổi tên phần mềm thành \"Nhắc thời gian\"; tiêu đề các cửa sổ ghi kèm số phiên bản",
+                "Menu khay: \"Đặt thời gian nghỉ\" đổi thành \"Mở ứng dụng\"",
+                "Sửa tên hai ngày lễ: Ngày Thương binh liệt sĩ, Ngày Quốc khánh nước CHXHCN Việt Nam"
+              ]
+            },
+            {
+              "version": "1.0.8",
+              "date": "27/12/2026",
+              "lines": [
+                "Thoát phần mềm thì biểu tượng dưới khay được xóa ngay, kể cả khi phần mềm gặp lỗi",
+                "Trên Windows 10, mỗi lần mở và thoát sẽ dọn luôn biểu tượng cũ còn nằm lại dưới khay"
+              ]
+            },
+            {
+              "version": "1.0.7",
+              "date": "27/12/2026",
+              "lines": [
+                "Cập nhật an toàn hơn: bản mới không cài được hoặc sập ngay khi mở thì phần mềm tự quay về bản đang dùng",
+                "Ngày nghỉ gõ nhầm năm quá xa (sau 2100) thì báo dòng sai, không còn làm phần mềm không mở được"
+              ]
+            },
+            {
+              "version": "1.0.6",
+              "date": "26/12/2026",
+              "lines": [
+                "Hỗ trợ ca đêm: giờ tan làm đặt được từ 00:00 đến 23:59, nhắc và đếm ngược chạy qua nửa đêm",
+                "Tan làm trước 09:00 là ca bắt đầu từ hôm trước; ngày làm và ngày nghỉ lễ chọn theo ngày bắt đầu ca",
+                "\"Chỉ hôm nay\", \"Không nhắc hôm nay\" và ẩn linh vật giữ hiệu lực cho cả ca, kể cả khi đã qua nửa đêm",
+                "Gõ 2245 tự thành 22:45; nút − + đi vòng qua nửa đêm",
+                "Bổ sung ca đêm và cách gõ giờ nhanh vào hướng dẫn"
+              ]
+            },
+            {
+              "version": "1.0.5",
+              "date": "26/12/2026",
+              "lines": [
+                "Linh vật đồng hồ ở góc màn hình: đếm ngược tới giờ tan làm, nét mặt và câu nói đổi theo giờ",
+                "Dòng chữ vui chạy ngang khi còn 5, 4, 3, 2 tiếng; pháo hoa sau khi bấm TẮT lúc hết giờ",
+                "Cửa sổ nhắc: đồng hồ lên trên cùng, thêm câu slogan nhiều màu lấp lánh, mỗi lần nhắc một câu khác",
+                "Giao diện mới: linh vật nói câu slogan trong cửa sổ nhắc, nút và công tắc bo góc, gõ giờ tan làm hoặc bấm − +",
+                "Biểu tượng mới hình đồng hồ báo thức; bật sẵn tự chạy cùng Windows, tắt được trong cửa sổ Đặt thời gian nghỉ",
+                "Cửa sổ Ngày nghỉ lễ trong năm: xem, thêm, xóa ngày nghỉ; lịch năm 2027 theo Thông báo 11483/TB-BNV",
+                "Mọi cửa sổ tự thu nhỏ cho vừa màn hình đang dùng, kể cả khi đổi độ phân giải hay cắm rút màn hình",
+                "Mở trang manh.ap.vn mỗi lần chạy phần mềm",
+                "Phiên bản và bản quyền gộp một dòng, ghi giống nhau ở cửa sổ nhắc và Giới thiệu",
+                "Bật, tắt từng phần giải trí trong cửa sổ Đặt thời gian nghỉ; tự ẩn khi trình chiếu hay xem phim toàn màn hình",
+                "Sửa lỗi mất \"Chỉ hôm nay\" và \"Không nhắc hôm nay\" đã chọn khi mở lại phần mềm rồi bấm Lưu"
+              ]
+            }
+          ]
+        },
+        "faq": {
+          "title": "Câu hỏi thường gặp",
+          "items": [
+            {
+              "q": "Windows hiện \"Windows protected your PC\" thì làm sao?",
+              "a": "Phần mềm chưa mua chữ ký số nên Windows hỏi ở lần mở đầu tiên. Nếu bạn tải từ trang này, bấm **More info** rồi **Run anyway**. Máy cơ quan khóa bước này thì nhờ bộ phận công nghệ thông tin.",
+              "open": true
+            },
+            {
+              "q": "Vì sao mở máy lên lại thấy trang manh.ap.vn?",
+              "a": "Mỗi lần chạy, kể cả khi tự chạy cùng Windows, phần mềm mở trang manh.ap.vn của mình bằng trình duyệt một lần. Hiện chưa có nút tắt riêng cho việc này.",
+              "open": false
+            },
+            {
+              "q": "Không muốn phần mềm tự chạy cùng Windows?",
+              "a": "Chế độ này bật sẵn. Muốn tắt: bấm chuột phải vào biểu tượng ở khay, chọn **Mở ứng dụng**, tắt **Tự chạy cùng Windows** rồi bấm **Lưu**.",
+              "open": false
+            },
+            {
+              "q": "Phần mềm có cần Internet không?",
+              "a": "Cần có mạng lúc mở phần mềm để lấy giờ. Sau đó mất mạng vẫn nhắc bình thường.",
+              "open": false
+            },
+            {
+              "q": "Máy đang ngủ thì có nhắc không?",
+              "a": "Không. Máy tắt hoặc đang ngủ thì phần mềm không nhắc được.",
+              "open": false
+            },
+            {
+              "q": "Gỡ phần mềm thế nào?",
+              "a": "Vào **Mở ứng dụng**, tắt **Tự chạy cùng Windows**, bấm **Lưu**. Sau đó bấm chuột phải vào biểu tượng ở khay, chọn **Tắt phần mềm** rồi xóa thư mục phần mềm.",
+              "open": false
+            }
+          ]
+        },
+        "needs": {
+          "title": "Yêu cầu máy",
+          "lines": [
+            "**Windows 10, 11:** dùng được ngay.",
+            "**Mạng:** cần lúc mở phần mềm để lấy giờ và khi tải bản mới.",
+            "**Thư mục:** nơi bạn được phép ghi tệp, không nằm trong C:\\Program Files."
+          ]
+        },
+        "help": {
+          "title": "Cần hỗ trợ?",
+          "desc": "Gặp lỗi khi cài, phần mềm nhắc sai giờ hoặc muốn góp ý tính năng, bạn nhắn cho mình.",
+          "button": "Gửi lời nhắn"
+        }
+      },
+      "updatedAt": "2026-12-27"
     }
   }
 }

@@ -2,6 +2,7 @@
 // /tools/a/ and /tools/a/index.html). base: prefix that turns a site path ("", "tools/pdf-pro/") into the link the file
 // uses today, so the static files keep working on a plain local server. self: the tool's own folder, linked as "./".
 // shell: a page of its own with the look of index.html (spinning logo, floating footer, wide coffee window).
+// bareHeader: the header holds the logo and the light/dark button only, no menu.
 // offWithTool: the page answers 404 while no tool shown in the menu opens it (src/index.js); the file stays, showing the tool brings it back.
 // metaTags: the head tags of the page that carry its text (a page without a tag keeps going without it)
 const section = (file, page, metaTags = ['title', 'og']) => ({ file: `src/${file}.html`, paths: [`/src/${file}`, `/src/${file}.html`], page, variant: 'section', base: '../', metaTags });
@@ -25,6 +26,7 @@ export const ROUTES = [
   tool('studio-xu-ly-anh-pro', 'studio', { variant: 'studio', coffeeH: 'h2' }),
   { file: 'src/huong-dan-su-dung.html', paths: ['/src/huong-dan-su-dung', '/src/huong-dan-su-dung.html'], page: 'huong-dan', variant: 'studio', base: '../', metaTags: FULL },
   { file: 'update-qlvb/index.html', paths: ['/update-qlvb/', '/update-qlvb/index.html'], page: 'update-qlvb', variant: 'page', shell: true, base: '../', metaTags: FULL }, // the document software prints this address: keep it
+  { file: 'nhac-het-gio/index.html', paths: ['/nhac-het-gio/', '/nhac-het-gio/index.html'], page: 'nhac-het-gio', variant: 'page', shell: true, bareHeader: true, base: '../', metaTags: FULL },
 ];
 
 const BY_PATH = new Map(ROUTES.flatMap((r) => r.paths.map((p) => [p, r])));

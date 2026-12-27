@@ -1,6 +1,6 @@
-/* JS riêng của trang giới thiệu phần mềm Quản lý văn bản đến (update-qlvb/), chạy sau home.js.
+/* JS riêng của trang giới thiệu phần mềm Quản lý văn bản đến (update-qlvb/), chạy sau home.js và lich-su-ban.js.
    Nút tải: hỏi GitHub Releases bản mới nhất rồi trỏ thẳng vào gói .zip; không hỏi được thì giữ link trang phát hành trong HTML.
-   Lịch sử cập nhật: thêm bản mới chưa có trong /admin, lấy ghi chú phát hành từ cùng câu trả lời đó. */
+   Lịch sử cập nhật: thêm bản mới chưa có trong /admin (js/lich-su-ban.js), lấy ghi chú phát hành từ cùng câu trả lời đó. */
 (function () {
   // #region qlvb-helpers (pure functions, checked by tests/update-qlvb.test.mjs)
   // published versions of the document software, highest first (the repo also holds other projects, each with its own tag prefix)
@@ -29,29 +29,6 @@
 
   const vn = { timeZone: 'Asia/Ho_Chi_Minh' };
 
-  // the page comes with the versions written in /admin (src/render/texts.js); a newer one that is only on GitHub joins them
-  function showHistory(list) {
-    const box = document.getElementById('qlvb-history'), empty = document.getElementById('qlvb-history-row');
-    const rows = [...box.querySelectorAll('[data-version]')], version = (el) => el.dataset.version;
-    const fresh = qlvbHistory(list, rows.map(version)).map(x => {
-      const el = empty.content.firstElementChild.cloneNode(true), at = new Date(x.date);
-      el.dataset.version = x.version;
-      el.querySelector('span').textContent = `Phiên bản ${x.version}${isNaN(at) ? '' : ` (${at.toLocaleDateString('vi-VN', vn)})`}`;
-      el.querySelector('ul').append(...x.lines.map(s => Object.assign(document.createElement('li'), { textContent: s })));
-      return el;
-    });
-    const top = [...rows.filter(el => !el.hidden), ...fresh].sort((a, b) => version(b).localeCompare(version(a), 'en', { numeric: true })).slice(0, 5);
-    if (!top.some(el => fresh.includes(el))) return;
-    // the newest is open, like when the page comes with it
-    top.forEach((el, i) => {
-      el.querySelector('button').setAttribute('aria-expanded', String(!i));
-      el.querySelector('.faq-content').classList.toggle('hidden', !!i);
-      el.querySelector('.faq-icon').classList.toggle('rotate-180', !i);
-    });
-    box.replaceChildren(...top);
-    if (window.lucide) window.lucide.createIcons();
-  }
-
   document.addEventListener('DOMContentLoaded', async () => {
     // GitHub answers 60 times an hour for one network address (a whole office): the list is kept 10 minutes in this browser,
     // and longer when GitHub refuses
@@ -68,7 +45,10 @@
       if (list) { try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch (_) { /* not kept */ } }
       else if (age >= 0) list = saved.list; // without any list the buttons keep the releases page
     }
-    showHistory(list);
+    window.MNT.addVersions((known) => qlvbHistory(list, known).map(x => {
+      const at = new Date(x.date);
+      return { ...x, date: isNaN(at) ? '' : at.toLocaleDateString('vi-VN', vn) };
+    }));
     const rel = pickQlvbRelease(list);
     if (!rel) return;
     const size = rel.size ? ` (${(rel.size / 1048576).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB)` : '';
