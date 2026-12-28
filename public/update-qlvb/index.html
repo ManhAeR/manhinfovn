@@ -444,7 +444,7 @@
               <i data-lucide="download" class="w-4 h-4"></i> <span>Tải bản mới nhất</span>
             </a>
           </div>
-          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:update.note-->Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm <b>Cập nhật ngay</b> là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn <b>Cập nhật phần mềm</b>. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau.<!--/c:update.note--></p>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:update.note-->Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm <b>Cập nhật ngay</b> là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn <b>Cập nhật phần mềm</b>. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang <b>Giới thiệu</b> trong phần mềm.<!--/c:update.note--></p>
         </div>
       </section>
     </div>
@@ -454,12 +454,26 @@
       <div class="relative z-10">
         <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
         <div class="mt-5 space-y-3" id="version-history"><!--c:history.items-->
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.1">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.3">
               <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.2.1 (27/12/2026)</span>
+                <span>Phiên bản 1.2.3 (28/12/2026)</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
               </button>
-              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu, Hướng dẫn sử dụng và Liên hệ ghi đúng cách cài máy trạm hiện nay: phần mềm tự tìm máy chủ, có nhiều máy chủ thì nhấn phím số để chọn.</li><li>Trang Giới thiệu và tệp HUONG-DAN.txt bổ sung thông tin về Công cụ hỗ trợ.</li><li>Không thay đổi tính năng.</li></ul></div>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Chân trang gọn hơn: nút &quot;Mời cà phê&quot; nổi bật ở đầu, tiếp theo là tên phần mềm, phiên bản và bản quyền</li><li>Thêm nút &quot;Lên đầu trang&quot; ở góc dưới bên phải</li><li>Hướng dẫn sử dụng và trang Giới thiệu được cập nhật cho khớp với phần mềm</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.2">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.2.2 (28/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu: đầu trang có tên phần mềm, phiên bản đang dùng và nội dung lần cập nhật gần nhất.</li><li>Chân trang gộp phiên bản và bản quyền thành một dòng, tự rút gọn khi cửa sổ &quot;Hẹp&quot;.</li><li>Ví dụ trong các ô nhập và tệp Excel mẫu dùng nội dung chung, không còn thông tin cá nhân.</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.1">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.2.1 (27/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu, Hướng dẫn sử dụng và Liên hệ ghi đúng cách cài máy trạm hiện nay: phần mềm tự tìm máy chủ, có nhiều máy chủ thì nhấn phím số để chọn.</li><li>Trang Giới thiệu và tệp HUONG-DAN.txt bổ sung thông tin về Công cụ hỗ trợ.</li><li>Không thay đổi tính năng.</li></ul></div>
             </div>
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.0">
               <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
@@ -474,20 +488,6 @@
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
               <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Thêm menu &quot;Công cụ hỗ trợ&quot; cạnh nút Giới thiệu: rê chuột vào là hiện 16 công cụ, bấm công cụ nào thì mở ở cửa sổ riêng. Tệp được xử lý ngay trên máy, không gửi đi đâu.</li><li>PDF: gộp, tách và trích trang, sắp xếp / xoay / xóa trang, đánh số trang, nén, so sánh 2 tệp.</li><li>Chuyển đổi: ảnh sang PDF, PDF sang ảnh, PDF sang Word (chỉ lấy phần chữ).</li><li>Ảnh, giấy tờ: nén và đổi định dạng ảnh, HEIC sang JPG, che thông tin trên ảnh, ghép 2 mặt CCCD ra A4.</li><li>Excel, văn bản: gộp Excel / CSV, tách sheet Excel, so sánh 2 văn bản.</li></ul></div>
-            </div>
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.1.8">
-              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.1.8 (27/12/2026)</span>
-                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-              </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Cài đặt máy trạm: tìm thấy nhiều máy chủ thì nhấn phím số để kết nối ngay, phím số 0 để tự nhập địa chỉ khác.</li><li>Nhập sai địa chỉ: phím số 1 để nhập lại, phím số 2 để thoát sau 3 giây.</li><li>Cửa sổ cài đặt tự đóng sau 5 giây khi kết nối thành công, sau 10 giây khi nhập sai quá 10 lần; nhấn phím bất kỳ để đóng ngay.</li></ul></div>
-            </div>
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.1.7">
-              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.1.7 (27/12/2026)</span>
-                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-              </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Bổ sung ghi nguồn và giấy phép của mã tạo QR (Project Nayuki, MIT). Không thay đổi tính năng.</li></ul></div>
             </div>
             <template id="version-history-row">
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">

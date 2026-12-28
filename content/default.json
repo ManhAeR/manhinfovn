@@ -1616,7 +1616,7 @@
         },
         "update": {
           "title": "Cập nhật máy chủ không có Internet",
-          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm **Cập nhật ngay** là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn **Cập nhật phần mềm**. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau.",
+          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm **Cập nhật ngay** là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn **Cập nhật phần mềm**. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang **Giới thiệu** trong phần mềm.",
           "steps": [
             "Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.",
             "Chép tệp .zip vào USB. **Không giải nén.**",
@@ -1628,6 +1628,24 @@
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "1.2.3",
+              "date": "28/12/2026",
+              "lines": [
+                "Chân trang gọn hơn: nút \"Mời cà phê\" nổi bật ở đầu, tiếp theo là tên phần mềm, phiên bản và bản quyền",
+                "Thêm nút \"Lên đầu trang\" ở góc dưới bên phải",
+                "Hướng dẫn sử dụng và trang Giới thiệu được cập nhật cho khớp với phần mềm"
+              ]
+            },
+            {
+              "version": "1.2.2",
+              "date": "28/12/2026",
+              "lines": [
+                "Trang Giới thiệu: đầu trang có tên phần mềm, phiên bản đang dùng và nội dung lần cập nhật gần nhất.",
+                "Chân trang gộp phiên bản và bản quyền thành một dòng, tự rút gọn khi cửa sổ \"Hẹp\".",
+                "Ví dụ trong các ô nhập và tệp Excel mẫu dùng nội dung chung, không còn thông tin cá nhân."
+              ]
+            },
             {
               "version": "1.2.1",
               "date": "27/12/2026",
@@ -1849,7 +1867,7 @@
           ]
         }
       },
-      "updatedAt": "2026-12-27"
+      "updatedAt": "2026-12-28"
     },
     "nhac-het-gio": {
       "meta": {
