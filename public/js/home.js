@@ -499,8 +499,8 @@
       ACTIONS[el.dataset.action](el.dataset.arg, el);
     });
     // ô "số ly khác" trong hộp mời cà phê
-    document.addEventListener('input', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') { selectCoffeeCups(e.target.value); openCoffeeModal(); } });
-    document.addEventListener('change', (e) => { if (e.target.matches?.('[data-coffee-custom]') && e.target.value !== '') e.target.value = selectedCups; });
+    document.addEventListener('input', (e) => { const n = e.target.matches?.('[data-coffee-custom]') && window.MNT.typedCups(e.target); if (n) { selectCoffeeCups(n); openCoffeeModal(); } });
+    document.addEventListener('change', (e) => { if (e.target.matches?.('[data-coffee-custom]')) window.MNT.settleCups(e.target, selectedCups, showToast); });
     // ảnh QR không tải được (mất mạng, VietQR lỗi): đổi sang ảnh dự phòng; lỗi ảnh không nổi bọt nên nghe ở pha capture
     const useFallback = (img) => { const u = img.dataset?.fallback; if (u && img.getAttribute('src') !== u) img.src = u; };
     document.addEventListener('error', (e) => useFallback(e.target), true);

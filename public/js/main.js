@@ -180,6 +180,14 @@
     const c = site.coffee, amount = cups * c.price, note = String(c.note).replace('{cups}', cups);
     return { cups, amount, note, src: `https://img.vietqr.io/image/${encodeURIComponent(c.bankCode)}-${encodeURIComponent(c.account)}-qr_only.png?amount=${amount}&addInfo=${encodeURIComponent(note)}&accountName=${encodeURIComponent(c.holder)}` };
   };
+  // the "other number of cups" box: a whole number from 1 to 100, or null when it holds something else
+  const typedCups = (el) => (/^\d{1,3}$/.test(el.value) && +el.value >= 1 && +el.value <= 100 ? +el.value : null);
+  // on leaving the box: something that is no number of cups is said and put back, never dropped quietly
+  const settleCups = (el, cups, toast) => {
+    if (typedCups(el) !== null || (el.value === '' && !el.validity.badInput)) return;
+    el.value = cups;
+    toast(`Số ly là số nguyên từ 1 đến 100. Đang giữ ${cups} ly.`, 'error');
+  };
   function initCoffee(toast) {
     if (!site.coffee || !document.getElementById('coffeeModal')) return;
     const $ = (s) => document.querySelector(s);
@@ -206,8 +214,8 @@
       $('#coffeeCloseBtn').focus();
     });
     $$('.coffee-cup').forEach(b => b.addEventListener('click', () => { $('#coffeeCustom').value = ''; setCoffee(b.dataset.cups); }));
-    $('#coffeeCustom').addEventListener('input', (e) => { if (e.target.value !== '') setCoffee(e.target.value); });
-    $('#coffeeCustom').addEventListener('change', (e) => { if (e.target.value !== '') e.target.value = coffeeCups; });
+    $('#coffeeCustom').addEventListener('input', (e) => { const n = typedCups(e.target); if (n) setCoffee(n); });
+    $('#coffeeCustom').addEventListener('change', (e) => settleCups(e.target, coffeeCups, toast));
     $('#coffeeQr').addEventListener('error', () => { $('#coffeeQr').alt = 'Không tải được mã QR, hãy chuyển khoản theo thông tin bên dưới.'; });
     $('#coffeeCopyAcc').addEventListener('click', () => copyCoffee(site.coffee.account, `Đã sao chép số tài khoản ${site.coffee.bankShort}`));
     $('#coffeeCopyNote').addEventListener('click', () => copyCoffee($('#coffeeNote').textContent, site.coffee.noteToast));
@@ -230,5 +238,5 @@
   }
   // #endregion offline
 
-  window.MNT = { site, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr };
+  window.MNT = { site, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr, typedCups, settleCups };
 })();
