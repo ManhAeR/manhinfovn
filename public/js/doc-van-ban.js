@@ -317,15 +317,21 @@
     const words = input.value.match(/\S+/g)?.length || 0, min = Math.round(words / 200); // khoảng 200 tiếng một phút ở tốc độ 1×
     $('dv-count').textContent = words ? `${fmt(words)} tiếng, đọc ${min < 1 ? 'dưới 1 phút' : `khoảng ${fmt(min)} phút`}` : '';
   }
+  // chữ người dùng tự gõ hoặc dán (khác chữ mẫu, chữ của tệp vừa mở): thay hay rời trang là mất, phải hỏi trước
+  let given = '';
+  const typed = () => input.value.trim() !== '' && input.value !== given;
+  const keepText = () => typed() && !confirm('Chữ đang có trong ô sẽ bị bỏ. Tiếp tục?');
+  const fill = (text) => { halt(); input.value = given = text; given = input.value; count(); }; // đọc lại: ô chữ đổi \r\n thành \n
+  window.addEventListener('beforeunload', (e) => { if (typed() && !window.MNT.leaveOk) e.preventDefault(); }); // leaveOk: js/home.js đã hỏi rồi
   async function openFile(file) {
-    if (!file) return;
+    if (!file || keepText()) return;
     if (file.size > 20 * 1048576) throw new Error('Tệp lớn quá 20 MB. Hãy chép riêng phần cần đọc rồi dán vào.');
     const ext = file.name.toLowerCase().match(/\.[^.]*$/)?.[0];
     if (ext !== '.txt' && ext !== '.docx') throw new Error('Chỉ mở được tệp .txt và .docx. Tệp khác: mở ra, chép chữ rồi dán vào ô.');
     const buf = await file.arrayBuffer(), text = ext === '.docx' ? await D.docxText(buf) : D.decodeText(buf);
     if (!text.trim()) throw new Error('Tệp không có chữ nào (có thể là ảnh chụp).');
     if (locked()) throw new Error('Đang mở giọng hoặc tạo MP3. Chờ xong rồi mở lại tệp.');
-    halt(); input.value = text; count(); say(`Đã mở ${file.name}.`);
+    fill(text); say(`Đã mở ${file.name}.`);
   }
   $('dv-file').addEventListener('change', guard(async (e) => { const f = e.target.files[0]; e.target.value = ''; await openFile(f); }));
   input.addEventListener('dragover', (e) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); input.classList.add('is-over'); } });
@@ -333,11 +339,11 @@
   input.addEventListener('drop', guard(async (e) => { input.classList.remove('is-over'); if (!e.dataTransfer.files.length) return; e.preventDefault(); if (mode === 'idle' || mode === 'loading') await openFile(e.dataTransfer.files[0]); }));
   input.addEventListener('input', count);
   $('dv-sample').addEventListener('click', () => {
-    halt();
-    input.value = 'Kính gửi: Các phòng, ban, đơn vị.\nCăn cứ Quyết định số 15/QĐ-UBND ngày 05/3/2026 của UBND thành phố, Văn phòng thông báo: 8h30 thứ 6, ngày 13/3/2026, tổ chức họp giao ban quý I.\nKinh phí chuẩn bị là 1.250.000đ, bằng 85% dự toán. Mọi thắc mắc xin gọi 0225 3842 117.\nTrân trọng cảm ơn!';
-    count(); input.focus();
+    if (keepText()) return;
+    fill('Kính gửi: Các phòng, ban, đơn vị.\nCăn cứ Quyết định số 15/QĐ-UBND ngày 05/3/2026 của UBND thành phố, Văn phòng thông báo: 8h30 thứ 6, ngày 13/3/2026, tổ chức họp giao ban quý I.\nKinh phí chuẩn bị là 1.250.000đ, bằng 85% dự toán. Mọi thắc mắc xin gọi 0225 3842 117.\nTrân trọng cảm ơn!');
+    input.focus();
   });
-  $('dv-clear').addEventListener('click', () => { halt(); input.value = ''; count(); input.focus(); });
+  $('dv-clear').addEventListener('click', () => { if (keepText()) return; fill(''); input.focus(); });
 
   function checkDict() {
     const { size, bad } = D.dictionary(dict.value);
