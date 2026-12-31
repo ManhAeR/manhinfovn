@@ -7,6 +7,7 @@ import { sendTelegram } from '../telegram.js';
 import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { withoutLaunchGate } from '../launch.js';
+import { moveOn } from './save-lock.js';
 import { validate, framePaths, uploadRefs } from './validate.js';
 import { storeFile, listFiles, fileExists, deleteFile } from '../files.js';
 import { diffContent, fillPages } from '../../public/js/admin-lib.js';
@@ -157,8 +158,8 @@ async function save(request, env, ctx, who, url) {
 
   const cur = await current(env);
   if (!cur) return json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
-  // shortcut: version check then write is not atomic in KV; enough for one editor, use a Durable Object for several
-  if (String(body.version) !== cur.version) return json(409, { error: 'Nội dung đã đổi ở tab khác (hoặc máy khác) từ lúc bạn mở. Tải lại để lấy bản mới rồi sửa tiếp.' });
+  const outdated = () => json(409, { error: 'Nội dung đã đổi ở tab khác (hoặc máy khác) từ lúc bạn mở. Tải lại để lấy bản mới rồi sửa tiếp.' });
+  if (String(body.version) !== cur.version) return outdated();
 
   const data = fillPages(body.data, cur.data); // a tab opened before a page was added
   const problems = validate(data);
@@ -183,8 +184,12 @@ async function save(request, env, ctx, who, url) {
   stampDates(cur.data, data);
   const savedAt = new Date().toISOString(), version = crypto.randomUUID();
   const entry = { savedAt, email: who.email, note, changes };
+  try { if (!(await moveOn(env, cur.version, version))) return outdated(); } catch (err) { return kvBusy('lock', err); }
   // the site first: a write that fails here leaves nothing behind; one that fails after it only misses a line in the history
-  try { await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data })); } catch (err) { return kvBusy('content', err); }
+  try { await env.CONTENT.put('content', JSON.stringify({ version, savedAt, data })); } catch (err) {
+    await moveOn(env, version, cur.version).catch(() => {}); // the turn goes back; if not, KV counts again after two minutes
+    return kvBusy('content', err);
+  }
   try {
     const next = [entry, ...(await historyIndex(env)).filter((x) => x.savedAt !== savedAt)];
     await env.CONTENT.put('history:' + savedAt, JSON.stringify({ ...entry, data }), { metadata: entry });

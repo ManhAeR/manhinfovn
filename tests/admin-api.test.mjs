@@ -1,7 +1,7 @@
 // /admin and /api/admin/content (src/admin/api.js): who gets in, reading, saving, history, Telegram. Run: node --test tests/
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
-import worker from '../src/index.js';
+import worker, { SaveLock } from '../src/index.js';
 import { DEFAULT } from '../src/content.js';
 import { _resetKeys } from '../src/admin/access.js';
 import { env } from './fixtures/fake-env.mjs';
@@ -317,4 +317,52 @@ test('a history index that cannot be read, or is lost, is made again from the co
   await save('bốn');
   assert.equal(JSON.parse(e.kv.get('content')).data.site.header.tagline, 'bốn');
   assert.equal((await call(e, '/api/admin/history')).status, 503);
+});
+
+// a Durable Object namespace with one object, kept in memory; every answer takes a moment, as on Cloudflare
+const lockEnv = (now = () => Date.now()) => {
+  const kept = new Map(), state = { storage: { get: async (k) => kept.get(k), put: async (k, v) => { kept.set(k, v); } }, blockConcurrencyWhile: (f) => f() };
+  const one = new SaveLock(state, {}, now);
+  return { kept, SAVE_LOCK: { idFromName: (n) => n, get: () => ({ fetch: async (url, init) => one.fetch(new Request(url, init)) }) } };
+};
+
+test('two saves at the same moment: one goes live, the other is told to reload, and the history has the one', async () => {
+  const lock = lockEnv(), e = env({}, { ...DEV, ...lock });
+  for (let k = 0, version = 'default'; k < 5; k++) {
+    const got = await Promise.all([1, 2, 3].map((i) => put(e, { version, data: changed((d) => { d.site.header.tagline = `Bản ${k}-${i}`; }) })));
+    assert.deepEqual(got.map((x) => x.status).sort(), [200, 409, 409]);
+    const won = await got.find((x) => x.status === 200).json(), live = JSON.parse(e.kv.get('content'));
+    assert.equal(live.version, won.version);
+    assert.deepEqual(live.data, won.data);
+    assert.equal(JSON.parse(e.kv.get('history-index')).length, k + 1);
+    version = won.version;
+    await new Promise((ok) => setTimeout(ok, 2)); // savedAt names the history copy
+  }
+});
+
+test('a save on top of a copy KV still shows although a newer one exists is refused', async () => {
+  const e = env({}, { ...DEV, ...lockEnv() }), data = (t) => changed((d) => { d.site.header.tagline = t; });
+  const first = await (await put(e, { version: 'default', data: data('Một') })).json(), old = e.kv.get('content');
+  assert.equal((await put(e, { version: first.version, data: data('Hai') })).status, 200);
+  e.kv.set('content', old); // another place in the world: KV has not caught up
+  assert.equal((await put(e, { version: first.version, data: data('Ba') })).status, 409);
+});
+
+test('the lock never shuts the owner out: a refused KV write gives the turn back, and content put in KV by hand counts after two minutes', async () => {
+  let t = 1e12;
+  const e = env({}, { ...DEV, ...lockEnv(() => t) }), put0 = e.CONTENT.put, data = changed((d) => { d.site.header.tagline = 'Mới'; });
+  e.CONTENT.put = async (k, v) => { if (k === 'content') throw new Error('KV PUT failed: 429'); return put0(k, v); };
+  assert.equal((await put(e, { version: 'default', data })).status, 503);
+  e.CONTENT.put = put0;
+  assert.equal((await put(e, { version: 'default', data })).status, 200);
+  e.kv.set('content', JSON.stringify({ version: 'tay', savedAt: null, data: DEFAULT }));
+  assert.equal((await put(e, { version: 'tay', data })).status, 409);
+  t += 121e3;
+  assert.equal((await put(e, { version: 'tay', data })).status, 200);
+});
+
+test('the lock not answering: nothing is written, 503', async () => {
+  const e = env({}, { ...DEV, SAVE_LOCK: { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error('internal error'); } }) } });
+  assert.equal((await put(e, { version: 'default', data: changed((d) => { d.site.header.tagline = 'Mới'; }) })).status, 503);
+  assert.deepEqual([...e.kv.keys()], []);
 });

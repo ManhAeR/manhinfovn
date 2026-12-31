@@ -18,6 +18,8 @@ import { serveFile } from './files.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
 
+export { SaveLock } from './admin/save-lock.js'; // the Durable Object bound as SAVE_LOCK (wrangler.jsonc)
+
 // public/src/*.html: các trang mục của trang chủ (nạp trong iframe của index.html) và trang hướng dẫn
 const isHtmlAsIs = (p) => p.startsWith('/src/') && p.endsWith('.html');
 
