@@ -933,3 +933,17 @@ test('the same words in two Unicode forms (NFC, NFD) are one value: duplicates, 
   const r = V.compareTables({ headers: ['Họ tên'.normalize('NFD'), 'Xã'], rows: [[nfc, 'Đông Hải']] }, { headers: ['Họ tên', 'Xã'], rows: [[nfd, 'Đông Hải'.normalize('NFD')]] }, [0], [0]);
   assert.deepEqual([r.onlyA, r.onlyB, r.both.map(x => x.diffs)], [[], [], [[]]]);
 });
+
+test('agency names: district names are capitalised, and capitals already typed are never lost', () => {
+  const cases = {
+    'ubnd huyện gia lâm': 'Ủy ban nhân dân huyện Gia Lâm', 'ủy ban nhân dân quận hải an': 'Ủy ban nhân dân quận Hải An', 'ubnd thị trấn trâu quỳ': 'Ủy ban nhân dân thị trấn Trâu Quỳ',
+    'ubnd xã đặng xá, huyện gia lâm, thành phố hà nội': 'Ủy ban nhân dân xã Đặng Xá, huyện Gia Lâm, thành phố Hà Nội',
+    'ubnd xã an lão huyện an lão': 'Ủy ban nhân dân xã An Lão huyện An Lão', 'ỦY BAN NHÂN DÂN HUYỆN GIA LÂM': 'Ủy ban nhân dân huyện Gia Lâm',
+    'Ủy Ban Nhân Dân Huyện Gia Lâm': 'Ủy ban nhân dân huyện Gia Lâm', 'Huyện ủy an lão': 'Huyện ủy an lão', 'ban thường vụ huyện ủy': 'Ban thường vụ huyện ủy', 'văn phòng tỉnh ủy': 'Văn phòng tỉnh ủy',
+    'CÔNG TY TNHH MINH PHÁT': 'Công ty TNHH minh phát', 'BAN CHỈ HUY QUÂN SỰ HUYỆN AN LÃO': 'Ban chỉ huy quân sự huyện An Lão',
+  };
+  for (const [s, want] of Object.entries(cases)) { assert.equal(V.orgCase(s), want, s); assert.equal(V.orgCase(s.normalize('NFD')), want, s + ' NFD'); }
+  for (const s of ['Ủy ban nhân dân huyện Gia Lâm', 'Ủy ban nhân dân quận Hải An', 'Ủy ban nhân dân thị xã Sơn Tây', 'Ủy ban nhân dân thị trấn Trâu Quỳ', 'Sở Du lịch Hải Phòng', 'Công ty TNHH Minh Phát',
+    'Sở Lao động - Thương binh và Xã hội', 'Trường Tiểu học Kim Đồng', 'Trung tâm Y tế huyện An Lão', 'Công an Thành phố Hải Phòng'.replace('Thành', 'thành')]) assert.equal(V.orgCase(s), s);
+  assert.ok(V.orgDoubt('CÔNG TY TNHH MINH PHÁT') && !V.orgDoubt('ỦY BAN NHÂN DÂN HUYỆN GIA LÂM') && !V.orgDoubt('Công ty TNHH Minh Phát'));
+});

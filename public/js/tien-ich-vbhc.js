@@ -837,7 +837,7 @@
         if (!r.notes.length) V.checkAddress(r.text, communes).filter(w => w.startsWith('Không thấy')).forEach(w => notes.push([i + 1, w])); // tên xã cũ chưa đổi: khỏi soát danh mục mới
         return r.text;
       }); break;
-      case 'org': out = each(l => V.orgCase(clean(l))); break;
+      case 'org': out = each((l, i) => { if (V.orgDoubt(clean(l))) notes.push([i + 1, 'Dòng gõ IN HOA có từ ngoài danh mục: xem lại chữ hoa của tên riêng']); return V.orgCase(clean(l)); }); break;
       case 'citation': out = each((l, i) => { const c = V.normalizeCitation(l); c.notes.forEach(w => notes.push([i + 1, w])); return c.text; }); break;
       case 'sentence': out = each(l => V.sentenceCase(clean(l))); break;
       case 'split': out = each(l => { const n = V.splitName(V.titleCaseVN(clean(l)), $('tx-compound').checked); return [n.ho, n.dem, n.ten].join('\t'); }); out.unshift('Họ\tĐệm\tTên'); break;

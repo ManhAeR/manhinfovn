@@ -390,13 +390,31 @@
     ['trường tiểu học', 'Trường Tiểu học'], ['trường mầm non', 'Trường Mầm non'], ['bệnh viện đa khoa', 'Bệnh viện Đa khoa'],
     ['trung tâm y tế', 'Trung tâm Y tế'], ['trung tâm phục vụ hành chính công', 'Trung tâm Phục vụ hành chính công'], ['công an', 'Công an'],
   ].sort((a, b) => b[0].length - a[0].length).map(([k, v]) => [wordRe(k), v]);
+  // tên riêng sau danh từ chỉ đơn vị hành chính: "thành phố hải phòng" → "thành phố Hải Phòng"; dừng trước đơn vị kế tiếp ("xã an lão huyện an lão").
+  // "huyện ủy", "tỉnh đoàn" là tên cơ quan. "xã hội" là một từ ("bảo trợ xã hội"), trừ khi là tên xã đứng sau cơ quan của xã: "ủy ban nhân dân xã hội sơn"
+  const ORG_PLACE = (() => {
+    const L = '(?<![\\p{L}])', R = '(?!\\p{L})', UNIT = 'tỉnh|thành phố|huyện|quận|thị xã|thị trấn|phường|đặc khu';
+    const OF_COMMUNE = 'nhân dân|công an|đảng ủy|đảng bộ|chi bộ|tổ quốc|nông dân|phụ nữ|cựu chiến binh|đoàn thanh niên|quân sự|trạm y tế';
+    return new RegExp(`${L}(${UNIT}|(?<=(?:${OF_COMMUNE}) )xã|xã(?!\\s+hội${R}))\\s+((?:(?!(?:${UNIT}|xã|ủy|đoàn|đội)${R})\\p{L}+\\s?)+)`, 'giu');
+  })();
+  const ORG_ABBR = ['TNHH', 'MTV', 'HTX', 'THPT', 'THCS', 'MTTQ', 'BHXH', 'TDTT', 'GDTX', 'GDNN'].map(a => [wordRe(a), a]);
+  const ownCase = (s) => s !== upperVi(s); // gõ IN HOA cả dòng thì không biết chữ nào là tên riêng
   function orgCase(line) {
-    let low = lowerVi(line);
-    for (const [re, v] of ORG_DICT) low = low.replace(re, v);
-    // tên riêng sau danh từ chỉ đơn vị hành chính: "thành phố hải phòng" → "thành phố Hải Phòng"
-    // "xã hội" là một từ ("bảo trợ xã hội"), trừ khi là tên xã đứng sau cơ quan của xã: "ủy ban nhân dân xã hội sơn"
-    low = low.replace(/(?<![\p{L}])(tỉnh|thành phố|phường|(?<=(?:nhân dân|Công an|đảng ủy|đảng bộ|chi bộ|tổ quốc|nông dân|phụ nữ|cựu chiến binh|đoàn thanh niên|quân sự|trạm y tế) )xã|xã(?!\s+hội(?!\p{L}))|đặc khu)\s+((?:\p{Ll}[\p{L}]*\s?)+)/gu, (m, pre, rest) => pre + ' ' + titleCaseVN(rest.trim()) + (rest.endsWith(' ') ? ' ' : ''));
-    return low ? upperVi(low[0]) + low.slice(1) : low;
+    let s = line.normalize('NFC');
+    const typed = ownCase(s); // chữ hoa người dùng đã gõ thì giữ ("Sở Du lịch Hải Phòng")
+    if (!typed) s = lowerVi(s);
+    for (const [re, v] of ORG_DICT) s = s.replace(re, v);
+    for (const [re, v] of ORG_ABBR) s = s.replace(re, v);
+    s = s.replace(ORG_PLACE, (m, pre, rest) => lowerVi(pre) + ' ' + (typed && /\p{Lu}/u.test(rest) ? rest : titleCaseVN(rest.trim()) + (rest.endsWith(' ') ? ' ' : '')));
+    return s ? upperVi(s[0]) + s.slice(1) : s;
+  }
+  // dòng gõ IN HOA còn từ không nằm trong danh mục: có thể là tên riêng chưa được viết hoa
+  function orgDoubt(line) {
+    const s = line.normalize('NFC');
+    if (ownCase(s)) return false;
+    let left = lowerVi(s);
+    for (const [re] of [...ORG_DICT, ...ORG_ABBR, [ORG_PLACE]]) left = left.replace(re, ' ');
+    return /\p{L}/u.test(left);
   }
   const sentenceCase = (s) => lowerVi(s).replace(/(^\s*\p{L}|[.!?]\s+\p{L})/gu, m => upperVi(m));
   const slugId = (s) => removeAccents(s).toUpperCase().replace(/[^A-Z0-9]+/g, '_').replace(/^_|_$/g, '');
@@ -1664,7 +1682,7 @@
     stripInvisible, removeAccents, fold, fieldKey, digitsOnly, lowerVi, upperVi,
     parseDelimited, rowsToText, csvCell, toCsv, toUtf16le,
     parseVNDate, formatVNDate, VN_DAYS,
-    titleCaseVN, normalizeAddress, checkAddress, orgCase, sentenceCase, slugId, normalizeCitation,
+    titleCaseVN, normalizeAddress, checkAddress, orgCase, orgDoubt, sentenceCase, slugId, normalizeCitation,
     splitName, joinName, compareVi, compareVNName,
     decodeCCCD, validateCCCD, mstCheckDigit, detectType, validateByType, guessColType, guessColTypes, maskTable, validateTable,
     fuzzyGroups, dedupe, matchKey, fixLegacy, fixLegacyLines,
