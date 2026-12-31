@@ -169,3 +169,24 @@ test('the main source (the first) already used is found whatever the article\'s 
   assert.equal(await store.aiSince(db, '2026-12-31T00:00:00.000Z'), 1);
   assert.equal(await store.aiSince(db, '2026-12-31T02:00:00.000Z'), 0);
 });
+
+test('the same page is the same source, however its link was copied', async () => {
+  const db = fakeD1(), src = (url) => article({ sources: [{ title: 'Nguồn', url }] });
+  const { id } = await store.create(db, src('https://a.vn/tin/1?hl=vi&utm_source=rss#top'));
+  await store.create(db, article({ sources: [] }));
+  await store.create(db, src('/tin/bai-cua-toi'));
+  for (const url of ['https://a.vn/tin/1?hl=vi', 'https://a.vn/tin/1/?hl=vi', 'https://a.vn/tin/1?UTM_medium=x&hl=vi#muc-2']) assert.equal((await store.usedSource(db, url))?.id, id, url);
+  for (const url of ['https://a.vn/tin/1', 'https://a.vn/tin/1?hl=en', 'https://a.vn/tin/12?hl=vi', 'https://b.vn/tin/1?hl=vi']) assert.equal(await store.usedSource(db, url), null, url);
+});
+
+// the free plan of D1 counts every row a query goes through, and stops for the day at 5 million
+test('an article page does not count every article, and the pinned one is found without going through them all', async () => {
+  const db = await filled(3), asked = [], spy = { prepare(sql) { asked.push(sql); return db.prepare(sql); } };
+  await store.related(spy, await store.bySlug(db, 'bai-thu-nghiem-so-2'));
+  await store.search(spy, { q: 'bài' });
+  assert.deepEqual(asked.filter((sql) => /COUNT/i.test(sql)), []);
+  asked.length = 0;
+  await store.pinned(spy);
+  const plan = (await db.prepare('EXPLAIN QUERY PLAN ' + asked[0]).all()).results.map((x) => x.detail).join();
+  assert.match(plan, /pinned=\?/);
+});

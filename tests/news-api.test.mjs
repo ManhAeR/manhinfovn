@@ -145,3 +145,12 @@ test('the preview shows a draft to the owner only', async () => {
   await store.setStatus(e.NEWS, (await store.bySlug(e.NEWS, slug, { any: true })).id, 'published');
   assert.ok((await (await call(e, '/admin/xem-truoc/index.html', {}, LOCAL)).res.text()).includes('id="news-home"'));
 });
+
+test('the assistant sees a month of articles at five a day, the owner every one', async () => {
+  const e = make(DEV), at = (i) => new Date(Date.UTC(2026, 0, 1) + i * 3600e3).toISOString();
+  for (let i = 0; i < 1100; i++) await store.create(e.NEWS, nth(i), { ai: true, now: at(i) });
+  const seen = (await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items;
+  assert.deepEqual([seen.length, seen[0].title, seen[0].sources], [150, nth(1099).title, ['https://a.vn/1099']]);
+  const { items } = (await admin(e, '')).body;
+  assert.deepEqual([items.length, items.at(-1).title, items[0].sources], [1100, nth(0).title, undefined], 'the list does not show the sources: they are not sent');
+});

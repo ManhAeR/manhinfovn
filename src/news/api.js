@@ -31,7 +31,8 @@ export async function handleNewsApi(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'POST') return NO_METHOD();
   try {
     if (request.method === 'GET') {
-      const items = (await store.all(env.NEWS, 60)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, sources: x.sources.map((s) => s.url),
+      // 150: a month at A_DAY; the assistant looks for news of the last two weeks and must not write one again
+      const items = (await store.latest(env.NEWS, 150)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(live(x) ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
       return json(200, { categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }

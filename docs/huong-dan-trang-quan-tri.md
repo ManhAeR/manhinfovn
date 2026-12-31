@@ -149,7 +149,7 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
-- **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có; các dòng sau dùng lại thoải mái.
+- **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có (link chỉ khác phần `#…`, `utm_…` hoặc dấu `/` cuối vẫn là trùng); các dòng sau dùng lại thoải mái.
 - **Bỏ bài này**: có thể ghi lý do, trợ lý đọc trước khi viết bài sau. **Chủ đề gợi ý cho trợ lý** ở cuối danh sách, tối đa 20 dòng.
 - Sửa bài đang trên web thì trang ghi thêm "Cập nhật ngày…".
 - **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
@@ -169,6 +169,6 @@ npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --va
 
 1. `npx wrangler d1 create manhinfovn-tin`, chép `database_id` nhận được vào `wrangler.jsonc` (đã làm 31/12/2026).
 2. `npx wrangler d1 migrations apply NEWS --remote`.
-3. Tạo một khóa ngẫu nhiên từ 32 ký tự, dán vào secret `NEWS_PUBLISH_TOKEN` của Worker trên Cloudflare. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`. (Secret `NEWS_TOKEN` là khóa khác, chỉ gửi được bản nháp; Ngọc Phương không dùng.)
+3. Trên máy chạy Ngọc Phương: `python D:\Tro-ly-AI\dang_web.py --noi`. Lệnh tạo khóa ngẫu nhiên, ghi vào secret `NEWS_PUBLISH_TOKEN` của Worker và cất bản mã hóa ở `%USERPROFILE%\.manhinfo-khoa`. Chạy lại là đổi khóa. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`. (Secret `NEWS_TOKEN` là khóa khác, chỉ gửi được bản nháp; Ngọc Phương không dùng.)
 4. Deploy.
-5. Ngọc Phương đang ghi cứng địa chỉ và khóa chạy thử ở đầu `dang_web.py`. Trước khi trỏ sang `https://manh.info.vn` phải sửa tệp đó để đọc khóa từ một tệp riêng: không dán khóa thật vào mã.
+5. Ngọc Phương đăng thẳng lên `https://manh.info.vn`. Muốn thử trên máy thì đặt biến môi trường `NP_WEB=thu`: bài vào bản chạy thử ở cổng 8795.

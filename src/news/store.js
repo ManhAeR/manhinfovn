@@ -13,19 +13,24 @@ export function slugOf(title) {
   return s.slice(0, 80).replace(/^-+|-+$/g, '') || 'bai-viet';
 }
 
-// one page of the articles on the web, newest first; total: of all pages
+const onWeb = (category) => (category ? [`${live()} AND category = ?`, category] : [live()]);
+async function newest(db, size, { page = 1, category = '' } = {}) {
+  const [where, ...args] = onWeb(category);
+  return (await db.prepare(`SELECT ${LIST} FROM articles WHERE ${where} ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size).all()).results.map(read);
+}
+
+// one page of the articles on the web, newest first; total: of all pages (it goes through every article: ask only when it is shown)
 export async function published(db, { page = 1, size = 10, category = '' }) {
-  const where = category ? `${live()} AND category = ?` : live(), args = category ? [category] : [];
+  const [where, ...args] = onWeb(category);
   const { total } = await db.prepare(`SELECT COUNT(*) AS total FROM articles WHERE ${where}`).bind(...args).first();
-  const { results } = await db.prepare(`SELECT ${LIST} FROM articles WHERE ${where} ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size).all();
-  return { items: results.map(read), total };
+  return { items: await newest(db, size, { page, category }), total };
 }
 
 // one page of the articles that hold every word of q (accents do not matter) and carry the tag
 // shortcut: reads the 1000 newest and looks through them here, as SQLite cannot drop accents; a full-text table when there are more
 export async function search(db, { q = '', tag = '', page = 1, size = 10, category = '' }) {
   const words = fold(q).split(/\s+/).filter(Boolean), want = fold(tag);
-  const { items } = await published(db, { size: 1000, category });
+  const items = await newest(db, 1000, { category });
   const hits = items.filter((x) => (!tag || x.tags.some((t) => fold(t) === want)) && (!words.length || ((s) => words.every((w) => s.includes(w)))(fold([x.title, x.summary, ...x.tags].join(' \n ')))));
   return { items: hits.slice((page - 1) * size, page * size), total: hits.length };
 }
@@ -51,18 +56,18 @@ export async function neighbours(db, { id, published_at: at }) {
 // up to n articles that share tags or the category, the closest first, then the newest
 // shortcut: looks at the 200 newest articles only; past a few hundred, keep the tags in a table of their own
 export async function related(db, article, n = 3) {
-  const { items } = await published(db, { size: 200 });
+  const items = await newest(db, 200);
   const mine = new Set(article.tags.map((t) => t.toLowerCase()));
   return items.filter((x) => x.id !== article.id)
     .map((x) => ({ x, score: 3 * x.tags.filter((t) => mine.has(t.toLowerCase())).length + (x.category === article.category ? 2 : 0) }))
     .filter((r) => r.score).sort((a, b) => b.score - a.score).slice(0, n).map((r) => r.x); // sort keeps the date order of equal scores
 }
 
-// every article for the admin page and for the assistant: what is new first
-export async function all(db, limit = 1000) {
-  const { results } = await db.prepare('SELECT id, slug, title, category, tags, sources, status, ai, pinned, views, reason, created_at, updated_at, published_at FROM articles ORDER BY created_at DESC, id DESC LIMIT ?').bind(limit).all();
-  return results.map(read);
-}
+// drafts and removed ones too, what is new first. all: the list of the admin page; latest: for the assistant, which must know the sources
+const rows = async (db, fields, limit) => (await db.prepare(`SELECT ${fields} FROM articles ORDER BY created_at DESC, id DESC LIMIT ?`).bind(limit).all()).results.map(read);
+// shortcut: 5000 at most in one answer, close to three years at five a day; pages in the admin list when there are more
+export const all = (db) => rows(db, 'id, slug, title, category, tags, status, ai, pinned, views, reason, created_at, updated_at, published_at', 5000);
+export const latest = (db, n) => rows(db, 'slug, title, category, tags, sources, status, reason, created_at, published_at', n);
 
 export async function create(db, a, { ai = false, publish = false, now = new Date().toISOString() } = {}) {
   const base = slugOf(a.title);
@@ -102,5 +107,17 @@ export const dropTopic = (db, id) => db.prepare('DELETE FROM topics WHERE id = ?
 
 // the article with this main source (the first one), removed ones included: what was turned down does not come back.
 // The other sources are pages it was compared with, which many articles may name
-export const usedSource = (db, url) => db.prepare("SELECT id, title FROM articles WHERE json_extract(sources, '$[0].url') = ? LIMIT 1").bind(url).first();
+export async function usedSource(db, url) {
+  const { results } = await db.prepare("SELECT id, title, json_extract(sources, '$[0].url') AS url FROM articles WHERE sources <> '[]'").all(), key = sourceKey(url);
+  return results.find((x) => sourceKey(x.url) === key) || null;
+}
+// one page, one key: without the #part, the utm_ marks and the last /. The assistant compares the same way (so_nguon in dang_web.py)
+function sourceKey(url) {
+  if (url.startsWith('/')) return url; // an article of this site
+  const u = new URL(url);
+  u.hash = '';
+  u.pathname = u.pathname.replace(/\/+$/, '');
+  u.search = new URLSearchParams([...u.searchParams].filter(([k]) => !/^utm_/i.test(k)));
+  return u.href;
+}
 export const aiSince = async (db, since) => (await db.prepare('SELECT COUNT(*) AS n FROM articles WHERE ai = 1 AND created_at >= ?').bind(since).first()).n;
