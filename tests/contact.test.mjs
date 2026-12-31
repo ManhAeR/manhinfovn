@@ -89,6 +89,15 @@ test('rate limit: over the limit gets 429, Telegram not called', async () => {
   assert.equal(calls.length, 0);
 });
 
+test('rate limit: only complete messages count, so a visitor who left a box empty can still send', async () => {
+  let turns = 0;
+  const env = { ...ENV, CONTACT_LIMIT: { limit: async () => ({ success: ++turns <= 3 }) } };
+  for (let i = 0; i < 5; i++) assert.equal((await post({ ...good, message: '' }, env)).status, 400);
+  assert.equal((await post('{bad', env)).status, 400);
+  assert.equal(turns, 0);
+  assert.equal((await post(good, env)).status, 200);
+});
+
 test('Telegram not answering: 502, not a hang', async () => {
   globalThis.fetch = async (url, init) => { assert.ok(init.signal, 'fetch has a timeout signal'); throw new DOMException('timed out', 'TimeoutError'); };
   assert.equal((await post(good)).status, 502);

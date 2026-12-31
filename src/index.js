@@ -115,12 +115,6 @@ async function turnstileOk(token, secret, ip) {
 async function handleContactForm(request, env) {
   // only this site's own pages may post here (every browser sends Origin with this request)
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
-  // a script can write any Origin header, so cap how often one address may send (CONTACT_LIMIT in wrangler.jsonc)
-  const ip = request.headers.get('CF-Connecting-IP') || '';
-  if (env.CONTACT_LIMIT && !(await env.CONTACT_LIMIT.limit({ key: ip })).success) {
-    return json(429, { error: 'Bạn gửi hơi nhanh, đợi 1 phút rồi thử lại nhé.' });
-  }
-
   let body;
   const tooBig = () => json(413, { error: 'Lời nhắn quá dài, bạn rút gọn rồi gửi lại nhé.' });
   if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return tooBig();
@@ -138,6 +132,13 @@ async function handleContactForm(request, env) {
   const topic = str(body.topic || body.subject, 120) || 'Không chọn chủ đề';
   const message = str(body.message, 3500); // Telegram caps one message at 4096 chars
   if (!name || !contact || !message) return json(400, { error: 'Vui lòng điền đầy đủ thông tin.' });
+
+  // a script can write any Origin header, so cap how often one address may send (CONTACT_LIMIT in wrangler.jsonc).
+  // Counted here, after the checks above: a form sent with a box left empty does not use up a turn
+  const ip = request.headers.get('CF-Connecting-IP') || '';
+  if (env.CONTACT_LIMIT && !(await env.CONTACT_LIMIT.limit({ key: ip })).success) {
+    return json(429, { error: 'Bạn gửi hơi nhanh, đợi 1 phút rồi thử lại nhé.' });
+  }
 
   if (env.TURNSTILE_SECRET && !(await turnstileOk(String(body.token || ''), env.TURNSTILE_SECRET, ip))) {
     return json(403, { error: 'Chưa xác minh được ô chống spam. Bạn tải lại trang rồi gửi lại nhé.' });
