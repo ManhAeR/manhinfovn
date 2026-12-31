@@ -211,6 +211,16 @@ test('a copy saved when the logo was a letter typed in the admin page can still 
   assert.equal(old.site.header.logo, 'M', 'the copy given is left as it is');
 });
 
+test('a copy saved when the footer had a year and a place takes the copyright line, and can still be saved', () => {
+  const old = structuredClone(DEFAULT), { copyright, ...footer } = old.site.footer; old.site.footer = { ...footer, year: '2026', place: 'Hải Phòng' };
+  const full = fillPages(old, DEFAULT);
+  assert.deepEqual(validate(full), []);
+  assert.equal(full.site.footer.copyright, '© 2027 MạnhNT Ecosystem. All rights reserved.');
+  assert.equal(old.site.footer.year, '2026', 'the copy given is left as it is');
+  const own = structuredClone(DEFAULT); own.site.footer.copyright = '© 2028 X';
+  assert.equal(fillPages(own, DEFAULT).site.footer.copyright, '© 2028 X');
+});
+
 test('a choice without a picture (how a tool opens) is stored when picked, and throws nothing', () => {
   const src = readFileSync(new URL('../public/js/admin.js', import.meta.url), 'utf8').match(/\n  function picker\([\s\S]*?\n  }\n/)[0];
   const h = (tag, attrs = {}) => ({ tag, ...attrs });

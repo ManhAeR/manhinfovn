@@ -26,8 +26,8 @@ export const SITE_FIELDS = {
     { name: 'open', kind: 'choice', label: 'Cách mở', options: ['frame', 'tab'] }, { ...t('updatedAt', 'Cập nhật lần cuối'), readonly: true },
   ],
   footer: [
-    t('coffeeButton', 'Nhãn nút Mời cà phê'), t('coffeeHint', 'Lời nhắc nút Mời cà phê'), t('year', 'Năm'), t('owner', 'Tên hiển thị'), t('fullName', 'Họ tên'),
-    t('place'), t('intro'), t('email'), { name: 'website', kind: 'href', label: 'Link website' }, t('websiteTitle', 'Lời nhắc link website'),
+    t('coffeeButton', 'Nhãn nút Mời cà phê'), t('coffeeHint', 'Lời nhắc nút Mời cà phê'), t('copyright', 'Dòng bản quyền'), t('owner', 'Tên hiển thị'), t('fullName', 'Họ tên'),
+    t('intro'), t('email'), { name: 'website', kind: 'href', label: 'Link website' }, t('websiteTitle', 'Lời nhắc link website'),
     { name: 'github', kind: 'href', label: 'Link GitHub' }, t('githubInfo', 'Lời nhắc link GitHub'), { name: 'social', kind: 'href', label: 'Link mạng xã hội' },
     t('socialLabel', 'Tên mạng xã hội'), t('socialTitle', 'Lời nhắc mạng xã hội'), t('socialInfo', 'Ghi chú mạng xã hội'), t('shareLabel', 'Nhãn nút Chia sẻ'), t('topLabel', 'Nhãn nút Lên đầu trang'),
   ],

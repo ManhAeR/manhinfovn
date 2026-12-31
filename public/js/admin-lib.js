@@ -90,6 +90,10 @@ export function fillPages(data, base) {
     const { logo, ...header } = data.site.header;
     data = { ...data, site: { ...data.site, header } };
   }
+  if (isObj(data.site) && isObj(data.site.footer) && !('copyright' in data.site.footer)) { // the line was built from a year and a place, two fields no more
+    const { year, place, ...footer } = data.site.footer;
+    data = { ...data, site: { ...data.site, footer: { ...footer, copyright: base.site.footer.copyright } } };
+  }
   const pages = {};
   for (const [k, b] of Object.entries(base.pages)) {
     const pg = data.pages[k];
