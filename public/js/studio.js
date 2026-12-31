@@ -631,23 +631,38 @@
       function tab1Busy() { if (tab1Running) toast('Đang xử lý ảnh, vui lòng chờ xong.', true); return tab1Running; }
       $('#rProcessBtn').addEventListener('click', async () => {
         if (!rState.items.length || tab1Running) return;
+        // an empty box, 0 or a negative number is said, never swapped for another number quietly
+        const mode = $('#rMode').value, mark = $('#rWmType').value, boxes = [
+          ...(mode === 'max' ? [['rMaxPx', 'Cạnh dài tối đa']] : mode === 'percent' ? [['rPercent', 'Tỷ lệ (%)']] : mode === 'fixed' ? [['rFixedW', 'Rộng (px)'], ['rFixedH', 'Cao (px)']] : []),
+          ...(rState.compressMode === 'maxkb' ? [['rMaxKB', 'Dung lượng tối đa (KB)']] : []),
+          ...(mark === 'none' ? [] : [['rWmSize', 'Cỡ dấu (%)', true], ['rWmOpacity', 'Độ mờ dấu (%)', true], ['rWmMargin', 'Lề dấu (%)', true]]),
+          ['rRenameStart', 'STT bắt đầu']
+        ];
+        for (const [id, label, capped] of boxes) {
+          const el = $('#' + id), v = el.value === '' ? NaN : +el.value;
+          if (v >= +el.min && !(capped && v > +el.max)) continue;
+          el.focus();
+          return toast(`${label}: nhập số từ ${el.min}${capped ? ' đến ' + el.max : ' trở lên'}.`, true);
+        }
+        if (mark === 'logo' && !rState.wmLogoImg) return toast('Bạn chọn đóng dấu bằng logo nhưng chưa tải logo lên. Chọn file logo hoặc đổi kiểu dấu.', true);
+        if (mark === 'text' && !$('#rWmText').value.trim()) { $('#rWmText').focus(); return toast('Chưa có nội dung chữ để đóng dấu.', true); }
         tab1Running = true;
         ['#rProcessBtn', '#rClearBtn', '#rDownloadZipBtn', '#rCompareAllBtn'].forEach(s => { $(s).disabled = true; });
         $('#rProgressBar').style.width = '0%'; $('#rProgressPct').textContent = '0%';
         $('#rProgressWrap').classList.remove('hidden');
         const opts = {
-          mode: $('#rMode').value, maxPx: +$('#rMaxPx').value || 1200, percent: +$('#rPercent').value || 50,
-          fixedW: +$('#rFixedW').value || 1200, fixedH: +$('#rFixedH').value || 630, fitMode: $('#rFitMode').value,
+          mode, maxPx: +$('#rMaxPx').value, percent: +$('#rPercent').value,
+          fixedW: +$('#rFixedW').value, fixedH: +$('#rFixedH').value, fitMode: $('#rFitMode').value,
           noUpscale: $('#rNoUpscale').checked, format: $('#rFormat').value, bgColor: $('#rBgColor').value,
           compressMode: rState.compressMode, quality: (+$('#rQuality').value || 85) / 100,
-          maxKB: +$('#rMaxKB').value || 300, keepSmaller: $('#rKeepSmaller').checked
+          maxKB: +$('#rMaxKB').value, keepSmaller: $('#rKeepSmaller').checked
         };
         const wm = {
-          type: $('#rWmType').value, text: $('#rWmText').value, logoImg: rState.wmLogoImg,
+          type: mark, text: $('#rWmText').value, logoImg: rState.wmLogoImg,
           pos: rState.wmPos, tile: $('#rWmTile').checked, color: $('#rWmColor').value,
-          size: +$('#rWmSize').value || 5, opacity: +$('#rWmOpacity').value || 55, margin: +$('#rWmMargin').value || 3
+          size: +$('#rWmSize').value, opacity: +$('#rWmOpacity').value, margin: +$('#rWmMargin').value
         };
-        const sv = $('#rRenameStart').value, tpl = $('#rRenameTpl').value, start = sv === '' ? 1 : Math.max(0, parseInt(sv, 10) || 0), pad = +$('#rRenamePad').value || 2; // 0 is a valid start (min="0")
+        const tpl = $('#rRenameTpl').value, start = parseInt($('#rRenameStart').value, 10), pad = +$('#rRenamePad').value || 2; // 0 is a valid start (min="0")
         const names = parseNameList($('#rNameList').value), usedNames = new Set(), dpi300 = $('#rDpi300').checked;
         let ok = 0, failed = 0, capped = false, missed = 0, shrunk = 0;
         try {

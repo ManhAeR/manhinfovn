@@ -135,12 +135,12 @@
             </div>
             <div id="rModePercent" class="mb-2 hidden">
               <label class="lbl" for="rPercent">Tỷ lệ (%)</label>
-              <input id="rPercent" class="inp tabular" type="number" value="50" min="5" max="200" />
+              <input id="rPercent" class="inp tabular" type="number" value="50" min="1" max="200" />
             </div>
             <div id="rModeFixed" class="mb-2 hidden">
               <div class="grid-2 mb-2">
-                <div><label class="lbl" for="rFixedW">Rộng (px)</label><input id="rFixedW" class="inp tabular" type="number" value="1200" /></div>
-                <div><label class="lbl" for="rFixedH">Cao (px)</label><input id="rFixedH" class="inp tabular" type="number" value="630" /></div>
+                <div><label class="lbl" for="rFixedW">Rộng (px)</label><input id="rFixedW" class="inp tabular" type="number" value="1200" min="16" /></div>
+                <div><label class="lbl" for="rFixedH">Cao (px)</label><input id="rFixedH" class="inp tabular" type="number" value="630" min="16" /></div>
               </div>
               <label class="lbl" for="rFitMode">Kiểu khớp khung</label>
               <select id="rFitMode" class="inp">
