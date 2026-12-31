@@ -269,12 +269,12 @@
       let activeTab = 'tab1';
       function switchMainTab(id) {
         activeTab = id;
-        $$('.nav-tab[data-tab]').forEach(b => b.classList.toggle('active', b.dataset.tab === id));
+        $$('.nav-tab[data-tab]').forEach(b => { b.classList.toggle('active', b.dataset.tab === id); b.setAttribute('aria-selected', String(b.dataset.tab === id)); });
         $$('.tab-panel').forEach(p => p.classList.toggle('hidden', p.id !== id));
       }
       $$('.nav-tab[data-tab]').forEach(btn => btn.addEventListener('click', () => switchMainTab(btn.dataset.tab)));
       $$('.t4-sub-btn').forEach(btn => btn.addEventListener('click', () => {
-        $$('.t4-sub-btn').forEach(b => b.classList.toggle('active', b === btn));
+        $$('.t4-sub-btn').forEach(b => { b.classList.toggle('active', b === btn); b.setAttribute('aria-selected', String(b === btn)); });
         $$('.t4-panel').forEach(p => p.classList.toggle('hidden', p.id !== btn.dataset.sub));
       }));
       (() => {
@@ -942,10 +942,11 @@
         let tSrc = null;
         if (eState.pBase) { tSrc = document.createElement('canvas'); tSrc.width = 92; tSrc.height = 60; tSrc.getContext('2d').drawImage(eState.pBase, 0, 0, 92, 60); }
         EFFECTS.forEach(fx => {
-          const card = document.createElement('div'); card.className = 'fx-card ' + (eState.fx === fx.id ? 'active' : '');
+          const card = document.createElement('button'), on = eState.fx === fx.id;
+          card.type = 'button'; card.className = 'fx-card ' + (on ? 'active' : ''); card.setAttribute('aria-pressed', String(on));
           const url = tSrc ? applyEffectCanvas(tSrc, fx.id, 100).toDataURL('image/webp', 0.6) : '';
           card.innerHTML = `${url ? `<img src="${url}" alt="" />` : '<div style="height:34px;"></div>'}<span>${fx.name}</span>`;
-          card.addEventListener('click', () => { eState.fx = fx.id; $$('.fx-card').forEach(el => el.classList.remove('active')); card.classList.add('active'); renderEffectPreview(); });
+          card.addEventListener('click', () => { eState.fx = fx.id; $$('.fx-card').forEach(el => { el.classList.toggle('active', el === card); el.setAttribute('aria-pressed', String(el === card)); }); renderEffectPreview(); });
           grid.appendChild(card);
         });
       }

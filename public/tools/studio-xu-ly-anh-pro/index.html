@@ -51,19 +51,19 @@
       </a>
 
       <nav class="seg-nav" role="tablist" aria-label="Chức năng chính">
-        <button class="nav-tab active" data-tab="tab1">
+        <button type="button" role="tab" aria-selected="true" aria-controls="tab1" class="nav-tab active" data-tab="tab1">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
           Đổi cỡ &amp; Nén
         </button>
-        <button class="nav-tab" data-tab="tab2">
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab2" class="nav-tab" data-tab="tab2">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m12 3 1.9 5.8h6.1l-4.9 3.6 1.9 5.8L12 14.6 7 18.2l1.9-5.8L4 8.8h6.1Z"/></svg>
           Hiệu ứng &amp; Scan
         </button>
-        <button class="nav-tab" data-tab="tab3">
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab3" class="nav-tab" data-tab="tab3">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l9.6-9.6a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></svg>
           Xóa nền &amp; Chữ ký
         </button>
-        <button class="nav-tab" data-tab="tab4">
+        <button type="button" role="tab" aria-selected="false" aria-controls="tab4" class="nav-tab" data-tab="tab4">
           <svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
           Văn phòng
         </button>
@@ -549,10 +549,10 @@
          =================================================================== -->
     <section id="tab4" class="tab-panel hidden">
       <div class="mb-3 flex justify-between items-center flex-wrap gap-2">
-        <div class="seg-nav">
-          <button class="nav-tab active t4-sub-btn" data-sub="t4a">4A. Che mờ thông tin</button>
-          <button class="nav-tab t4-sub-btn" data-sub="t4b">4B. Ghép lưới &amp; PDF A4</button>
-          <button class="nav-tab t4-sub-btn" data-sub="t4c">4C. Tạo ảnh thẻ 300 DPI</button>
+        <div class="seg-nav" role="tablist" aria-label="Chức năng văn phòng">
+          <button type="button" role="tab" aria-selected="true" aria-controls="t4a" class="nav-tab active t4-sub-btn" data-sub="t4a">4A. Che mờ thông tin</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="t4b" class="nav-tab t4-sub-btn" data-sub="t4b">4B. Ghép lưới &amp; PDF A4</button>
+          <button type="button" role="tab" aria-selected="false" aria-controls="t4c" class="nav-tab t4-sub-btn" data-sub="t4c">4C. Tạo ảnh thẻ 300 DPI</button>
         </div>
       </div>
 
@@ -858,7 +858,7 @@
     <span class="coffee-fab-text">Mời cà phê</span>
   </a>
 
-  <div id="toastWrap"></div>
+  <div id="toastWrap" role="status" aria-live="polite"></div>
 
 </body>
 </html>

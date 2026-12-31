@@ -686,8 +686,9 @@ html[data-page="studio"] .stage canvas:has(+ [id$="Empty"]:not(.hidden)) { displ
 :where(html[data-page="studio"]) .fx-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; max-height: 300px; overflow-y: auto; padding-right: 4px; }
 :where(html[data-page="studio"]) .fx-card {
   border: 1px solid var(--border-hairline); border-radius: 11px; padding: 6px; text-align: center;
-  background: var(--glass-strong); cursor: pointer; transition: all 0.14s ease;
+  background: var(--glass-strong); color: inherit; font: inherit; cursor: pointer; transition: all 0.14s ease;
 }
+:where(html[data-page="studio"]) .fx-card:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
 :where(html[data-page="studio"]) .fx-card:hover { border-color: var(--accent); }
 :where(html[data-page="studio"]) .fx-card.active { border-color: var(--accent); background: var(--accent-soft); box-shadow: var(--accent-glow); }
 :where(html[data-page="studio"]) .fx-card img { width: 100%; height: 48px; object-fit: cover; border-radius: 7px; display: block; margin-bottom: 4px; background: var(--glass-subtle); }
