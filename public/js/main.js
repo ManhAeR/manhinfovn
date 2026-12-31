@@ -238,6 +238,25 @@
   }
   // #endregion offline
 
+  /* The floating "Mời cà phê" button steps aside while it would cover something to press or type in */
+  document.addEventListener('DOMContentLoaded', () => {
+    const fab = document.querySelector('.coffee-fab');
+    if (!fab) return;
+    let waiting = false;
+    const look = () => {
+      waiting = false;
+      const { left, top, width, height } = fab.getBoundingClientRect(), parts = [0, 0.25, 0.5, 0.75, 1]; // close enough together to meet a thin slider
+      if (!width) return; // not shown on this page
+      const covers = parts.some(x => parts.some(y =>
+        document.elementsFromPoint(left + x * width, top + y * height).some(el => !fab.contains(el) && el.closest('a, button, input, select, textarea, label, summary, [role=button]'))));
+      fab.classList.toggle('is-aside', covers);
+    };
+    const later = () => { if (!waiting) { waiting = true; requestAnimationFrame(look); } };
+    for (const type of ['scroll', 'click', 'change']) document.addEventListener(type, later, { capture: true, passive: true });
+    window.addEventListener('resize', later); window.addEventListener('load', later);
+    later();
+  });
+
   /* Tab stays inside the window on top (role="dialog" aria-modal="true"), on every page. <dialog> does this by itself. */
   const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
   const shown = (el) => el.checkVisibility({ visibilityProperty: true }), opened = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
