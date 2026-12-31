@@ -167,7 +167,7 @@ npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --va
 
 Đưa lên web lần đầu:
 
-1. `npx wrangler d1 create manhinfovn-tin`, chép `database_id` nhận được vào `wrangler.jsonc` (đang ghi `chua-tao`).
+1. `npx wrangler d1 create manhinfovn-tin`, chép `database_id` nhận được vào `wrangler.jsonc` (đã làm 31/12/2026).
 2. `npx wrangler d1 migrations apply NEWS --remote`.
 3. Tạo một khóa ngẫu nhiên từ 32 ký tự, dán vào secret `NEWS_PUBLISH_TOKEN` của Worker trên Cloudflare. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`. (Secret `NEWS_TOKEN` là khóa khác, chỉ gửi được bản nháp; Ngọc Phương không dùng.)
 4. Deploy.

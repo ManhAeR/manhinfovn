@@ -8,8 +8,8 @@
   // nội dung do trang quản trị lưu (src/content.js, src/admin/api.js). Không ghi id: wrangler deploy tự tạo kho lần đầu và gắn vào Worker.
   "kv_namespaces": [{ "binding": "CONTENT" }],
   // bài viết ở /tin/ (src/news/store.js); bảng tạo bằng: npx wrangler d1 migrations apply NEWS --local (hoặc --remote).
-  // Trước khi đưa lên web: tạo kho bằng npx wrangler d1 create manhinfovn-tin rồi thay database_id dưới đây.
-  "d1_databases": [{ "binding": "NEWS", "database_name": "manhinfovn-tin", "database_id": "chua-tao", "migrations_dir": "migrations" }],
+  // preview_database_id là tên kho của bản chạy thử trên máy: đổi thì bản chạy thử không thấy các bài đã có.
+  "d1_databases": [{ "binding": "NEWS", "database_name": "manhinfovn-tin", "database_id": "f3879265-f174-432a-bf40-23843333ef76", "preview_database_id": "chua-tao", "migrations_dir": "migrations" }],
   // mỗi lúc chỉ một lần Lưu được ghi (src/admin/save-lock.js); chỉ giữ số phiên bản, nội dung vẫn nằm trong KV.
   // Đã deploy rồi thì không xóa hai mục này: bỏ khóa phải thêm một migration "deleted_classes".
   "durable_objects": { "bindings": [{ "name": "SAVE_LOCK", "class_name": "SaveLock" }] },
