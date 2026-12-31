@@ -10,13 +10,12 @@ assert.ok(region, 'pdf-helpers region not found in pdf-pro.js');
 const { pdfSealPages, pdfHalfSize, pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber } =
   new Function(region[0] + '\nreturn { pdfSealPages, pdfHalfSize, pdfParseRanges, pdfToPageSpace, pdfVisualSize, pdfImagePageSize, pdfNupPlacement, pdfPresetMap, pdfPagesToEmbed, pdfRotateSplit, pdfMergeMarks, pdfSqueezeNext, PDF_SQUEEZE, pdfCopyRounds, pdfScaledRect, pdfVisibleBox, pdfFitToA4, pdfSheetNumber };')();
 
-test('page ranges: open end, single pages, clamping, junk skipped', () => {
-  assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), [[1, 3], [4, 6], [7, 10]]);
-  assert.deepEqual(pdfParseRanges('2,5', 10), [[2, 2], [5, 5]]);
-  assert.deepEqual(pdfParseRanges('8-20', 10), [[8, 10]]);
-  assert.deepEqual(pdfParseRanges('0-2', 10), [[1, 2]]);
-  assert.deepEqual(pdfParseRanges('5-3, 11, abc, -4, 3-x', 10), []);
-  assert.deepEqual(pdfParseRanges('', 10), []);
+test('page ranges: open end, single pages; what is not a page of the file is named, never skipped quietly', () => {
+  assert.deepEqual(pdfParseRanges('1-3, 4-6, 7-', 10), { ranges: [[1, 3], [4, 6], [7, 10]], bad: [] });
+  assert.deepEqual(pdfParseRanges('2,5, 8 - 10', 10).ranges, [[2, 2], [5, 5], [8, 10]]);
+  assert.deepEqual(pdfParseRanges('1-3, abc', 10), { ranges: [[1, 3]], bad: ['abc'] });
+  assert.deepEqual(pdfParseRanges('8-20, 0-2, 5-3, 11, 11-, -4, 3-x', 10), { ranges: [], bad: ['8-20', '0-2', '5-3', '11', '11-', '-4', '3-x'] });
+  assert.deepEqual(pdfParseRanges('', 10), { ranges: [], bad: [] });
 });
 
 // where a page-space point ends up on screen, per the PDF spec (/Rotate turns the page clockwise)

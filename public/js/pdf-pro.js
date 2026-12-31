@@ -8,17 +8,15 @@
      Chạy sau initHome(): dùng chung thanh trên, chân trang, Mời cà phê, theme và toast của trang chủ.
      ====================================================================== */
   // #region pdf-helpers (pure functions, checked by tests/pdf-pro.test.mjs)
-  // "1-3, 4-6, 7-" → [[1, 3], [4, 6], [7, total]]; parts outside 1..total or unreadable are skipped
+  // "1-3, 4-6, 7-" → { ranges: [[1, 3], [4, 6], [7, total]], bad: [] }; bad: the parts that cannot be read or are not pages of this file
   function pdfParseRanges(text, total) {
-    const out = [];
+    const ranges = [], bad = [];
     for (const part of String(text || '').split(',').map(s => s.trim()).filter(Boolean)) {
       const m = /^(\d+)\s*(?:(-)\s*(\d*))?$/.exec(part);
-      if (!m) continue;
-      const a = Math.max(1, +m[1]);
-      const b = m[2] ? (m[3] === '' ? total : Math.min(total, +m[3])) : a;
-      if (a <= b && a <= total) out.push([a, b]);
+      const a = m ? +m[1] : 0, b = m && m[2] ? (m[3] === '' ? total : +m[3]) : a;
+      if (a >= 1 && a <= b && b <= total) ranges.push([a, b]); else bad.push(part);
     }
-    return out;
+    return { ranges, bad };
   }
   // A point and an angle as the reader sees the page (after its /Rotate) → page coordinates for pdf-lib.
   // box: the page's visible box {x, y, width, height} before rotation; rotation: the page's /Rotate.
@@ -1852,10 +1850,13 @@
       const chunks = [];
       if (mode === 'each') state.pages.forEach((p, i) => chunks.push({ name: `Trang_${i + 1}.pdf`, pages: [p] }));
       else if (mode === 'every') {
-        const n = Math.max(1, parseInt(param, 10) || 2);
+        const n = /^\d+$/.test(param) ? +param : 0;
+        if (n < 1) return toast('Số trang mỗi file phải là số nguyên từ 1 trở lên', 'err');
         for (let i = 0; i < total; i += n) chunks.push({ name: `Phan_${i / n + 1}_tr${i + 1}-${Math.min(i + n, total)}.pdf`, pages: state.pages.slice(i, i + n) });
       } else {
-        pdfParseRanges(param, total).forEach(([a, b], k) => chunks.push({ name: `Khoang_${k + 1}_tr${a}-${b}.pdf`, pages: state.pages.slice(a - 1, b) }));
+        const { ranges, bad } = pdfParseRanges(param, total);
+        if (bad.length) return toast(`Khoảng trang chưa đúng: ${bad.join(', ')} (tập có ${total} trang). Ví dụ đúng: 1-3, 4-6, 7-`, 'err');
+        ranges.forEach(([a, b], k) => chunks.push({ name: `Khoang_${k + 1}_tr${a}-${b}.pdf`, pages: state.pages.slice(a - 1, b) }));
       }
       if (!chunks.length) return toast(`Khoảng trang chưa đúng (tập có ${total} trang), ví dụ: 1-3, 4-6, 7-`, 'err');
       try {
