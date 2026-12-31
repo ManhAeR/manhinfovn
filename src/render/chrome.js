@@ -130,7 +130,7 @@ export function renderFooter(data, route) {
         <i data-lucide="coffee" class="w-4 h-4"></i><span>${esc(f.coffeeButton)}</span>
       </button>
       <p class="truncate flex-1 min-w-0">
-        © ${esc(f.year)} <strong class="text-slate-700 dark:text-slate-200">${esc(f.owner)}</strong><span class="hidden sm:inline"> ${esc(f.place)}</span>
+        <span class="hidden sm:inline">© ${esc(f.year)} <strong class="text-slate-700 dark:text-slate-200">${esc(f.owner)}</strong> · </span><a href="${link(route, 'quyen-rieng-tu/')}" target="_top" class="hover:underline">Quyền riêng tư</a><span class="hidden sm:inline"> · ${esc(f.place)}</span>
       </p>
       <div class="flex items-center gap-0.5 shrink-0">
         <a href="mailto:${esc(f.email)}" aria-label="Email ${esc(f.email)}" title="${esc(f.email)}" class="inline-flex items-center gap-1.5 h-8 px-2.5 rounded-full hover:bg-slate-900/5 dark:hover:bg-white/10 text-slate-700 dark:text-slate-200 font-semibold transition-all">
@@ -193,7 +193,7 @@ export function renderFooter(data, route) {
           </div>
           <div class="relative z-10 pt-5 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
             <p>
-              © ${esc(f.year)} <strong class="text-slate-700 dark:text-slate-200">${esc(f.owner)}</strong> ${esc(f.place)}
+              © ${esc(f.year)} <strong class="text-slate-700 dark:text-slate-200">${esc(f.owner)}</strong> ${esc(f.place)} · <a href="${link(route, 'quyen-rieng-tu/')}" target="_top" class="hover:underline">Quyền riêng tư</a>
             </p>
             <button
               type="button"

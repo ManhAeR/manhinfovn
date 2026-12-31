@@ -16,6 +16,7 @@ export function sitemapXml(data, news = []) {
     ...[...new Map(tools.map((t) => [t.href, [t.href, latest(t.href, t.updatedAt)]])).values()], // two tools on one page: one entry
     ...(studio && !studio.hidden ? [['/src/huong-dan-su-dung', latest('/src/huong-dan-su-dung', studio.updatedAt)]] : []), // the guide is Studio's: it changes and goes with it
     ...['/update-qlvb/', '/nhac-het-gio/'].map((p) => [p, latest(p)]),
+    ['/quyen-rieng-tu/', ''],
     ...(news.length ? [['/tin/', ''], ...news.map((x) => ['/tin/' + x.slug, x.updated_at.slice(0, 10)])] : []),
   ];
   return `<?xml version="1.0" encoding="UTF-8"?>

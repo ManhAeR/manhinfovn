@@ -9,6 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { homePages } from '../src/render/page.js';
 import { DEFAULT } from '../src/content.js';
 import { sitemapXml } from '../src/render/sitemap.js';
+import { ROUTES } from '../src/render/routes.js';
 
 const pub = fileURLToPath(new URL('../public/', import.meta.url));
 const SITE = 'https://manh.info.vn';
@@ -39,6 +40,18 @@ test('internal links and assets in every page resolve to a file', () => {
     }
   }
   assert.deepEqual(broken, []);
+});
+
+// Meta asks for a privacy page that is easy to find and says how to have data deleted (docs of the Facebook app)
+test('every footer links to the privacy page, and that page says how to have data deleted', () => {
+  for (const r of ROUTES) {
+    const foot = /<footer[\s\S]*?<\/footer>/.exec(readFileSync(join(pub, r.file), 'utf8'))?.[0];
+    if (!foot || r.variant === 'studio') continue; // Studio and its guide have a footer of their own
+    const href = /href="([^"]*quyen-rieng-tu\/)" target="_top"/.exec(foot)?.[1]; // _top: a section page is shown in the frame of the home page
+    assert.equal(href && new URL(href, pageUrl(join(pub, r.file))).pathname, '/quyen-rieng-tu/', r.file);
+  }
+  const html = readFileSync(join(pub, 'quyen-rieng-tu/index.html'), 'utf8');
+  for (const s of ['<title>Chính sách quyền riêng tư', 'id="xoa-du-lieu"', 'mailto:contact@manh.info.vn', 'id="facebook"', 'Privacy Policy']) assert.ok(html.includes(s), s);
 });
 
 test('every #section of the home frame loads an existing page', () => {
