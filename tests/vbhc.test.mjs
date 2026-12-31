@@ -912,3 +912,15 @@ test('"đường huyện", "huyện lộ" and "nhà ở xã hội" are no level 
   assert.match(V.normalizeAddress('Chung cư xã hội, P5, Q8'), /, phường 5, quận 8$/);
   assert.equal(V.normalizeAddress('P12, xã Hội Sơn, Nghệ An'), 'P12, xã Hội Sơn, Nghệ An');
 });
+
+test('money: an amount after a unit is added, never read as its decimals', () => {
+  const cases = { '5 triệu 30.000': 5030000, '1 triệu 5.000': 1005000, '5 triệu 30,000đ': 5030000, '5 triệu 30000': 5030000, '7 triệu 500.000 đồng': 7500000,
+    '1 tỷ 2 trăm triệu': 1200000000, '2 triệu 3 trăm 50 nghìn': 2350000, '1 triệu 500': 1500000, '1 tỷ 2 trăm nghìn': 1000200000, '5 trăm nghìn': 500000, '1 triệu 2 trăm': 1200000, '2tr5.': 2500000, '1 tỷ, 5 triệu': 1005000000,
+    '0,125': 0, '0.125': 0, '0,5': 0, '1.234,5': 1234, '500.000.': 500000, '500k': 500000, '12.345,67': 12345 };
+  for (const [s, n] of Object.entries(cases)) assert.equal(V.parseMoney(s), n, s);
+  for (const s of ['30.000 5 triệu', 'phòng 12 500k', '1.23.456', '1,2,3', '9007199254740993', '99999999999 tỷ']) assert.equal(V.parseMoney(s), null, s);
+  assert.equal(V.moneyNote('0,125'), 'Đã bỏ phần lẻ ,125');
+  assert.equal(V.moneyNote('abc 5k xyz'), 'Đã bỏ qua chữ: abc xyz');
+  assert.match(V.moneyNote('9007199254740993'), /quá lớn/);
+  for (const s of ['5 triệu 30.000', '- 500k', '2 triệu 5 trăm nghìn', '1.234.567đ', 'khoảng 5 triệu đồng', '1 tỷ và 5 triệu', '2 triệu rưỡi']) assert.equal(V.moneyNote(s), '', s);
+});

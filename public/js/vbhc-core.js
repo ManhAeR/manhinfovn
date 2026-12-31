@@ -948,44 +948,57 @@
   }
   // Đọc chuỗi tiền gõ tay: "1.250.000đ", "1,5 triệu", "2tr5", "500k", "1 tỷ 200 triệu", "12.345,67"
   const NEGATIVE = /^\s*(?:[-−]\s?\d|\(\s*[\d.,\s]+\))/; // "-500.000", "(500.000)" kiểu kế toán
-  function parseMoney(raw) {
-    if (/^\s*[-−]\d/.test(raw)) return null; // không đọc "-500k" thành 500.000; "- 500k" là gạch đầu dòng
+  // chữ nối được phép đứng giữa các số; chữ khác thì vẫn đọc số nhưng báo cho người dùng (moneyNote)
+  const MONEY_FILLER = /(?<![\p{L}])(?:trăm|và|khoảng|chừng|gần|hơn)(?![\p{L}])|[-–+=:;,.()\s]/gu;
+  const parseMoney = (raw) => readMoney(raw).n;
+  function readMoney(raw) { // { n: số tiền hoặc null, extra: chữ đã bỏ qua, big: quá lớn, không tính đúng từng đồng }
+    const none = { n: null }, fit = (n, extra = '') => (n > Number.MAX_SAFE_INTEGER ? { n: null, big: true } : { n, extra });
+    if (/^\s*[-−]\d/.test(raw)) return none; // không đọc "-500k" thành 500.000; "- 500k" là gạch đầu dòng
     let s = lowerVi(stripInvisible(raw).normalize('NFC')).replace(/vn[dđ]|đồng|(?<![\p{L}])dong(?![\p{L}])|₫|đ(?![\p{L}])/gu, ' ').trim();
-    if (!s) return null;
+    if (!s) return none;
     const UNIT = { 'tỷ': 1e9, 'ty': 1e9, 'tỉ': 1e9, 'triệu': 1e6, 'trieu': 1e6, 'tr': 1e6, 'm': 1e6, 'nghìn': 1e3, 'ngàn': 1e3, 'nghin': 1e3, 'ngan': 1e3, 'k': 1e3, 'n': 1e3 };
     const U = 'tỷ|tỉ|ty|triệu|trieu|tr|m|nghìn|ngàn|nghin|ngan|k|n';
+    // "5 trăm nghìn", "2 trăm 50 triệu": đổi hàng trăm ra số trước đã
+    s = s.replace(new RegExp(`(?<![\\d.,])([1-9])\\s*trăm(?:\\s+(?:linh\\s+)?(\\d{1,2}))?\\s*(?=(?:${U})(?![\\p{L}]))`, 'gu'), (m, h, rest) => +h * 100 + +(rest || 0) + ' ');
     // số lẻ sau đơn vị ("2tr5") chỉ khi phía sau nó không có đơn vị khác: "1 tỷ 5 triệu" là 1 tỷ + 5 triệu, không phải 1,5 tỷ
     // số trước đơn vị: "1.250 triệu" là hàng nghìn (nhóm đủ 3 số), "2.5 triệu", "0.125 tỷ" là số lẻ
     const NUM = '[1-9]\\d{0,2}(?:\\.\\d{3})+(?:,\\d+)?|[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?|\\d+(?:[.,]\\d+)?';
     const numOf = (x) => { const g = x.match(/^[1-9]\d{0,2}(?:([.,])\d{3}(?!\d))+/); return parseFloat((g ? x.split(g[1]).join('') : x).replace(',', '.')); };
-    const unitRe = new RegExp(`(?<![\\d.,])(${NUM})\\s*(${U})(?![\\p{L}])(?:\\s*(rưỡi|\\d{1,3})(?![\\d\\s]*(?:${U})(?![\\p{L}])))?`, 'gu');
+    const unitRe = new RegExp(`(?<![\\d.,])(${NUM})\\s*(${U})(?![\\p{L}])(?:\\s*(rưỡi|\\d{1,3})(?![.,]?\\d)(?![\\d\\s]*(?:${U})(?![\\p{L}])))?`, 'gu');
     if (unitRe.test(s)) {
       let total = 0;
-      s.replace(unitRe, (m, num, unit, tail) => {
+      const left = s.replace(unitRe, (m, num, unit, tail) => {
         const v = numOf(num) * UNIT[unit];
         // "2tr5" = 2,5 triệu; "1tỷ2" = 1,2 tỷ
         const t = tail ? (tail === 'rưỡi' ? 0.5 : parseFloat('0.' + tail)) * UNIT[unit] : 0;
         total += v + t;
-        return '';
-      });
-      return Math.round(total);
+        return '|';
+      }).replace(MONEY_FILLER, (x) => (/[.,]/.test(x) ? x : ' '));
+      // "5 triệu 30.000": số đứng sau cùng là tiền lẻ, cộng thêm; số ở chỗ khác thì không đoán
+      const last = left.match(/^([^\d]*)\|[\s.,]*(\d{1,3}(?:([.,])\d{3})(?:\3\d{3})*|\d{4,})[\s.,]*$/);
+      if (last) total += Number(last[2].replace(/[.,]/g, ''));
+      const extra = (last ? last[1] : left).replace(/[|\s.,]+/g, ' ').trim();
+      return /\d/.test(extra) ? none : fit(Math.round(total), extra);
     }
     s = s.replace(/\s+/g, '');
-    if (!/^\d[\d.,]*$/.test(s)) return null;
+    if (!/^\d[\d.,]*$/.test(s)) return none;
     const lastDot = s.lastIndexOf('.'), lastComma = s.lastIndexOf(',');
     let intPart = s;
     if (lastDot >= 0 && lastComma >= 0) intPart = s.slice(0, Math.max(lastDot, lastComma)); // 12.345,67 hoặc 12,345.67: bỏ phần lẻ
     else if (lastDot >= 0 || lastComma >= 0) {
       const i = Math.max(lastDot, lastComma);
-      if (s.length - i - 1 !== 3) intPart = s.slice(0, i); // 1,5 là số lẻ; 1.234 là hàng nghìn
+      if (s.length - i - 1 !== 3 || /^0[.,]/.test(s)) intPart = s.slice(0, i); // 1,5 là số lẻ; 1.234 là hàng nghìn
     }
-    return Number(intPart.replace(/[.,]/g, ''));
+    if (!/^(?:\d+|\d{1,3}(?:([.,])\d{3})(?:\1\d{3})*)$/.test(intPart)) return none; // "1.23.456": gõ sai nhóm số, không đoán
+    return fit(Number(intPart.replace(/[.,]/g, '')));
   }
   // điều người dùng cần biết về một dòng tiền: số âm không đọc, phần lẻ đã bỏ; '' = không có gì
   function moneyNote(raw) {
-    const n = parseMoney(raw), s = stripInvisible(raw);
+    const { n, extra, big } = readMoney(raw), s = stripInvisible(raw);
+    if (big) return 'Số quá lớn: không tính đúng được đến từng đồng';
+    if (extra) return `Đã bỏ qua chữ: ${extra}`;
     if (n == null) return NEGATIVE.test(s) ? 'Số âm: chưa đọc được, hãy bỏ dấu trừ hoặc dấu ngoặc' : '';
-    const m = s.trim().match(/^[\d.,\s]*\d([.,])(\d{1,2}|\d{4,})(?=\s*(?:đ|₫|vn|đồng|$))/iu);
+    const m = s.trim().match(/^(?:[\d.,\s]*\d(?=[.,](?:\d{1,2}|\d{4,})(?!\d))|0(?=[.,]))([.,])(\d+)(?=\s*(?:đ|₫|vn|đồng|$))/iu);
     return m && +m[2] ? `Đã bỏ phần lẻ ${m[1]}${m[2]}` : '';
   }
   const formatVND = (n) => (n == null || Number.isNaN(n) ? '' : String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.'));
