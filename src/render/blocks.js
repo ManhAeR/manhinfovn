@@ -703,7 +703,7 @@ function offerCards(b, ctx) {
             </div>
             <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">
               <span class="font-semibold ${accent(x.accent).text}">${esc(x.tag)}</span>${x.link ? `
-              <a href="${href(ctx, x.link.href)}" class="font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">${esc(x.link.label)}</a>` : ''}
+              <a href="${href(ctx, x.link.href)}" class="whitespace-nowrap font-bold text-slate-700 dark:text-slate-200 hover:text-indigo-600 dark:hover:text-indigo-400">${esc(x.link.label)}</a>` : ''}
             </div>
           </div>`).join('')}
         </div>`;
