@@ -11,7 +11,8 @@ const MODEL = (v) => (v === 'vais' ? 'vais' : 'cake');
 const tick = async (n = 30) => { for (let i = 0; i < n; i++) await new Promise((ok) => setImmediate(ok)); };
 
 function page({ stored = [], saved = {} } = {}) {
-  const doc = {}, els = new Map(), kept = new Set(stored), log = [], toasts = [];
+  const doc = {}, els = new Map(), kept = new Set(stored), log = [], toasts = [], timers = [];
+  let now = 0;
   const el = (id) => {
     const on = {}, cls = new Set();
     return { id, value: '', textContent: '', disabled: false, dataset: {}, cls, style: {}, files: [],
@@ -41,8 +42,18 @@ function page({ stored = [], saved = {} } = {}) {
   const window = { addEventListener() {}, DVB: D, MNT: { keepOffline() {} }, showToast: (m) => toasts.push(m) };
   const localStorage = { getItem: (k) => saved[k.replace('doc-van-ban-', '')] ?? null, setItem() {} };
   new Function('window', 'document', 'localStorage', 'Worker', 'AudioContext', 'Audio', 'navigator', 'location', 'setTimeout', code)(
-    window, Object.assign(doc, { getElementById: $, createElement: () => el('span'), body: el('body') }), localStorage, Worker, AudioContext, class { constructor() { doc.sample = this; } pause() {} play() { return Promise.resolve(); } }, {}, { protocol: 'https:', pathname: '/' }, (f, ms) => setTimeout(f, ms / 100));
-  const settle = () => new Promise((ok) => setTimeout(ok, 40)).then(() => tick());
+    window, Object.assign(doc, { getElementById: $, createElement: () => el('span'), body: el('body') }), localStorage, Worker, AudioContext, class { constructor() { doc.sample = this; } pause() {} play() { return Promise.resolve(); } }, {}, { protocol: 'https:', pathname: '/' }, (f, ms) => { timers.push({ at: now + ms, f }); });
+  // the clock of the page stands still until settle() lets 4 s pass: a busy machine cannot make a wait end early
+  const settle = async () => {
+    const end = now + 4000;
+    for (;;) {
+      await tick();
+      const next = timers.filter((t) => t.at <= end).sort((a, b) => a.at - b.at)[0];
+      if (!next) break;
+      timers.splice(timers.indexOf(next), 1); now = next.at; next.f();
+    }
+    now = end;
+  };
   doc.activeElement = doc.body;
   return { $, doc, log, toasts, settle, net: () => hold, pick: (v) => { $('dv-voice').value = v; $('dv-voice').fire('change'); }, status: () => $('dv-status').textContent };
 }
