@@ -332,8 +332,9 @@
       $('#rSavePresetBtn').addEventListener('click', () => {
         const name = $('#rPresetName').value.trim();
         if (!name) return toast('Nhập tên preset trước khi lưu.');
-        const arr = getUserPresets();
-        arr.push({ name, mode: $('#rMode').value, maxPx: $('#rMaxPx').value, percent: $('#rPercent').value, fw: $('#rFixedW').value, fh: $('#rFixedH').value, fit: $('#rFitMode').value, fmt: $('#rFormat').value, q: $('#rQuality').value });
+        const arr = getUserPresets(), old = arr.findIndex(p => p.name === name);
+        if (old >= 0 && !confirm(`Đã có preset "${name}". Thay bằng thiết lập đang chọn?`)) return;
+        arr.splice(old >= 0 ? old : arr.length, 1, { name, mode: $('#rMode').value, maxPx: $('#rMaxPx').value, percent: $('#rPercent').value, fw: $('#rFixedW').value, fh: $('#rFixedH').value, fit: $('#rFitMode').value, fmt: $('#rFormat').value, q: $('#rQuality').value });
         try { localStorage.setItem(PRESET_KEY, JSON.stringify(arr)); } catch (_) { return toast('Không lưu được preset: trình duyệt đang chặn hoặc hết bộ nhớ lưu trữ.', true); }
         $('#rPresetName').value = ''; renderUserPresets(); toast('Đã lưu preset: ' + name);
       });
