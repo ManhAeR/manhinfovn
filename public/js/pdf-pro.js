@@ -1155,15 +1155,18 @@
       openModal('sign-modal');
       await loadSignPage(idx);
     });
-    $('sign-close').addEventListener('click', () => closeModal('sign-modal'));
+    $('sign-close').addEventListener('click', () => { if (dropMarks(signShown, 'annotations', signItems)) closeModal('sign-modal'); });
     // going to another page keeps what was drawn on this one
     $('sign-page-select').addEventListener('change', () => {
       if (signShown >= 0 && keepMarks(signShown, 'annotations', signItems)) toast(`Đã lưu chữ ký và đánh dấu của trang ${signShown + 1}`);
       loadSignPage(+$('sign-page-select').value);
     });
+    const marksChanged = (idx, field, marks) => idx >= 0 && JSON.stringify(state.pages[idx][field] || []) !== JSON.stringify(marks);
+    // the X of a mark window: true when nothing new is lost, or the user agrees to lose it
+    const dropMarks = (idx, field, marks) => !marksChanged(idx, field, marks) || confirm('Phần vừa thêm trên trang này chưa lưu. Đóng và bỏ phần đó?');
     function keepMarks(idx, field, marks) {
       const p = state.pages[idx];
-      if (JSON.stringify(p[field] || []) === JSON.stringify(marks)) return false;
+      if (!marksChanged(idx, field, marks)) return false;
       pushHistory();
       p[field] = clone(marks); p.rev = revCounter++;
       renderGrid();
@@ -1352,7 +1355,7 @@
       openModal('redact-modal');
       await loadRedactPage(idx);
     });
-    $('redact-close').addEventListener('click', () => closeModal('redact-modal'));
+    $('redact-close').addEventListener('click', () => { if (dropMarks(redShown, 'redactions', redBoxes)) closeModal('redact-modal'); });
     $('redact-page-select').addEventListener('change', () => {
       if (redShown >= 0 && keepMarks(redShown, 'redactions', redBoxes)) toast(`Đã lưu khung che của trang ${redShown + 1}`);
       loadRedactPage(+$('redact-page-select').value);
