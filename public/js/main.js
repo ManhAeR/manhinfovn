@@ -238,5 +238,19 @@
   }
   // #endregion offline
 
+  /* Tab stays inside the window on top (role="dialog" aria-modal="true"), on every page. <dialog> does this by itself. */
+  const FOCUSABLE = 'a[href], button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), summary, [tabindex]:not([tabindex="-1"])';
+  const shown = (el) => el.checkVisibility({ visibilityProperty: true }), opened = (el) => el.checkVisibility({ visibilityProperty: true, opacityProperty: true });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab') return;
+    const box = Array.from(document.querySelectorAll('[aria-modal="true"]')).filter(opened).pop();
+    if (!box || document.querySelector('dialog[open]')) return;
+    const all = Array.from(box.querySelectorAll(FOCUSABLE)).filter(shown), first = all[0], last = all[all.length - 1], at = document.activeElement;
+    if (!first) return e.preventDefault();
+    if (box.contains(at) && at !== (e.shiftKey ? first : last)) return; // the browser moves on by itself
+    e.preventDefault();
+    (e.shiftKey ? last : first).focus();
+  });
+
   window.MNT = { site, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr, typedCups, settleCups };
 })();
