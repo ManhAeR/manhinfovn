@@ -127,7 +127,7 @@
      ======================================================================= */
   const TYPE_OPTIONS = [['skip', 'Bỏ qua'], ['name', 'Họ tên'], ['cccd', 'CCCD / số định danh'], ['mst', 'Mã số thuế'], ['bhxh', 'Mã BHXH'], ['phone', 'Số điện thoại'],
     ['email', 'Email'], ['date', 'Ngày tháng'], ['gender', 'Giới tính'], ['address', 'Địa chỉ'], ['text', 'Chữ (chỉ theo quy tắc)']];
-  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0, picked: new Set() }; // picked: cột người dùng tự chọn loại; run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
+  const tb = { headers: [], rows: [], types: [], rules: [], result: null, original: new Map(), undo: [], source: 'text', fileName: '', xlsx: null, run: 0, picked: new Set(), text: '' }; // picked: cột người dùng tự chọn loại; run: lần kiểm tra gần nhất, kết quả của lần cũ hơn bị bỏ
   // các dòng → tiêu đề, dữ liệu và loại cột, theo ô "dòng đầu là tiêu đề"
   function setTable(all) {
     const width = all.reduce((m, r) => Math.max(m, r.length), 0); // no spread: 100k+ rows overflow the call stack
@@ -210,14 +210,25 @@
   });
   renderTpl();
   let tbTimer = 0;
-  const readInput = () => { loadTable(V.parseDelimited($('tb-input').value), 'text'); };
-  $('tb-input').addEventListener('input', () => { $('tb-sheet-wrap').classList.add('hidden'); clearTimeout(tbTimer); tbTimer = setTimeout(readInput, 300); });
+  // tải lại hay rời trang cũng mất phần đã sửa
+  window.addEventListener('beforeunload', (e) => { if (tableEdited() && !window.MNT.leaveOk) e.preventDefault(); }); // leaveOk: js/home.js đã hỏi rồi
+  // bảng đã sửa trên trang (còn bước hoàn tác): nạp dữ liệu khác là mất phần đã sửa, phải hỏi trước
+  const tableEdited = () => tb.undo.some(step => !step.layout);
+  const keepEdits = () => tableEdited() && !confirm('Bảng đang có phần đã sửa. Nạp dữ liệu mới sẽ bỏ hết các chỗ đã sửa. Vẫn nạp?');
+  const readInput = () => {
+    clearTimeout(tbTimer); tbTimer = 0;
+    if (keepEdits()) { $('tb-input').value = tb.text; return false; } // giữ bảng: ô dán trở lại chữ cũ cho khớp
+    $('tb-sheet-wrap').classList.add('hidden');
+    loadTable(V.parseDelimited($('tb-input').value), 'text');
+    return true;
+  };
+  $('tb-input').addEventListener('input', () => { clearTimeout(tbTimer); tbTimer = setTimeout(readInput, 300); });
   // đổi ngay trên bảng đang có, không đọc lại ô dán: các ô đã sửa còn nguyên, và hoàn tác được
   $('tb-header').addEventListener('change', (e) => {
-    if (tbTimer) return readInput(); // vừa dán xong
+    if (tbTimer && readInput()) return; // vừa dán xong
     if (!tb.headers.length) return;
     const on = e.target.checked, checked = !!tb.result, { rules, types, picked } = tb, marks = [...tb.original];
-    snapshot(!on);
+    snapshot(!on, true);
     setTable(on ? tb.rows : [tb.headers.map((h, i) => (h === `Cột ${i + 1}` ? '' : h)), ...tb.rows]);
     Object.assign(tb, { rules, picked, types: tb.types.map((t, c) => (picked.has(c) ? types[c] : t)) }); // loại đã tự chọn thì giữ
     tb.original = new Map(marks.map(([k, v]) => { const [r, c] = k.split(':'); return [(+r + (on ? -1 : 1)) + ':' + c, v]; }).filter(([k]) => k[0] !== '-'));
@@ -233,14 +244,16 @@
     if (/\.xlsx$/i.test(file.name)) { // nhiều trang tính: cho chọn trang
       const x = tb.xlsx = await V.openXlsx(await file.arrayBuffer());
       $('tb-sheet').innerHTML = x.sheets.map((sh, i) => `<option value="${i}"${i === x.first ? ' selected' : ''}>${esc(sh.name)}${sh.hidden ? ' (ẩn)' : ''}</option>`).join('');
-      $('tb-sheet').dataset.file = file.name;
+      $('tb-sheet').dataset.file = file.name; $('tb-sheet').dataset.now = x.first;
       rows = await x.read(x.first);
     } else { tb.xlsx = null; rows = await readRows(file); }
     await showFileRows(rows, file.name);
     $('tb-sheet-wrap').classList.toggle('hidden', !tb.xlsx || tb.xlsx.sheets.length < 2);
   }
   $('tb-sheet').addEventListener('change', (e) => busy(null, async () => {
+    if (keepEdits()) return void (e.target.value = $('tb-sheet').dataset.now);
     await showFileRows(await tb.xlsx.read(+e.target.value), $('tb-sheet').dataset.file);
+    $('tb-sheet').dataset.now = e.target.value;
     $('tb-sheet-wrap').classList.remove('hidden');
   }));
   async function showFileRows(rows, name) {
@@ -269,8 +282,9 @@
     $('tb-merge').classList.remove('hidden');
     $('tb-merge').innerHTML = note(bad.length || m.empty.length || m.partial.length ? 'warn' : 'ok', lines.map(esc).join('<br>'));
   }
-  $('tb-file').addEventListener('change', (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length) busy(null, () => openTables(list)); });
+  $('tb-file').addEventListener('change', (e) => { const list = [...e.target.files]; e.target.value = ''; if (list.length && !keepEdits()) busy(null, () => openTables(list)); });
   $('tb-sample').addEventListener('click', () => {
+    if (keepEdits()) return;
     $('tb-header').checked = true;
     $('tb-input').value = [
       'Họ và tên\tSố CCCD\tNgày sinh\tGiới tính\tSố điện thoại\tEmail\tMã số thuế\tĐịa chỉ thường trú',
@@ -394,9 +408,10 @@
   const UNDO_MAX = 30;
   function pushUndo(step) { tb.undo.push(step); if (tb.undo.length > UNDO_MAX) tb.undo.shift(); $('tb-undo').disabled = false; }
   function edit(fn) { batch = []; let n; try { fn(); } finally { n = batch.length; if (n) pushUndo({ cells: batch }); batch = null; } return n; }
-  function snapshot(head = $('tb-header').checked) { pushUndo({ snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], picked: new Set(tb.picked), rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
+  function snapshot(head = $('tb-header').checked, layout = false) { pushUndo({ layout, snap: { head, headers: [...tb.headers], types: [...tb.types], rules: [...tb.rules], picked: new Set(tb.picked), rows: tb.rows.map(r => [...r]), original: new Map(tb.original), text: $('tb-input').value } }); }
   // dòng đếm dưới ô dán: gọi lại sau mỗi lần số dòng đổi (mở tệp, quét QR, hoàn tác)
   function showSrc() {
+    tb.text = $('tb-input').value;
     const n = `${fmtN(tb.rows.length)} dòng, ${tb.headers.length} cột`;
     $('tb-src').textContent = tb.source === 'file' ? `Đang dùng tệp ${tb.fileName}: ${n}. Dán vào ô trên để dùng dữ liệu khác.` : tb.rows.length ? n : '';
   }
