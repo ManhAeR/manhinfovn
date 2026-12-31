@@ -696,7 +696,7 @@
           toast('Đã tải gói ZIP!');
         } catch (err) { toast('Không tạo được gói ZIP: ' + (err?.message || 'cần mạng để tải JSZip lần đầu') + '. Bạn có thể tải lẻ từng ảnh.', true); }
       });
-      $('#rClearBtn').addEventListener('click', () => { if (tab1Busy()) return; rState.items = []; renderTab1List(); });
+      $('#rClearBtn').addEventListener('click', () => { if (tab1Busy() || !confirm(`Xóa ${rState.items.length} ảnh khỏi danh sách? Ảnh đã sửa mà chưa tải về sẽ mất.`)) return; rState.items = []; renderTab1List(); });
 
       /* Edit Modal */
       const editState = { item: null, work: null, crop: null, dragging: false, sx: 0, sy: 0, focalMode: false, fx: 0.5, fy: 0.5 };
@@ -1349,6 +1349,7 @@
       $('#mUndoBtn').addEventListener('click', () => { mState.boxes.pop(); renderRedactPreview(); });
       $('#mClearBtn').addEventListener('click', () => { mState.boxes = []; renderRedactPreview(); });
       $('#mRemoveBtn').addEventListener('click', () => {
+        if (mState.boxes.length && !confirm('Xóa ảnh cùng các vùng đã che? Bản chưa tải về sẽ mất.')) return;
         if (mState.raf) cancelAnimationFrame(mState.raf);
         Object.assign(mState, { src: null, boxes: [], dragging: false, curBox: null, raf: 0 }); $('#mFileInput').value = '';
         clearStage(['mCanvas'], ['mEmpty'], ['mUndoBtn', 'mClearBtn', 'mRemoveBtn', 'mDownloadPngBtn', 'mDownloadJpgBtn']);
@@ -1479,7 +1480,7 @@
         for (const it of rState.items) { try { items.push(cloneCanvas(downscaleCanvas(await itemCanvas(it), PREVIEW_MAX))); } catch (err) { toast(err.message, true); } }
         cState.items = items; renderCollagePreview();
       });
-      $('#cClearBtn').addEventListener('click', () => { cState.items = []; renderCollagePreview(); });
+      $('#cClearBtn').addEventListener('click', () => { if (!cState.items.length || !confirm(`Xóa ${cState.items.length} ảnh khỏi danh sách ghép?`)) return; cState.items = []; renderCollagePreview(); });
       $('#cLayout').addEventListener('change', renderCollagePreview);
       $('#cBgColor').addEventListener('change', renderCollagePreview);
       $('#cGap').addEventListener('input', () => { $('#cGapVal').textContent = $('#cGap').value + 'px'; renderCollagePreview(); });
@@ -1774,6 +1775,8 @@
       }
 
       initCoffee(toast);
+      // tải lại hay rời trang là mất ảnh đang làm dở. leaveOk: js/home.js đã hỏi rồi
+      window.addEventListener('beforeunload', (e) => { if ((rState.items.length || mState.boxes.length || cState.items.length) && !window.MNT.leaveOk) e.preventDefault(); });
 
       // no button for visitors any more: developers open tools/studio-xu-ly-anh-pro/#selftest
       const openSelfTest = () => { if (location.hash === '#selftest') { $('#selfTestModal').classList.remove('hidden'); runAllSelfTests(); } };
