@@ -58,7 +58,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
 
   // ---------- state ----------
   let draftTimer = 0;
-  const keepDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now() })); } catch { /* full or blocked: only the draft is lost */ } };
+  const keepDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now(), section: S.section })); } catch { /* full or blocked: only the draft is lost */ } };
   function changed(now) {
     clearTimeout(draftTimer);
     if (now === true) return keepDraft();
@@ -82,7 +82,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
         if (same(draft.data, S.data)) { dropDraft(draft.key); continue; }
         const when = new Date(draft.at).toLocaleString('vi-VN');
         const newer = draft.version !== S.version ? '\n\nLưu ý: trên web đã có bản lưu mới hơn từ lúc đó. Khôi phục thì khi Lưu sẽ được báo "đã đổi ở tab khác".' : '';
-        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = fillPages(draft.data, S.base); S.version = draft.version; changed(true); }
+        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = fillPages(draft.data, S.base); S.version = draft.version; if (sections().some(([k]) => k === draft.section)) S.section = draft.section; changed(true); }
         dropDraft(draft.key); // taken over by this tab, or not wanted
         if (dirty()) break; // older ones are asked about next time
       }
