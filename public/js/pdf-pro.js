@@ -415,7 +415,7 @@
             }
           } catch (e) {
             console.error(e);
-            toast(`Không mở được ${f.name}: ${e?.message || 'file hỏng hoặc không đúng định dạng'}`, 'err');
+            toast(`Không mở được ${f.name}: ${why(e)}`, 'err');
           }
         }
       } finally {
@@ -462,6 +462,16 @@
     window.addEventListener('dragover', (e) => { if (hasFiles(e)) e.preventDefault(); });
     window.addEventListener('drop', (e) => { if (hasFiles(e)) e.preventDefault(); });
     window.addEventListener('beforeunload', (e) => { if (state.pages.length && !window.MNT.leaveOk) { e.preventDefault(); e.returnValue = ''; } }); // leaveOk: js/home.js already asked
+
+    // what went wrong, in Vietnamese: the libraries throw in English (console.error keeps their words)
+    const why = (e) => {
+      const m = String(e?.message || e || '');
+      if (/[^\x00-\x7f]/.test(m)) return m; // thrown by this page
+      if (/PDF|xref|trailer|parse/i.test(m + e?.name)) return 'tệp hỏng hoặc không phải PDF';
+      if (/fetch|network|load/i.test(m)) return 'mất mạng hoặc máy chủ không trả lời';
+      if (/memory|allocation|array length/i.test(m)) return 'máy không đủ bộ nhớ, hãy làm ít trang hơn mỗi lần';
+      return 'tệp hỏng hoặc trình duyệt không xử lý được';
+    };
 
     /* ---------- vẽ một trang lên canvas ---------- */
     const imgCache = new Map(); // dataUrl -> HTMLImageElement (signatures, stamps)
@@ -823,7 +833,7 @@
           state.pages[i].selected = ink / (d.length / 16) < 0.005;
           if (state.pages[i].selected) found++;
         }
-      } catch (e) { toast('Lỗi khi tìm trang trắng: ' + e.message, 'err'); }
+      } catch (e) { toast('Lỗi khi tìm trang trắng: ' + why(e), 'err'); }
       finally { hideProgress(); }
       updateSelectionUI();
       toast(found ? `Đã chọn ${found} trang trắng` : 'Không có trang trắng nào', found ? undefined : 'info');
@@ -946,7 +956,7 @@
         $('duplex-front').value = ''; $('duplex-back').value = '';
         toast(n1 === n2 ? 'Đã ghép xen kẽ 2 mặt' : `Đã ghép, nhưng 2 file lệch số trang (${n1} và ${n2})`, n1 === n2 ? undefined : 'info');
       } catch (e) {
-        toast('Lỗi ghép xen kẽ: ' + e.message, 'err');
+        toast('Lỗi ghép xen kẽ: ' + why(e), 'err');
       } finally { hideProgress(); }
     });
 
@@ -994,12 +1004,12 @@
         $('giaplai-preview-status').classList.remove('hidden');
         $('giaplai-enable').checked = true;
         toast('Đã nạp con dấu giáp lai');
-      } catch (err) { toast('Không đọc được ảnh con dấu: ' + err.message, 'err'); }
+      } catch (err) { toast('Không đọc được ảnh con dấu: ' + why(err), 'err'); }
     });
 
     $('giaplai-remove-bg').addEventListener('change', async () => {
       if (!giapFile) return;
-      try { state.giapLaiImg = await readImageFile(giapFile, $('giaplai-remove-bg').checked); } catch (err) { toast('Không đọc được ảnh con dấu: ' + err.message, 'err'); }
+      try { state.giapLaiImg = await readImageFile(giapFile, $('giaplai-remove-bg').checked); } catch (err) { toast('Không đọc được ảnh con dấu: ' + why(err), 'err'); }
     });
 
     /* ---------- xem lớn ---------- */
@@ -1013,7 +1023,7 @@
       $('zoom-prev').disabled = idx === 0; $('zoom-move-up').disabled = idx === 0;
       $('zoom-next').disabled = $('zoom-move-down').disabled = idx === state.pages.length - 1;
       const c = document.createElement('canvas');
-      try { await renderPageToCanvas(state.pages[idx], c, 900, true); } catch (err) { if (my === zoomSeq) toast('Không hiển thị được trang này: ' + err.message, 'err'); return; }
+      try { await renderPageToCanvas(state.pages[idx], c, 900, true); } catch (err) { if (my === zoomSeq) toast('Không hiển thị được trang này: ' + why(err), 'err'); return; }
       if (my !== zoomSeq) return; // the reader already moved on to another page
       const zc = $('zoom-canvas');
       zc.width = c.width; zc.height = c.height;
@@ -1124,7 +1134,7 @@
         pushHistory(snap);
         renderGrid();
         toast(`Đã nắn phẳng trang ${idx + 1}`);
-      } catch (err) { console.error(err); toast('Không nắn được trang này: ' + err.message, 'err'); }
+      } catch (err) { console.error(err); toast('Không nắn được trang này: ' + why(err), 'err'); }
     });
 
     /* ---------- ký tên, con dấu, chèn chữ, đánh dấu ---------- */
@@ -1173,7 +1183,7 @@
     // the page drawn for a mark window; null when a newer page was asked for meanwhile, or it cannot be drawn
     async function markPicture(p, opts, isLatest) {
       const c = document.createElement('canvas');
-      try { await renderPageToCanvas(p, c, 720, false, opts); } catch (err) { if (isLatest()) toast('Không hiển thị được trang này: ' + err.message, 'err'); return null; }
+      try { await renderPageToCanvas(p, c, 720, false, opts); } catch (err) { if (isLatest()) toast('Không hiển thị được trang này: ' + why(err), 'err'); return null; }
       return isLatest() ? c : null;
     }
     function showPicture(base, c) { base.width = c.width; base.height = c.height; base.getContext('2d').drawImage(c, 0, 0); }
@@ -1213,7 +1223,7 @@
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
         const w = 0.25, h = w * (img.naturalHeight / img.naturalWidth) * (signBase.width / signBase.height);
         addSignItem({ type: 'image', dataUrl: c.toDataURL('image/png'), x: 0.6, y: 0.72, w, h, baseW: w, baseH: h });
-      } catch (err) { toast('Không đọc được ảnh: ' + err.message, 'err'); }
+      } catch (err) { toast('Không đọc được ảnh: ' + why(err), 'err'); }
     });
     function addSignItem(item) {
       if (signShown < 0) return toast('Trang đang mở, đợi một chút rồi thêm lại', 'info');
@@ -1428,7 +1438,7 @@
       try {
         await renderPageToCanvas(state.pages[+$('cmp-page-a').value], a, 680, true);
         await renderPageToCanvas(state.pages[+$('cmp-page-b').value], b, 680, true);
-      } catch (err) { if (my === cmpSeq) toast('Không hiển thị được trang này: ' + err.message, 'err'); return; }
+      } catch (err) { if (my === cmpSeq) toast('Không hiển thị được trang này: ' + why(err), 'err'); return; }
       if (my !== cmpSeq) return; // other pages were chosen meanwhile
       showPicture(ca, a); showPicture(cb, b);
       const diff = $('cmp-mode').value === 'diff';
@@ -1522,7 +1532,7 @@
         });
         status.textContent = '✓ Đã đọc xong';
       } catch (e) {
-        status.textContent = 'Lỗi đọc chữ: ' + (e?.message || e) + ' (cần mạng ở lần đầu)';
+        status.textContent = 'Lỗi đọc chữ: ' + why(e) + ' (cần mạng ở lần đầu)';
       } finally { $('btn-run-ocr').disabled = false; }
     });
     $('btn-ocr-copy').addEventListener('click', async () => {
@@ -1831,7 +1841,7 @@
         else toast(`${okMsg} ${name} (${mb(bytes.length)})`);
       } catch (e) {
         console.error(e);
-        toast('Lỗi xuất PDF: ' + e.message, 'err');
+        toast('Lỗi xuất PDF: ' + why(e), 'err');
       } finally { hideProgress(); }
     }
     $('btn-export-all').addEventListener('click', () => {
@@ -1873,7 +1883,7 @@
         toast(`Đã tải ${chunks.length} file trong .zip` + (over ? `; ${over} file vẫn nặng hơn ${targetBytes() / 1e6} MB dù đã nén hết mức` : ''), over ? 'err' : undefined);
       } catch (e) {
         console.error(e);
-        toast('Lỗi tách file: ' + e.message, 'err');
+        toast('Lỗi tách file: ' + why(e), 'err');
       } finally { hideProgress(); }
     });
     $('btn-export-images').addEventListener('click', async () => {
@@ -1897,7 +1907,7 @@
         toast(`Đã xuất ${targets.length} ảnh`);
       } catch (e) {
         console.error(e);
-        toast('Lỗi xuất ảnh: ' + e.message, 'err');
+        toast('Lỗi xuất ảnh: ' + why(e), 'err');
       } finally { hideProgress(); }
     });
     // all text: the PDF's own text where it matches what is shown, OCR for scans, cut or covered pages
@@ -1923,7 +1933,7 @@
         const md = parts.map(p => `## ${p.title}\n\n${p.text}`).join('\n\n---\n\n');
         downloadBlob(new Blob([md], { type: 'text/markdown;charset=utf-8' }), fileStem('Trich-xuat') + '.md');
         toast('Đã lưu chữ ra file .md');
-      } catch (e) { toast('Lỗi lấy chữ: ' + e.message, 'err'); }
+      } catch (e) { toast('Lỗi lấy chữ: ' + why(e), 'err'); }
       finally { hideProgress(); }
     });
     $('btn-export-doc').addEventListener('click', async () => {
@@ -1934,7 +1944,7 @@
         const html = `<!DOCTYPE html><html><head><meta charset="utf-8"><style>@page{size:A4;margin:2cm 2cm 2cm 3cm;}body{font-family:"Times New Roman",serif;font-size:14pt;line-height:1.4;}h2{font-size:13pt;}</style></head><body>${body}</body></html>`;
         downloadBlob(new Blob(['\ufeff', html], { type: 'application/msword' }), fileStem('Trich-xuat') + '.doc');
         toast('Đã lưu chữ ra file Word (.doc)');
-      } catch (e) { toast('Lỗi lấy chữ: ' + e.message, 'err'); }
+      } catch (e) { toast('Lỗi lấy chữ: ' + why(e), 'err'); }
       finally { hideProgress(); }
     });
 
