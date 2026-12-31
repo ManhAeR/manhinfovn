@@ -10,7 +10,7 @@
 // và đặt secret key bằng npx wrangler secret put TURNSTILE_SECRET. Có secret thì mọi tin gửi phải qua được ô xác minh.
 
 import { renderPage } from './qlvb-version.js';
-import { routeFor } from './render/routes.js';
+import { routeFor, HOME_PERMISSIONS } from './render/routes.js';
 import { sitemapXml } from './render/sitemap.js';
 import { launchGate } from './launch.js';
 import { loadContent } from './content.js';
@@ -61,9 +61,6 @@ export default {
     return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env, data);
   },
 };
-
-// the home frame opens PDF Pro and the data tool, which use the camera: a page that turns it off turns it off for its frames too
-const HOME_PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=()';
 
 // the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
 // data: the content, when the caller has read it already

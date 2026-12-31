@@ -12,7 +12,7 @@ import { validate, framePaths, uploadRefs } from './validate.js';
 import { storeFile, listFiles, fileExists, deleteFile } from '../files.js';
 import { diffContent, fillPages } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
-import { routeFor } from '../render/routes.js';
+import { routeFor, HOME_PERMISSIONS } from '../render/routes.js';
 import { UPLOAD } from '../render/images.js';
 
 const MAX_BODY = 512 * 1024;
@@ -35,6 +35,7 @@ export async function handleAdmin(request, env, ctx) {
     const res = await env.ASSETS.fetch(new Request(new URL('/admin/', url), { method: request.method }));
     const headers = new Headers(res.headers);
     for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
+    headers.set('permissions-policy', HOME_PERMISSIONS); // the preview frame holds the home page
     return new Response(res.body, { status: res.status, headers });
   }
   if (!env.CONTENT) return json(500, { error: 'Chưa gắn kho KV CONTENT (xem docs/huong-dan-trang-quan-tri.md).' });
@@ -146,6 +147,7 @@ async function preview(request, env, url) {
   try { html = await renderPage(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
   headers.delete('etag');
   headers.delete('content-length');
+  if (route.variant === 'home') headers.set('permissions-policy', HOME_PERMISSIONS);
   return new Response(request.method === 'HEAD' ? null : html, { status: res.status, headers });
 }
 

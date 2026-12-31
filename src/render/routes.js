@@ -45,3 +45,6 @@ export function link(route, target) {
   if (target === route.self) return './';
   return target.startsWith('tools/') ? '../' + target.slice(6) : route.base + target;
 }
+
+// the home frame opens PDF Pro and the data tool, which use the camera: a page that turns it off turns it off for its frames too
+export const HOME_PERMISSIONS = 'camera=(self), microphone=(), geolocation=(), payment=()';

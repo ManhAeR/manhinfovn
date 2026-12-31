@@ -366,3 +366,8 @@ test('the lock not answering: nothing is written, 503', async () => {
   assert.equal((await put(e, { version: 'default', data: changed((d) => { d.site.header.tagline = 'Mới'; }) })).status, 503);
   assert.deepEqual([...e.kv.keys()], []);
 });
+
+test('the preview may use the camera as the site does: the admin page and the home page in its frame', async () => {
+  const e = env({}, DEV);
+  for (const path of ['/admin', '/admin/xem-truoc/']) assert.match((await call(e, path)).headers.get('permissions-policy') || '', /camera=\(self\)/, path);
+});
