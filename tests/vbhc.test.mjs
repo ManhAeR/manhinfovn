@@ -947,3 +947,24 @@ test('agency names: district names are capitalised, and capitals already typed a
     'Sở Lao động - Thương binh và Xã hội', 'Trường Tiểu học Kim Đồng', 'Trung tâm Y tế huyện An Lão', 'Công an Thành phố Hải Phòng'.replace('Thành', 'thành')]) assert.equal(V.orgCase(s), s);
   assert.ok(V.orgDoubt('CÔNG TY TNHH MINH PHÁT') && !V.orgDoubt('ỦY BAN NHÂN DÂN HUYỆN GIA LÂM') && !V.orgDoubt('Công ty TNHH Minh Phát'));
 });
+
+test('dates: ddmmyyyy without separators; a month-first date is read and named as such', () => {
+  const read = (s, amb) => { const d = V.parseVNDate(s, amb); return d.ok ? [V.formatVNDate(d.y, d.m, d.d), d.kind] : d.err; };
+  assert.deepEqual(read('31122026'), ['31/12/2026', 'DDMMYYYY']);
+  assert.deepEqual(read('05032026'), ['05/03/2026', 'DDMMYYYY']);
+  assert.equal(read('31129999')[1], 'DDMMYYYY'); // "no end date" on papers
+  assert.deepEqual(read('20261231'), ['31/12/2026', 'YYYYMMDD']);
+  assert.deepEqual(read('20101112'), ['12/11/2010', 'YYYYMMDD']);
+  assert.match(read('29022025'), /29\/2\/2025/);
+  assert.match(read('31312026'), /31\/31\/2026/);
+  assert.deepEqual(read('12/25/2026'), ['25/12/2026', 'Số (tháng trước, đã đảo)']);
+  assert.deepEqual(read('25/12/2026'), ['25/12/2026', 'Số (ngày trước)']);
+  assert.deepEqual(read('3/4/2026'), ['03/04/2026', 'Số (ngày trước)']);
+  assert.deepEqual(read('3/4/2026', 'MDY'), ['04/03/2026', 'Số (tháng trước)']);
+  assert.equal(V.validateTable(['Ngày sinh'], [['12/25/1995']], ['date']).cells[0][0].status, 'warn'); // read, but the user should look
+});
+
+test('phone: 1800 and 1900 service numbers are valid', () => {
+  for (const s of ['19001234', '1800 1234', '1900.545.415', '19006035']) assert.equal(V.validateTable(['SĐT'], [[s]], ['phone']).cells[0][0].status, 'ok', s);
+  for (const s of ['1900', '19001', '190012', '1700 1234', '190012345']) assert.equal(V.validateTable(['SĐT'], [[s]], ['phone']).cells[0][0].status, 'err', s);
+});

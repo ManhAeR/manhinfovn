@@ -173,7 +173,11 @@
       const n = +s;
       if (n >= 1 && n <= 80000) { const r = serialToDate(n); return { ok: true, ...r, kind: 'Số ngày Excel' }; }
     }
-    if ((m1 = s.match(/^(\d{4})(\d{2})(\d{2})$/))) return done(+m1[1], +m1[2], +m1[3], 'YYYYMMDD');
+    if ((m1 = s.match(/^(\d{4})(\d{2})(\d{2})$/))) { // 20261231 hoặc 31122026: hai kiểu không lẫn nhau với năm 1000 đến 2999
+      if (isValidDate(+m1[1], +m1[2], +m1[3])) return done(+m1[1], +m1[2], +m1[3], 'YYYYMMDD');
+      const [, d, m, y] = s.match(/^(\d{2})(\d{2})(\d{4})$/);
+      return /^[12]|^9999/.test(y) ? done(+y, +m, +d, 'DDMMYYYY') : done(+m1[1], +m1[2], +m1[3], 'YYYYMMDD');
+    }
     if ((m1 = s.match(DATE_ISO))) return done(+m1[1], +m1[2], +m1[3], 'ISO (YYYY-MM-DD)');
     if ((m1 = s.match(DATE_WORDS))) return done(expandYear(+m1[3], pivot), +m1[2], +m1[1], 'Chữ tiếng Việt');
     if ((m1 = s.match(/^(\d{1,2})\s+([a-z]{3,9})\.?[,\s]+(\d{4})$/i)) && EN_MONTHS[m1[2].toLowerCase()]) return done(+m1[3], EN_MONTHS[m1[2].toLowerCase()], +m1[1], 'Tiếng Anh');
@@ -182,7 +186,8 @@
       const a = +m1[1], b = +m1[2], y = expandYear(+m1[3], pivot);
       let d, m;
       if (a > 12 && b <= 12) { d = a; m = b; } else if (b > 12 && a <= 12) { d = b; m = a; } else if (amb === 'MDY') { m = a; d = b; } else { d = a; m = b; }
-      return done(y, m, d, a <= 12 && b <= 12 ? `Số (${amb === 'MDY' ? 'tháng trước' : 'ngày trước'})` : 'Số D/M/Y');
+      const monthFirst = b > 12 && a <= 12;
+      return { ...done(y, m, d, monthFirst ? 'Số (tháng trước, đã đảo)' : `Số (${a <= 12 && amb === 'MDY' ? 'tháng trước' : 'ngày trước'})`), monthFirst };
     }
     if ((m1 = s.match(/^(\d{1,2})[/\-.](\d{4})$/))) return done(+m1[2], +m1[1], 1, 'Tháng/Năm');
     return { ok: false, kind: 'Không nhận diện', err: 'Không đọc được ngày tháng' };
@@ -566,6 +571,7 @@
   }
   function validatePhone(raw) {
     const s = normalizePhone(raw);
+    if (/^1[89]00(?:\d{4}|\d{6})$/.test(s)) return { status: 'ok', msg: `Tổng đài ${s.slice(0, 4)}`, fix: null };
     if (!/^0\d{9,10}$/.test(s)) return { status: 'err', msg: 'SĐT di động có 10 số, máy bàn 11 số (02x…)', fix: null };
     if (s.length === 10) {
       const c = CARRIERS.find(([re]) => re.test(s.slice(0, 3)));
@@ -617,6 +623,7 @@
     const d = parseVNDate(raw);
     if (!d.ok) return { status: 'err', msg: d.err };
     const out = formatVNDate(d.y, d.m, d.d);
+    if (d.monthFirst) return { status: 'warn', msg: `Ghi tháng trước ngày, đọc là ${out}`, fix: out, date: d };
     return { status: 'ok', msg: out, fix: out !== stripInvisible(raw).trim() ? out : null, date: d };
   }
   function detectType(val) {
