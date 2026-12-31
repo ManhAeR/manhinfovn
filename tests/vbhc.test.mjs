@@ -924,3 +924,12 @@ test('money: an amount after a unit is added, never read as its decimals', () =>
   assert.match(V.moneyNote('9007199254740993'), /quá lớn/);
   for (const s of ['5 triệu 30.000', '- 500k', '2 triệu 5 trăm nghìn', '1.234.567đ', 'khoảng 5 triệu đồng', '1 tỷ và 5 triệu', '2 triệu rưỡi']) assert.equal(V.moneyNote(s), '', s);
 });
+
+test('the same words in two Unicode forms (NFC, NFD) are one value: duplicates, compare, table check', () => {
+  const nfc = 'Nguyễn Thị Hường'.normalize('NFC'), nfd = nfc.normalize('NFD');
+  assert.notEqual(nfc, nfd);
+  assert.equal(V.matchKey(nfd), V.matchKey(nfc));
+  assert.equal(V.matchKey(nfd, { caseIns: false }), V.matchKey(nfc, { caseIns: false }));
+  const r = V.compareTables({ headers: ['Họ tên'.normalize('NFD'), 'Xã'], rows: [[nfc, 'Đông Hải']] }, { headers: ['Họ tên', 'Xã'], rows: [[nfd, 'Đông Hải'.normalize('NFD')]] }, [0], [0]);
+  assert.deepEqual([r.onlyA, r.onlyB, r.both.map(x => x.diffs)], [[], [], [[]]]);
+});

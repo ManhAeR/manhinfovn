@@ -811,7 +811,7 @@
   }
   // Khóa so khớp của một giá trị theo các tùy chọn của tab Trùng lặp
   function matchKey(raw, o = {}) {
-    let s = stripInvisible(raw);
+    let s = stripInvisible(raw).normalize('NFC'); // cùng một chữ có hai cách ghi Unicode: tệp từ máy Mac, PDF dùng cách ghi rời dấu
     if (o.trim !== false) s = s.trim().replace(/\s+/g, ' ');
     if (o.punct) s = s.replace(/^[.,;:!?\-/\\()[\]"']+|[.,;:!?\-/\\()[\]"']+$/g, '').trim();
     if (o.phone) { const p = normalizePhone(s); if (/^0\d{9,10}$/.test(p)) s = p; }
