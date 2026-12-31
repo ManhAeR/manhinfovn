@@ -612,7 +612,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   }
 
   function showProblems(list) {
-    problemsBox.replaceChildren(...list.map((pb) => h('button', { type: 'button', class: 'block w-full text-left text-xs text-rose-700 hover:underline', text: `• ${pb.msg}${pb.path ? '  (' + pb.path + ')' : ''}`, onclick: () => goTo(pb.path) })));
+    problemsBox.replaceChildren(...list.map((pb) => h('button', { type: 'button', class: 'block w-full text-left text-xs text-rose-700 hover:underline', text: `• ${pb.msg}${pb.path ? '  (' + where(pb.path) + ')' : ''}`, title: pb.path || null, onclick: () => goTo(pb.path) })));
   }
 
   // open the section and blocks on the way to a field, then focus it
