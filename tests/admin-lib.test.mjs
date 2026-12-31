@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
 import { SHOWN } from './fixtures/fake-env.mjs';
-import { diffContent, looksLikeContent, findText, replaceText, fillPages } from '../public/js/admin-lib.js';
+import { diffContent, looksLikeContent, findText, replaceText, fillPages, leftDrafts } from '../public/js/admin-lib.js';
 
 test('a moved block is one move, not a change of every field', () => {
   const a = { blocks: [{ id: 'x', t: 1 }, { id: 'y', t: 2 }] }, b = { blocks: [{ id: 'y', t: 2 }, { id: 'x', t: 1 }] };
@@ -212,4 +212,11 @@ test('a choice without a picture (how a tool opens) is stored when picked, and t
   const sel = picker({ kind: 'choice', name: 'open', options: ['frame', 'tab'] }, 'frame', {}, (v) => got.push(v));
   sel.onchange({ target: { value: 'tab' } });
   assert.deepEqual([sel.tag, got], ['select', ['tab']]);
+});
+
+test('drafts: each open tab keeps its own; only those of closed tabs are offered, newest first', () => {
+  const draft = (at) => JSON.stringify({ version: 'v', data: { site: {} }, at });
+  const store = { 'admin-draft': draft(1), 'admin-draft:a': draft(5), 'admin-draft:b': draft(3), 'admin-draft:c': '{broken', 'admin-draft:d': '{"at":9}', 'site-theme': 'dark' };
+  assert.deepEqual(leftDrafts(store, ['admin-draft:a']).map((d) => d.key), ['admin-draft:b', 'admin-draft']); // a: still open in another tab
+  assert.deepEqual(leftDrafts({}, []), []);
 });

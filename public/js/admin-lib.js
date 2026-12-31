@@ -233,3 +233,10 @@ export function retargetTool(data, before, after) {
   }
   return n;
 }
+
+// unsaved drafts in this browser whose tab is closed, newest first. store: localStorage; live: keys held by the tabs still open
+export function leftDrafts(store, live) {
+  return Object.keys(store).filter((k) => /^admin-draft(:|$)/.test(k) && !live.includes(k))
+    .map((key) => { try { return { ...JSON.parse(store[key]), key }; } catch { return { key }; } }) // broken draft: ignore
+    .filter((d) => d.data).sort((a, b) => b.at - a.at);
+}

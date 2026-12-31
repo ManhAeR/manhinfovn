@@ -1,12 +1,14 @@
 // Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
-import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool } from './admin-lib.js';
+import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool, leftDrafts } from './admin-lib.js';
 
 (() => {
   'use strict';
   const API = '/api/admin/content';
-  const DRAFT = 'admin-draft';
+  // each open tab keeps its own draft, and holds a lock with the same name while it is open: a draft without a lock was left by a closed tab
+  const DRAFT = `admin-draft:${crypto.randomUUID()}`;
+  navigator.locks?.request(DRAFT, () => new Promise(() => {}));
   const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
   const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), note: '' };
   const app = document.getElementById('admin-app');
@@ -56,13 +58,14 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
 
   // ---------- state ----------
   let draftTimer = 0;
-  function changed() {
-    updateBar();
+  const keepDraft = () => { try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now() })); } catch { /* full or blocked: only the draft is lost */ } };
+  function changed(now) {
     clearTimeout(draftTimer);
-    draftTimer = setTimeout(() => {
-      try { localStorage.setItem(DRAFT, JSON.stringify({ version: S.version, data: S.data, at: Date.now() })); } catch { /* full or blocked: only the draft is lost */ }
-    }, 500);
+    if (now === true) return keepDraft();
+    updateBar();
+    draftTimer = setTimeout(keepDraft, 500);
   }
+  const dropDraft = (key = DRAFT) => { if (key === DRAFT) clearTimeout(draftTimer); localStorage.removeItem(key); };
   const dirty = () => diffContent(S.base, S.data).length;
 
   async function load(askDraft) {
@@ -74,13 +77,14 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     if (!res.ok) return setStatus(body.error || `Lỗi ${res.status} khi tải nội dung.`, true);
     S.schema = body.schema; S.version = body.version; S.data = body.data; S.base = clone(body.data); S.savedAt = body.savedAt;
     if (askDraft) {
-      let draft = null;
-      try { draft = JSON.parse(localStorage.getItem(DRAFT) || 'null'); } catch { /* broken draft: ignore */ }
-      if (draft && draft.data && !same(draft.data, S.data)) {
+      const live = navigator.locks ? (await navigator.locks.query()).held.map((l) => l.name) : [];
+      for (const draft of leftDrafts(localStorage, live)) {
+        if (same(draft.data, S.data)) { dropDraft(draft.key); continue; }
         const when = new Date(draft.at).toLocaleString('vi-VN');
         const newer = draft.version !== S.version ? '\n\nLưu ý: trên web đã có bản lưu mới hơn từ lúc đó. Khôi phục thì khi Lưu sẽ được báo "đã đổi ở tab khác".' : '';
-        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = fillPages(draft.data, S.base); S.version = draft.version; }
-        else localStorage.removeItem(DRAFT);
+        if (confirm(`Có bản đang sửa dở chưa lưu (lúc ${when}). Khôi phục bản đó?${newer}`)) { S.data = fillPages(draft.data, S.base); S.version = draft.version; changed(true); }
+        dropDraft(draft.key); // taken over by this tab, or not wanted
+        if (dirty()) break; // older ones are asked about next time
       }
     }
     render();
@@ -771,8 +775,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     if (!n || (ask && !confirm(`Bỏ ${n} thay đổi chưa lưu? Không lấy lại được.`))) return false;
     await load(false);
     if (dirty()) return false; // could not reach the server: the changes and their draft are still there
-    clearTimeout(draftTimer);
-    localStorage.removeItem(DRAFT);
+    dropDraft();
     S.note = ''; // a note made for a restored or loaded copy goes with it
     showProblems([]);
     setStatus(`Đã hủy ${n} thay đổi.`);
@@ -907,8 +910,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
         S.version = body.version; S.savedAt = body.savedAt; S.base = body.data;
         for (const t of S.data.site.tools) { const x = body.data.site.tools.find((y) => y.key === t.key); if (x) t.updatedAt = x.updatedAt; }
         for (const [k, pg] of Object.entries(body.data.pages)) if (pg.updatedAt && S.data.pages[k]) S.data.pages[k].updatedAt = pg.updatedAt;
-        clearTimeout(draftTimer);
-        localStorage.removeItem(DRAFT);
+        dropDraft();
         S.note = '';
         showProblems([]);
         if (typed) changed(); else render();
@@ -920,7 +922,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       if (res.status === 409) {
         setStatus(body.error, true);
         problemsBox.replaceChildren(h('div', { class: 'flex flex-wrap items-center gap-2 text-xs text-rose-700' }, 'Bản đang sửa vẫn được giữ trong máy này.',
-          btn('Tải bản mới nhất (bỏ thay đổi của tab này)', async () => { await load(false); if (!dirty()) { clearTimeout(draftTimer); localStorage.removeItem(DRAFT); problemsBox.replaceChildren(); } }), // not loaded: the draft and this choice stay
+          btn('Tải bản mới nhất (bỏ thay đổi của tab này)', async () => { await load(false); if (!dirty()) { dropDraft(); problemsBox.replaceChildren(); } }), // not loaded: the draft and this choice stay
           btn('Ghi đè bản trên web bằng bản này', overwrite)));
         return;
       }
@@ -949,7 +951,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!document.querySelector('dialog[open]')) save(); }
   });
-  window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { e.preventDefault(); e.returnValue = ''; } });
+  window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { keepDraft(); e.preventDefault(); e.returnValue = ''; } }); // keepDraft: what was typed in the last half second too
 
   app.className = 'max-w-6xl mx-auto px-4 pb-40'; // the title bar is in admin/index.html
   app.append(bar);
