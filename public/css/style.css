@@ -1426,3 +1426,5 @@ html.dark .dv-select :is(option, optgroup) { background: #0f172a; }
 .dv-link { text-decoration: underline; text-underline-offset: 0.2em; }
 .dv-link:hover { color: var(--dv-accent); }
 html.dark .dv-link:hover { color: #a5b4fc; }
+/* trang cao hơn cửa sổ thì cuộn được từ mép trên: khung chỉ căn giữa (items-center) đẩy phần đầu trang ra ngoài vùng cuộn */
+#zoom-canvas, #sign-canvas, #redact-canvas { margin: auto; }
