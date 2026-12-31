@@ -312,7 +312,7 @@
         {
           "id": "why",
           "type": "text",
-          "width": 7,
+          "width": 6,
           "hidden": false,
           "eyebrow": "Vì sao mình phát triển các ứng dụng có trên đây",
           "icon": "sparkles",
@@ -343,7 +343,7 @@
         {
           "id": "values",
           "type": "cards",
-          "width": 5,
+          "width": 6,
           "hidden": false,
           "eyebrow": "Giá trị theo đuổi",
           "icon": "target",

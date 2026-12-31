@@ -275,7 +275,7 @@ export const BLOCK_TYPES = {
       { name: 'items', kind: 'list', fields: [{ name: 'emoji', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'title', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'desc', kind: 'rich' }, { name: 'accent', kind: 'accent' }, { name: 'link', kind: 'group', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }] }] },
     ],
     render: (b, ctx) => b.layout === 'offers' ? offerCards(b, ctx) : b.layout === 'grid' ? `
-        <div data-block="${esc(b.id)}" class="${cls('bento-card', ctx.span, 'rounded-3xl p-6 sm:p-8 flex flex-col justify-between')}">
+        <div data-block="${esc(b.id)}" class="${cls('bento-card side-card', ctx.span, 'rounded-3xl p-6 sm:p-8 flex flex-col justify-between')}">
           <div class="relative z-10">${badge(b)}
             <h2 class="font-display text-xl sm:text-2xl font-extrabold text-slate-900 dark:text-white tracking-tight">
               ${esc(b.title)}

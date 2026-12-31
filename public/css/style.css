@@ -475,6 +475,13 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
   box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.7);
 }
 :where(html[data-page="studio"]) .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+/* thẻ ngắn cạnh cột dài (Hành trình): đi theo khi cuộn thay vì để trống nửa dưới. Màn hình thấp hơn thẻ thì bám mép dưới để thấy hết thẻ */
+@media (min-width: 1024px) {
+  .bento-card.side-card { position: sticky; align-self: end; bottom: 5.5rem; }
+}
+@media (min-width: 1024px) and (min-height: 1000px) {
+  .bento-card.side-card { align-self: start; top: 7rem; bottom: auto; }
+}
 /* nền nút chữ trắng theo màu nhấn của khối (src/render/blocks.js ACCENTS.solid): sắc 700, đủ tương phản 4,5:1 */
 .solid-sky { background: #0369a1; } .solid-sky:hover { background: #075985; }
 .solid-emerald { background: #047857; } .solid-emerald:hover { background: #065f46; }
