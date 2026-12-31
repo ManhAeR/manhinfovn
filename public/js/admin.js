@@ -103,9 +103,10 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   }
 
   function render() {
+    const inNav = !!document.activeElement?.closest('#admin-app nav');
     const nav = h('nav', { class: 'flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0 md:w-52 shrink-0', 'aria-label': 'Các phần' },
       sections().map(([key, text]) => h('button', {
-        type: 'button', text,
+        type: 'button', text, 'aria-current': key === S.section ? 'page' : null,
         class: `whitespace-nowrap text-left px-3 py-2 rounded-lg border text-sm font-semibold ${key === S.section ? 'border-transparent bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`,
         onclick: () => switchTo(key),
       })));
@@ -114,6 +115,10 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       h('div', { class: 'flex flex-col md:flex-row gap-4' }, nav, panel),
       bar,
     );
+    // on a phone the sections are one row that scrolls sideways: keep the one in use in sight, and the keyboard on it
+    const on = nav.querySelector('[aria-current]');
+    if (on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2;
+    if (on && inNav) on.focus({ preventScroll: true });
     updateBar();
     drawIcons();
   }
@@ -933,6 +938,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
       setStatus('Chưa lưu: mất mạng hoặc phiên đăng nhập đã hết hạn. Tải lại trang để đăng nhập lại; bản đang sửa vẫn được giữ trong máy này.', true);
     } finally {
       saveBtn.disabled = false;
+      if (document.activeElement === document.body) saveBtn.focus({ preventScroll: true }); // the button of the review window is gone
     }
     return false;
   }
