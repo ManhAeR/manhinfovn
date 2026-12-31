@@ -37,6 +37,17 @@ export function uploadRefs(data) {
   return out;
 }
 
+// parts of the content no page reads, such as site.abc, unless one of the known copies has them (inside a part, shapeProblems looks)
+export function strangeParts(data, ...known) {
+  const parts = (d) => ['', 'site', 'pages', ...Object.keys(d.pages).map((k) => 'pages.' + k)].flatMap((at) => {
+    const part = at ? at.split('.').reduce((o, k) => o[k], d) : d;
+    return Object.keys(Object(part)).map((k) => (at ? `${at}.${k}` : k));
+  });
+  const fine = new Set(['redirects', ...known.flatMap(parts), ...Object.keys(data.pages).map((k) => `pages.${k}.updatedAt`)]);
+  return parts(data).filter((p) => !fine.has(p) && !(p.split('.').length === 3 && !fine.has(p.slice(0, p.lastIndexOf('.'))))) // a strange page is named once
+    .map((path) => ({ path, msg: `Phần "${path}" không có trong nội dung trang web.` }));
+}
+
 // an imported copy may lack a part the checks or the pages read: say so instead of throwing
 export function validate(data) {
   try {

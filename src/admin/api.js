@@ -8,7 +8,7 @@ import { adminEmail } from './access.js';
 import { schema } from './schema.js';
 import { withoutLaunchGate } from '../launch.js';
 import { moveOn } from './save-lock.js';
-import { validate, framePaths, uploadRefs } from './validate.js';
+import { validate, framePaths, uploadRefs, strangeParts } from './validate.js';
 import { storeFile, listFiles, fileExists, deleteFile } from '../files.js';
 import { diffContent, fillPages } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
@@ -165,6 +165,7 @@ async function save(request, env, ctx, who, url) {
 
   const data = fillPages(body.data, cur.data); // a tab opened before a page was added
   const problems = validate(data);
+  if (!problems.length) problems.push(...strangeParts(data, cur.data, DEFAULT));
   if (!problems.length) {
     for (const { path, href, tab, file } of framePaths(data)) {
       const res = await env.ASSETS.fetch(new Request(new URL(href, url)));

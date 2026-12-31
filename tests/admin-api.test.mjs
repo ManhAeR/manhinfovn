@@ -371,3 +371,15 @@ test('the preview may use the camera as the site does: the admin page and the ho
   const e = env({}, DEV);
   for (const path of ['/admin', '/admin/xem-truoc/']) assert.match((await call(e, path)).headers.get('permissions-policy') || '', /camera=\(self\)/, path);
 });
+
+test('a save cannot add parts no page reads; a part the content in use already has never blocks one', async () => {
+  const { version, data } = await (await call(env({}, DEV), '/api/admin/content')).json();
+  for (const [path, f] of [['la', (d) => { d.la = 1; }], ['site.la', (d) => { d.site.la = {}; }], ['pages.la', (d) => { d.pages.la = { meta: { title: 'Lạ' } }; }], ['pages.du-an.la', (d) => { d.pages['du-an'].la = 1; }]]) {
+    const e = env({}, DEV), d = structuredClone(data); f(d);
+    const res = await put(e, { version, data: d });
+    assert.equal(res.status, 400, path);
+    assert.deepEqual((await res.json()).problems.map((p) => p.path), [path]);
+    const old = env({ content: { version: 'v1', savedAt: '2026-01-01T00:00:00.000Z', data: d } }, DEV), next = structuredClone(d); next.site.footer.owner = 'Khác';
+    assert.equal((await put(old, { version: 'v1', data: next })).status, 200, path + ' already there');
+  }
+});
