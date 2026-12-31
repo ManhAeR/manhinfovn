@@ -75,9 +75,17 @@ test('long message is cut to fit Telegram, even full of < & and emoji', async ()
     calls = [];
     await post({ ...good, name: 'n'.repeat(500), message });
     const { text } = JSON.parse(calls[0].init.body);
-    assert.ok(Array.from(text).length < 4096);
-    assert.ok(!/[\uD800-\uDBFF]$/.test(text), 'no half emoji at the cut');
+    assert.ok(text.length <= 4096, `${text.length} UTF-16 units, the way Telegram counts`);
+    assert.ok(text.isWellFormed(), 'no half emoji at the cut');
   }
+});
+
+test('a line break in a one-line box cannot fake another line of the message', async () => {
+  await post({ ...good, name: 'An\n📞 Liên hệ: 0911111111', contact: 'a@b.vn\r\n\u2028📌 Chủ đề: giả', topic: 'T\u0085x\u202E', message: 'dòng 1\ndòng 2' });
+  const { text } = JSON.parse(calls[0].init.body), lines = text.split(/\r\n|[\n\r\u0085\u2028\u2029]/);
+  assert.equal(lines.length, 8);
+  assert.deepEqual(lines.slice(2, 5).map((l) => l.split(':')[0]), ['👤 Họ tên', '📞 Liên hệ', '📌 Chủ đề']);
+  assert.ok(text.endsWith('dòng 1\ndòng 2') && !text.includes('\u202E'));
 });
 
 test('rate limit: over the limit gets 429, Telegram not called', async () => {

@@ -99,6 +99,7 @@ async function servePage(request, pathname, env, data) {
 const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'no-store' },
 });
+const TELEGRAM_MAX = 4096; // Telegram's own limit, counted in UTF-16 units
 const MAX_BODY = 64 * 1024; // a real message is a few KB even when the visitor pastes far past the 3500-character cut
 
 // asks Cloudflare whether the Turnstile token from the form is genuine; no answer counts as "no"
@@ -127,9 +128,11 @@ async function handleContactForm(request, env) {
 
   // cut by characters, not UTF-16 units, so an emoji at the cut is never split in half
   const str = (v, max) => (typeof v === 'string' ? Array.from(v.trim()).slice(0, max).join('') : '');
-  const name = str(body.name, 100);
-  const contact = str(body.contact || body.email, 150);
-  const topic = str(body.topic || body.subject, 120) || 'Không chọn chủ đề';
+  // one-line boxes stay on one line: a line break in the name could add a false "Liên hệ:" line to the message below
+  const line = (v, max) => str(typeof v === 'string' ? v.replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ') : v, max);
+  const name = line(body.name, 100);
+  const contact = line(body.contact || body.email, 150);
+  const topic = line(body.topic || body.subject, 120) || 'Không chọn chủ đề';
   const message = str(body.message, 3500); // Telegram caps one message at 4096 chars
   if (!name || !contact || !message) return json(400, { error: 'Vui lòng điền đầy đủ thông tin.' });
 
@@ -151,7 +154,8 @@ async function handleContactForm(request, env) {
   }
 
   // plain text, no parse_mode: what the visitor typed is sent as is and never grows past the cut above
-  const text = `📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN\n\n👤 Họ tên: ${name}\n📞 Liên hệ: ${contact}\n📌 Chủ đề: ${topic}\n💬 Nội dung:\n${message}`;
+  let text = `📩 LIÊN HỆ MỚI TỪ MANH.INFO.VN\n\n👤 Họ tên: ${name}\n📞 Liên hệ: ${contact}\n📌 Chủ đề: ${topic}\n💬 Nội dung:\n${message}`;
+  if (text.length > TELEGRAM_MAX) text = text.slice(0, TELEGRAM_MAX - 1).replace(/[\uD800-\uDBFF]$/, '') + '…'; // an emoji counts as 2, and more
 
   const result = await sendTelegram(env, text);
   if (!result.ok) {
