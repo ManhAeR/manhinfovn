@@ -26,12 +26,6 @@ export function renderHeader(data, route) {
   const nav = h.nav.filter((n) => !n.hidden);
   const tools = data.site.tools.filter((t) => !t.hidden);
   const navHref = (key) => (home ? `#${key}` : link(route, `#${key}`));
-  const logo = shell
-    ? `<span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner font-display text-slate-900 dark:text-white">${esc(h.logo)}</span></span>`
-    : `<div class="relative w-9 h-9 rounded-full bg-gradient-to-tr from-indigo-600 via-indigo-500 to-sky-400 flex items-center justify-center text-white font-display font-extrabold text-sm shadow-md shadow-indigo-500/30 group-hover:scale-105 group-hover:rotate-3 transition-all">
-          ${esc(h.logo)}
-          <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
-        </div>`;
   const news = esc(link(route, 'tin/'));
   const pill = (n) => `
         <a href="${esc(navHref(n.key))}" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
@@ -67,7 +61,7 @@ export function renderHeader(data, route) {
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
     <nav id="main-navbar" aria-label="${esc(h.navLabel)}" ${shell ? 'style="--delay: 0.05s;" class="hs-reveal ' : 'class="'}liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
       <a href="${esc(home ? (data.news ? './' : '#top') : link(route, ''))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
-        ${logo}
+        <span class="logo-spin-wrap" aria-hidden="true"><span class="logo-inner"></span></span>
         <div class="flex flex-col">
           <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
             ${esc(h.brand)}<span class="text-indigo-600 dark:text-indigo-400">${esc(h.brandAccent)}</span>
@@ -162,9 +156,7 @@ export function renderFooter(data, route) {
           <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 pb-6 border-b border-slate-200/70 dark:border-white/10">
             <div>
               <div class="flex items-center gap-2.5 mb-2">
-                <div class="w-8 h-8 rounded-full bg-indigo-600 text-white font-display font-extrabold text-sm flex items-center justify-center">
-                  ${esc(h.logo)}
-                </div>
+                <span class="logo-spin-wrap w-8 h-8" aria-hidden="true"><span class="logo-inner"></span></span>
                 <span class="font-display font-bold text-lg text-slate-900 dark:text-white">
                   ${esc(f.owner)} <span class="text-slate-600 dark:text-slate-400 font-normal text-sm">• ${esc(f.fullName)}</span>
                 </span>

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
 import { SHOWN } from './fixtures/fake-env.mjs';
 import { diffContent, looksLikeContent, findText, replaceText, fillPages, leftDrafts } from '../public/js/admin-lib.js';
+import { validate } from '../src/admin/validate.js';
 
 test('a moved block is one move, not a change of every field', () => {
   const a = { blocks: [{ id: 'x', t: 1 }, { id: 'y', t: 2 }] }, b = { blocks: [{ id: 'y', t: 2 }, { id: 'x', t: 1 }] };
@@ -202,6 +203,12 @@ test('a copy from before the tool pages had titles takes theirs from the content
   assert.deepEqual(filled.history, base.pages['update-qlvb'].text.history);
   assert.equal(filled.hero.title, 'Của tôi');
   for (const x of [null, 'x', {}, { pages: null }]) assert.equal(fillPages(x, base), x);
+});
+
+test('a copy saved when the logo was a letter typed in the admin page can still be saved', () => {
+  const old = structuredClone(DEFAULT); old.site.header.logo = 'M';
+  assert.deepEqual(validate(fillPages(old, DEFAULT)), []);
+  assert.equal(old.site.header.logo, 'M', 'the copy given is left as it is');
 });
 
 test('a choice without a picture (how a tool opens) is stored when picked, and throws nothing', () => {

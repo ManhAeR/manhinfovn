@@ -86,6 +86,10 @@ export function looksLikeContent(x, base) {
 // with blocks are never filled in whole: without them the copy is not one of this site. The same object when nothing is missing
 export function fillPages(data, base) {
   if (!isObj(data) || !isObj(data.pages)) return data;
+  if (isObj(data.site) && isObj(data.site.header) && 'logo' in data.site.header) { // the letter of the former logo: a field no more, a save would be refused
+    const { logo, ...header } = data.site.header;
+    data = { ...data, site: { ...data.site, header } };
+  }
   const pages = {};
   for (const [k, b] of Object.entries(base.pages)) {
     const pg = data.pages[k];

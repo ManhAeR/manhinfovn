@@ -394,11 +394,11 @@
       color: var(--text-primary);
     }
 
-    /* Logo chữ lồng M trong khung kính viền gradient xoay nhẹ */
+    /* Logo chữ m trong khung kính viền gradient xoay nhẹ */
     .logo-spin-wrap {
       position: relative;
-      width: 36px;
-      height: 36px;
+      width: 40px;
+      height: 40px;
       border-radius: 12px;
       padding: 1.5px;
       overflow: hidden;
@@ -417,18 +417,14 @@
     .logo-inner {
       position: relative;
       z-index: 1;
+      display: block;
       width: 100%;
       height: 100%;
       border-radius: 10.5px;
-      background: var(--bg-page);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 800;
-      font-size: 0.96rem;
-      color: var(--text-primary);
-      background-image: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(139, 92, 246, 0.2));
+      background: #0b1330 url("css/logo-dark.svg") center / 76% auto no-repeat;
     }
+
+    [data-theme="light"] .logo-inner { background-color: #fff; background-image: url("css/logo.svg"); }
 
     @keyframes spinSlow {
       to { transform: rotate(360deg); }
@@ -1098,7 +1094,7 @@
     <nav class="pill-navbar glass-surface reveal" style="--delay: 0.05s;" aria-label="Điều hướng chính">
       <a href="/" class="nav-brand">
         <span class="logo-spin-wrap" aria-hidden="true">
-          <span class="logo-inner font-display">M</span>
+          <span class="logo-inner"></span>
         </span>
         <span class="brand-text">
           <span class="brand-name font-display">MạnhNT</span>

@@ -16,7 +16,7 @@ export const MAX_TITLE = 80, MAX_DESC = 200;
 
 export const SITE_FIELDS = {
   header: [
-    t('logo', 'Chữ trên logo'), t('brand', 'Tên thương hiệu'), t('brandAccent', 'Phần tô màu của tên'), t('tagline', 'Dòng phụ'),
+    t('brand', 'Tên thương hiệu'), t('brandAccent', 'Phần tô màu của tên'), t('tagline', 'Dòng phụ'),
     t('navLabel', 'Tên vùng menu (cho trình đọc màn hình)'), t('themeTitle', 'Lời nhắc nút Sáng/Tối'), t('menuTitle', 'Lời nhắc nút menu điện thoại'),
     { name: 'nav', kind: 'list', label: 'Mục trên thanh trên', fixed: true, fields: [{ ...t('key', 'Mã trang'), readonly: true }, t('label'), { name: 'icon', kind: 'icon' }] },
     { name: 'toolsMenu', kind: 'group', label: 'Nút Công cụ', fields: [t('label'), { name: 'icon', kind: 'icon' }, { name: 'after', kind: 'choice', label: 'Đứng sau mục', options: SECTION_KEYS }] },
