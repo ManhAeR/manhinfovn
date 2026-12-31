@@ -31,9 +31,12 @@
         const c = document.createElement('canvas'); c.width = src.width; c.height = src.height;
         c.getContext('2d').drawImage(src, 0, 0); return c;
       }
-      function drawSafeCanvas(img) {
+      const tooBig = (img) => Math.max(img.naturalWidth, img.naturalHeight) > MAX_SAFE_DIM;
+      // name: given when the user adds the picture, to say so if it opens smaller than it is
+      function drawSafeCanvas(img, name) {
         const sw = img.naturalWidth || img.width, sh = img.naturalHeight || img.height;
         const scale = Math.min(1, MAX_SAFE_DIM / Math.max(sw, sh, 1));
+        if (name && scale < 1) toast(`Ảnh "${name}" cỡ ${sw}×${sh} vượt mức ${MAX_SAFE_DIM}px thiết bị này mở được, đã thu nhỏ còn ${Math.round(sw * scale)}×${Math.round(sh * scale)}.`, true);
         const c = document.createElement('canvas');
         c.width = Math.max(1, Math.round(sw * scale)); c.height = Math.max(1, Math.round(sh * scale));
         c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
@@ -423,6 +426,7 @@
         const c = drawSafeCanvas(img); freeObjUrl(url); return c;
       }
       async function addTab1Files(files) {
+        const shrunk = [];
         for (const file of files) {
           try {
             const buf = await file.arrayBuffer(), exif = detectExifGps(buf), hasMeta = detectMetadata(buf);
@@ -432,11 +436,13 @@
               name: file.name, origSize: file.size, origType: file.type || 'image/jpeg', origFile: file, srcBlob,
               origW: img.naturalWidth, origH: img.naturalHeight, w: canvas.width, h: canvas.height, canvas: null, edited: false,
               thumbUrl: makeThumbUrl(canvas), exif, hasMeta, focalX: 0.5, focalY: 0.5, quality: assessImageQuality(canvas),
-              outBlob: null, outW: 0, outH: 0, outName: '', keptOriginal: false
+              tooBig: tooBig(img), outBlob: null, outW: 0, outH: 0, outName: '', keptOriginal: false
             });
+            if (tooBig(img)) shrunk.push(rState.items.at(-1));
           } catch (err) { toast(err.message || ('Không đọc được file: ' + file.name), true); }
         }
         renderTab1List();
+        if (shrunk.length) toast(`${shrunk.length === 1 ? `Ảnh "${shrunk[0].name}" (${shrunk[0].origW}×${shrunk[0].origH}) vượt` : `${shrunk.length} ảnh vượt`} mức ${MAX_SAFE_DIM}px thiết bị này mở được, đã thu nhỏ${shrunk.length === 1 ? ` còn ${shrunk[0].w}×${shrunk[0].h}` : ''}.`, true);
         const flagged = rState.items.filter(i => i.quality.issues.length).length;
         if (flagged) toast(`Có ${flagged} ảnh nên xem lại trước khi nộp (nhãn vàng: mờ, thiếu sáng, độ phân giải thấp...).`);
       }
@@ -455,7 +461,7 @@
           const div = document.createElement('div'); div.className = 'item-card';
           const exifBadge = (it.exif.hasGps ? '<span class="badge badge-warn">GPS (sẽ xóa)</span>' : (it.exif.hasExif ? '<span class="badge badge-accent">EXIF</span>' : ''))
             + it.quality.issues.map(q => `<span class="badge badge-warn" title="Kiểm tra tự động, chỉ mang tính gợi ý">⚠ ${q}</span>`).join(' ');
-          let meta = `<span class="text-xs text-muted tabular">${it.w}×${it.h} · ${fmtBytes(it.origSize)}</span>`;
+          let meta = `<span class="text-xs text-muted tabular">${it.tooBig ? `gốc ${it.origW}×${it.origH}, thu nhỏ còn ` : ''}${it.w}×${it.h} · ${fmtBytes(it.origSize)}</span>`;
           if (it.outBlob) {
             const pct = Math.round((1 - it.outBlob.size / Math.max(1, it.origSize)) * 100);
             meta += ` → <strong class="text-xs tabular" style="color:var(--success)">${it.outW}×${it.outH} · ${fmtBytes(it.outBlob.size)} (${pct >= 0 ? '-' + pct : '+' + Math.abs(pct)}%)${it.keptOriginal ? ' · giữ ảnh gốc' : ''}</strong>`;
@@ -650,7 +656,7 @@
             try {
               const mime = outputType(opts.format, it.origType);
               let outC = renderResizedCanvas(await itemCanvas(it), { ...opts, format: mime, focalX: it.focalX, focalY: it.focalY });
-              capped = capped || outC.capped;
+              capped = capped || outC.capped || (opts.mode === 'keep' && it.tooBig);
               applyWatermark(outC, wm);
               let blob, w0 = outC.width;
               if (opts.compressMode === 'maxkb') { const r = await compressToTargetKB(outC, mime, opts.maxKB); blob = r.blob; outC = r.canvas; }
@@ -960,7 +966,7 @@
       function effectFullOutput() { return applyEffectCanvas(eState.base, eState.fx, +$('#eIntensity').value, 1, Math.max(1, Math.round(1 / eState.pScale))); }
       async function loadEffectFile(file) {
         const { img, url } = await loadImageFromFile(file);
-        const c = drawSafeCanvas(img); freeObjUrl(url);
+        const c = drawSafeCanvas(img, file.name); freeObjUrl(url);
         setEffectSource(c);
       }
       $('#eFromTab1Btn').addEventListener('click', async () => {
@@ -1196,7 +1202,7 @@
       function pickCornerBg() { const px = bState.src.getContext('2d').getImageData(2, 2, 1, 1).data; $('#bBgColor').value = rgbToHex(px[0], px[1], px[2]); }
       async function loadBgFile(file) {
         const { img, url } = await loadImageFromFile(file);
-        const c = drawSafeCanvas(img); freeObjUrl(url);
+        const c = drawSafeCanvas(img, file.name); freeObjUrl(url);
         setBgSource(c); pickCornerBg(); renderBgPreview();
       }
       $('#bFromTab1Btn').addEventListener('click', async () => {
@@ -1323,7 +1329,7 @@
         $('#mEmpty').classList.add('hidden'); $('#mUndoBtn').disabled = !mState.boxes.length; $('#mClearBtn').disabled = !mState.boxes.length;
         $('#mDownloadPngBtn').disabled = false; $('#mDownloadJpgBtn').disabled = false; $('#mRemoveBtn').disabled = false;
       }
-      async function loadRedactFile(file) { const { img, url } = await loadImageFromFile(file); mState.src = drawSafeCanvas(img); freeObjUrl(url); mState.boxes = []; renderRedactPreview(); }
+      async function loadRedactFile(file) { const { img, url } = await loadImageFromFile(file); mState.src = drawSafeCanvas(img, file.name); freeObjUrl(url); mState.boxes = []; renderRedactPreview(); }
       $('#mFromTab1Btn').addEventListener('click', async () => {
         if (!rState.items.length) return toast('Tab 1 chưa có ảnh.');
         try { mState.src = cloneCanvas(await itemCanvas(rState.items[0])); } catch (err) { return toast(err.message, true); }
