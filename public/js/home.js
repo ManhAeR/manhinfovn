@@ -27,15 +27,15 @@
     const mobileMenuBtn = document.getElementById('mobile-menu-btn');
     const mobileMenu = document.getElementById('mobile-menu');
     if (mobileMenuBtn && mobileMenu) {
-      mobileMenuBtn.addEventListener('click', () => {
-        mobileMenu.classList.toggle('hidden');
-      });
-
-      document.querySelectorAll('.mobile-nav-link').forEach(link => {
-        link.addEventListener('click', () => {
-          mobileMenu.classList.add('hidden');
-        });
-      });
+      // bấm nút để mở hay đóng; Esc, bấm ra ngoài hoặc vào khung trang cũng đóng, như menu "Công cụ" bên dưới
+      const setMenuOpen = (open) => { mobileMenu.classList.toggle('hidden', !open); mobileMenuBtn.setAttribute('aria-expanded', String(open)); };
+      mobileMenuBtn.setAttribute('aria-controls', 'mobile-menu');
+      setMenuOpen(false);
+      mobileMenuBtn.addEventListener('click', () => setMenuOpen(mobileMenu.classList.contains('hidden')));
+      document.addEventListener('click', (e) => { if (!mobileMenu.contains(e.target) && !mobileMenuBtn.contains(e.target)) setMenuOpen(false); });
+      document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !mobileMenu.classList.contains('hidden')) { setMenuOpen(false); mobileMenuBtn.focus(); } });
+      window.addEventListener('blur', () => setMenuOpen(false)); // a click inside the frame takes focus away from this page
+      document.querySelectorAll('.mobile-nav-link').forEach(link => link.addEventListener('click', () => setMenuOpen(false)));
     }
 
     // menu "Công cụ": bấm để bật tắt (màn cảm ứng không có rê chuột); bấm ra ngoài, vào khung trang hoặc Esc thì đóng
