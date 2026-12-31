@@ -1064,6 +1064,18 @@ html:where([data-page="guide"]) { scroll-behavior: smooth; scroll-padding-top: 9
   :where(html[data-page="guide"]) .faq-a, :where(html[data-page="guide"]) .ptab-panel, :where(html[data-page="guide"]) .doc-section { display: block !important; }
 }
 
+/* Các trang còn lại: chỉ in nội dung, chữ đậm trên nền trắng (main.js đổi sang giao diện sáng trong lúc in) */
+@media print {
+  #main-header, #site-footer, .topbar-wrap, .coffee-fab, #launch-gate, #home-canvas, #toast-container, #toastWrap, [aria-modal="true"], body > footer { display: none !important; }
+  :root, body { background: #fff !important; }
+  body { padding-top: 0 !important; padding-bottom: 0 !important; }
+  * { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; animation: none !important; transition: none !important; box-shadow: none !important; }
+  .text-white, .btn-primary { color: #0f172a !important; } /* nền màu của nút không được in */
+  .reveal-on-scroll { opacity: 1 !important; transform: none !important; }
+  .bento-card, .faq-item, li, img, tr { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+}
+
 /* =====================================================================
    PDF PRO (tools/pdf-pro): ứng dụng nằm trong khung trang chủ.
    Mọi quy tắc chỉ có hiệu lực trong #pdf-app; :where() giữ độ ưu tiên thấp để lớp Tailwind (py-1, px-2...) vẫn ghi đè được.

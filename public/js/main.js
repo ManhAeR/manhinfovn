@@ -50,6 +50,9 @@
   const followTheme = () => { const t = currentTheme(); if (t !== document.documentElement.getAttribute('data-theme')) applySiteTheme(t); };
   setInterval(followTheme, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) followTheme(); });
+  // paper is white: dark text while printing, then the reader's theme again
+  window.addEventListener('beforeprint', () => applySiteTheme('light'));
+  window.addEventListener('afterprint', followTheme);
   window.addEventListener('storage', (e) => { if (e.key === THEME_KEY || e.key === THEME_UNTIL_KEY || e.key === null) followTheme(); });
 
   /* ======================================================================
