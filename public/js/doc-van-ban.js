@@ -1,7 +1,7 @@
 /* =========================================================================
    ĐỌC VĂN BẢN THÀNH TIẾNG — tools/doc-van-ban/index.html (khung giống index.html, data-tool="doc-van-ban")
    Chia câu, đổi chữ để đọc: js/doc-van-ban-core.js (window.DVB). Tạo tiếng nói, MP3: Web Worker tools/doc-van-ban/giong-doc.worker.js.
-   Chữ người dùng dán vào không lưu (chỉ nhớ giọng, tốc độ, danh sách cách đọc riêng), không gửi đi đâu; chỉ giọng của trình duyệt có nhãn "đọc qua mạng" mới gửi chữ tới hãng trình duyệt.
+   Chữ người dùng dán vào không lưu lâu dài (chỉ nhớ giọng, tốc độ, danh sách cách đọc riêng; chữ đang gõ giữ trong thẻ này để F5 không mất, đóng thẻ là hết), không gửi đi đâu; chỉ giọng của trình duyệt có nhãn "đọc qua mạng" mới gửi chữ tới hãng trình duyệt.
    ========================================================================= */
 (function () {
   'use strict';
@@ -323,6 +323,13 @@
   const keepText = () => typed() && !confirm('Chữ đang có trong ô sẽ bị bỏ. Tiếp tục?');
   const fill = (text) => { halt(); input.value = given = text; given = input.value; count(); }; // đọc lại: ô chữ đổi \r\n thành \n
   window.addEventListener('beforeunload', (e) => { if (typed() && !window.MNT.leaveOk) e.preventDefault(); }); // leaveOk: js/home.js đã hỏi rồi
+  // tải lại hay quay lại trang: chữ tự gõ còn nguyên. sessionStorage chỉ sống trong thẻ này
+  window.addEventListener('pagehide', () => {
+    try {
+      sessionStorage.removeItem(SAVED + 'chu');
+      if (typed() && !window.MNT.leaveOk) sessionStorage.setItem(SAVED + 'chu', input.value);
+    } catch { /* bị chặn hoặc quá dài: trang đã hỏi trước khi rời */ }
+  });
   async function openFile(file) {
     if (!file || keepText()) return;
     if (file.size > 20 * 1048576) throw new Error('Tệp lớn quá 20 MB. Hãy chép riêng phần cần đọc rồi dán vào.');
@@ -352,6 +359,7 @@
   dict.addEventListener('input', () => { checkDict(); if (!keep('cach-doc', dict.value)) $('dv-dict-note').textContent += ' Trình duyệt không cho lưu, danh sách mất khi đóng trang.'; });
 
   /* ---------- 6. Khởi động ---------- */
+  try { input.value = sessionStorage.getItem(SAVED + 'chu') || input.value; } catch { /* bị chặn: ô trống */ }
   if (recall('nhip-doc')) speed.value = recall('nhip-doc');
   dict.value = recall('cach-doc') || '';
   showSpeed(); checkDict(); listVoices(); synth?.addEventListener?.('voiceschanged', listVoices);
