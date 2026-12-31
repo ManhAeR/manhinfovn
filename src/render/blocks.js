@@ -271,7 +271,7 @@ export const BLOCK_TYPES = {
     fields: [
       { name: 'layout', kind: 'choice', options: ['list', 'offers', 'grid', ''] }, { name: 'eyebrow', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'accent', kind: 'accent' },
       { name: 'title', kind: 'text' }, { name: 'desc', kind: 'text' },
-      { name: 'items', kind: 'list', fields: [{ name: 'emoji', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'title', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'desc', kind: 'text' }, { name: 'accent', kind: 'accent' }, { name: 'link', kind: 'group', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }] }] },
+      { name: 'items', kind: 'list', fields: [{ name: 'emoji', kind: 'text' }, { name: 'icon', kind: 'icon' }, { name: 'title', kind: 'text' }, { name: 'tag', kind: 'text' }, { name: 'desc', kind: 'rich' }, { name: 'accent', kind: 'accent' }, { name: 'link', kind: 'group', fields: [{ name: 'label', kind: 'text' }, { name: 'href', kind: 'href' }] }] },
     ],
     render: (b, ctx) => b.layout === 'offers' ? offerCards(b, ctx) : b.layout === 'grid' ? `
         <div data-block="${esc(b.id)}" class="${cls('bento-card', ctx.span, 'rounded-3xl p-6 sm:p-8 flex flex-col justify-between')}">
@@ -294,7 +294,7 @@ export const BLOCK_TYPES = {
                   </div>
                 </div>
                 <p class="mt-2 text-xs text-slate-600 dark:text-slate-300/85 leading-relaxed">
-                  ${esc(x.desc)}
+                  ${rich(x.desc)}
                 </p>
               </div>`).join('')}
             </div>
@@ -308,7 +308,7 @@ export const BLOCK_TYPES = {
                 ${esc(x.title)}
               </div>
               <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">
-                ${esc(x.desc)}
+                ${rich(x.desc)}
               </p>
             </div>`).join('')}
           </div>
@@ -697,7 +697,7 @@ function offerCards(b, ctx) {
                 ${esc(x.title)}
               </h2>
               <p class="mt-2 text-xs sm:text-sm text-slate-600 dark:text-slate-300/90 leading-relaxed">
-                ${esc(x.desc)}
+                ${rich(x.desc)}
               </p>
             </div>
             <div class="relative z-10 mt-5 pt-3 border-t border-slate-200/70 dark:border-white/10 flex items-center justify-between text-xs">

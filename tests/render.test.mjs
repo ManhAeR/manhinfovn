@@ -390,3 +390,10 @@ test('the stand-in for the coffee QR code is drawn on the page: the account numb
 test('every project drawing says what it shows', () => {
   for (const [k, x] of Object.entries(ILLUSTRATIONS)) assert.match(x.svg, /^<svg [^>]*role="img" aria-label="[^"]+"/, k);
 });
+
+test('no page shows the ** of a bold word as it is written', () => {
+  for (const r of ROUTES) {
+    const words = readFileSync(new URL('../public/' + r.file, import.meta.url), 'utf8').replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, '');
+    assert.doesNotMatch(words, /\*\*/, r.file);
+  }
+});
