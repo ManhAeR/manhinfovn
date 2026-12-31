@@ -14,8 +14,14 @@ async function qlvbVersion() {
   return undefined; // renderHtml then writes its plain words
 }
 
+// "© 2026" in the content follows the year in Viet Nam, so nobody has to change it every January
+export function thisYear(html, now = Date.now()) {
+  const year = new Date(now + 7 * 3600e3).getUTCFullYear();
+  return html.replace(/© (20\d\d)\b/g, (m, y) => (+y < year ? '© ' + year : m));
+}
+
 // renderHtml for the Worker; only a page that names the version waits for GitHub
 export async function renderPage(html, route, data) {
   const out = renderHtml(html, route, data, QLVB_TOKEN);
-  return out.includes(QLVB_TOKEN) ? renderHtml(html, route, data, await qlvbVersion()) : out;
+  return thisYear(out.includes(QLVB_TOKEN) ? renderHtml(html, route, data, await qlvbVersion()) : out);
 }

@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs';
 import worker from '../src/index.js';
 import { DEFAULT } from '../src/content.js';
 import { env } from './fixtures/fake-env.mjs';
+import { thisYear } from '../src/qlvb-version.js';
 
 const TOKEN = '{phien-ban-qlvb}';
 // the file the software itself reads to find an update: a signed text in base64
@@ -52,4 +53,10 @@ test('no version typed by hand in the content; the static pages hold no token', 
   const qlvb = JSON.stringify(DEFAULT).match(/"[^"]*(?:[Pp]hiên bản|"v)\s*\d+\.\d+[^"]*"/g);
   assert.equal(qlvb, null);
   for (const f of ['du-an', 'nang-luc', 'hanh-trinh']) assert.ok(!readFileSync(new URL(`../public/src/${f}.html`, import.meta.url), 'utf8').includes(TOKEN), f);
+});
+
+test('the year after © follows the calendar of Viet Nam, never backwards', () => {
+  const eve = Date.parse('2026-12-31T23:59:59+07:00'), html = '© 2026 <strong>MạnhNT</strong> · phát hành 2026 · © 2030';
+  assert.equal(thisYear(html, eve), html);
+  assert.equal(thisYear(html, eve + 1000), '© 2027 <strong>MạnhNT</strong> · phát hành 2026 · © 2030');
 });
