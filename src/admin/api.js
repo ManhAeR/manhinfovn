@@ -14,6 +14,9 @@ import { diffContent, fillPages } from '../../public/js/admin-lib.js';
 import { renderPage } from '../qlvb-version.js';
 import { routeFor, HOME_PERMISSIONS } from '../render/routes.js';
 import { UPLOAD } from '../render/images.js';
+import { adminNews } from '../news/api.js';
+import { withNews, hasNews } from '../news/pages.js';
+import { usingFile } from '../news/store.js';
 
 const MAX_BODY = 512 * 1024;
 const KEEP = 20, MAX_NOTE = 200;
@@ -38,6 +41,7 @@ export async function handleAdmin(request, env, ctx) {
     headers.set('permissions-policy', HOME_PERMISSIONS); // the preview frame holds the home page
     return new Response(res.body, { status: res.status, headers });
   }
+  if (/^\/api\/admin\/tin(\/|$)/.test(path)) return adminNews(request, env, path.slice('/api/admin/tin'.length), () => readJson(request, url));
   if (!env.CONTENT) return json(500, { error: 'Chưa gắn kho KV CONTENT (xem docs/huong-dan-trang-quan-tri.md).' });
   const get = request.method === 'GET';
   if (path === '/api/admin/content') {
@@ -94,6 +98,8 @@ async function files(request, env, url) {
     if (!cur) return json(503, { error: 'Chưa đọc được nội dung đang lưu, thử lại sau ít phút.' });
     const used = uploadRefs(cur.data).filter((r) => r.href === href);
     if (used.length) return json(409, { error: `Tệp đang dùng ở ${used.length} chỗ trên web. Bỏ ở đó, bấm Lưu, rồi xóa.`, paths: used.map((r) => r.path) });
+    const article = env.NEWS && (await usingFile(env.NEWS, href));
+    if (article) return json(409, { error: `Tệp đang dùng trong bài viết "${article.title}". Bỏ ảnh khỏi bài, bấm Lưu, rồi xóa.` });
     await deleteFile(env, href);
     return json(200, {});
   } catch (err) { return kvBusy('files', err); }
@@ -134,7 +140,7 @@ async function putDraft(request, env, url) {
 const PREVIEW = '/admin/xem-truoc';
 async function preview(request, env, url) {
   const rest = url.pathname.slice(PREVIEW.length);
-  const asset = rest.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); // Cloudflare answers x.html with a redirect to x
+  const asset = routeFor(rest, 200)?.article ? '/tin/' : rest.replace(/\/index\.html$/, '/').replace(/\.html$/, ''); // Cloudflare answers x.html with a redirect to x
   const res = await env.ASSETS.fetch(new Request(new URL(asset + url.search, url), { method: request.method }));
   const headers = new Headers(res.headers);
   for (const [k, v] of Object.entries(HEADERS)) headers.set(k, v);
@@ -143,6 +149,12 @@ async function preview(request, env, url) {
   let data = null;
   try { const d = env.CONTENT && (await env.CONTENT.get('draft', 'json')); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
   if (!data) data = ((env.CONTENT && (await current(env))) || { data: DEFAULT }).data;
+  if (hasNews(route)) {
+    let page;
+    try { page = await withNews(env, route, url, data, { any: true }); } catch (err) { console.error('admin: preview without news', String(err)); return text(503, 'Kho bài viết đang gián đoạn, thử lại sau ít phút.'); }
+    if (!page) return text(404, 'Không có bài viết hoặc trang này.');
+    data = page;
+  }
   let html = withoutLaunchGate(await res.text()); // the editor sees the page itself, not the countdown over it
   try { html = await renderPage(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
   headers.delete('etag');

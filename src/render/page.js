@@ -4,6 +4,7 @@ import { renderHeader, renderFooter, renderCoffee, renderMeta, renderNotFound, r
 import { ROUTES } from './routes.js';
 import { renderBlocks, renderProjectModal, renderArticleModal } from './blocks.js';
 import { textRegions } from './texts.js';
+import { renderNews, renderNewsHead } from './news.js';
 import { jsonScript, inSite } from './util.js';
 import { withoutHiddenTools } from '../../public/js/admin-lib.js';
 
@@ -44,6 +45,8 @@ export function renderHtml(html, route, data, qlvb = 'mới nhất') {
     notfound: () => renderNotFound(data, route),
     blocks: () => renderBlocks(data.pages[route.page], { route, data, page: data.pages[route.page] }),
     modals: () => renderModals(data.pages[route.page]),
+    news: () => renderNews(data, route),
+    newshead: () => renderNewsHead(data),
     ...textRegions(route.page, data.pages[route.page]?.text),
   }).replaceAll(QLVB_TOKEN, qlvb).replaceAll(PROJECTS_TOKEN, () => projectCount(data));
 }
@@ -67,6 +70,7 @@ function renderModals(page) {
 export function siteData(route, data) {
   const out = { homePages: homePages(data), coffee: data.site.coffee, email: data.site.footer.email, owner: data.site.footer.owner };
   if (route.variant === 'home' && data.redirects && Object.keys(data.redirects).length) out.redirects = data.redirects; // renamed codes, js/main.js
+  if (route.variant === 'home' && data.news) out.news = true; // the plain address shows the news, not the frame: js/main.js, js/home.js
   const page = route.variant === 'section' ? data.pages[route.page] : null;
   const projects = blocksOfType(page, 'projects').flatMap((b) => (b.items || []).filter((x) => !x.hidden));
   if (projects.length) out.projects = Object.fromEntries(projects.map((x) => [x.key, x.detail]));

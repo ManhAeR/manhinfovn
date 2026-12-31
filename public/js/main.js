@@ -69,6 +69,11 @@
   if (homeHost) document.documentElement.classList.add('in-home-frame'); // css: hide the tool's own header/footer, the frame has them
   const homeKey = (hash) => { try { const k = decodeURIComponent(hash.slice(1)).split('/')[0]; return Object.prototype.hasOwnProperty.call(HOME_PAGES, k) ? k : null; } catch (_) { return null; } };
   const hashText = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
+  // index.html with news on it (src/render/news.js): the plain address shows #news-home, the frame only opens for a #section.
+  // Set here, while the head is read, so neither shows for a moment in place of the other (css: html.news-on)
+  const startKey = site.news ? '/' : 'gioi-thieu';
+  const newsShown = () => !!site.news && !homeKey(location.hash);
+  document.documentElement.classList.toggle('news-on', newsShown());
   const homeSub = (hash) => hashText(hash).split('/').slice(1).join('/'); // "#du-an/studio" → "studio"
   // #region home-redirect (checked by tests/home-redirect.test.mjs)
   // a code renamed in the admin page: "page/old" first, then the first part alone, keeping what follows it
@@ -93,19 +98,21 @@
     const f = document.readyState === 'interactive' && document.getElementById('home-frame');
     if (f) followRenamed();
     const sub = homeSub(location.hash);
+    if (f && newsShown()) return document.documentElement.classList.add('news-on');
     if (f && !f.getAttribute('src')) f.setAttribute('src', HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'] + (sub ? '#' + encodeURIComponent(sub) : ''));
   });
   // #region home-links (checked by tests/home-redirect.test.mjs)
   const bareUrl = (u) => u.origin + u.pathname.replace(/(index)?\.html$/, ''); // /index.html = /, /tools/pdf-pro/index.html = /tools/pdf-pro/
   // the home address (without "#") a link leads to, window part included ("du-an/studio"); null: not a page of the home frame.
   // Every link to it is one, also with an old or unknown code: the outer page sorts that out, never a home inside the frame
-  function homeTarget(raw, abs, homeUrl, pages) {
+  // start: what the plain home address shows, '/' for the news
+  function homeTarget(raw, abs, homeUrl, pages, start = 'gioi-thieu') {
     const text = (hash) => { try { return decodeURIComponent(hash.slice(1)); } catch (_) { return ''; } };
     const u = new URL(abs), home = new URL(homeUrl), sub = text(u.hash);
     if (raw === '#top') return 'top';
     if (raw.charAt(0) === '#') return Object.prototype.hasOwnProperty.call(pages, sub.split('/')[0]) ? sub : null;
     // /home: the address of the home page before it moved to /
-    if ([bareUrl(home), bareUrl(home) + 'home'].includes(bareUrl(u))) return sub || 'gioi-thieu';
+    if ([bareUrl(home), bareUrl(home) + 'home'].includes(bareUrl(u))) return sub || start;
     const key = Object.keys(pages).find(k => bareUrl(new URL(pages[k], homeUrl)) === bareUrl(u));
     return key ? key + (sub && sub !== 'top' ? '/' + sub : '') : null;
   }
@@ -114,10 +121,11 @@
     const a = e.target.closest && e.target.closest('a[href]');
     const hw = homeHost || (document.getElementById('home-frame') ? window : null);
     if (!a || !hw || e.defaultPrevented || e.button || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || a.target === '_blank' || a.hasAttribute('download')) return;
-    const to = homeTarget(a.getAttribute('href'), a.href, hw.location.href, HOME_PAGES);
+    const to = homeTarget(a.getAttribute('href'), a.href, hw.location.href, HOME_PAGES, hw.MNT.startKey);
     if (!to) return;
     e.preventDefault();
-    if (to === 'top' || to === (hashText(hw.location.hash) || 'gioi-thieu')) hw.document.getElementById('home-frame').contentWindow.scrollTo({ top: 0, behavior: 'smooth' });
+    if (to === 'top' || to === (hashText(hw.location.hash) || hw.MNT.startKey)) (hw.document.documentElement.classList.contains('news-on') ? hw : hw.document.getElementById('home-frame').contentWindow).scrollTo({ top: 0, behavior: 'smooth' });
+    else if (to === '/') { hw.history.pushState(null, '', hw.location.pathname + hw.location.search); hw.dispatchEvent(new hw.Event('hashchange')); hw.scrollTo(0, 0); }
     else hw.location.hash = to;
   });
   // cửa sổ nổi của trang nhúng phải phủ cả thanh trên / chân trang của khung ngoài: nâng iframe lên khi có cửa sổ đang mở
@@ -274,5 +282,5 @@
     (e.shiftKey ? last : first).focus();
   });
 
-  window.MNT = { site, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr, typedCups, settleCups };
+  window.MNT = { site, startKey, keepOffline, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, loadScriptOnce, copyText, stripVN, slugifyVN, downloadBlob, initCoffee, coffeeQr, typedCups, settleCups };
 })();

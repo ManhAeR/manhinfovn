@@ -32,6 +32,7 @@ export function renderHeader(data, route) {
           ${esc(h.logo)}
           <span class="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-emerald-400 ring-2 ring-white dark:ring-slate-900"></span>
         </div>`;
+  const news = esc(link(route, 'tin/'));
   const pill = (n) => `
         <a href="${esc(navHref(n.key))}" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
           ${icon(n.icon, 'w-3.5 h-3.5 opacity-80')}
@@ -65,7 +66,7 @@ export function renderHeader(data, route) {
   return `
   <header id="main-header" class="fixed top-4 inset-x-0 z-40 px-4 transition-all duration-300">
     <nav id="main-navbar" aria-label="${esc(h.navLabel)}" ${shell ? 'style="--delay: 0.05s;" class="hs-reveal ' : 'class="'}liquid-glass-nav max-w-6xl mx-auto rounded-full px-3 sm:px-4 py-2 flex items-center justify-between gap-2 transition-all duration-300">
-      <a href="${esc(home ? '#top' : link(route, ''))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
+      <a href="${esc(home ? (data.news ? './' : '#top') : link(route, ''))}" class="flex items-center gap-2.5 group focus:outline-none shrink-0">
         ${logo}
         <div class="flex flex-col">
           <span class="font-display font-bold text-sm sm:text-base tracking-tight text-slate-900 dark:text-white leading-none">
@@ -77,7 +78,11 @@ export function renderHeader(data, route) {
         </div>
       </a>
 ${route.bareHeader ? '' : `
-      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">${before.map(pill).join('')}${toolsMenu}${after.map(pill).join('')}
+      <div class="hidden xl:flex items-center gap-0.5 bg-slate-900/[0.04] dark:bg-white/[0.06] p-1 rounded-full border border-slate-900/[0.06] dark:border-white/[0.08]">
+        <a href="${news}" class="nav-pill-item text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-white hover:bg-white/90">
+          ${icon('book-open-text', 'w-3.5 h-3.5 opacity-80')}
+          <span>Tin tức</span>
+        </a>${before.map(pill).join('')}${toolsMenu}${after.map(pill).join('')}
       </div>
 `}
       <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
@@ -102,7 +107,7 @@ ${route.bareHeader ? '' : `
     </nav>
 ${route.bareHeader ? '' : `
     <div id="mobile-menu" class="hidden xl:hidden liquid-glass-nav no-scrollbar max-w-6xl mx-auto mt-2 rounded-3xl p-3 max-h-[calc(100dvh-10rem)] overflow-y-auto overscroll-contain">
-      <div class="grid sm:grid-cols-2 gap-1">${nav.map((n) => mobileLink(`href="${esc(navHref(n.key))}"`, n.icon, n.label)).join('')}
+      <div class="grid sm:grid-cols-2 gap-1">${mobileLink(`href="${news}"`, 'book-open-text', 'Tin tức')}${nav.map((n) => mobileLink(`href="${esc(navHref(n.key))}"`, n.icon, n.label)).join('')}
       </div>${tools.length ? `
       <p class="px-4 pt-3 pb-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">${esc(h.toolsMenu.label)}</p>
       <div class="grid sm:grid-cols-2 gap-1">${tools.map((t) => mobileLink(toolAttrs(route, t), t.icon, t.name)).join('')}

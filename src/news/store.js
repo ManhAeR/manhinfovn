@@ -1,0 +1,106 @@
+// News articles in D1 (binding NEWS, table in migrations/). Every function takes the database; none checks what it is given:
+// src/news/validate.js does that before create() and update().
+import { fold } from '../../public/js/admin-lib.js';
+
+const LIST = 'id, slug, title, summary, category, tags, published_at, length(body) AS size';
+// a planned article has its published_at still to come: it is on the web from that moment, with nothing to run
+// the Worker's clock, which also dates the articles: the database's own may run a little behind, and hide one just published
+const live = () => `status = 'published' AND published_at <= '${new Date().toISOString()}'`;
+const read = (row) => row && { ...row, tags: JSON.parse(row.tags), ...(row.sources === undefined ? {} : { sources: JSON.parse(row.sources) }) };
+
+export function slugOf(title) {
+  const s = fold(title).replace(/[^a-z0-9]+/g, '-');
+  return s.slice(0, 80).replace(/^-+|-+$/g, '') || 'bai-viet';
+}
+
+// one page of the articles on the web, newest first; total: of all pages
+export async function published(db, { page = 1, size = 10, category = '' }) {
+  const where = category ? `${live()} AND category = ?` : live(), args = category ? [category] : [];
+  const { total } = await db.prepare(`SELECT COUNT(*) AS total FROM articles WHERE ${where}`).bind(...args).first();
+  const { results } = await db.prepare(`SELECT ${LIST} FROM articles WHERE ${where} ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size).all();
+  return { items: results.map(read), total };
+}
+
+// one page of the articles that hold every word of q (accents do not matter) and carry the tag
+// shortcut: reads the 1000 newest and looks through them here, as SQLite cannot drop accents; a full-text table when there are more
+export async function search(db, { q = '', tag = '', page = 1, size = 10, category = '' }) {
+  const words = fold(q).split(/\s+/).filter(Boolean), want = fold(tag);
+  const { items } = await published(db, { size: 1000, category });
+  const hits = items.filter((x) => (!tag || x.tags.some((t) => fold(t) === want)) && (!words.length || ((s) => words.every((w) => s.includes(w)))(fold([x.title, x.summary, ...x.tags].join(' \n ')))));
+  return { items: hits.slice((page - 1) * size, page * size), total: hits.length };
+}
+
+export const pinned = async (db) => read(await db.prepare(`SELECT ${LIST} FROM articles WHERE pinned = 1 AND ${live()} LIMIT 1`).first());
+export async function mostRead(db, n = 5) {
+  const since = new Date(Date.now() - 30 * 864e5).toISOString();
+  return (await db.prepare(`SELECT slug, title FROM articles WHERE ${live()} AND published_at >= ? AND views > 0 ORDER BY views DESC, published_at DESC LIMIT ?`).bind(since, n).all()).results;
+}
+
+// for the sitemap: 50,000 addresses are the most one file may hold
+export const addresses = async (db) => (await db.prepare(`SELECT slug, COALESCE(edited_at, published_at) AS updated_at FROM articles WHERE ${live()} ORDER BY published_at DESC LIMIT 40000`).all()).results;
+
+// any: drafts and removed ones too (the admin preview)
+export const bySlug = async (db, slug, { any = false } = {}) => read(await db.prepare(`SELECT * FROM articles WHERE slug = ?${any ? '' : ` AND ${live()}`}`).bind(slug).first());
+export const byId = async (db, id) => read(await db.prepare('SELECT * FROM articles WHERE id = ?').bind(id).first());
+
+export async function neighbours(db, { id, published_at: at }) {
+  const next = (sign, dir) => (at ? db.prepare(`SELECT slug, title FROM articles WHERE ${live()} AND (published_at, id) ${sign} (?, ?) ORDER BY published_at ${dir}, id ${dir} LIMIT 1`).bind(at, id).first() : null);
+  return { older: await next('<', 'DESC'), newer: await next('>', 'ASC') };
+}
+
+// up to n articles that share tags or the category, the closest first, then the newest
+// shortcut: looks at the 200 newest articles only; past a few hundred, keep the tags in a table of their own
+export async function related(db, article, n = 3) {
+  const { items } = await published(db, { size: 200 });
+  const mine = new Set(article.tags.map((t) => t.toLowerCase()));
+  return items.filter((x) => x.id !== article.id)
+    .map((x) => ({ x, score: 3 * x.tags.filter((t) => mine.has(t.toLowerCase())).length + (x.category === article.category ? 2 : 0) }))
+    .filter((r) => r.score).sort((a, b) => b.score - a.score).slice(0, n).map((r) => r.x); // sort keeps the date order of equal scores
+}
+
+// every article for the admin page and for the assistant: what is new first
+export async function all(db, limit = 1000) {
+  const { results } = await db.prepare('SELECT id, slug, title, category, tags, sources, status, ai, pinned, views, reason, created_at, updated_at, published_at FROM articles ORDER BY created_at DESC, id DESC LIMIT ?').bind(limit).all();
+  return results.map(read);
+}
+
+export async function create(db, a, { ai = false, publish = false, now = new Date().toISOString() } = {}) {
+  const base = slugOf(a.title);
+  for (let i = 1; ; i++) {
+    const slug = i === 1 ? base : `${base}-${i}`;
+    const r = await db.prepare(`INSERT INTO articles (slug, title, summary, body, category, tags, sources, ai, created_at, updated_at, status, published_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING`)
+      .bind(slug, a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), ai ? 1 : 0, now, now, publish ? 'published' : 'draft', publish ? now : null).run();
+    if (r.meta.changes) return { id: r.meta.last_row_id, slug };
+  }
+}
+
+// before: the updated_at the editor started from; false when the article changed since (or is gone)
+export async function update(db, id, a, before, now = new Date().toISOString()) {
+  const r = await db.prepare(`UPDATE articles SET title = ?, summary = ?, body = ?, category = ?, tags = ?, sources = ?, updated_at = ?, edited_at = CASE WHEN status = 'published' AND published_at <= ? THEN ? ELSE edited_at END WHERE id = ? AND updated_at = ?`)
+    .bind(a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), now, now, now, id, before).run();
+  return r.meta.changes > 0;
+}
+
+// The first publishing gives the article its date; taking it down and putting it back keeps that date.
+// at: publish then, not now. A date still to come goes when the plan is dropped. reason: why a draft was turned down.
+export async function setStatus(db, id, status, { at = null, reason = '', now = new Date().toISOString() } = {}) {
+  const r = await db.prepare(`UPDATE articles SET status = ?1, updated_at = ?2, reason = ?3, pinned = CASE WHEN ?1 = 'published' THEN pinned ELSE 0 END,
+    published_at = CASE WHEN ?1 = 'published' THEN COALESCE(?4, CASE WHEN published_at <= ?2 THEN published_at END, ?2) WHEN published_at <= ?2 THEN published_at END WHERE id = ?5`)
+    .bind(status, now, reason, at, id).run();
+  return r.meta.changes > 0;
+}
+
+// one article at most leads the home page
+export const pin = (db, id, on) => db.prepare('UPDATE articles SET pinned = CASE WHEN id = ?1 THEN ?2 ELSE 0 END WHERE id = ?1 OR pinned = 1').bind(id, on ? 1 : 0).run();
+export const countView = (db, slug) => db.prepare(`UPDATE articles SET views = views + 1 WHERE slug = ? AND ${live()}`).bind(slug).run();
+export const usingFile = (db, href) => db.prepare('SELECT title FROM articles WHERE instr(body, ?) > 0 LIMIT 1').bind(href).first();
+
+export const topics = async (db) => (await db.prepare('SELECT id, text FROM topics ORDER BY id').all()).results;
+export const addTopic = async (db, text) => ({ id: (await db.prepare('INSERT INTO topics (text, created_at) VALUES (?, ?)').bind(text, new Date().toISOString()).run()).meta.last_row_id, text });
+export const dropTopic = (db, id) => db.prepare('DELETE FROM topics WHERE id = ?').bind(id).run();
+
+// the article with this main source (the first one), removed ones included: what was turned down does not come back.
+// The other sources are pages it was compared with, which many articles may name
+export const usedSource = (db, url) => db.prepare("SELECT id, title FROM articles WHERE json_extract(sources, '$[0].url') = ? LIMIT 1").bind(url).first();
+export const aiSince = async (db, since) => (await db.prepare('SELECT COUNT(*) AS n FROM articles WHERE ai = 1 AND created_at >= ?').bind(since).first()).n;

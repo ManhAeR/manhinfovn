@@ -2130,6 +2130,20 @@
         }
       },
       "updatedAt": "2026-12-28"
+    },
+    "tin": {
+      "meta": {
+        "title": "Tin công nghệ — MạnhNT",
+        "description": "Tin công nghệ thông tin giải thích dễ hiểu: bảo mật, AI, Windows và Office, phần mềm, mẹo dùng máy cho người làm văn phòng.",
+        "image": "/og/og-home.jpg",
+        "imageAlt": "MạnhNT — Chuyên viên hành chính và phát triển ứng dụng website"
+      },
+      "text": {
+        "hero": {
+          "title": "Tin công nghệ",
+          "desc": "Chuyện mới trong ngành công nghệ, viết ngắn và dễ hiểu: có gì thay đổi, ai bị ảnh hưởng, nên làm gì."
+        }
+      }
     }
   }
 }

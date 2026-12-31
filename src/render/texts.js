@@ -125,6 +125,7 @@ export const PAGE_TEXTS = {
     ],
     lists: LISTS,
   },
+  tin: { fields: [group('hero', 'Đầu trang (cũng là đầu trang chủ)', [t('title'), t('desc')])], lists: {} },
   video: {
     fields: [
       group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút Tải phần mềm'), t('how', 'Nút Cách dùng')]),

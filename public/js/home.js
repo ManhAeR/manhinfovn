@@ -1,7 +1,7 @@
 /* JS riêng của trang chủ index.html, các trang mục src/*.html, trang 404 và khung chung của các công cụ.
    Nạp sau js/main.js (defer); phần dùng chung lấy từ window.MNT. */
 (function () {
-  const { site, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
+  const { site, startKey, setSiteTheme, HOME_PAGES, homeHost, homeKey, homeSub, hashText, copyText, coffeeQr } = window.MNT;
 
   /* ======================================================================
      TRANG CHỦ — index.html (địa chỉ /)
@@ -326,14 +326,21 @@
       document.head.appendChild(s);
     }
 
-    // "Nhận tài nguyên" ở trang Dịch vụ chuyển sang trang Liên hệ kèm lời nhắn điền sẵn
-    let prefill = null;
-    try { prefill = JSON.parse(sessionStorage.getItem('contact-prefill')); sessionStorage.removeItem('contact-prefill'); } catch (_) {}
-    if (prefill && contactForm) {
+    // "Nhận tài nguyên" ở trang Dịch vụ, "Báo bài sai" ở trang tin (js/tin.js) chuyển sang trang Liên hệ kèm lời nhắn điền sẵn
+    // #region contact-prefill — tests/news-features.test.mjs
+    // khung ngoài (index.html) cũng chạy tệp này nhưng không có form: để nguyên cho trang Liên hệ bên trong lấy
+    function takePrefill(form) {
+      if (!form) return null;
+      try { const v = JSON.parse(sessionStorage.getItem('contact-prefill')); sessionStorage.removeItem('contact-prefill'); return v; } catch (_) { return null; }
+    }
+    // #endregion contact-prefill
+    const prefill = takePrefill(contactForm);
+    if (prefill) {
       const topicBox = document.getElementById('contact-topic');
       if ([...topicBox.options].some(o => o.value === prefill.topic)) topicBox.value = prefill.topic; // a topic no longer offered keeps the first one
       document.getElementById('contact-message').value = prefill.message;
       document.getElementById('contact-name')?.focus({ preventScroll: true });
+      if (contactForm.getBoundingClientRect().top > innerHeight / 2) contactForm.scrollIntoView(); // điện thoại: form nằm dưới phần hỏi đáp
     }
 
     async function handleContactSubmit(event) {
@@ -432,7 +439,15 @@
       // tab title follows the section ("Dự án — MạnhNT"); the plain address keeps the site title
       const setTitle = () => { try { document.title = homeKey(location.hash) && frame.contentDocument.title || baseTitle; } catch (_) {} };
       const show = (animate) => {
-        const page = HOME_PAGES[homeKey(location.hash) || 'gioi-thieu'];
+        const page = HOME_PAGES[homeKey(location.hash) || startKey];
+        if (!page) { // the news of the home page: the frame lets go of the page it held
+          if (shown && !mayLeave()) return history.replaceState(history.state, '', shownHash);
+          clearTimeout(leaveTimer);
+          if (shown) load('about:blank');
+          shown = ''; shownHash = location.hash;
+          document.title = baseTitle;
+          return document.documentElement.classList.add('news-on');
+        }
         const sub = homeSub(location.hash);
         const url = new URL(page, location.href).href + (sub ? '#' + encodeURIComponent(sub) : '');
         if (page === shown) {
@@ -445,6 +460,7 @@
         if (animate && !mayLeave()) return history.replaceState(history.state, '', shownHash || location.pathname + location.search);
         shown = page;
         shownHash = location.hash;
+        document.documentElement.classList.remove('news-on');
         clearTimeout(leaveTimer);
         if (!animate || calm) return load(url);
         frame.classList.remove('is-entering');
@@ -468,8 +484,8 @@
 
     // Nút Chia sẻ ở chân trang: gửi link file của mục đang xem (ứng dụng chat đọc ảnh xem trước ở đó, người bấm vào được đưa về /#mục)
     async function shareCurrentPage() {
-      const key = homeKey(location.hash) || 'gioi-thieu', sub = homeSub(location.hash);
-      const url = key === 'gioi-thieu' ? location.origin + location.pathname
+      const key = homeKey(location.hash) || startKey, sub = homeSub(location.hash);
+      const url = key === '/' || key === 'gioi-thieu' ? location.href.split('#')[0] + (site.news && key !== '/' ? '#' + key : '')
         : new URL(HOME_PAGES[key].replace(/\.html$/, ''), location.href).href + (sub ? '#' + encodeURIComponent(sub) : '');
       if (navigator.share) {
         try { await navigator.share({ title: document.title, url }); return; } catch (e) { if (e.name === 'AbortError') return; }

@@ -360,6 +360,10 @@
 
   /* ---------- 6. Khởi động ---------- */
   try { input.value = sessionStorage.getItem(SAVED + 'chu') || input.value; } catch { /* bị chặn: ô trống */ }
+  try { // nút Nghe bài ở trang tin (js/tin.js): chữ của bài, không phải chữ tự gõ nên rời trang không hỏi
+    const bai = sessionStorage.getItem(SAVED + 'bai');
+    if (bai) { sessionStorage.removeItem(SAVED + 'bai'); input.value = bai; given = input.value; }
+  } catch { /* bị chặn */ }
   if (recall('nhip-doc')) speed.value = recall('nhip-doc');
   dict.value = recall('cach-doc') || '';
   showSpeed(); checkDict(); listVoices(); synth?.addEventListener?.('voiceschanged', listVoices);

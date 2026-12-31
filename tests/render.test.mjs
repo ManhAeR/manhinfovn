@@ -137,7 +137,7 @@ test('every page of the site takes its title from the content', () => {
 });
 
 test('every text of the two software pages comes from the content, escaped, without the hidden items', () => {
-  for (const r of ROUTES.filter((x) => DEFAULT.pages[x.page].text)) {
+  for (const r of ROUTES.filter((x) => DEFAULT.pages[x.page].text && x.page !== 'tin')) { // tin: two texts only, tests/news-pages.test.mjs
     const d = structuredClone(DEFAULT), marks = [];
     const mark = (v) => { if (typeof v === 'string') { marks.push('CHỮ-' + marks.length + '-<i>'); return marks.at(-1); } return v; };
     const walk = (o) => { for (const k of Object.keys(o)) if (o[k] && typeof o[k] === 'object') walk(o[k]); else if (k !== 'icon' && k !== 'accent') o[k] = mark(o[k]); };

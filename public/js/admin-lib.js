@@ -1,8 +1,11 @@
-// Pure helpers of the admin page (/admin, js/admin.js), also imported by the Worker (src/admin/api.js, src/render/page.js),
+// Pure helpers of the admin page (/admin, js/admin.js), also imported by the Worker (src/admin/api.js, src/render/page.js, src/files.js, src/news/store.js),
 // so both count and match the same way. No DOM here.
 
 const isObj = (v) => v !== null && typeof v === 'object';
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+// small letters without accents: "Mật khẩu" → "mat khau"
+export const fold = (s) => String(s).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
 
 // [i, j] of the items equal in both lists, in order: the longest such run. The equal start and end are taken off first,
 // so the table below covers only the part that was edited

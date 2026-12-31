@@ -37,4 +37,10 @@ test('links inside the home frame: the outer address keeps the window part, old 
   assert.equal(to('#top'), 'top');
   assert.equal(to('#phan-3'), null, 'an anchor of the page itself');
   assert.equal(to('https://github.com/x'), null);
+  // with news on the home page its plain address is the news, and Giới thiệu has an address like the other sections
+  const news = (href) => homeTarget(href, new URL(href, 'https://manh.info.vn/src/dich-vu').href, HOME, pages, '/');
+  assert.equal(news('../'), '/');
+  assert.equal(news('/home'), '/');
+  assert.equal(news('../#gioi-thieu'), 'gioi-thieu');
+  assert.equal(news('../tin/bai-nao-do'), null, 'an article is a page of its own');
 });

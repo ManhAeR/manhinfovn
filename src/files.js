@@ -2,6 +2,7 @@
 // everyone at /tep/<name>-<hash>.<ext>. The hash is of the bytes, so an address never changes what it holds.
 // shortcut: KV holds 1 GB in all and 25 MB a file on the free plan, and one list shows 1000 files; past that, move to R2.
 import { UPLOAD } from './render/images.js';
+import { fold } from '../public/js/admin-lib.js';
 
 export const MAX_FILE = 10 * 1024 * 1024;
 const PK = [0x50, 0x4b, 3, 4], OLE = [0xd0, 0xcf, 0x11, 0xe0];
@@ -13,7 +14,7 @@ const TYPES = {
   docx: [OFFICE + 'wordprocessingml.document', PK], xlsx: [OFFICE + 'spreadsheetml.sheet', PK], pptx: [OFFICE + 'presentationml.presentation', PK],
   doc: ['application/msword', OLE], xls: ['application/vnd.ms-excel', OLE], ppt: ['application/vnd.ms-powerpoint', OLE],
 };
-const slug = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'tep';
+const slug = (s) => fold(s).replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'tep';
 const item = (key, m) => ({ href: '/tep/' + key.slice(5), name: m?.name || key.slice(5), size: m?.size || 0, at: m?.at || null });
 
 // { item } when stored, { status, error } when refused

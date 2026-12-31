@@ -2,6 +2,7 @@
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
 import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool, leftDrafts } from './admin-lib.js';
+import { newsSection } from './admin-tin.js';
 
 (() => {
   'use strict';
@@ -95,7 +96,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   function sections() {
     const navLabel = (k) => (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
     return [
-      ['header', 'Thanh trên'], ['titles', 'Tiêu đề trình duyệt'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'],
+      ['bai-viet', 'Bài viết'], ['header', 'Thanh trên'], ['titles', 'Tiêu đề trình duyệt'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'],
       ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
       ...Object.keys(S.schema.texts).map((k) => [k, `Trang ${pageName(k)}`]),
       ['files', 'Ảnh & tệp'], ['redirects', 'Chuyển hướng mã'],
@@ -113,7 +114,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     const panel = h('main', { class: 'flex-1 min-w-0 space-y-4' }, sectionPanel(S.section));
     app.replaceChildren(
       h('div', { class: 'flex flex-col md:flex-row gap-4' }, nav, panel),
-      bar,
+      S.section === 'bai-viet' ? '' : bar, // an article has its own buttons
     );
     // on a phone the sections are one row that scrolls sideways: keep the one in use in sight, and the keyboard on it
     const on = nav.querySelector('[aria-current]');
@@ -137,6 +138,7 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     if (key === 'redirects') return redirectsPanel();
     if (key === 'titles') return titlesPanel();
     if (key === 'files') return filesPanel();
+    if (key === 'bai-viet') return news.panel();
     if (S.schema.texts[key]) return S.schema.texts[key].map((g) => card(g.label, form((create) => (create ? (S.data.pages[key].text[g.name] ??= {}) : S.data.pages[key].text[g.name]), g.fields, `pages.${key}.text.${g.name}`)));
     const page = S.data.pages[key];
     return card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false));
@@ -876,8 +878,11 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
     return answer;
   }
 
+  const news = newsSection({ h, btn, card, INPUT, toast: showToast, refresh: () => { if (S.section === 'bai-viet') render(); }, pickPicture: (pick) => openFiles(pick, { images: true }) });
   async function switchTo(key) {
     if (key === S.section) return;
+    if (news.dirty() && !confirm('Bài viết đang sửa chưa lưu. Bỏ phần chưa lưu?')) return;
+    news.leave();
     const n = dirty();
     if (n) {
       const to = (sections().find(([k]) => k === key) || [])[1] || key;
@@ -955,8 +960,9 @@ import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, re
   }
 
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (!document.querySelector('dialog[open]')) save(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.section !== 'bai-viet' && !document.querySelector('dialog[open]')) save(); }
   });
+  window.addEventListener('beforeunload', (e) => { if (news.dirty()) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { keepDraft(); e.preventDefault(); e.returnValue = ''; } }); // keepDraft: what was typed in the last half second too
 
   app.className = 'max-w-6xl mx-auto px-4 pb-40'; // the title bar is in admin/index.html

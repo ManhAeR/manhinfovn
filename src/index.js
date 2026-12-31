@@ -17,6 +17,10 @@ import { loadContent } from './content.js';
 import { serveFile } from './files.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
+import { withNews, hasNews } from './news/pages.js';
+import { handleNewsApi, countView } from './news/api.js';
+import { addresses, published } from './news/store.js';
+import { rssXml } from './render/news.js';
 
 export { SaveLock } from './admin/save-lock.js'; // the Durable Object bound as SAVE_LOCK (wrangler.jsonc)
 
@@ -31,6 +35,8 @@ export default {
     if (url.pathname === '/api/contact' && request.method === 'POST') {
       return handleContactForm(request, env);
     }
+    if (url.pathname === '/api/tin/xem') return countView(request, env);
+    if (url.pathname === '/api/tin') return handleNewsApi(request, env, ctx);
     if (url.pathname.startsWith('/tep/')) {
       // an uploaded file; KV down: the 404 page, not an error page
       const file = await serveFile(request, env, url.pathname).catch((err) => { console.error('files: KV read failed', String(err)); return null; });
@@ -51,16 +57,38 @@ export default {
     // the home page moved from /home to /: links shared before the move keep working (the browser carries the #section over)
     if (/^\/home(\/|\.html)?$/.test(url.pathname)) return Response.redirect(new URL('/' + url.search, url), 301);
     if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
-      const xml = sitemapXml(await loadContent(env));
+      const news = env.NEWS ? await addresses(env.NEWS).catch((err) => { console.error('news: sitemap without articles', String(err)); return []; }) : [];
+      const xml = sitemapXml(await loadContent(env), news);
       return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
     }
-    const data = routeFor(url.pathname, 200)?.offWithTool ? await loadContent(env) : null;
+    if (url.pathname === '/rss.xml' && env.NEWS && (request.method === 'GET' || request.method === 'HEAD')) {
+      try {
+        const xml = rssXml(await loadContent(env), (await published(env.NEWS, { size: 20 })).items);
+        return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
+      } catch (err) { return newsDown(err); }
+    }
+    const route = routeFor(url.pathname, 200);
+    if (hasNews(route) && (request.method === 'GET' || request.method === 'HEAD')) {
+      let page;
+      try { page = await withNews(env, route, url, await loadContent(env)); } catch (err) { return newsDown(err); }
+      if (!page) return servePage(new Request(new URL('/khong-co', url), request), '/khong-co', env);
+      return servePage(route.article ? new Request(new URL('/tin/', url), request) : request, url.pathname, env, page);
+    }
+    const data = route?.offWithTool ? await loadContent(env) : null;
     if (data && !data.site.tools.some((t) => !t.hidden && routeFor(t.href, 200) === routeFor(url.pathname, 200))) {
       return servePage(new Request(new URL('/khong-co', url), request), '/khong-co', env); // no such file: the 404 page
     }
     return servePage(asIs ? new Request(new URL(url.pathname.slice(0, -5) + url.search, url), request) : request, url.pathname, env, data);
   },
 };
+
+// the articles cannot be read right now: say "later", so search engines keep the addresses
+function newsDown(err) {
+  console.error('news: database not read', String(err));
+  return new Response('Kho bài viết đang gián đoạn, bạn tải lại trang sau ít phút nhé.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '120', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
+}
+
+const local = (request, env) => !!env.ADMIN_DEV_EMAIL && ['127.0.0.1', 'localhost'].includes(new URL(request.url).hostname);
 
 // the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
 // data: the content, when the caller has read it already
@@ -88,7 +116,7 @@ async function servePage(request, pathname, env, data) {
   headers.delete('content-length');
   if (route.variant === 'home') {
     headers.set('permissions-policy', HOME_PERMISSIONS);
-    const gate = launchGate(html, Date.now());
+    const gate = launchGate(html, local(request, env) ? Infinity : Date.now()); // a test on the owner's machine sees the page itself
     html = gate.html;
     if (gate.waiting) headers.set('cache-control', 'no-store'); // Back or a restored tab must not show an old time left, nor the window after the launch
   }
