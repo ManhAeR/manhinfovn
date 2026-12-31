@@ -663,6 +663,8 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { top: 80px; }
   border: 1px solid var(--border-hairline); overflow: auto; padding: 14px;
   display: flex; align-items: center; justify-content: center; background: var(--glass-subtle);
 }
+/* chưa có ảnh: chỉ hiện lời nhắc, không hiện khung vẽ trống hay ảnh vừa xóa */
+html[data-page="studio"] .stage canvas:has(+ [id$="Empty"]:not(.hidden)) { display: none; }
 :where(html[data-page="studio"]) .stage canvas { max-width: 100%; max-height: 62vh; height: auto; border-radius: 8px; display: block; box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22); }
 /* drawing surfaces: a finger drag must draw, not scroll the page (#bCanvas switches this per tool in JS) */
 :where(html[data-page="studio"]) #editCanvas, :where(html[data-page="studio"]) #mCanvas { touch-action: none; }
