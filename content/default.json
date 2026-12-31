@@ -1155,7 +1155,7 @@
           "accent": "amber",
           "note": "Cập nhật Q4/2026",
           "title": "Mẫu biểu miễn phí",
-          "desc": "Mẫu do mình tự soạn cho việc văn phòng. Bấm Nhận mẫu, form liên hệ bên dưới sẽ điền sẵn yêu cầu và mình gửi lại cho bạn.",
+          "desc": "Mẫu do mình tự soạn cho việc văn phòng. Bấm Nhận mẫu, form ở mục Liên hệ sẽ điền sẵn yêu cầu và mình gửi lại cho bạn.",
           "buttonLabel": "Nhận mẫu",
           "message": "Xin chào MạnhNT, mình muốn đăng ký nhận tài nguyên \"{name}\". Nhờ bạn gửi qua thông tin liên hệ của mình nhé!",
           "toast": "Đã điền sẵn yêu cầu nhận \"{name}\" ở form liên hệ!",
@@ -1331,7 +1331,7 @@
           },
           "placeholders": {
             "name": "Họ tên của bạn",
-            "contact": "Địa chỉ email của bạn",
+            "contact": "Email hoặc số điện thoại của bạn",
             "message": "Nhập nội dung bạn muốn trao đổi với mình..."
           },
           "topics": [
