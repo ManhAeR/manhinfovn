@@ -15,6 +15,7 @@ export const SPAN = {
   md: { 4: 'md:col-span-4', 5: 'md:col-span-5', 6: 'md:col-span-6', 7: 'md:col-span-7', 8: 'md:col-span-8', 12: 'md:col-span-12' },
   lg: { 4: 'lg:col-span-4', 5: 'lg:col-span-5', 6: 'lg:col-span-6', 7: 'lg:col-span-7', 8: 'lg:col-span-8', 12: 'lg:col-span-12' },
 };
+// solid: behind white text. sky, emerald, amber and orange need the darker shade to reach 4.5:1 (css/style.css)
 export const ACCENTS = {
   indigo: { text: 'text-indigo-600 dark:text-indigo-400', chip: 'bg-indigo-500/15 text-indigo-600 dark:text-indigo-400', badge: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400', tag: 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300',
     dot: 'bg-indigo-600 ring-4 ring-indigo-500/20', bar: 'from-indigo-600 to-sky-400', bullet: 'bg-indigo-500', hover: 'hover:border-indigo-500/40', pill: 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-300 border border-indigo-500/20',
@@ -23,19 +24,19 @@ export const ACCENTS = {
   sky: { text: 'text-sky-700 dark:text-sky-400', chip: 'bg-sky-500/15 text-sky-700 dark:text-sky-400', badge: 'bg-sky-500/10 text-sky-700 dark:text-sky-400', tag: 'bg-sky-500/10 text-sky-700 dark:text-sky-300',
     dot: 'bg-sky-500 ring-4 ring-sky-500/20', bar: 'from-sky-500 to-cyan-400', bullet: 'bg-sky-500', hover: 'hover:border-sky-500/40', pill: 'bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-500/20',
     title: 'group-hover:text-sky-600 dark:group-hover:text-sky-400', icon: 'text-sky-500', btn: 'hover:bg-sky-600 dark:hover:bg-sky-400', link: 'text-sky-700 dark:text-sky-400',
-    pale: 'bg-sky-500/10 text-sky-700 dark:text-sky-300', soft: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', solid: 'bg-sky-600 hover:bg-sky-700' },
+    pale: 'bg-sky-500/10 text-sky-700 dark:text-sky-300', soft: 'bg-sky-500/15 text-sky-700 dark:text-sky-300', solid: 'solid-sky' },
   emerald: { text: 'text-emerald-700 dark:text-emerald-400', chip: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400', badge: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400', tag: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300',
     dot: 'bg-emerald-500 ring-4 ring-emerald-500/20', bar: 'from-emerald-500 to-teal-400', bullet: 'bg-emerald-500', hover: 'hover:border-emerald-500/40', pill: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/20',
     title: 'group-hover:text-emerald-600 dark:group-hover:text-emerald-400', icon: 'text-emerald-500', btn: 'hover:bg-emerald-600 dark:hover:bg-emerald-400', link: 'text-emerald-700 dark:text-emerald-400',
-    pale: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', soft: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', solid: 'bg-emerald-600 hover:bg-emerald-700' },
+    pale: 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-300', soft: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300', solid: 'solid-emerald' },
   amber: { text: 'text-amber-700 dark:text-amber-400', chip: 'bg-amber-500/15 text-amber-700 dark:text-amber-400', badge: 'bg-amber-500/10 text-amber-700 dark:text-amber-400', tag: 'bg-amber-500/10 text-amber-700 dark:text-amber-300',
     dot: 'bg-amber-500 ring-4 ring-amber-500/20', bar: 'from-amber-500 to-orange-400', bullet: 'bg-amber-500', hover: 'hover:border-amber-500/40', pill: 'bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20',
     title: 'group-hover:text-amber-600 dark:group-hover:text-amber-400', icon: 'text-amber-500', btn: 'hover:bg-amber-600 dark:hover:bg-amber-400', link: 'text-amber-700 dark:text-amber-400',
-    pale: 'bg-amber-500/10 text-amber-700 dark:text-amber-300', soft: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', solid: 'bg-amber-600 hover:bg-amber-700' },
+    pale: 'bg-amber-500/10 text-amber-700 dark:text-amber-300', soft: 'bg-amber-500/15 text-amber-800 dark:text-amber-300', solid: 'solid-amber' },
   orange: { text: 'text-orange-700 dark:text-orange-400', chip: 'bg-orange-500/15 text-orange-700 dark:text-orange-400', badge: 'bg-orange-500/10 text-orange-700 dark:text-orange-400', tag: 'bg-orange-500/10 text-orange-700 dark:text-orange-300',
     dot: 'bg-orange-500 ring-4 ring-orange-500/20', bar: 'from-orange-500 to-amber-400', bullet: 'bg-orange-500', hover: 'hover:border-orange-500/40', pill: 'bg-orange-500/10 text-orange-700 dark:text-orange-300 border border-orange-500/20',
     title: 'group-hover:text-orange-600 dark:group-hover:text-orange-400', icon: 'text-orange-500', btn: 'hover:bg-orange-600 dark:hover:bg-orange-400', link: 'text-orange-700 dark:text-orange-400',
-    pale: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', soft: 'bg-orange-500/15 text-orange-700 dark:text-orange-300', solid: 'bg-orange-600 hover:bg-orange-700' },
+    pale: 'bg-orange-500/10 text-orange-700 dark:text-orange-300', soft: 'bg-orange-500/15 text-orange-700 dark:text-orange-300', solid: 'solid-orange' },
   rose: { text: 'text-rose-700 dark:text-rose-400', chip: 'bg-rose-500/15 text-rose-700 dark:text-rose-400', badge: 'bg-rose-500/10 text-rose-700 dark:text-rose-400', tag: 'bg-rose-500/10 text-rose-700 dark:text-rose-300',
     dot: 'bg-rose-500 ring-4 ring-rose-500/20', bar: 'from-rose-500 to-pink-400', bullet: 'bg-rose-500', hover: 'hover:border-rose-500/40', pill: 'bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-500/20',
     title: 'group-hover:text-rose-600 dark:group-hover:text-rose-400', icon: 'text-rose-500', btn: 'hover:bg-rose-600 dark:hover:bg-rose-400', link: 'text-rose-700 dark:text-rose-400',
@@ -304,7 +305,7 @@ export const BLOCK_TYPES = {
           <div class="relative z-10 space-y-4">${b.eyebrow ? eyebrow(b) : ''}${list(b.items).map((x) => `
             <div class="p-4 rounded-2xl bg-slate-100/80 dark:bg-white/5 border border-slate-200/70 dark:border-white/10">
               <div class="flex items-center gap-2.5 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span class="w-6 h-6 rounded-lg ${accent(x.accent).chip} flex items-center justify-center text-xs">${esc(x.emoji)}</span>
+                <span class="w-6 h-6 rounded-lg ${accent(x.accent).chip.split(' ')[0]} flex items-center justify-center text-xs">${esc(x.emoji)}</span>
                 ${esc(x.title)}
               </div>
               <p class="text-xs text-slate-600 dark:text-slate-300 mt-1.5 leading-relaxed">

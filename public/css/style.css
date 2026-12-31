@@ -267,7 +267,7 @@ html.dark .nav-pill-item:hover { background-color: rgb(255 255 255 / 0.12); }
   --text-primary: #f8fafc;
   --text-secondary: #cbd5e1;
   --text-muted: #94a3b8;
-  --accent: #6366f1;
+  --accent: #5b5ee8; /* white text on it: 5:1 */
   --accent-text: #a5b4fc; /* accent as text: #6366f1 is only 3:1 on the dark glass */
   --accent-2: #06b6d4;
   --accent-grad: linear-gradient(135deg, #6366f1 0%, #06b6d4 100%);
@@ -475,6 +475,11 @@ html:where([data-page="studio"]) { scroll-behavior: smooth; }
   box-shadow: 0 8px 20px -8px rgba(99, 102, 241, 0.7);
 }
 :where(html[data-page="studio"]) .btn-primary:hover:not(:disabled) { filter: brightness(1.08); color: #fff; }
+/* nền nút chữ trắng theo màu nhấn của khối (src/render/blocks.js ACCENTS.solid): sắc 700, đủ tương phản 4,5:1 */
+.solid-sky { background: #0369a1; } .solid-sky:hover { background: #075985; }
+.solid-emerald { background: #047857; } .solid-emerald:hover { background: #065f46; }
+.solid-amber { background: #b45309; } .solid-amber:hover { background: #92400e; }
+.solid-orange { background: #c2410c; } .solid-orange:hover { background: #9a3412; }
 /* Floating "Mời cà phê" button: below modals (1050) and toasts (2000); amber dark enough for white text (≥4.5:1) */
 .coffee-fab {
   position: fixed; right: 20px; bottom: 20px; z-index: 1000;
@@ -1405,7 +1410,7 @@ html.dark:where([data-tool="tien-ich-vbhc"]) .vb-table td.num { color: rgb(148 1
    ĐỌC VĂN BẢN THÀNH TIẾNG (tools/doc-van-ban/, data-tool="doc-van-ban"): lớp dv- chỉ có ở trang này
    ========================================================================= */
 html[data-tool="doc-van-ban"] { --dv-line: rgb(15 23 42 / 0.16); --dv-soft: rgb(255 255 255 / 0.8); --dv-accent: #4f46e5; --dv-accent-hover: #4338ca; --dv-mark: #e0e7ff; --dv-mark-fg: #1e1b4b; }
-html.dark[data-tool="doc-van-ban"] { --dv-line: rgb(255 255 255 / 0.16); --dv-soft: rgb(255 255 255 / 0.05); --dv-accent: #6366f1; --dv-accent-hover: #4f46e5; --dv-mark: #3730a3; --dv-mark-fg: #fff; }
+html.dark[data-tool="doc-van-ban"] { --dv-line: rgb(255 255 255 / 0.16); --dv-soft: rgb(255 255 255 / 0.05); --dv-accent: #5b5ee8; --dv-accent-hover: #4f46e5; --dv-mark: #3730a3; --dv-mark-fg: #fff; }
 .dv-text { display: block; width: 100%; height: 18rem; padding: 0.9rem 1rem; border-radius: 1rem; border: 1px solid var(--dv-line); background: var(--dv-soft); color: inherit; font-size: 1rem; line-height: 1.7; resize: vertical; overflow-y: auto; }
 .dv-dict { height: 8rem; font-size: 0.9375rem; }
 .dv-text::placeholder { color: rgb(71 85 105); opacity: 1; }
