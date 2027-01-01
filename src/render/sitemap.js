@@ -1,4 +1,4 @@
-// /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide and the two Windows programs
+// /sitemap.xml from content: home, the visible tools that live on this site, the Studio guide, the two Windows programs, the privacy policy and the news articles
 import { esc, inSite } from './util.js';
 import { routeFor } from './routes.js';
 

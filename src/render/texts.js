@@ -1,4 +1,4 @@
-// The words of the software pages (/update-qlvb/, /nhac-het-gio/, /tools/ho-tro-tai/): pages.<key>.text in the content.
+// The words of the software pages (/update-qlvb/, /nhac-het-gio/, /tools/ho-tro-tai/) and of the head of /tin/: pages.<key>.text in the content.
 // The markup stays in the html files. A single text has its own region there, <!--c:<group>.<name>-->; a list is one region, drawn here.
 import { esc, rich, own } from './util.js';
 import { icon } from './icon.js';

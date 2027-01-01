@@ -87,18 +87,18 @@ npx wrangler tail --format pretty
 
 ## Tiêu đề trình duyệt
 
-Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 17 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến, Nhắc hết giờ làm việc và trang 404.
+Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 18 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến, Nhắc hết giờ làm việc, Tin công nghệ và trang 404.
 
 - Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
 - `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
 - Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả và ảnh chia sẻ.
-- **Ảnh khi chia sẻ link**: chọn một trong 9 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
+- **Ảnh khi chia sẻ link**: chọn một trong 14 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
 - **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
-- Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ ba trang ở mục dưới): nạp vào thì các phần đó giữ như đang dùng.
+- Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ bốn trang ở mục dưới): nạp vào thì các phần đó giữ như đang dùng.
 
-## Trang Hỗ trợ tải video, Quản lý văn bản đến và Nhắc hết giờ làm việc
+## Trang Hỗ trợ tải video, Quản lý văn bản đến, Nhắc hết giờ làm việc và Tin công nghệ
 
-Ba mục tên bắt đầu bằng "Trang" ở menu trái (trừ Trang 404) sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/` và `/nhac-het-gio/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được.
+Bốn mục tên bắt đầu bằng "Trang" ở menu trái (trừ Trang 404) sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/`, `/nhac-het-gio/` và `/tin/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được. Trang Tin công nghệ chỉ có tiêu đề và mô tả ở đầu trang, dùng chung cho đầu trang chủ.
 
 - Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
 - Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
@@ -131,6 +131,7 @@ Mục **Ảnh & tệp** tải ảnh (JPG, PNG, WebP) và tệp (PDF, Word, Excel
 - **Từ lần Lưu đầu tiên, nội dung web nằm trong kho KV, không còn lấy từ `content/default.json`.** Sửa `default.json` rồi deploy sẽ không đổi gì trên web. Muốn đổi nội dung thì sửa ở `/admin`. Nếu cần sửa hàng loạt bằng code: tải bản trong kho về (`npx wrangler kv key get content --binding CONTENT --remote`), sửa, rồi ghi lại bằng `wrangler kv key put`, hoặc chép phần đã sửa vào `/admin`. `default.json` chỉ còn là bản dự phòng khi kho lỗi.
 - **Số tài khoản nhận tiền Mời cà phê sửa được ở trang này**, nên hộp thư dùng để đăng nhập Access là chìa khóa duy nhất: dùng hộp thư riêng của bạn và bật xác minh 2 bước cho hộp thư đó.
 - Hai tab cùng sửa: tab lưu sau được báo "đã đổi ở tab khác", không ghi đè. Bản đang sửa dở luôn được giữ trong trình duyệt; mở lại trang sẽ được hỏi khôi phục.
+- **Dòng bản quyền** ở mục **Chân trang** dùng chung cho các trang (Studio ảnh và Hướng dẫn sử dụng không có dòng này); năm đứng sau dấu © tự lên theo năm hiện tại. Riêng `/quyen-rieng-tu/` và `/trang-dang-hoan-thien` viết thẳng trong mã, không sửa được ở `/admin`: đổi dòng bản quyền thì sửa cả hai tệp đó.
 - Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian sau khi đổi tiêu đề, mô tả.
 - Kho lỗi hoặc nội dung lưu bị hỏng thì web tự dùng nội dung mặc định trong `content/default.json`, không trắng trang. Lúc không đọc được kho, khung Mời cà phê chỉ hiện lời nhắn thử lại, không hiện số tài khoản (số trong `default.json` có thể đã cũ).
 
@@ -144,7 +145,7 @@ Mở `http://127.0.0.1:8787/admin`. Đăng nhập thử này chỉ chạy ở `1
 
 ## Bài viết (tin công nghệ)
 
-Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài lên web ngay. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
+Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài lên web ngay, rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 5 bài mỗi ngày qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
 
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
