@@ -9,15 +9,15 @@ const isFile = (f) => existsSync(pub + f) && statSync(pub + f).isFile();
 
 // ASSETS: /x → x.html, /dir/ → dir/index.html, /dir → 307 to /dir/, nothing → 404.html with 404, If-None-Match → 304.
 // Every answer carries x-test-asset: 1 and is kept in env.last.
-// CONTENT: kv holds the starting values (objects are stored as JSON); env.kv is the live store, env.writes counts put/delete.
+// CONTENT: kv holds the starting values (objects are stored as JSON); env.kv is the live store, env.writes counts put/delete, env.ttl holds the seconds a key was put for.
 export function env(kv = {}, extra = {}) {
   const store = new Map(Object.entries(kv).map(([k, v]) => [k, typeof v === 'string' ? v : JSON.stringify(v)]));
   const meta = new Map();
   const e = {
-    kv: store, writes: 0,
+    kv: store, writes: 0, ttl: {},
     CONTENT: {
       get: async (key, type) => { const v = store.get(key); return v === undefined ? null : type === 'json' ? JSON.parse(v) : v; },
-      put: async (key, value, { metadata = null } = {}) => { e.writes++; store.set(key, value instanceof ArrayBuffer ? value : String(value)); meta.set(key, metadata); },
+      put: async (key, value, { metadata = null, expirationTtl } = {}) => { e.writes++; e.ttl[key] = expirationTtl; store.set(key, value instanceof ArrayBuffer ? value : String(value)); meta.set(key, metadata); },
       delete: async (key) => { e.writes++; store.delete(key); },
       getWithMetadata: async (key) => (store.has(key) ? { value: new Response(store.get(key)).body, metadata: meta.get(key) ?? null } : { value: null, metadata: null }),
       list: async ({ prefix }) => ({ keys: [...store.keys()].filter((k) => k.startsWith(prefix)).map((name) => ({ name, metadata: meta.get(name) })), list_complete: true }),

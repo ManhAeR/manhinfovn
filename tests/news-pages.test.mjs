@@ -59,7 +59,7 @@ test('no article there: 404; a draft too; HEAD answers like GET', async () => {
 test('the text of an article cannot add markup to the page, its head or its data', async () => {
   const evil = '</title></script><script>alert(1)</script><img src=x onerror=alert(1)>"';
   const e = await site(2, () => ({ title: 'Tiêu đề ' + evil, summary: 'Tóm tắt đủ dài để qua phần kiểm tra ' + evil, body: evil, tags: [evil.slice(0, 30)], sources: [{ title: evil, url: 'https://a.vn/' }] }));
-  const { slug } = (await store.published(e.NEWS, {})).items[0];
+  const { slug } = (await store.newest(e.NEWS, 1))[0];
   for (const path of ['/tin/' + slug, '/tin/', '/', '/rss.xml']) {
     const { html } = await get(e, path);
     assert.ok(!html.includes('<script>alert') && !html.includes('<img src=x'), path);

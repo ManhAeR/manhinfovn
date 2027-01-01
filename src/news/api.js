@@ -1,13 +1,14 @@
 // Articles coming in. /api/tin: the writing assistant, which asks the owner first (Telegram); its key (npx wrangler secret put NEWS_PUBLISH_TOKEN)
 // puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
-import { checkArticle, CATEGORIES } from './validate.js';
+import { checkArticle, CATEGORIES, MAX_SOURCES } from './validate.js';
 import { pictures } from './markdown.js';
 import * as store from './store.js';
+import { forget } from './kept.js';
 import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
 
-const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
+const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, KEEP_COVER = 120 * 86400, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
@@ -38,16 +39,17 @@ function coverOf(v) {
   } catch { return null; }
 }
 
-// GET /tin/anh/<slug>.jpg: the picture sent with the article, else the one of its category; null when there is no such article
+// GET /tin/anh/<slug>.jpg: the picture sent with the article, else the one of its category; null when no such article is on the web
 export async function serveCover(request, env, slug) {
   const headers = { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' };
+  const one = await store.bySlug(env.NEWS, slug); // first: the picture of an article taken down, or still to come, is not public
+  if (!one) return null;
   const { value } = await env.CONTENT.getWithMetadata('cover:' + slug, { type: 'stream', cacheTtl: 3600 });
   if (value) {
     if (request.method === 'HEAD') await value.cancel();
     return new Response(request.method === 'HEAD' ? null : value, { headers });
   }
-  const one = await store.bySlug(env.NEWS, slug);
-  return one && Object.hasOwn(CATEGORIES, one.category) ? env.ASSETS.fetch(new Request(new URL(`/og/og-tin-${one.category}.jpg`, request.url), { method: request.method })) : null;
+  return Object.hasOwn(CATEGORIES, one.category) ? env.ASSETS.fetch(new Request(new URL(`/og/og-tin-${one.category}.jpg`, request.url), { method: request.method })) : null;
 }
 
 // POST { slug, plan: 'now' | 'drop' }: an article of the assistant still waiting for its time goes on the web now, or never
@@ -69,9 +71,10 @@ async function addUpdate(env, { slug, add }) {
   if (!one?.ai) return json(404, { error: 'Không có bài này trên web.' });
   const note = `**Cập nhật ${new Date(Date.now() + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+).*/, '$3/$2/$1')}:** ${text}\n\n`;
   if (!one.body.startsWith(note)) { // sent again because the first answer was lost
-    const { value, problems } = checkArticle({ ...one, body: note + one.body }, { needSource: false, pictures: true });
+    // one from before the limit keeps the sources it has: the page shows the first MAX_SOURCES
+    const { value, problems } = checkArticle({ ...one, body: note + one.body, sources: one.sources.slice(0, MAX_SOURCES) }, { needSource: false, pictures: true });
     if (problems.length) return invalid(problems);
-    if (!(await store.update(env.NEWS, one.id, value, one.updated_at))) return json(409, { error: 'Bài này vừa được sửa, thử lại.' });
+    if (!(await store.update(env.NEWS, one.id, { ...value, sources: one.sources }, one.updated_at))) return json(409, { error: 'Bài này vừa được sửa, thử lại.' });
   }
   return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
 }
@@ -110,7 +113,8 @@ export async function handleNewsApi(request, env, ctx) {
     const made = await store.create(env.NEWS, value, { ai: true, publish: true, at });
     made.link = '/tin/' + made.slug;
     if (at) made.at = at;
-    if (pic) await env.CONTENT.put('cover:' + made.slug, pic).catch((err) => console.error('news: no picture of its own', String(err)));
+    // four months, then the picture of its category: thirty a day for ever would fill KV (1 GB), and the admin page could not save
+    if (pic) await env.CONTENT.put('cover:' + made.slug, pic, { expirationTtl: KEEP_COVER }).catch((err) => console.error('news: no picture of its own', String(err)));
     const told = sendTelegram(env, `📰 BÀI MỚI ${at ? `HẸN ĐĂNG ${new Date(Date.parse(at) + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$4 $3/$2/$1')}` : 'ĐÃ ĐĂNG'}\n\n${value.title}\n📂 ${CATEGORIES[value.category].name}\n\n${value.summary}\n\nXem tại ${new URL(made.link, request.url).href}`)
       .then((r) => { if (!r.ok) console.error('news: Telegram not sent', r.error_code, r.description); });
     if (ctx?.waitUntil) ctx.waitUntil(told); else await told;
@@ -199,12 +203,14 @@ export async function adminNews(request, env, path, readJson) {
         if (one && live(one)) return json(400, { error: 'Bài đang trên web, không hẹn giờ được.' });
       }
       if (!(await store.setStatus(env.NEWS, id, status, { at, reason }))) return json(404, { error: 'Không có bài này.' });
+      await forget(env);
       return json(200, await store.byId(env.NEWS, id));
     }
     const { value, problems } = checkArticle(read.body, { needSource: false, pictures: true });
     if (problems.length) return invalid(problems);
     if (!id) return json(201, await store.byId(env.NEWS, (await store.create(env.NEWS, value)).id));
     if (!(await store.update(env.NEWS, id, value, String(read.body.updated_at)))) return json(409, { error: 'Bài này đã đổi ở tab khác từ lúc bạn mở. Chép phần đang viết ra ngoài, mở lại bài rồi sửa tiếp.' });
+    await forget(env);
     return json(200, await store.byId(env.NEWS, id));
   } catch (err) { return down(err); }
 }

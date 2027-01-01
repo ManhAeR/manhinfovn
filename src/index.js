@@ -19,7 +19,8 @@ import { handleAdmin } from './admin/api.js';
 import { withNews, hasNews } from './news/pages.js';
 import { handleNewsApi, countView, serveCover } from './news/api.js';
 import { handleHeartbeat, watch } from './heartbeat.js';
-import { addresses, published } from './news/store.js';
+import { newest } from './news/store.js';
+import { addresses } from './news/kept.js';
 import { rssXml } from './render/news.js';
 
 export { SaveLock } from './admin/save-lock.js'; // the Durable Object bound as SAVE_LOCK (wrangler.jsonc)
@@ -64,13 +65,13 @@ export default {
     // the page shown before the launch, kept in du-phong/
     if (/^\/trang-dang-hoan-thien(\.html)?$/.test(url.pathname)) return Response.redirect(new URL('/' + url.search, url), 301);
     if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
-      const news = env.NEWS ? await addresses(env.NEWS).catch((err) => { console.error('news: sitemap without articles', String(err)); return []; }) : [];
+      const news = env.NEWS ? await addresses(env).catch((err) => { console.error('news: sitemap without articles', String(err)); return []; }) : [];
       const xml = sitemapXml(await loadContent(env), news);
       return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
     }
     if (url.pathname === '/rss.xml' && env.NEWS && (request.method === 'GET' || request.method === 'HEAD')) {
       try {
-        const xml = rssXml(await loadContent(env), (await published(env.NEWS, { size: 20 })).items);
+        const xml = rssXml(await loadContent(env), await newest(env.NEWS, 20));
         return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
       } catch (err) { return newsDown(err); }
     }

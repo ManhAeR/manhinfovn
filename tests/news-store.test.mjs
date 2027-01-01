@@ -89,22 +89,21 @@ test('a new article is a draft: not listed, not served; its address comes from t
   const b = await store.create(db, article({ title: 'Đổi mật khẩu 5 việc cần làm' }));
   assert.equal(a.slug, 'doi-mat-khau-5-viec-can-lam');
   assert.equal(b.slug, 'doi-mat-khau-5-viec-can-lam-2');
-  assert.deepEqual(await store.published(db, {}), { items: [], total: 0 });
+  assert.deepEqual([await store.newest(db, 10), await store.totals(db)], [[], { '': 0 }]);
   assert.equal(await store.bySlug(db, a.slug), null);
   assert.equal((await store.bySlug(db, a.slug, { any: true })).title, 'Đổi mật khẩu: 5 việc cần làm!');
   assert.equal((await store.create(db, article({ title: '日本語のニュース記事のタイトル' }))).slug, 'bai-viet');
 });
 
-test('published: newest first, by page and by category', async () => {
+test('newest first, by page and by category', async () => {
   const db = await filled(12, (i) => (i % 2 ? {} : { category: 'ai' }));
-  const one = await store.published(db, { page: 1, size: 5 }), three = await store.published(db, { page: 3, size: 5 });
-  assert.deepEqual(one.items.map((x) => x.title.split(' ').pop()), ['12', '11', '10', '9', '8']);
-  assert.equal(one.total, 12);
-  assert.deepEqual(three.items.map((x) => x.title.split(' ').pop()), ['2', '1']);
-  const ai = await store.published(db, { category: 'ai', size: 50 });
-  assert.equal(ai.total, 6);
-  assert.ok(ai.items.every((x) => x.category === 'ai'));
-  assert.deepEqual(ai.items[0].tags, ['Windows 11'], 'JSON columns come back as arrays');
+  const one = await store.newest(db, 5), three = await store.newest(db, 5, { page: 3 });
+  assert.deepEqual(one.map((x) => x.title.split(' ').pop()), ['12', '11', '10', '9', '8']);
+  assert.deepEqual(three.map((x) => x.title.split(' ').pop()), ['2', '1']);
+  const ai = await store.newest(db, 50, { category: 'ai' });
+  assert.deepEqual([ai.length, await store.totals(db)], [6, { '': 12, ai: 6, 'windows-office': 6 }]);
+  assert.ok(ai.every((x) => x.category === 'ai'));
+  assert.deepEqual(ai[0].tags, ['Windows 11'], 'JSON columns come back as arrays');
 });
 
 test('the article before and the one after, by date', async () => {
@@ -187,7 +186,6 @@ test('the same page is the same source, however its link was copied', async () =
 test('an article page does not count every article, and the pinned one is found without going through them all', async () => {
   const db = await filled(3), asked = [], spy = { prepare(sql) { asked.push(sql); return db.prepare(sql); } };
   await store.related(spy, await store.bySlug(db, 'bai-thu-nghiem-so-2'));
-  await store.search(spy, { q: 'bài' });
   assert.deepEqual(asked.filter((sql) => /COUNT/i.test(sql)), []);
   asked.length = 0;
   await store.pinned(spy);

@@ -203,6 +203,15 @@ test('an update goes on top of an article of the assistant that is on the web, t
   for (const slug of [own.slug, 'khong-co', 5]) assert.equal((await send(e, { slug, add: text })).status, 404);
 });
 
+test('an article from before the limit of three sources takes an update too, and keeps them all', async () => {
+  const e = make(), sources = Array.from({ length: 8 }, (_, i) => ({ title: `Nguồn ${i}`, url: `https://a.vn/cu-${i}` }));
+  const { id, slug } = await store.create(e.NEWS, article({ sources }), { ai: true, publish: true });
+  assert.equal((await send(e, { slug, add: 'Hãng đã phát hành bản vá mới cho lỗi này.' })).status, 200);
+  const row = await store.byId(e.NEWS, id);
+  assert.match(row.body, /^\*\*Cập nhật/);
+  assert.deepEqual(row.sources, sources);
+});
+
 test('a share picture of its own', async () => {
   const e = make(), jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000)]);
   const { body } = await send(e, { ...article(), cover: jpg.toString('base64') });

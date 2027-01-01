@@ -156,7 +156,7 @@ Mở `http://127.0.0.1:8787/admin`. Đăng nhập thử này chỉ chạy ở `1
 Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài viết theo ý tưởng của bạn lên web ngay, bài theo lịch lên web ở khung giờ kế tiếp (web giữ sẵn bài và tự hiện đúng giờ, dù máy bạn đang tắt), rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 30 bài cho mỗi ngày lên web qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
 
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
-- **Ảnh khi chia sẻ**: trợ lý gửi kèm ảnh bìa có tiêu đề bài; bài không có ảnh riêng thì dùng ảnh của chuyên mục. Địa chỉ ảnh: `/tin/anh/<tên-bài>.jpg`.
+- **Ảnh khi chia sẻ**: trợ lý gửi kèm ảnh bìa có tiêu đề bài; bài không có ảnh riêng thì dùng ảnh của chuyên mục. Địa chỉ ảnh: `/tin/anh/<tên-bài>.jpg`, chỉ mở được khi bài đang trên web. Ảnh riêng giữ 4 tháng rồi tự xóa cho kho khỏi đầy, sau đó dùng ảnh của chuyên mục.
 - **Cập nhật từ trợ lý**: phần mềm trong bài ra bản mới thì trợ lý hỏi bạn trên Telegram, bạn đồng ý mới thêm một đoạn "Cập nhật ngày…" lên đầu bài.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
@@ -166,7 +166,7 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Công cụ dùng kèm bài**: bài nói về PDF, mã QR, ảnh thẻ, CCCD, giọng đọc… thì cuối bài tự có khung dẫn tới công cụ cùng việc trên web này. Web dò ở tiêu đề, tóm tắt, thẻ, hoặc chữ nhắc từ 3 lần trong bài. Công cụ đang ẩn thì không hiện.
 - Sửa bài đang trên web thì trang ghi thêm "Cập nhật ngày…".
 - **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
-- Ô tìm bài xem trong 1000 bài mới nhất.
+- Ô tìm bài và link thẻ xem trong 1000 bài mới nhất. Bài mới hiện ngay trên trang chủ, trang tin; tìm thấy sau tối đa 10 phút; vào khối **Đọc nhiều**, tổng số trang và sitemap sau tối đa 1 giờ. Gỡ hay sửa bài trong `/admin` thì các danh sách này làm lại ngay (chậm nhất khoảng 1 phút). Nhờ giữ sẵn như vậy, kho có hàng chục nghìn bài vẫn không quá hạn mức đọc mỗi ngày của Cloudflare (`src/news/kept.js`).
 
 Chạy thử trên máy, có cả cổng nhận bài:
 
@@ -181,7 +181,7 @@ npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --va
 Đưa lên web lần đầu:
 
 1. `npx wrangler d1 create manhinfovn-tin`, chép `database_id` nhận được vào `wrangler.jsonc` (đã làm 31/12/2026).
-2. `npx wrangler d1 migrations apply NEWS --remote`.
+2. `npx wrangler d1 migrations apply NEWS --remote`. Mỗi lần thư mục `migrations/` có tệp mới cũng chạy lại lệnh này **trước** khi push.
 3. Trên máy chạy Ngọc Phương: `python D:\Tro-ly-AI\dang_web.py --noi`. Lệnh tạo khóa ngẫu nhiên, ghi vào secret `NEWS_PUBLISH_TOKEN` của Worker và cất bản mã hóa ở `%USERPROFILE%\.manhinfo-khoa`. Chạy lại là đổi khóa. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`.
 4. Deploy.
 5. Ngọc Phương đăng thẳng lên `https://manh.info.vn`. Muốn thử trên máy thì đặt biến môi trường `NP_WEB=thu`: bài vào bản chạy thử ở cổng 8795.

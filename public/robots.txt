@@ -2,5 +2,9 @@ User-agent: *
 Allow: /
 Disallow: /admin
 Disallow: /api/
+# mọi bài viết đã có trong sitemap: không cần đi qua từng lần tìm, từng thẻ, từng số trang
+Disallow: /tin/*tim=
+Disallow: /tin/*the=
+Disallow: /tin/*trang=
 
 Sitemap: https://manh.info.vn/sitemap.xml

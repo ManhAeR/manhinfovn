@@ -15,9 +15,10 @@
   const wifi = ({ name, pass, type, hidden }) => (trim(name) ? `WIFI:T:${type};S:${wifiText(trim(name))};${type === 'nopass' ? '' : `P:${wifiText(pass)};`}${hidden ? 'H:true;' : ''};` : '');
 
   const cardText = (s) => trim(s).replace(/[\\;,]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
-  // các số gõ trong một ô, mỗi số một phần tử; bỏ máy lẻ (danh thiếp không có chỗ ghi) và số 0 trong ngoặc của "+84 (0)912…"
+  // các số gõ trong một ô, mỗi số một phần tử; bỏ máy lẻ (danh thiếp không có chỗ ghi) và số 0 trong ngoặc của "+84 (0)912…".
+  // "x" là máy lẻ khi đứng riêng, không phải khi là chữ cuối của "Fax"
   function phones(s) {
-    const text = trim(s).normalize('NFC').replace(/(?:lẻ|nhánh|nội bộ|ext(?:ension)?|x|#)[\s.:]*\d+/gi, ' ').replace(/(\+\d{1,3}\s*)\(0\)/g, '$1');
+    const text = trim(s).normalize('NFC').replace(/(?<!\p{L})(?:lẻ|nhánh|nội bộ|ext(?:ension)?|x|#)[\s.:]*\d+/giu, ' ').replace(/(\+\d{1,3}\s*)\(0\)/g, '$1');
     const out = [];
     for (const part of text.split(/[,;/|\n]/)) {
       let one = '';

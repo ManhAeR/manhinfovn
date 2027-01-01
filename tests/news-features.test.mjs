@@ -177,6 +177,7 @@ test('most read: the last 30 days, from three articles on', async () => {
   await view(ids[0], 5); await view(ids[1], 9); await view(ids[3], 99);
   assert.ok(!(await call(e, '/')).html.includes('Đọc nhiều'));
   await view(ids[2], 1);
+  e.kv.delete('news:numbers'); // kept for an hour
   const html = (await call(e, '/')).html, part = html.slice(html.indexOf('Đọc nhiều'));
   assert.deepEqual([...part.slice(0, part.indexOf('</section>')).matchAll(/tin\/(bai-[a-z0-9-]+)"/g)].map((m) => m[1].at(-1)), ['2', '1', '3']);
   assert.ok(!(await call(e, '/tin/?chu-de=ai')).html.includes('Đọc nhiều'));

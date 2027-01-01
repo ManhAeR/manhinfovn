@@ -14,24 +14,26 @@ export function slugOf(title) {
 }
 
 const onWeb = (category) => (category ? [`${live()} AND category = ?`, category] : [live()]);
-async function newest(db, size, { page = 1, category = '' } = {}) {
+// one page of the articles on the web, newest first
+export async function newest(db, size, { page = 1, category = '' } = {}) {
   const [where, ...args] = onWeb(category);
   return (await db.prepare(`SELECT ${LIST} FROM articles WHERE ${where} ORDER BY published_at DESC, id DESC LIMIT ? OFFSET ?`).bind(...args, size, (page - 1) * size).all()).results.map(read);
 }
 
-// one page of the articles on the web, newest first; total: of all pages (it goes through every article: ask only when it is shown)
-export async function published(db, { page = 1, size = 10, category = '' }) {
-  const [where, ...args] = onWeb(category);
-  const { total } = await db.prepare(`SELECT COUNT(*) AS total FROM articles WHERE ${where}`).bind(...args).first();
-  return { items: await newest(db, size, { page, category }), total };
+// how many are on the web: { '': all, <category>: … }. It goes through every article: src/news/kept.js
+export async function totals(db) {
+  const { results } = await db.prepare(`SELECT category, COUNT(*) AS n FROM articles WHERE ${live()} GROUP BY category`).all();
+  return { ...Object.fromEntries(results.map((x) => [x.category, x.n])), '': results.reduce((sum, x) => sum + x.n, 0) };
 }
 
-// one page of the articles that hold every word of q (accents do not matter) and carry the tag
-// shortcut: reads the 1000 newest and looks through them here, as SQLite cannot drop accents; a full-text table when there are more
-export async function search(db, { q = '', tag = '', page = 1, size = 10, category = '' }) {
+// what search() looks through, with the words of each article without accents, as SQLite cannot drop them: src/news/kept.js
+// shortcut: the 1000 newest; a full-text table when older ones must be found too
+export const recent = async (db) => (await newest(db, 1000)).map((x) => ({ ...x, words: fold([x.title, x.summary, ...x.tags].join(' \n ')) }));
+
+// one page of the articles of that list that hold every word of q (accents do not matter) and carry the tag
+export function search(list, { q = '', tag = '', page = 1, size = 10, category = '' }) {
   const words = fold(q).split(/\s+/).filter(Boolean), want = fold(tag);
-  const items = await newest(db, 1000, { category });
-  const hits = items.filter((x) => (!tag || x.tags.some((t) => fold(t) === want)) && (!words.length || ((s) => words.every((w) => s.includes(w)))(fold([x.title, x.summary, ...x.tags].join(' \n ')))));
+  const hits = list.filter((x) => (!category || x.category === category) && words.every((w) => x.words.includes(w)) && (!tag || x.tags.some((t) => fold(t) === want)));
   return { items: hits.slice((page - 1) * size, page * size), total: hits.length };
 }
 
@@ -107,6 +109,7 @@ export const dropTopic = (db, id) => db.prepare('DELETE FROM topics WHERE id = ?
 
 // the article with this main source (the first one), removed ones included: what was turned down does not come back.
 // The other sources are pages it was compared with, which many articles may name
+// shortcut: goes through every article, thirty times a day at most; a table of main sources past 50,000 articles
 export async function usedSource(db, url) {
   const { results } = await db.prepare("SELECT id, title, json_extract(sources, '$[0].url') AS url FROM articles WHERE sources <> '[]'").all(), key = sourceKey(url);
   return results.find((x) => sourceKey(x.url) === key) || null;
