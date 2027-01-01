@@ -97,7 +97,7 @@ const LISTS = {
 export const PAGE_TEXTS = {
   'update-qlvb': {
     fields: [
-      group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút tải (khi chưa hỏi được GitHub)'), t('usb', 'Nút Cập nhật bằng USB'), t('release', 'Dòng dưới nút (khi chưa hỏi được GitHub)')]),
+      group('hero', 'Đầu trang', [t('badge'), t('title'), r('desc'), t('download', 'Nút tải (khi chưa hỏi được GitHub)'), t('trust', 'Nút tải bộ cài đặt tin cậy'), t('usb', 'Nút Cập nhật bằng tệp'), t('release', 'Dòng dưới nút (khi chưa hỏi được GitHub)')]),
       part.points,
       part.features,
       group('roles', 'Vai trò', [t('title'), items([t('title', 'Tên vai trò'), r('desc')])]),

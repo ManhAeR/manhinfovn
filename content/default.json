@@ -157,7 +157,7 @@
       "title": "Cảm ơn bạn đã mời cà phê!",
       "studioTitle": "☕ Mời MạnhNT một ly cà phê",
       "cupsText": "(Tương đương {cups} ly cà phê gửi MạnhNT)",
-      "invite": "**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.",
+      "invite": "**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, Tạo mã QR, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không tải lên máy chủ của mình.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.",
       "thanks": "Cảm ơn bạn rất nhiều! ☕",
       "labels": {
         "amount": "Số tiền",
@@ -432,7 +432,7 @@
               "icon": "rocket",
               "value": "100%",
               "label": "File xử lý trên máy bạn",
-              "desc": "Studio, PDF Pro, Dữ liệu hành chính, Đọc văn bản không tải lên máy chủ",
+              "desc": "Studio, PDF Pro, Dữ liệu hành chính, Đọc văn bản, Tạo mã QR không tải lên máy chủ",
               "accent": "sky"
             },
             {
@@ -610,7 +610,7 @@
     "du-an": {
       "meta": {
         "title": "Dự án — MạnhNT",
-        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản đến và Nhắc hết giờ làm việc cho việc văn phòng.",
+        "description": "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản, Tạo mã QR, phần mềm Quản lý văn bản đến và Nhắc hết giờ làm việc cho việc văn phòng.",
         "image": "/og/og-du-an.jpg",
         "imageAlt": "Dự án của MạnhNT: những thứ mình đã làm"
       },
@@ -816,10 +816,12 @@
                 "desc": "Quản lý văn bản đến là phần mềm dành cho văn thư và chuyên viên tổng hợp: vào sổ văn bản đến, giao người xử lý, theo dõi hạn giải quyết và tra cứu lại khi cần. Mọi văn bản nằm trong một danh sách chung, thay cho cuốn sổ theo dõi và các file Excel rời. Phần mềm chạy trong mạng nội bộ, dữ liệu nằm trên máy chủ của cơ quan.",
                 "features": [
                   "Vào sổ văn bản đến với số đến tự tăng theo năm; báo khi trùng số ký hiệu và cơ quan ban hành.",
+                  "Tự điền gợi ý từ tệp PDF có lớp chữ khi vào sổ; chọn nhiều văn bản để giao việc, đặt hạn hoặc lưu hồ sơ một lượt.",
                   "Tô màu theo hạn xử lý: đỏ là quá hạn hoặc còn 24 giờ trở xuống, vàng là còn 72 giờ trở xuống, xanh là còn trên 72 giờ.",
+                  "Xem hạn trên lịch theo tháng hoặc tuần, ghim văn bản cần theo dõi, bàn giao việc giữa các cán bộ.",
                   "Tìm theo trích yếu, cơ quan ban hành, người xử lý và cả chữ trong tệp PDF đính kèm; gõ không dấu vẫn ra.",
-                  "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày và theo người xử lý, xuất ra Excel.",
-                  "In sổ đăng ký văn bản đến, sổ theo dõi giải quyết và phiếu giải quyết theo Nghị định 30/2020/NĐ-CP.",
+                  "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày, theo người xử lý và tổ công tác, xuất ra Excel.",
+                  "In sổ đăng ký văn bản đến, sổ theo dõi giải quyết, phiếu giải quyết theo Nghị định 30/2020/NĐ-CP và phiếu bàn giao văn bản giấy.",
                   "Kèm 16 công cụ xử lý PDF, ảnh, Excel và văn bản, chạy ngay trên máy, không gửi tệp đi đâu."
                 ],
                 "tags": [
@@ -950,7 +952,7 @@
                 }
               ],
               "title": "Website Cá nhân MạnhNT (manh.info.vn)",
-              "desc": "Chính là trang bạn đang xem. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và Đọc văn bản cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
+              "desc": "Chính là trang bạn đang xem. Trang chủ là tin công nghệ do trợ lý AI soạn, mình duyệt từng bài. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản và Tạo mã QR cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
               "features": [],
               "note": "manh.info.vn • Cloudflare",
               "detailLabel": "Xem chi tiết",
@@ -958,10 +960,11 @@
               "detail": {
                 "badge": "Website cá nhân • manh.info.vn",
                 "title": "Website Cá nhân MạnhNT (manh.info.vn)",
-                "desc": "Trang giới thiệu của Nguyễn Mạnh: hồ sơ, dự án, bài ghi chú và cách liên hệ. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
+                "desc": "Tin công nghệ cho người làm văn phòng, cùng hồ sơ, dự án, bài ghi chú và cách liên hệ của Nguyễn Mạnh. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
                 "features": [
                   "Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.",
-                  "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính và Đọc văn bản mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
+                  "Trang tin chia 5 chuyên mục. Trợ lý AI trên máy của mình tìm tin, đối chiếu nguồn và soạn bài; mình duyệt từng bài rồi mới đăng, cuối bài ghi rõ nguồn tham khảo.",
+                  "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản và Tạo mã QR mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
                   "Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.",
                   "Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.",
                   "Chạy trên Cloudflare Workers. Lời nhắn ở mục Liên hệ về Telegram của mình, khóa bot giữ ở máy chủ nên không lộ ra trình duyệt."
@@ -1497,7 +1500,8 @@
           "title": "Quản lý văn bản đến",
           "desc": "Vào sổ văn bản đến, giao người xử lý, nhắc hạn và tra cứu lại khi cần. Cả cơ quan dùng chung một sổ, thay cho sổ giấy và các tệp Excel rời.",
           "download": "Tải bản mới nhất",
-          "usb": "Cập nhật bằng USB",
+          "usb": "Cập nhật bằng tệp",
+          "trust": "Tải bộ cài đặt tin cậy",
           "release": "Tệp \".zip\" cho Windows, dùng cho cả cài mới và cập nhật."
         },
         "features": {
@@ -1509,6 +1513,7 @@
               "title": "Vào sổ nhanh",
               "lines": [
                 "Số đến tự tăng theo năm, sửa được khi cần.",
+                "Tự điền gợi ý từ tệp PDF có lớp chữ, không ghi đè ô đã nhập.",
                 "Nhập cả danh sách từ tệp Excel mẫu, xem trước rồi mới vào sổ.",
                 "Báo khi trùng số ký hiệu và cơ quan ban hành.",
                 "Văn bản có độ mật: cảnh báo và hỏi lại trước khi lưu tệp đính kèm."
@@ -1519,7 +1524,9 @@
               "accent": "sky",
               "title": "Giao việc rõ người",
               "lines": [
-                "Người đứng đầu là chủ trì, những người sau phối hợp.",
+                "Người đứng đầu là chủ trì, những người sau phối hợp; chọn nhanh được cả tổ công tác.",
+                "Chọn nhiều văn bản để giao việc, đặt hạn hoặc lưu hồ sơ một lượt.",
+                "Bàn giao việc đang dở từ người này sang người khác.",
                 "Biết ai đã mở văn bản, ai đã xong phần của mình.",
                 "Trao đổi ý kiến ngay trong văn bản.",
                 "Có tài khoản Lãnh đạo thì văn bản mới tự trình lãnh đạo cho ý kiến."
@@ -1532,6 +1539,7 @@
               "lines": [
                 "Đỏ: quá hạn hoặc còn 24 giờ trở xuống.",
                 "Vàng: còn 72 giờ trở xuống. Xanh: còn trên 72 giờ.",
+                "Lịch hạn xem theo tháng hoặc tuần.",
                 "Gia hạn có lý do, giữ lại mọi lần đổi hạn.",
                 "Nhắc nộp báo cáo tháng, quý, 6 tháng, năm trước hạn 5 ngày."
               ]
@@ -1543,7 +1551,8 @@
               "lines": [
                 "Gõ không dấu vẫn ra: \"bao cao\" tìm được \"Báo cáo\".",
                 "Tìm cả chữ trong tệp PDF đính kèm (trừ bản scan ảnh và PDF có mật khẩu).",
-                "Lọc theo năm, loại văn bản, trạng thái và hạn.",
+                "Lọc theo năm, loại văn bản, tổ công tác, trạng thái và hạn; lưu được 8 bộ lọc hay dùng.",
+                "Ghim văn bản cần theo dõi, liên kết các văn bản liên quan với nhau.",
                 "Lập danh mục hồ sơ, xem và in mục lục văn bản của từng hồ sơ."
               ]
             },
@@ -1553,8 +1562,8 @@
               "title": "In sổ, thống kê",
               "lines": [
                 "In sổ đăng ký văn bản đến 10 cột theo Nghị định 30/2020/NĐ-CP.",
-                "In sổ theo dõi giải quyết, phiếu giải quyết văn bản.",
-                "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày và theo người xử lý, có tỷ lệ đúng hạn.",
+                "In sổ theo dõi giải quyết, phiếu giải quyết và phiếu bàn giao văn bản giấy.",
+                "Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày, theo người xử lý và tổ công tác, có tỷ lệ đúng hạn.",
                 "Xuất danh sách và thống kê ra Excel."
               ]
             },
@@ -1566,7 +1575,7 @@
                 "Sao lưu mỗi ngày và mỗi khi tắt máy chủ, giữ 30 bản gần nhất.",
                 "Chép thêm sang ổ đĩa khác hoặc USB.",
                 "Văn bản xóa nhầm còn trong Thùng rác 30 ngày.",
-                "Báo quản trị viên khi sao lưu lỗi hoặc tệp đính kèm bị mất."
+                "Báo quản trị viên khi sao lưu lỗi, tệp đính kèm bị mất hoặc ổ đĩa sắp đầy."
               ]
             },
             {
@@ -1576,7 +1585,8 @@
               "lines": [
                 "Chuông báo văn bản mới giao, văn bản trình, ý kiến mới và gia hạn.",
                 "Đăng nhập là được nhắc văn bản đến hạn, quá hạn.",
-                "Người chủ trì biết khi người phối hợp xong phần mình."
+                "Người chủ trì biết khi người phối hợp xong phần mình.",
+                "Máy trạm bật được biểu tượng nhắc việc ở khay hệ thống, tổng hợp lúc 07:00 hằng ngày."
               ]
             },
             {
@@ -1584,7 +1594,7 @@
               "accent": "sky",
               "title": "Tự cập nhật",
               "lines": [
-                "Máy chủ có Internet tự báo quản trị viên khi có bản mới, bấm một nút là xong.",
+                "Máy chủ có Internet tự báo quản trị viên khi có bản mới, bấm một nút là xong (từ bản 2.8.1).",
                 "Máy chủ không có Internet thì cài từ tệp chép qua USB.",
                 "Tự sao lưu trước khi cập nhật, bản mới lỗi thì tự quay về bản cũ.",
                 "Máy trạm tự lấy bản mới từ máy chủ."
@@ -1617,11 +1627,11 @@
             },
             {
               "title": "Lãnh đạo",
-              "desc": "Xem toàn bộ sổ, cho ý kiến, giao người xử lý và hạn, duyệt gia hạn. Không bắt buộc: chưa có tài khoản này thì văn thư giao thẳng."
+              "desc": "Xem toàn bộ sổ, cho ý kiến, giao người xử lý và hạn, duyệt gia hạn. Có từ 2 lãnh đạo thì văn thư chọn trình đích danh được. Không bắt buộc: chưa có tài khoản này thì văn thư giao thẳng."
             },
             {
               "title": "Cán bộ xử lý",
-              "desc": "Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp."
+              "desc": "Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp. Không sửa phần đăng ký văn bản."
             }
           ]
         },
@@ -1632,23 +1642,47 @@
             "Trên máy làm máy chủ, tải tệp .zip và **giải nén** ra một thư mục cố định.",
             "Bấm đúp **Quản lý văn bản đến.exe**, chọn **Máy chủ**. Phần mềm hỏi mở tường lửa thì bấm **Có**.",
             "Tạo tài khoản quản trị ngay trên máy chủ, nhập tên cơ quan, rồi tạo tài khoản cho lãnh đạo (nếu có), văn thư và cán bộ.",
-            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên và chọn **Máy trạm**. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn **Enter**, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật."
+            "Trên mỗi máy trạm, chép riêng tệp **Quản lý văn bản đến.exe** sang, mở lên và chọn **Máy trạm**. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn **Enter**, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật. Cuối bước cài, phần mềm hỏi có bật biểu tượng nhắc việc hay không."
           ]
         },
         "update": {
-          "title": "Cập nhật máy chủ không có Internet",
-          "note": "Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm **Cập nhật ngay** là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn **Cập nhật phần mềm**. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang **Giới thiệu** trong phần mềm.",
+          "title": "Cập nhật bằng tệp tải về",
+          "note": "Dùng cách này khi máy chủ không có Internet, hoặc khi máy chủ đang dùng **bản 2.8.0 trở về trước** (các bản đó không tự thấy bản mới, làm một lần là đủ). Từ bản 2.8.1, máy chủ có Internet thì phần mềm tự báo quản trị viên khi có bản mới, bấm **Cập nhật ngay** là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn **Cập nhật phần mềm**. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang **Giới thiệu** trong phần mềm.",
           "steps": [
             "Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.",
-            "Chép tệp .zip vào USB. **Không giải nén.**",
-            "Cắm USB vào máy chủ, đăng nhập bằng tài khoản quản trị viên, mở **☰ Khác → Cập nhật phần mềm**.",
-            "Bấm **Cài từ tệp** và chọn tệp .zip trên USB. Chờ khoảng 1 phút, phần mềm tự mở lại."
+            "Chép tệp .zip vào USB. **Không giải nén.** Máy chủ có Internet thì tải thẳng trên máy chủ, không cần USB.",
+            "Trên máy chủ (cắm USB nếu dùng), đăng nhập bằng tài khoản quản trị viên, mở **☰ Khác → Cập nhật phần mềm**.",
+            "Bấm **Cài từ tệp** và chọn tệp .zip vừa tải. Chờ khoảng 1 phút, phần mềm tự mở lại."
           ]
         },
         "history": {
           "title": "Lịch sử cập nhật",
           "button": "Xem lịch sử cập nhật",
           "items": [
+            {
+              "version": "2.8.1",
+              "date": "01/01/2027",
+              "lines": [
+                "Phần mềm kiểm tra và tải bản mới từ kho riêng github.com/ManhAeR/qlvb",
+                "Máy chủ đang dùng bản 2.8.0 trở về trước không tự thấy bản này: cài từ tệp một lần, từ đó về sau phần mềm lại tự báo bản mới",
+                "Tính năng giống bản 2.8.0"
+              ]
+            },
+            {
+              "version": "2.8.0",
+              "date": "01/01/2027",
+              "lines": [
+                "Vào sổ nhanh hơn: tự điền gợi ý từ tệp PDF có lớp chữ, có danh mục cơ quan ban hành, người ký và câu ý kiến chỉ đạo mẫu",
+                "Chọn nhiều văn bản để giao việc, đặt hạn, gán hồ sơ, lưu hồ sơ hoặc trình lãnh đạo một lượt; có từ 2 lãnh đạo thì chọn được người nhận trình",
+                "Tổ công tác: chọn nhanh cả tổ khi giao việc, lọc và thống kê theo tổ",
+                "Bàn giao công việc giữa các cán bộ, in phiếu bàn giao văn bản giấy có cột ký nhận",
+                "Xem hạn trên Lịch hạn theo tháng hoặc tuần; ghim văn bản, liên kết văn bản liên quan, lưu bộ lọc hay dùng",
+                "Máy trạm có thể bật biểu tượng nhắc việc ở khay hệ thống",
+                "Bảng Sức khỏe dữ liệu báo ổ đĩa sắp đầy, sao lưu lỗi và văn bản đã xử lý quá 30 ngày chưa lập hồ sơ",
+                "Cán bộ xử lý chỉ sửa phần xử lý của văn bản được giao, không sửa phần đăng ký",
+                "Tệp chương trình có chữ ký số nội bộ; sửa nhiều lỗi về bảo mật, tốc độ, giao diện tối và cách sắp xếp tiếng Việt"
+              ]
+            },
             {
               "version": "1.2.3",
               "date": "28/12/2026",
@@ -1836,6 +1870,11 @@
               "open": false
             },
             {
+              "q": "Sao máy chủ không báo có bản mới?",
+              "a": "Bản 2.8.0 trở về trước tìm bản mới ở địa chỉ cũ nên không thấy bản 2.8.1. Tải gói mới nhất ở trang này rồi cài bằng nút \"Cài từ tệp\" một lần, dữ liệu giữ nguyên. Các lần sau phần mềm tự báo.",
+              "open": false
+            },
+            {
               "q": "Đang dùng bản cũ hơn 1.0.1 thì cập nhật thế nào?",
               "a": "Bản đó chưa có nút \"Cài từ tệp\" nên cần chép tay một lần: tắt máy chủ, giải nén tệp .zip đè vào thư mục phần mềm, **không xóa thư mục data**. Trên mỗi máy trạm, chép đè tệp \"Quản lý văn bản đến.exe\".",
               "open": false
@@ -1849,6 +1888,11 @@
               "q": "Phần mềm diệt virus chặn tệp mới thì sao?",
               "a": "Bản cũ vẫn chạy bình thường. Thêm thư mục phần mềm vào danh sách loại trừ của phần mềm diệt virus rồi cập nhật lại.",
               "open": false
+            },
+            {
+              "q": "Windows cảnh báo khi mở phần mềm thì sao?",
+              "a": "Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.\nMuốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm **Tải bộ cài đặt tin cậy** ở đầu trang, giải nén tệp **cai-tin-cay-may-moi.zip** vào cùng thư mục với tệp chương trình rồi chạy **cai-tin-cay-may-moi.bat** một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.",
+              "open": false
             }
           ]
         },
@@ -1856,8 +1900,9 @@
           "title": "Yêu cầu máy",
           "lines": [
             "**Windows 10, 11:** dùng được ngay.",
-            "**Windows 7, 8:** có thể cần cài .NET Framework 4.5 trở lên, máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.",
-            "**Mạng:** các máy chung mạng nội bộ với máy chủ."
+            "**Windows 7, 8:** máy chủ và máy trạm có thể cần cài .NET Framework 4.5 trở lên (nên dùng 4.8), máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.",
+            "**Mạng:** các máy chung mạng nội bộ với máy chủ. Máy chủ dùng cổng 8080 (đổi được); lần đầu chạy, phần mềm hỏi để mở cổng này trên tường lửa, cần quyền quản trị máy.",
+            "**Trình duyệt:** dùng Microsoft Edge có sẵn trong Windows. Không có Edge thì Chrome, Cốc Cốc, Brave, Vivaldi vẫn mở được cửa sổ riêng; Firefox mở như một trang web."
           ]
         },
         "help": {
@@ -1888,7 +1933,7 @@
           ]
         }
       },
-      "updatedAt": "2026-12-28"
+      "updatedAt": "2027-01-01"
     },
     "nhac-het-gio": {
       "meta": {

@@ -2,7 +2,7 @@
 // phien-ban.json is the file the software reads to find an update, so the site names the version its button downloads (kept for 5 minutes).
 import { renderHtml, QLVB_TOKEN } from './render/page.js';
 
-const SOURCE = 'https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/qlvb-moi-nhat/phien-ban.json';
+const SOURCE = 'https://github.com/ManhAeR/qlvb/releases/download/qlvb-moi-nhat/phien-ban.json';
 
 async function qlvbVersion() {
   try {

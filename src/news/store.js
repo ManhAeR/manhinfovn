@@ -65,7 +65,7 @@ export async function related(db, article, n = 3) {
 
 // drafts and removed ones too, what is new first. all: the list of the admin page; latest: for the assistant, which must know the sources
 const rows = async (db, fields, limit) => (await db.prepare(`SELECT ${fields} FROM articles ORDER BY created_at DESC, id DESC LIMIT ?`).bind(limit).all()).results.map(read);
-// shortcut: 5000 at most in one answer, close to three years at five a day; pages in the admin list when there are more
+// shortcut: 5000 at most in one answer, five months and a half at thirty a day; pages in the admin list when there are more
 export const all = (db) => rows(db, 'id, slug, title, category, tags, status, ai, pinned, views, reason, created_at, updated_at, published_at', 5000);
 export const latest = (db, n) => rows(db, 'slug, title, category, tags, sources, status, views, reason, created_at, published_at', n);
 

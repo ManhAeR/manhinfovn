@@ -24,7 +24,7 @@ test('every page that names the version shows the released one, the one its butt
     assert.ok(html.includes('7.8.9'), path);
     assert.ok(!html.includes(TOKEN), path);
   }
-  assert.ok(asked.every((u) => u === 'https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/qlvb-moi-nhat/phien-ban.json'));
+  assert.ok(asked.every((u) => u === 'https://github.com/ManhAeR/qlvb/releases/download/qlvb-moi-nhat/phien-ban.json'));
   // the window "Xem chi tiết" reads its text from site-data
   const sd = JSON.parse((await get('/src/du-an')).match(/id="site-data">([\s\S]*?)<\/script>/)[1]);
   assert.match(sd.projects['quan-ly-van-ban-den'].badge, /7\.8\.9/);

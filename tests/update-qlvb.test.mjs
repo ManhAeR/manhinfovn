@@ -16,7 +16,7 @@ const { pickQlvbRelease, qlvbHistory } = region ? new Function(region[0] + '\nre
 
 const rel = (v, extra = {}, file = {}) => ({
   tag_name: `qlvb-v${v}`, published_at: '2026-12-24T05:21:11Z',
-  assets: [{ name: `quan-ly-van-ban-den-${v}.zip`, size: 1900707, browser_download_url: `https://github.com/ManhAeR/cac-du-an-cua-toi/releases/download/qlvb-v${v}/quan-ly-van-ban-den-${v}.zip`, ...file }],
+  assets: [{ name: `quan-ly-van-ban-den-${v}.zip`, size: 1900707, browser_download_url: `https://github.com/ManhAeR/qlvb/releases/download/qlvb-v${v}/quan-ly-van-ban-den-${v}.zip`, ...file }],
   ...extra,
 });
 
@@ -52,6 +52,15 @@ test('the history: what changed in every published version, newest first', () =>
     ['1.0.7', '1.0.5', '1.0.4', '1.0.3', '1.0.2'], 'the last five that say something');
   assert.deepEqual(qlvbHistory([rel('1.0.7', { body: '- x' }), rel('1.0.6', { body: '- x' })], ['1.0.6']).map((x) => x.version), ['1.0.7'], 'a version written in /admin is not taken from GitHub');
   assert.deepEqual(qlvbHistory({ message: 'API rate limit exceeded' }), []);
+});
+
+test('the page asks the repo of the document software, where version 2.8.0 and later are released', () => {
+  assert.ok(readFileSync(js, 'utf8').includes("'https://api.github.com/repos/ManhAeR/qlvb/releases?per_page=100'"));
+  const html = readFileSync(new URL('../public/update-qlvb/index.html', import.meta.url), 'utf8');
+  assert.deepEqual([...html.matchAll(/data-qlvb-download href="([^"]+)"/g)].map((m) => m[1]), Array(2).fill('https://github.com/ManhAeR/qlvb/releases'));
+  assert.ok(!html.includes('cac-du-an-cua-toi'));
+  // the package that makes Windows trust the program: the fixed address of the newest one, right under the button of the program
+  assert.match(html, /data-qlvb-download[\s\S]{0,700}?<\/a>\s*<a href="https:\/\/github\.com\/ManhAeR\/qlvb\/releases\/download\/qlvb-moi-nhat\/cai-tin-cay-may-moi\.zip"/);
 });
 
 test('/update-qlvb/ is rebuilt from content and looks like the home shell', async () => {

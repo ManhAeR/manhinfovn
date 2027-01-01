@@ -25,7 +25,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script defer src="../js/vendor/lucide.min.js"></script>
-  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/","doc-van-ban":"tools/doc-van-ban/","tao-ma-qr":"tools/tao-ma-qr/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn","owner":"MạnhNT"}</script><!--/c:data-->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/","doc-van-ban":"tools/doc-van-ban/","tao-ma-qr":"tools/tao-ma-qr/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, Tạo mã QR, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không tải lên máy chủ của mình.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn","owner":"MạnhNT"}</script><!--/c:data-->
   <script src="../js/main.js"></script>
   <script src="../js/home.js" defer></script>
   <script src="../js/stars.js" defer></script>
@@ -219,14 +219,17 @@
           <h1 class="mt-4 font-display text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white"><!--c:hero.title-->Quản lý văn bản đến<!--/c:hero.title--></h1>
           <p class="mt-3 text-slate-600 dark:text-slate-300 leading-relaxed"><!--c:hero.desc-->Vào sổ văn bản đến, giao người xử lý, nhắc hạn và tra cứu lại khi cần. Cả cơ quan dùng chung một sổ, thay cho sổ giấy và các tệp Excel rời.<!--/c:hero.desc--></p>
           <div class="mt-6 grid sm:grid-flow-col sm:grid-rows-2 justify-center gap-2">
-            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+            <a data-qlvb-download href="https://github.com/ManhAeR/qlvb/releases" target="_blank" rel="noopener" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
               <i data-lucide="download" class="w-4 h-4"></i> <span><!--c:hero.download-->Tải bản mới nhất<!--/c:hero.download--></span>
+            </a>
+            <a href="https://github.com/ManhAeR/qlvb/releases/download/qlvb-moi-nhat/cai-tin-cay-may-moi.zip" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
+              <i data-lucide="shield-check" class="w-4 h-4"></i> <!--c:hero.trust-->Tải bộ cài đặt tin cậy<!--/c:hero.trust-->
             </a>
             <a href="#lich-su" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
               <i data-lucide="clock" class="w-4 h-4"></i> <!--c:history.button-->Xem lịch sử cập nhật<!--/c:history.button-->
             </a>
             <a href="#cap-nhat" class="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-2xl bg-white/70 hover:bg-white dark:bg-white/10 dark:hover:bg-white/15 border border-slate-200 dark:border-white/15 font-semibold text-sm transition-all">
-              <i data-lucide="rotate-cw" class="w-4 h-4"></i> <!--c:hero.usb-->Cập nhật bằng USB<!--/c:hero.usb-->
+              <i data-lucide="rotate-cw" class="w-4 h-4"></i> <!--c:hero.usb-->Cập nhật bằng tệp<!--/c:hero.usb-->
             </a>
           </div>
           <p id="qlvb-release" class="mt-3 text-center text-xs text-slate-500 dark:text-slate-400" role="status"><!--c:hero.release-->Tệp &quot;.zip&quot; cho Windows, dùng cho cả cài mới và cập nhật.<!--/c:hero.release--></p>
@@ -302,6 +305,7 @@
             <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Vào sổ nhanh</h3>
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               <li>Số đến tự tăng theo năm, sửa được khi cần.</li>
+              <li>Tự điền gợi ý từ tệp PDF có lớp chữ, không ghi đè ô đã nhập.</li>
               <li>Nhập cả danh sách từ tệp Excel mẫu, xem trước rồi mới vào sổ.</li>
               <li>Báo khi trùng số ký hiệu và cơ quan ban hành.</li>
               <li>Văn bản có độ mật: cảnh báo và hỏi lại trước khi lưu tệp đính kèm.</li>
@@ -313,7 +317,9 @@
             <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-400 flex items-center justify-center"><i data-lucide="users" class="w-5 h-5"></i></div>
             <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Giao việc rõ người</h3>
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
-              <li>Người đứng đầu là chủ trì, những người sau phối hợp.</li>
+              <li>Người đứng đầu là chủ trì, những người sau phối hợp; chọn nhanh được cả tổ công tác.</li>
+              <li>Chọn nhiều văn bản để giao việc, đặt hạn hoặc lưu hồ sơ một lượt.</li>
+              <li>Bàn giao việc đang dở từ người này sang người khác.</li>
               <li>Biết ai đã mở văn bản, ai đã xong phần của mình.</li>
               <li>Trao đổi ý kiến ngay trong văn bản.</li>
               <li>Có tài khoản Lãnh đạo thì văn bản mới tự trình lãnh đạo cho ý kiến.</li>
@@ -327,6 +333,7 @@
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               <li>Đỏ: quá hạn hoặc còn 24 giờ trở xuống.</li>
               <li>Vàng: còn 72 giờ trở xuống. Xanh: còn trên 72 giờ.</li>
+              <li>Lịch hạn xem theo tháng hoặc tuần.</li>
               <li>Gia hạn có lý do, giữ lại mọi lần đổi hạn.</li>
               <li>Nhắc nộp báo cáo tháng, quý, 6 tháng, năm trước hạn 5 ngày.</li>
             </ul>
@@ -339,7 +346,8 @@
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               <li>Gõ không dấu vẫn ra: &quot;bao cao&quot; tìm được &quot;Báo cáo&quot;.</li>
               <li>Tìm cả chữ trong tệp PDF đính kèm (trừ bản scan ảnh và PDF có mật khẩu).</li>
-              <li>Lọc theo năm, loại văn bản, trạng thái và hạn.</li>
+              <li>Lọc theo năm, loại văn bản, tổ công tác, trạng thái và hạn; lưu được 8 bộ lọc hay dùng.</li>
+              <li>Ghim văn bản cần theo dõi, liên kết các văn bản liên quan với nhau.</li>
               <li>Lập danh mục hồ sơ, xem và in mục lục văn bản của từng hồ sơ.</li>
             </ul>
           </div>
@@ -350,8 +358,8 @@
             <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">In sổ, thống kê</h3>
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
               <li>In sổ đăng ký văn bản đến 10 cột theo Nghị định 30/2020/NĐ-CP.</li>
-              <li>In sổ theo dõi giải quyết, phiếu giải quyết văn bản.</li>
-              <li>Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày và theo người xử lý, có tỷ lệ đúng hạn.</li>
+              <li>In sổ theo dõi giải quyết, phiếu giải quyết và phiếu bàn giao văn bản giấy.</li>
+              <li>Thống kê theo tháng, quý, 6 tháng, năm hoặc khoảng ngày, theo người xử lý và tổ công tác, có tỷ lệ đúng hạn.</li>
               <li>Xuất danh sách và thống kê ra Excel.</li>
             </ul>
           </div>
@@ -364,7 +372,7 @@
               <li>Sao lưu mỗi ngày và mỗi khi tắt máy chủ, giữ 30 bản gần nhất.</li>
               <li>Chép thêm sang ổ đĩa khác hoặc USB.</li>
               <li>Văn bản xóa nhầm còn trong Thùng rác 30 ngày.</li>
-              <li>Báo quản trị viên khi sao lưu lỗi hoặc tệp đính kèm bị mất.</li>
+              <li>Báo quản trị viên khi sao lưu lỗi, tệp đính kèm bị mất hoặc ổ đĩa sắp đầy.</li>
             </ul>
           </div>
         </article>
@@ -376,6 +384,7 @@
               <li>Chuông báo văn bản mới giao, văn bản trình, ý kiến mới và gia hạn.</li>
               <li>Đăng nhập là được nhắc văn bản đến hạn, quá hạn.</li>
               <li>Người chủ trì biết khi người phối hợp xong phần mình.</li>
+              <li>Máy trạm bật được biểu tượng nhắc việc ở khay hệ thống, tổng hợp lúc 07:00 hằng ngày.</li>
             </ul>
           </div>
         </article>
@@ -384,7 +393,7 @@
             <div class="w-11 h-11 shrink-0 rounded-2xl bg-sky-500/10 text-sky-700 dark:text-sky-400 flex items-center justify-center"><i data-lucide="rotate-cw" class="w-5 h-5"></i></div>
             <h3 class="mt-4 font-display font-bold text-lg text-slate-900 dark:text-white">Tự cập nhật</h3>
             <ul class="mt-2 space-y-1.5 text-sm text-slate-600 dark:text-slate-300">
-              <li>Máy chủ có Internet tự báo quản trị viên khi có bản mới, bấm một nút là xong.</li>
+              <li>Máy chủ có Internet tự báo quản trị viên khi có bản mới, bấm một nút là xong (từ bản 2.8.1).</li>
               <li>Máy chủ không có Internet thì cài từ tệp chép qua USB.</li>
               <li>Tự sao lưu trước khi cập nhật, bản mới lỗi thì tự quay về bản cũ.</li>
               <li>Máy trạm tự lấy bản mới từ máy chủ.</li>
@@ -422,11 +431,11 @@
           </div>
           <div>
             <dt class="font-display font-bold text-slate-900 dark:text-white">Lãnh đạo</dt>
-            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Xem toàn bộ sổ, cho ý kiến, giao người xử lý và hạn, duyệt gia hạn. Không bắt buộc: chưa có tài khoản này thì văn thư giao thẳng.</dd>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Xem toàn bộ sổ, cho ý kiến, giao người xử lý và hạn, duyệt gia hạn. Có từ 2 lãnh đạo thì văn thư chọn trình đích danh được. Không bắt buộc: chưa có tài khoản này thì văn thư giao thẳng.</dd>
           </div>
           <div>
             <dt class="font-display font-bold text-slate-900 dark:text-white">Cán bộ xử lý</dt>
-            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp.</dd>
+            <dd class="mt-1 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Chỉ thấy văn bản được giao cho mình: cập nhật tiến độ, kết quả và đính kèm tệp. Không sửa phần đăng ký văn bản.</dd>
           </div><!--/c:roles.items-->
         </dl>
       </div>
@@ -441,26 +450,26 @@
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Trên máy làm máy chủ, tải tệp .zip và <b>giải nén</b> ra một thư mục cố định.</li>
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Bấm đúp <b>Quản lý văn bản đến.exe</b>, chọn <b>Máy chủ</b>. Phần mềm hỏi mở tường lửa thì bấm <b>Có</b>.</li>
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Tạo tài khoản quản trị ngay trên máy chủ, nhập tên cơ quan, rồi tạo tài khoản cho lãnh đạo (nếu có), văn thư và cán bộ.</li>
-            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Trên mỗi máy trạm, chép riêng tệp <b>Quản lý văn bản đến.exe</b> sang, mở lên và chọn <b>Máy trạm</b>. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn <b>Enter</b>, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật.</li><!--/c:install.steps-->
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Trên mỗi máy trạm, chép riêng tệp <b>Quản lý văn bản đến.exe</b> sang, mở lên và chọn <b>Máy trạm</b>. Phần mềm tự tìm máy chủ trong mạng nội bộ; đúng máy thì nhấn <b>Enter</b>, có nhiều máy chủ thì nhấn phím số để chọn. Máy chủ phải đang bật. Cuối bước cài, phần mềm hỏi có bật biểu tượng nhắc việc hay không.</li><!--/c:install.steps-->
           </ol>
           <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:install.note-->Máy trạm không tự tìm thấy máy chủ thì nhập địa chỉ. Xem địa chỉ trên máy chủ: chuột phải biểu tượng phần mềm ở khay hệ thống → <b>Thông tin máy chủ và nhật ký</b>. Hướng dẫn từng vai trò có trong phần mềm, ở <b>☰ Khác → Hướng dẫn sử dụng</b>; hướng dẫn đầy đủ nằm trong tệp HUONG-DAN.txt của gói tải.<!--/c:install.note--></p>
         </div>
       </section>
       <section id="cap-nhat" aria-labelledby="cap-nhat-h" class="bento-card rounded-3xl p-6 sm:p-8 scroll-mt-28">
         <div class="relative z-10">
-          <h2 id="cap-nhat-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:update.title-->Cập nhật máy chủ không có Internet<!--/c:update.title--></h2>
+          <h2 id="cap-nhat-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:update.title-->Cập nhật bằng tệp tải về<!--/c:update.title--></h2>
           <ol class="mt-4 space-y-3 text-sm text-slate-600 dark:text-slate-300"><!--c:update.steps-->
             <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">1.</b> Trên một máy có Internet, tải gói mới nhất bằng nút bên dưới.</li>
-            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Chép tệp .zip vào USB. <b>Không giải nén.</b></li>
-            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Cắm USB vào máy chủ, đăng nhập bằng tài khoản quản trị viên, mở <b>☰ Khác → Cập nhật phần mềm</b>.</li>
-            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Bấm <b>Cài từ tệp</b> và chọn tệp .zip trên USB. Chờ khoảng 1 phút, phần mềm tự mở lại.</li><!--/c:update.steps-->
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">2.</b> Chép tệp .zip vào USB. <b>Không giải nén.</b> Máy chủ có Internet thì tải thẳng trên máy chủ, không cần USB.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">3.</b> Trên máy chủ (cắm USB nếu dùng), đăng nhập bằng tài khoản quản trị viên, mở <b>☰ Khác → Cập nhật phần mềm</b>.</li>
+            <li class="p-4 rounded-2xl bg-slate-900/[0.03] dark:bg-white/[0.04]"><b class="text-slate-900 dark:text-white">4.</b> Bấm <b>Cài từ tệp</b> và chọn tệp .zip vừa tải. Chờ khoảng 1 phút, phần mềm tự mở lại.</li><!--/c:update.steps-->
           </ol>
           <div class="mt-5 text-center">
-            <a data-qlvb-download href="https://github.com/ManhAeR/cac-du-an-cua-toi/releases?q=qlvb-v&amp;expanded=true" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
+            <a data-qlvb-download href="https://github.com/ManhAeR/qlvb/releases" target="_blank" rel="noopener" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-all">
               <i data-lucide="download" class="w-4 h-4"></i> <span>Tải bản mới nhất</span>
             </a>
           </div>
-          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:update.note-->Máy chủ có Internet thì không cần làm các bước này: phần mềm tự báo quản trị viên khi có bản mới, bấm <b>Cập nhật ngay</b> là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn <b>Cập nhật phần mềm</b>. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang <b>Giới thiệu</b> trong phần mềm.<!--/c:update.note--></p>
+          <p class="mt-4 text-xs text-slate-500 dark:text-slate-400"><!--c:update.note-->Dùng cách này khi máy chủ không có Internet, hoặc khi máy chủ đang dùng <b>bản 2.8.0 trở về trước</b> (các bản đó không tự thấy bản mới, làm một lần là đủ). Từ bản 2.8.1, máy chủ có Internet thì phần mềm tự báo quản trị viên khi có bản mới, bấm <b>Cập nhật ngay</b> là xong. Muốn kiểm tra ngay thì chuột phải biểu tượng ở khay hệ thống, chọn <b>Cập nhật phần mềm</b>. Máy trạm tự lấy bản mới từ máy chủ khi mở phần mềm, dùng từ lần mở sau. Phiên bản đang dùng và nội dung lần cập nhật gần nhất có ở đầu trang <b>Giới thiệu</b> trong phần mềm.<!--/c:update.note--></p>
         </div>
       </section>
     </div>
@@ -470,12 +479,26 @@
       <div class="relative z-10">
         <h2 id="lich-su-h" class="font-display text-2xl font-bold text-slate-900 dark:text-white"><!--c:history.title-->Lịch sử cập nhật<!--/c:history.title--></h2>
         <div class="mt-5 space-y-3" id="version-history"><!--c:history.items-->
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.3">
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="2.8.1">
               <button type="button" data-action="faq" aria-expanded="true" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.2.3 (28/12/2026)</span>
+                <span>Phiên bản 2.8.1 (01/01/2027)</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300 rotate-180"></i>
               </button>
-              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Chân trang gọn hơn: nút &quot;Mời cà phê&quot; nổi bật ở đầu, tiếp theo là tên phần mềm, phiên bản và bản quyền</li><li>Thêm nút &quot;Lên đầu trang&quot; ở góc dưới bên phải</li><li>Hướng dẫn sử dụng và trang Giới thiệu được cập nhật cho khớp với phần mềm</li></ul></div>
+              <div class="faq-content px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Phần mềm kiểm tra và tải bản mới từ kho riêng github.com/ManhAeR/qlvb</li><li>Máy chủ đang dùng bản 2.8.0 trở về trước không tự thấy bản này: cài từ tệp một lần, từ đó về sau phần mềm lại tự báo bản mới</li><li>Tính năng giống bản 2.8.0</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="2.8.0">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 2.8.0 (01/01/2027)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Vào sổ nhanh hơn: tự điền gợi ý từ tệp PDF có lớp chữ, có danh mục cơ quan ban hành, người ký và câu ý kiến chỉ đạo mẫu</li><li>Chọn nhiều văn bản để giao việc, đặt hạn, gán hồ sơ, lưu hồ sơ hoặc trình lãnh đạo một lượt; có từ 2 lãnh đạo thì chọn được người nhận trình</li><li>Tổ công tác: chọn nhanh cả tổ khi giao việc, lọc và thống kê theo tổ</li><li>Bàn giao công việc giữa các cán bộ, in phiếu bàn giao văn bản giấy có cột ký nhận</li><li>Xem hạn trên Lịch hạn theo tháng hoặc tuần; ghim văn bản, liên kết văn bản liên quan, lưu bộ lọc hay dùng</li><li>Máy trạm có thể bật biểu tượng nhắc việc ở khay hệ thống</li><li>Bảng Sức khỏe dữ liệu báo ổ đĩa sắp đầy, sao lưu lỗi và văn bản đã xử lý quá 30 ngày chưa lập hồ sơ</li><li>Cán bộ xử lý chỉ sửa phần xử lý của văn bản được giao, không sửa phần đăng ký</li><li>Tệp chương trình có chữ ký số nội bộ; sửa nhiều lỗi về bảo mật, tốc độ, giao diện tối và cách sắp xếp tiếng Việt</li></ul></div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.3">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Phiên bản 1.2.3 (28/12/2026)</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Chân trang gọn hơn: nút &quot;Mời cà phê&quot; nổi bật ở đầu, tiếp theo là tên phần mềm, phiên bản và bản quyền</li><li>Thêm nút &quot;Lên đầu trang&quot; ở góc dưới bên phải</li><li>Hướng dẫn sử dụng và trang Giới thiệu được cập nhật cho khớp với phần mềm</li></ul></div>
             </div>
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.2">
               <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
@@ -490,20 +513,6 @@
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
               <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Trang Giới thiệu, Hướng dẫn sử dụng và Liên hệ ghi đúng cách cài máy trạm hiện nay: phần mềm tự tìm máy chủ, có nhiều máy chủ thì nhấn phím số để chọn.</li><li>Trang Giới thiệu và tệp HUONG-DAN.txt bổ sung thông tin về Công cụ hỗ trợ.</li><li>Không thay đổi tính năng.</li></ul></div>
-            </div>
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.2.0">
-              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.2.0 (27/12/2026)</span>
-                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-              </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Công cụ PDF mở và lưu tệp nhiều trang nhanh hơn; xoay trang trong Sắp xếp PDF không còn khựng.</li><li>Tách sheet Excel nhanh hơn; chọn tệp khác khi tệp trước còn đang đọc thì giữ đúng tệp chọn sau.</li><li>Máy yếu: cửa sổ công cụ không phải thử lại hiệu ứng mỗi lần mở.</li><li>Sắp xếp PDF: hàng nút dưới mỗi trang nằm gọn trong thẻ.</li></ul></div>
-            </div>
-            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="1.1.9">
-              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
-                <span>Phiên bản 1.1.9 (27/12/2026)</span>
-                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
-              </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed"><ul class="list-disc pl-5 space-y-1.5"><li>Thêm menu &quot;Công cụ hỗ trợ&quot; cạnh nút Giới thiệu: rê chuột vào là hiện 16 công cụ, bấm công cụ nào thì mở ở cửa sổ riêng. Tệp được xử lý ngay trên máy, không gửi đi đâu.</li><li>PDF: gộp, tách và trích trang, sắp xếp / xoay / xóa trang, đánh số trang, nén, so sánh 2 tệp.</li><li>Chuyển đổi: ảnh sang PDF, PDF sang ảnh, PDF sang Word (chỉ lấy phần chữ).</li><li>Ảnh, giấy tờ: nén và đổi định dạng ảnh, HEIC sang JPG, che thông tin trên ảnh, ghép 2 mặt CCCD ra A4.</li><li>Excel, văn bản: gộp Excel / CSV, tách sheet Excel, so sánh 2 văn bản.</li></ul></div>
             </div>
             <template id="version-history-row">
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden" data-version="">
@@ -540,6 +549,13 @@
             </div>
             <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
               <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Sao máy chủ không báo có bản mới?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bản 2.8.0 trở về trước tìm bản mới ở địa chỉ cũ nên không thấy bản 2.8.1. Tải gói mới nhất ở trang này rồi cài bằng nút &quot;Cài từ tệp&quot; một lần, dữ liệu giữ nguyên. Các lần sau phần mềm tự báo.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
                 <span>Đang dùng bản cũ hơn 1.0.1 thì cập nhật thế nào?</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
@@ -558,6 +574,13 @@
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
               <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bản cũ vẫn chạy bình thường. Thêm thư mục phần mềm vào danh sách loại trừ của phần mềm diệt virus rồi cập nhật lại.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Windows cảnh báo khi mở phần mềm thì sao?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.<br>Muốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm <b>Tải bộ cài đặt tin cậy</b> ở đầu trang, giải nén tệp <b>cai-tin-cay-may-moi.zip</b> vào cùng thư mục với tệp chương trình rồi chạy <b>cai-tin-cay-may-moi.bat</b> một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.</div>
             </div><!--/c:faq.items-->
           </div>
         </div>
@@ -568,8 +591,9 @@
             <h2 id="yeu-cau-h" class="font-display text-xl font-bold text-slate-900 dark:text-white"><!--c:needs.title-->Yêu cầu máy<!--/c:needs.title--></h2>
             <ul class="mt-3 space-y-2 text-sm text-slate-600 dark:text-slate-300"><!--c:needs.lines-->
               <li><b class="text-slate-900 dark:text-white">Windows 10, 11:</b> dùng được ngay.</li>
-              <li><b class="text-slate-900 dark:text-white">Windows 7, 8:</b> có thể cần cài .NET Framework 4.5 trở lên, máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.</li>
-              <li><b class="text-slate-900 dark:text-white">Mạng:</b> các máy chung mạng nội bộ với máy chủ.</li><!--/c:needs.lines-->
+              <li><b class="text-slate-900 dark:text-white">Windows 7, 8:</b> máy chủ và máy trạm có thể cần cài .NET Framework 4.5 trở lên (nên dùng 4.8), máy chủ cần thêm SQLite. Thiếu thành phần nào phần mềm sẽ báo kèm đường dẫn tải; riêng máy chưa có .NET Framework 4 thì Windows tự báo.</li>
+              <li><b class="text-slate-900 dark:text-white">Mạng:</b> các máy chung mạng nội bộ với máy chủ. Máy chủ dùng cổng 8080 (đổi được); lần đầu chạy, phần mềm hỏi để mở cổng này trên tường lửa, cần quyền quản trị máy.</li>
+              <li><b class="text-slate-900 dark:text-white">Trình duyệt:</b> dùng Microsoft Edge có sẵn trong Windows. Không có Edge thì Chrome, Cốc Cốc, Brave, Vivaldi vẫn mở được cửa sổ riêng; Firefox mở như một trang web.</li><!--/c:needs.lines-->
             </ul>
           </div>
         </section>
@@ -644,7 +668,7 @@
       </div>
 
       <p class="mt-4 text-left text-sm leading-relaxed rounded-2xl border-l-4 border-amber-500 bg-amber-500/10 px-4 py-3 text-slate-800 dark:text-slate-100">
-        <strong class="font-extrabold">Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.</strong> <br>Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
+        <strong class="font-extrabold">Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, Tạo mã QR, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không tải lên máy chủ của mình.</strong> <br>Mỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.
         <strong class="block mt-1 font-extrabold text-amber-700 dark:text-amber-300">Cảm ơn bạn rất nhiều! ☕</strong>
       </p>
 

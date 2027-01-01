@@ -3,7 +3,7 @@
    Lịch sử cập nhật: thêm bản mới chưa có trong /admin (js/lich-su-ban.js), lấy ghi chú phát hành từ cùng câu trả lời đó. */
 (function () {
   // #region qlvb-helpers (pure functions, checked by tests/update-qlvb.test.mjs)
-  // published versions of the document software, highest first (the repo also holds other projects, each with its own tag prefix)
+  // published versions of the document software, highest first (qlvb-moi-nhat, the fixed address the software asks, is not one)
   function qlvbReleases(list) {
     return (Array.isArray(list) ? list : [])
       .filter(r => r && !r.draft && !r.prerelease && /^qlvb-v\d+\.\d+\.\d+$/.test(r.tag_name || ''))
@@ -39,7 +39,7 @@
     if (age >= 0 && age < 600e3) list = saved.list;
     else {
       try {
-        const res = await fetch('https://api.github.com/repos/ManhAeR/cac-du-an-cua-toi/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
+        const res = await fetch('https://api.github.com/repos/ManhAeR/qlvb/releases?per_page=100', { headers: { Accept: 'application/vnd.github+json' } });
         if (res.ok) list = await res.json();
       } catch (_) { /* no network or GitHub down */ }
       if (list) { try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), list })); } catch (_) { /* not kept */ } }
