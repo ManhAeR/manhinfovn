@@ -1,4 +1,4 @@
-// The watch over the owner's machine. It sends POST /api/nhip every minute (dang_web.py --nhip, with the key of /api/tin); when nothing has
+// The watch over the owner's machine. It sends POST /api/nhip every minute (dang_web.py --nhip, with the key that publishes); when nothing has
 // come for QUIET, the scheduled run of every minute (triggers in wrangler.jsonc) tells the Telegram group. The machine itself
 // tells when it is back: it knows whether it was off or only without a network.
 import { json, keyOk } from './news/api.js';
@@ -8,7 +8,7 @@ const QUIET = 5 * 60e3, MAX_BODY = 1000;
 const down = (err) => { console.error('heartbeat: database failed', String(err)); return json(503, { error: 'Kho dữ liệu đang gián đoạn.' }); };
 
 export async function handleHeartbeat(request, env) {
-  if (!(await keyOk(request, env.NEWS_PUBLISH_TOKEN)) && !(await keyOk(request, env.NEWS_TOKEN))) return json(401, { error: 'Khóa không đúng.' });
+  if (!(await keyOk(request, env.NEWS_PUBLISH_TOKEN))) return json(401, { error: 'Khóa không đúng.' });
   if (request.method !== 'POST') return json(405, { error: 'Không hỗ trợ.' });
   let body;
   if (+(request.headers.get('Content-Length') || 0) <= MAX_BODY) try { body = JSON.parse(await request.text()); } catch { /* below */ }
