@@ -1891,7 +1891,17 @@
             },
             {
               "q": "Windows cảnh báo khi mở phần mềm thì sao?",
-              "a": "Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.\nMuốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm **Tải bộ cài đặt tin cậy** ở đầu trang, giải nén tệp **cai-tin-cay-may-moi.zip** vào cùng thư mục với tệp chương trình rồi chạy **cai-tin-cay-may-moi.bat** một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.",
+              "a": "Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.\nMuốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm **Tải bộ cài đặt tin cậy** ở đầu trang, giải nén tệp **cai-tin-cay-may-moi.zip** vào cùng thư mục với tệp chương trình, đối chiếu mã chứng chỉ như câu dưới, rồi chạy **cai-tin-cay-may-moi.bat** một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.",
+              "open": false
+            },
+            {
+              "q": "Đối chiếu chứng chỉ trước khi cài thế nào?",
+              "a": "Bấm đúp tệp **chung-chi-cong-khai.cer** trong gói, mở thẻ **Details** (Chi tiết), xem dòng **Thumbprint**. Mã đúng là:\n**ABE72FA97227BD7C51AAD73CC2D4E45344182860**\nWindows có thể hiện chữ thường, vẫn là cùng một mã. Mã khác dù một ký tự thì đừng chạy gói đó và nhắn cho mình.",
+              "open": false
+            },
+            {
+              "q": "Gỡ chứng chỉ đã cài thế nào?",
+              "a": "Giữ phím Shift, chuột phải vào khoảng trống trong thư mục đã giải nén gói, mở PowerShell hoặc Terminal tại đó, gõ **.\\cai-tin-cay-may-moi.bat -GoBo** rồi bấm **Yes** khi Windows hỏi quyền quản trị. Làm trên từng máy đã cài. Phần mềm vẫn chạy bình thường, chỉ là Windows có thể cảnh báo trở lại.",
               "open": false
             }
           ]

@@ -580,7 +580,21 @@
                 <span>Windows cảnh báo khi mở phần mềm thì sao?</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
               </button>
-              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.<br>Muốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm <b>Tải bộ cài đặt tin cậy</b> ở đầu trang, giải nén tệp <b>cai-tin-cay-may-moi.zip</b> vào cùng thư mục với tệp chương trình rồi chạy <b>cai-tin-cay-may-moi.bat</b> một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.</div>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Tệp chương trình được ký bằng chứng chỉ nội bộ, không phải chứng chỉ mua của hãng, nên Windows có thể vẫn cảnh báo ở máy mới. Chỉ mở tệp tải từ trang này hoặc từ github.com/ManhAeR/qlvb.<br>Muốn bớt cảnh báo trên các máy của cơ quan, người quản trị máy bấm <b>Tải bộ cài đặt tin cậy</b> ở đầu trang, giải nén tệp <b>cai-tin-cay-may-moi.zip</b> vào cùng thư mục với tệp chương trình, đối chiếu mã chứng chỉ như câu dưới, rồi chạy <b>cai-tin-cay-may-moi.bat</b> một lần trên mỗi máy. Việc này thêm chứng chỉ của phần mềm vào danh sách tin cậy của Windows, cần quyền quản trị máy. Không làm thì phần mềm vẫn dùng được.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Đối chiếu chứng chỉ trước khi cài thế nào?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Bấm đúp tệp <b>chung-chi-cong-khai.cer</b> trong gói, mở thẻ <b>Details</b> (Chi tiết), xem dòng <b>Thumbprint</b>. Mã đúng là:<br><b>ABE72FA97227BD7C51AAD73CC2D4E45344182860</b><br>Windows có thể hiện chữ thường, vẫn là cùng một mã. Mã khác dù một ký tự thì đừng chạy gói đó và nhắn cho mình.</div>
+            </div>
+            <div class="faq-item rounded-2xl bg-white/80 dark:bg-white/5 border border-slate-200/80 dark:border-white/10 overflow-hidden">
+              <button type="button" data-action="faq" aria-expanded="false" class="w-full px-4 py-3.5 text-left flex items-center justify-between gap-3 font-display font-bold text-sm text-slate-900 dark:text-white">
+                <span>Gỡ chứng chỉ đã cài thế nào?</span>
+                <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300"></i>
+              </button>
+              <div class="faq-content hidden px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">Giữ phím Shift, chuột phải vào khoảng trống trong thư mục đã giải nén gói, mở PowerShell hoặc Terminal tại đó, gõ <b>.\cai-tin-cay-may-moi.bat -GoBo</b> rồi bấm <b>Yes</b> khi Windows hỏi quyền quản trị. Làm trên từng máy đã cài. Phần mềm vẫn chạy bình thường, chỉ là Windows có thể cảnh báo trở lại.</div>
             </div><!--/c:faq.items-->
           </div>
         </div>
