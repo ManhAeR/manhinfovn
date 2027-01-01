@@ -182,3 +182,10 @@ npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --va
 3. Trên máy chạy Ngọc Phương: `python D:\Tro-ly-AI\dang_web.py --noi`. Lệnh tạo khóa ngẫu nhiên, ghi vào secret `NEWS_PUBLISH_TOKEN` của Worker và cất bản mã hóa ở `%USERPROFILE%\.manhinfo-khoa`. Chạy lại là đổi khóa. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`. (Secret `NEWS_TOKEN` là khóa khác, chỉ gửi được bản nháp; Ngọc Phương không dùng.)
 4. Deploy.
 5. Ngọc Phương đăng thẳng lên `https://manh.info.vn`. Muốn thử trên máy thì đặt biến môi trường `NP_WEB=thu`: bài vào bản chạy thử ở cổng 8795.
+
+## Canh máy chạy trợ lý AI
+
+Mỗi phút máy chạy Ngọc Phương gửi một tín hiệu tới `/api/nhip` bằng khóa đăng bài. Quá 5 phút không thấy, website nhắn vào nhóm Telegram một lần; có tín hiệu lại thì trợ lý tự nhắn. Bấm **Thoát Trợ lý AI** thì website thôi canh.
+
+- Bot của website (`TELEGRAM_BOT_TOKEN`) phải có trong nhóm. Chưa có thì tin đi vào `TELEGRAM_CHAT_ID`, và trợ lý ghi một dòng đỏ trong Nhật ký.
+- Đưa lên web lần đầu: chạy `npx wrangler d1 migrations apply NEWS --remote` **trước**, rồi mới deploy.
