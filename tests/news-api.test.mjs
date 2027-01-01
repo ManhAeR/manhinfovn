@@ -49,8 +49,8 @@ test('the key for articles approved on Telegram puts them on the web at once, un
   assert.equal((await send(e, article({ sources: [] }), PUB)).status, 400);
   const draft = await send(e, nth(1));
   assert.deepEqual([draft.status, draft.body.link, (await store.byId(e.NEWS, draft.body.id)).status], [201, undefined, 'draft'], 'the other key still sends drafts only');
-  for (let i = 2; i <= 4; i++) assert.equal((await send(e, nth(i), PUB)).status, 201);
-  assert.equal((await send(e, nth(5), PUB)).status, 429);
+  for (let i = 2; i <= 5; i++) assert.equal((await send(e, nth(i), PUB)).status, 201);
+  assert.equal((await send(e, nth(6), PUB)).status, 429);
   assert.equal((await call(e, '/api/admin/tin', { headers: { Authorization: 'Bearer ' + PUB } })).status, 403);
   assert.equal((await send(make(), article(), PUB)).status, 401, 'not set on the site: opens nothing');
 });
@@ -83,9 +83,9 @@ test('bad articles, repeated sources and too many a day are refused with a reaso
   assert.deepEqual(bad.body.problems.map((p) => p.path), ['title', 'category']);
   assert.equal((await send(e, '{')).status, 400);
   assert.equal((await send(e, 'x'.repeat(70000))).status, 413);
-  for (let i = 1; i <= 5; i++) assert.equal((await send(e, nth(i))).status, 201);
+  for (let i = 1; i <= 6; i++) assert.equal((await send(e, nth(i))).status, 201);
   assert.equal((await send(e, nth(1))).status, 409);
-  assert.equal((await send(e, nth(6))).status, 429);
+  assert.equal((await send(e, nth(7))).status, 429);
 });
 
 test('two articles may share a page they both compared with, not their main source', async () => {
@@ -143,7 +143,7 @@ test('the article being typed is drawn as on the web, kept nowhere, and nothing 
   assert.equal((await look({})).status, 200, 'an empty form too');
   assert.equal((await store.all(e.NEWS)).length, 0);
   assert.equal((await admin(e, '/xem')).status, 405);
-  assert.equal((await admin(e, '')).body.aDay, 5, 'the list says how many the assistant may send a day');
+  assert.equal((await admin(e, '')).body.aDay, 6, 'the list says how many the assistant may send a day');
 });
 
 test('the preview shows a draft to the owner only', async () => {
@@ -158,11 +158,11 @@ test('the preview shows a draft to the owner only', async () => {
   assert.ok((await (await call(e, '/admin/xem-truoc/index.html', {}, LOCAL)).res.text()).includes('id="news-home"'));
 });
 
-test('the assistant sees a month of articles at five a day, the owner every one', async () => {
+test('the assistant sees a month of articles at six a day, the owner every one', async () => {
   const e = make(DEV), at = (i) => new Date(Date.UTC(2026, 0, 1) + i * 3600e3).toISOString();
   for (let i = 0; i < 1100; i++) await store.create(e.NEWS, nth(i), { ai: true, now: at(i) });
   const seen = (await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items;
-  assert.deepEqual([seen.length, seen[0].title, seen[0].sources], [150, nth(1099).title, ['https://a.vn/1099']]);
+  assert.deepEqual([seen.length, seen[0].title, seen[0].sources], [180, nth(1099).title, ['https://a.vn/1099']]);
   const { items } = (await admin(e, '')).body;
   assert.deepEqual([items.length, items.at(-1).title, items[0].sources], [1100, nth(0).title, undefined], 'the list does not show the sources: they are not sent');
 });

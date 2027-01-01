@@ -6,7 +6,7 @@ import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
 
-const MAX_BODY = 64 * 1024, A_DAY = 5, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
+const MAX_BODY = 64 * 1024, A_DAY = 6, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
@@ -33,8 +33,8 @@ export async function handleNewsApi(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'POST') return NO_METHOD();
   try {
     if (request.method === 'GET') {
-      // 150: a month at A_DAY; the assistant looks for news of the last two weeks and must not write one again
-      const items = (await store.latest(env.NEWS, 150)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, sources: x.sources.map((s) => s.url),
+      // a month of articles: the assistant looks for news of the last two weeks and must not write one again
+      const items = (await store.latest(env.NEWS, 30 * A_DAY)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(live(x) ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
       return json(200, { categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }

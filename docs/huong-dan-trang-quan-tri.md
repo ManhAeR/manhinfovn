@@ -152,7 +152,7 @@ Mở `http://127.0.0.1:8787/admin`. Đăng nhập thử này chỉ chạy ở `1
 
 ## Bài viết (tin công nghệ)
 
-Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài lên web ngay, rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 5 bài mỗi ngày qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
+Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài lên web ngay, rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 6 bài mỗi ngày qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
 
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
