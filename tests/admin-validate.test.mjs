@@ -79,10 +79,10 @@ test('markup typed into a text is not a problem: the pages escape it', () => {
 });
 
 test('framePaths lists the shown tools that open in the frame', () => {
-  assert.deepEqual(framePaths(SHOWN).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/ho-tro-tai/', '/tools/doc-van-ban/']);
+  assert.deepEqual(framePaths(SHOWN).map((x) => x.href), ['/tools/studio-xu-ly-anh-pro/', '/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/ho-tro-tai/', '/tools/doc-van-ban/', '/tools/tao-ma-qr/']);
   assert.equal(framePaths(SHOWN)[2].path, 'site.tools.2.href');
   const d = structuredClone(SHOWN); d.site.tools[0].hidden = true;
-  assert.equal(framePaths(d).length, 4);
+  assert.equal(framePaths(d).length, 5);
 });
 
 test('redirects: old → new codes of the home address, never to itself', () => {

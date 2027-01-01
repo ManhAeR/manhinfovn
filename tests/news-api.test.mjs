@@ -134,6 +134,18 @@ test('writes from another site and visitors without a login are refused', async 
   assert.equal((await admin(make({ ...DEV, NEWS: brokenD1 }), '')).status, 503);
 });
 
+test('the article being typed is drawn as on the web, kept nowhere, and nothing in it runs', async () => {
+  const e = make(DEV), look = (body) => admin(e, '/xem', 'POST', body);
+  const { status, body } = await look(article({ title: 'Đang gõ <b>dở</b>', body: '## Một mục\n\n**Đậm** <script>x</script>', sources: [{ title: 'Nguồn một', url: 'https://a.vn/' }, { title: 'Xấu', url: 'javascript:alert(1)' }] }));
+  assert.equal(status, 200);
+  for (const part of ['Đang gõ &lt;b&gt;dở', '<strong>Đậm</strong>', '>Một mục</h2>', 'href="https://a.vn/"']) assert.ok(body.html.includes(part), part);
+  assert.ok(!/<script|javascript:|NaN|undefined|null|chưa hiện trên web/.test(body.html));
+  assert.equal((await look({})).status, 200, 'an empty form too');
+  assert.equal((await store.all(e.NEWS)).length, 0);
+  assert.equal((await admin(e, '/xem')).status, 405);
+  assert.equal((await admin(e, '')).body.aDay, 5, 'the list says how many the assistant may send a day');
+});
+
 test('the preview shows a draft to the owner only', async () => {
   const e = make(DEV), { slug } = await store.create(e.NEWS, article());
   const { res, status } = await call(e, '/admin/xem-truoc/tin/' + slug, {}, LOCAL);

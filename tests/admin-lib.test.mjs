@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { DEFAULT } from '../src/content.js';
 import { SHOWN } from './fixtures/fake-env.mjs';
-import { diffContent, looksLikeContent, findText, replaceText, fillPages, leftDrafts } from '../public/js/admin-lib.js';
+import { diffContent, looksLikeContent, findText, replaceText, fillPages, leftDrafts, moveTo, matchFields } from '../public/js/admin-lib.js';
 import { validate } from '../src/admin/validate.js';
 
 test('a moved block is one move, not a change of every field', () => {
@@ -219,6 +219,23 @@ test('a copy saved when the footer had a year and a place takes the copyright li
   assert.equal(old.site.footer.year, '2026', 'the copy given is left as it is');
   const own = structuredClone(DEFAULT); own.site.footer.copyright = '© 2028 X';
   assert.equal(fillPages(own, DEFAULT).site.footer.copyright, '© 2028 X');
+});
+
+test('an item dragged to a place between two others lands there, and the rest keep their order', () => {
+  const go = (from, before) => { const a = ['a', 'b', 'c', 'd'], to = moveTo(a, from, before); return a.join('') + to; };
+  assert.deepEqual([go(0, 3), go(3, 0), go(1, 1), go(1, 2), go(0, 4), go(2, 1)], ['bcad2', 'dabc0', 'abcd1', 'abcd1', 'bcda3', 'acbd1']);
+});
+
+test('the field search: names of fields first, then what is written in them; no accents needed', () => {
+  const list = [
+    { path: 'a', where: 'Chân trang › Email', value: 'x@y.vn' },
+    { path: 'b', where: 'Liên hệ › Nhãn', value: 'Gửi email cho tôi' },
+    { path: 'c', where: 'Mời cà phê › Số tài khoản', value: '0123' },
+  ];
+  assert.deepEqual(matchFields(list, 'email').map((x) => x.path), ['a', 'b']);
+  assert.deepEqual(matchFields(list, ' so TAI khoan ').map((x) => x.path), ['c']);
+  assert.deepEqual(matchFields(list, 'lien he gui').map((x) => x.path), ['b'], 'words of the name and of the text together');
+  assert.deepEqual([matchFields(list, '  '), matchFields(list, 'không có'), matchFields(list, 'email', 1).length], [[], [], 1]);
 });
 
 test('a choice without a picture (how a tool opens) is stored when picked, and throws nothing', () => {

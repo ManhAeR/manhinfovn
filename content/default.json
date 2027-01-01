@@ -108,6 +108,16 @@
         "open": "frame",
         "hidden": false,
         "updatedAt": "2026-12-26"
+      },
+      {
+        "key": "tao-ma-qr",
+        "name": "Tạo mã QR",
+        "desc": "Link, Wi-Fi, danh thiếp",
+        "icon": "svg:tao-ma-qr",
+        "href": "/tools/tao-ma-qr/",
+        "open": "frame",
+        "hidden": false,
+        "updatedAt": "2027-01-01"
       }
     ],
     "footer": {
@@ -200,6 +210,11 @@
           "label": "Đọc văn bản",
           "icon": "volume-2",
           "href": "/tools/doc-van-ban/"
+        },
+        {
+          "label": "Tạo mã QR",
+          "icon": "qr-code",
+          "href": "/tools/tao-ma-qr/"
         }
       ]
     }
@@ -1374,6 +1389,14 @@
         "description": "Dán chữ hoặc mở tệp Word để nghe đọc bằng tiếng Việt và lưu MP3. Đọc đúng ngày tháng, số tiền, số ký hiệu văn bản, chữ viết tắt hành chính. Giọng đọc chạy ngay trên máy, không gửi chữ đi đâu.",
         "image": "/og/og-doc-van-ban.jpg",
         "imageAlt": "Đọc văn bản thành tiếng Việt, lưu MP3"
+      }
+    },
+    "tao-ma-qr": {
+      "meta": {
+        "title": "Tạo mã QR cho link, Wi-Fi, danh thiếp miễn phí — MạnhNT",
+        "description": "Tạo mã QR cho đường link, mạng Wi-Fi và danh thiếp, tải về PNG hoặc SVG để in. Mã không hết hạn, tạo ngay trên máy, nội dung không gửi đi đâu.",
+        "image": "/og/og-tao-ma-qr.jpg",
+        "imageAlt": "Tạo mã QR cho link, Wi-Fi và danh thiếp"
       }
     },
     "video": {

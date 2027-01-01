@@ -1,7 +1,7 @@
 // Trang quản trị nội dung (/admin). Đọc nội dung + mô tả trường từ GET /api/admin/content, dựng form theo mô tả đó,
 // lưu bằng PUT /api/admin/content (Worker kiểm tra lại mọi thứ: src/admin/validate.js). Chữ người sửa nhập chỉ được gán bằng
 // .value / textContent, không bao giờ qua innerHTML.
-import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool, leftDrafts } from './admin-lib.js';
+import { renameHomeLinks, diffContent, looksLikeContent, fillPages, findText, replaceText, addRedirect, toolRefs, dropToolRefs, retargetTool, leftDrafts, moveTo, matchFields } from './admin-lib.js';
 import { newsSection } from './admin-tin.js';
 
 (() => {
@@ -11,7 +11,7 @@ import { newsSection } from './admin-tin.js';
   const DRAFT = `admin-draft:${crypto.randomUUID()}`;
   navigator.locks?.request(DRAFT, () => new Promise(() => {}));
   const WIDTHS = { 12: '12 cột (toàn hàng)', 8: '8 cột (2/3)', 7: '7 cột', 6: '6 cột (1/2)', 5: '5 cột', 4: '4 cột (1/3)' };
-  const S = { version: null, data: null, base: null, schema: null, section: 'header', opened: new WeakSet(), note: '' };
+  const S = { version: null, data: null, base: null, schema: null, section: 'tong-quan', opened: new WeakSet(), note: '', focus: '' }; // focus: the data-key of the button the keyboard goes to after the next render
   const app = document.getElementById('admin-app');
 
   // ---------- small helpers ----------
@@ -32,9 +32,20 @@ import { newsSection } from './admin-tin.js';
   const clone = (v) => JSON.parse(JSON.stringify(v));
   const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
   const label = (f) => f.label || S.schema.labels[f.name] || f.name;
-  const BTN = 'px-2.5 py-1 rounded-lg border border-slate-300 bg-white text-xs font-semibold text-slate-700 hover:bg-slate-100 disabled:opacity-40';
+  const BTN = 'adm-btn', MAIN = 'adm-btn is-main';
   const btn = (text, onclick, extra = {}) => h('button', { type: 'button', class: BTN, text, onclick, ...extra });
   const INPUT = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500';
+  // a drawing of js/vendor/lucide.min.js (only the names written as ic('…') are in that file: scripts/lucide-subset.mjs)
+  const SVG = 'http://www.w3.org/2000/svg';
+  const ic = (name) => {
+    const svg = document.createElementNS(SVG, 'svg');
+    const put = (el, attrs) => { for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v); return el; };
+    put(svg, { viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', 'stroke-width': 2, 'stroke-linecap': 'round', 'stroke-linejoin': 'round', 'aria-hidden': 'true', class: 'adm-ic' });
+    const kids = window.lucide?.icons[name.replace(/(^|-)(\w)/g, (_, __, c) => c.toUpperCase())] || [];
+    for (const [tag, attrs] of kids) svg.append(put(document.createElementNS(SVG, tag), attrs));
+    return svg;
+  };
+  const ibtn = (icon, name, onclick, extra = {}) => h('button', { type: 'button', class: 'adm-ib', title: name, 'aria-label': name, onclick, ...extra }, icon);
   const plain = (s) => String(s || '').replace(/\*\*/g, '');
 
   // a blank value for each field kind, so a new block or item has the shape the Worker expects
@@ -65,6 +76,7 @@ import { newsSection } from './admin-tin.js';
     if (now === true) return keepDraft();
     updateBar();
     draftTimer = setTimeout(keepDraft, 500);
+    refreshPreview(1200);
   }
   const dropDraft = (key = DRAFT) => { if (key === DRAFT) clearTimeout(draftTimer); localStorage.removeItem(key); };
   const dirty = () => diffContent(S.base, S.data).length;
@@ -93,78 +105,202 @@ import { newsSection } from './admin-tin.js';
   }
 
   // ---------- sections ----------
-  function sections() {
-    const navLabel = (k) => (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
+  const PAGE_ICONS = { 'gioi-thieu': () => ic('user-round'), 'nang-luc': () => ic('gauge'), 'hanh-trinh': () => ic('route'), 'du-an': () => ic('folder-kanban'), 'dich-vu': () => ic('handshake'), 'ghi-chu': () => ic('notebook-pen'), 'lien-he': () => ic('mail') };
+  const TEXT_ICONS = { video: () => ic('video'), 'update-qlvb': () => ic('file-stack'), 'nhac-het-gio': () => ic('alarm-clock'), tin: () => ic('newspaper') };
+  const textPage = (key) => ({ key, name: pageName(key), icon: TEXT_ICONS[key] || (() => ic('file-text')), about: 'Chữ trên trang. Bấm một phần để mở ra sửa.' });
+  // the menu: [group, its sections]
+  function groups() {
+    const navLabel = (k) => (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k, texts = Object.keys(S.schema.texts);
     return [
-      ['bai-viet', 'Bài viết'], ['header', 'Thanh trên'], ['titles', 'Tiêu đề trình duyệt'], ['tools', 'Menu Công cụ'], ['footer', 'Chân trang'], ['coffee', 'Mời cà phê'], ['notFound', 'Trang 404'],
-      ...S.schema.choices.sections.map((k) => [k, navLabel(k)]),
-      ...Object.keys(S.schema.texts).map((k) => [k, `Trang ${pageName(k)}`]),
-      ['files', 'Ảnh & tệp'], ['redirects', 'Chuyển hướng mã'],
+      ['', [{ key: 'tong-quan', name: 'Tổng quan', icon: () => ic('layout-dashboard'), about: 'Việc đang chờ bạn và tình hình trang tin.' }]],
+      ['Tin tức', [
+        { key: 'bai-viet', name: 'Bài viết', icon: () => ic('newspaper'), about: 'Bài lên web khi bạn bấm "Đăng lên web", hẹn giờ, hoặc bấm Duyệt trên Telegram. Bài đã gỡ vẫn giữ ở đây, đăng lại được.' },
+        { key: 'chu-de', name: 'Chủ đề gợi ý', icon: () => ic('lightbulb'), about: 'Trợ lý ưu tiên viết các chủ đề này. Có bài rồi thì xóa chủ đề đi.' },
+        ...texts.filter((k) => k === 'tin').map((k) => ({ ...textPage(k), name: 'Đầu trang tin', icon: () => ic('heading') }))]],
+      ['Các trang', S.schema.choices.sections.map((k) => ({ key: k, name: navLabel(k), icon: PAGE_ICONS[k] || (() => ic('file-text')), about: 'Mỗi khối là một phần của trang. Bấm tên khối để sửa, kéo hoặc bấm mũi tên để đổi chỗ.' }))],
+      ['Công cụ và phần mềm', [
+        { key: 'tools', name: 'Menu Công cụ', icon: () => ic('wrench'), about: '"Trong khung trang chủ": chỉ trang trong site, mở ở /#mã. "Tab mới": cho link ngoài (https://…).' },
+        ...texts.filter((k) => k !== 'tin').map(textPage)]],
+      ['Khung website', [
+        { key: 'header', name: 'Thanh trên', icon: () => ic('panel-top'), about: 'Tên thương hiệu và các mục menu ở đầu mọi trang.' },
+        { key: 'footer', name: 'Chân trang', icon: () => ic('panel-bottom'), about: 'Thông tin liên hệ và dòng bản quyền ở cuối trang.' },
+        { key: 'coffee', name: 'Mời cà phê', icon: () => ic('coffee'), about: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' },
+        { key: 'titles', name: 'Tiêu đề trình duyệt', icon: () => ic('app-window'), about: 'Hiện trên tab trình duyệt, trên Google và khi chia sẻ link. Tiêu đề nên dưới 60 ký tự, mô tả nên dưới 160. Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian.' },
+        { key: 'notFound', name: 'Trang 404', icon: () => ic('file-x'), about: 'Trang hiện khi địa chỉ không có trên web.' }]],
+      ['Hệ thống', [
+        { key: 'files', name: 'Ảnh & tệp', icon: () => ic('image'), about: 'Ảnh JPG, PNG, WebP và tệp PDF, Word, Excel, PowerPoint, ZIP, mỗi tệp tối đa 10 MB. Tải lên là có link ngay, ai có link đều mở được: đừng tải tài liệu mật hay có thông tin cá nhân. Ảnh JPG được thu về tối đa 2000 px và bỏ vị trí chụp.' },
+        { key: 'sao-luu', name: 'Lịch sử và sao lưu', icon: () => ic('history'), about: 'Lấy lại bản cũ, tải bản sao lưu, tìm và thay chữ trên toàn website.' },
+        { key: 'redirects', name: 'Chuyển hướng mã', icon: () => ic('arrow-right-left'), about: 'Đổi mã một công cụ, dự án hay bài viết đã có trên web thì mã cũ được ghi ở đây, để link cũ (đã chia sẻ) tự mở mã mới. Xóa một dòng thì link cũ đó không còn chuyển.' }]],
     ];
+  }
+  const all = () => groups().flatMap(([, list]) => list);
+  const sections = () => all().map((x) => [x.key, x.name]);
+  const NEWS = ['tong-quan', 'bai-viet', 'chu-de']; // kept by the news part (js/admin-tin.js), saved by its own buttons
+
+  // ---------- the page around the forms: menu, head, panel, preview. Made once; render() fills it ----------
+  const NARROW = matchMedia('(max-width: 899px)'), WIDE = matchMedia('(min-width: 1180px)');
+  const menuBox = h('nav', { class: 'adm-menu', 'aria-label': 'Các phần' });
+  const found = h('div', { class: 'adm-found', hidden: true });
+  const search = h('input', { class: 'adm-search', type: 'search', placeholder: 'Tìm ô cần sửa', 'aria-label': 'Tìm ô cần sửa', 'aria-keyshortcuts': 'Control+K', autocomplete: 'off', oninput: () => showFound(),
+    onkeydown: (e) => { if (e.key === 'Enter') found.querySelector('button')?.click(); if (e.key === 'Escape') { search.value = ''; showFound(); } } });
+  const menuBtn = h('button', { type: 'button', class: 'adm-btn adm-menu-btn', 'aria-expanded': 'false', onclick: () => openMenuList(menuBtn.getAttribute('aria-expanded') !== 'true') }, ic('menu'), h('span', { text: 'Menu' }));
+  const openMenuList = (on) => { menuBtn.setAttribute('aria-expanded', String(on)); side.classList.toggle('is-open', on); };
+  const side = h('aside', { class: 'adm-side' }, h('div', { class: 'adm-search-box' }, ic('search'), search, ibtn(ic('x'), 'Đóng menu', () => { openMenuList(false); menuBtn.focus(); }), found), menuBox);
+  const headBox = h('div', { class: 'adm-head' }), panelBox = h('div', { class: 'adm-panel' });
+  const mainBox = h('main', { class: 'adm-main' }, headBox, panelBox);
+  let waiting = 0; // articles waiting for the owner, beside "Bài viết"
+
+  function drawMenu() {
+    const inMenu = menuBox.contains(document.activeElement);
+    menuBox.replaceChildren(...groups().map(([name, list]) => h('div', { class: 'adm-group' }, name ? h('p', { text: name }) : null,
+      list.map((x) => h('button', { type: 'button', 'aria-current': x.key === S.section ? 'page' : null, onclick: () => switchTo(x.key) }, x.icon(), h('span', { text: x.name }),
+        x.key === 'bai-viet' && waiting ? h('b', { class: 'adm-wait', title: `${waiting} bài chờ duyệt`, text: waiting }) : null)))));
+    const on = menuBox.querySelector('[aria-current]');
+    if (on && !NARROW.matches) { const a = on.getBoundingClientRect(), b = side.getBoundingClientRect(); if (a.top < b.top || a.bottom > b.bottom) side.scrollTop += a.top - b.top - b.height / 2; }
+    if (on && inMenu) on.focus({ preventScroll: true });
   }
 
   function render() {
-    const inNav = !!document.activeElement?.closest('#admin-app nav');
-    const nav = h('nav', { class: 'flex md:flex-col gap-1 overflow-x-auto md:overflow-visible pb-2 md:pb-0 md:w-52 shrink-0', 'aria-label': 'Các phần' },
-      sections().map(([key, text]) => h('button', {
-        type: 'button', text, 'aria-current': key === S.section ? 'page' : null,
-        class: `whitespace-nowrap text-left px-3 py-2 rounded-lg border text-sm font-semibold ${key === S.section ? 'border-transparent bg-indigo-600 text-white' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-100'}`,
-        onclick: () => switchTo(key),
-      })));
-    const panel = h('main', { class: 'flex-1 min-w-0 space-y-4' }, sectionPanel(S.section));
-    app.replaceChildren(
-      h('div', { class: 'flex flex-col md:flex-row gap-4' }, nav, panel),
-      S.section === 'bai-viet' ? '' : bar, // an article has its own buttons
-    );
-    // on a phone the sections are one row that scrolls sideways: keep the one in use in sight, and the keyboard on it
-    const on = nav.querySelector('[aria-current]');
-    if (on) nav.scrollLeft += on.getBoundingClientRect().left - nav.getBoundingClientRect().left - (nav.clientWidth - on.offsetWidth) / 2;
-    if (on && inNav) on.focus({ preventScroll: true });
+    const key = S.focus || document.activeElement?.dataset?.key;
+    S.focus = '';
+    const at = all().find((x) => x.key === S.section) || all()[0];
+    S.section = at.key;
+    drawMenu();
+    const editing = at.key === 'bai-viet' && news.editing();
+    headBox.replaceChildren(menuBtn, h('div', { class: 'adm-head-text' }, h('h1', { text: editing ? 'Soạn bài' : at.name }), editing ? null : h('p', { class: 'adm-note', text: at.about })),
+      h('div', { class: 'adm-head-do' }, ['tong-quan', 'bai-viet'].includes(at.key) && !editing ? news.writeBtn() : null,
+        target() ? h('button', { type: 'button', class: 'adm-btn', 'aria-pressed': String(S.preview), onclick: () => showPreview(!S.preview) }, ic('eye'), 'Xem trước') : null));
+    panelBox.replaceChildren(...[sectionPanel(at.key)].flat());
+    if (NEWS.includes(at.key) && !dirty()) bar.remove(); else mainBox.append(bar); // an article has its own buttons
+    if (key) app.querySelector(`[data-key="${CSS.escape(key)}"]`)?.focus({ preventScroll: true });
     updateBar();
     drawIcons();
+    placePreview();
   }
 
   function card(title, ...kids) {
-    return h('section', { class: 'rounded-2xl bg-white border border-slate-200 p-4 space-y-3' }, title ? h('h2', { class: 'font-bold text-base', text: title }) : null, ...kids);
+    return h('section', { class: 'adm-card' }, title ? h('h2', { text: title }) : null, ...kids);
   }
 
   function sectionPanel(key) {
     const s = S.data.site, F = S.schema.site;
-    if (key === 'header') return card('Thanh trên', form(() => s.header, F.header, 'site.header'));
-    if (key === 'tools') return card('Menu Công cụ', h('p', { class: 'text-xs text-slate-500', text: '"Trong khung trang chủ": chỉ trang trong site, mở ở /#mã. "Tab mới": cho link ngoài (https://…).' }), toolsEditor());
-    if (key === 'footer') return card('Chân trang', form(() => s.footer, F.footer, 'site.footer'));
-    if (key === 'coffee') return card('Mời cà phê', h('p', { class: 'text-xs text-amber-700', text: 'Đổi số tài khoản thì khi Lưu phải gõ lại số mới để xác nhận.' }), form(() => s.coffee, F.coffee, 'site.coffee'));
-    if (key === 'notFound') return card('Trang 404', form(() => s.notFound, F.notFound, 'site.notFound'));
+    if (key === 'tong-quan') return news.overview(siteCard());
+    if (key === 'bai-viet') return news.panel();
+    if (key === 'chu-de') return news.topics();
+    if (key === 'tools') return toolsEditor();
     if (key === 'redirects') return redirectsPanel();
     if (key === 'titles') return titlesPanel();
-    if (key === 'files') return filesPanel();
-    if (key === 'bai-viet') return news.panel();
-    if (S.schema.texts[key]) return S.schema.texts[key].map((g) => card(g.label, form((create) => (create ? (S.data.pages[key].text[g.name] ??= {}) : S.data.pages[key].text[g.name]), g.fields, `pages.${key}.text.${g.name}`)));
+    if (key === 'files') return card(null, filesList());
+    if (key === 'sao-luu') return backupPanel();
+    if (F[key]) return card(null, form(() => s[key], F[key], `site.${key}`));
+    if (S.schema.texts[key]) {
+      const text = S.data.pages[key].text;
+      return h('div', { class: 'adm-rows' }, S.schema.texts[key].map((g) => {
+        const p = `pages.${key}.text.${g.name}`, draw = () => form((create) => (create ? (text[g.name] ??= {}) : text[g.name]), g.fields, p);
+        return text[g.name] && S.schema.texts[key].length > 1 ? row({ p, it: text[g.name], title: g.label, sub: groupSummary(text[g.name]), body: draw }) : card(g.label, draw());
+      }));
+    }
     const page = S.data.pages[key];
-    return card('Các khối', blockList(page, page.blocks, `pages.${key}.blocks`, false));
+    return blockList(page, page.blocks, `pages.${key}.blocks`, false);
   }
-  const pageName = (k) => S.schema.titles.find((x) => x.page === k)?.name || (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
-  // the title and description of every page, each under a drawing of its browser tab
-  function titlesPanel() {
+  // the website beside the news on the first screen
+  function siteCard() {
+    const hidden = S.schema.choices.sections.reduce((n, k) => n + S.data.pages[k].blocks.filter((b) => b.hidden).length, 0);
+    const line = (name, value) => h('div', {}, h('dt', { text: name }), h('dd', { text: value }));
+    return card('Website',
+      h('dl', { class: 'adm-facts' }, line('Lưu lần cuối', S.savedAt ? when(S.savedAt) : 'chưa lưu lần nào'), line('Công cụ đang hiện', `${S.data.site.tools.filter((t) => !t.hidden).length}/${S.data.site.tools.length}`), line('Khối đang ẩn', String(hidden))),
+      h('div', { class: 'flex flex-wrap gap-2' }, btn('Lịch sử và sao lưu', () => switchTo('sao-luu')), btn('Ảnh & tệp', () => switchTo('files'))));
+  }
+
+  // ---------- search ----------
+  const SKIP = new Set(['id', 'type', 'updatedAt']);
+  function leaves(v, path, out = []) {
+    if (v && typeof v === 'object') { for (const [k, x] of Object.entries(v)) if (!SKIP.has(k)) leaves(x, `${path}.${k}`, out); } else if (typeof v === 'string' || typeof v === 'number') out.push({ path, value: String(v) });
+    return out;
+  }
+  function showFound() {
+    const q = search.value.trim();
+    found.hidden = !q || !S.data;
+    if (found.hidden) return;
+    const done = (fn) => () => { search.value = ''; found.hidden = true; fn(); };
+    const list = [...leaves(S.data.site, 'site'), ...leaves(S.data.pages, 'pages')];
+    const names = sectionNames();
+    for (const x of list) x.where = where(x.path, S.data, names);
+    const places = matchFields(all().map((x) => ({ ...x, where: x.name, value: '' })), q, 4), fields = matchFields(list, q, 14);
+    found.replaceChildren(...places.map((x) => h('button', { type: 'button', onclick: done(() => switchTo(x.key)) }, x.icon(), h('span', {}, h('b', { text: x.name })))),
+      ...fields.map((x) => h('button', { type: 'button', onclick: done(async () => { const key = sectionOf(x.path); if (key === S.section || await switchTo(key)) goTo(x.path); }) }, h('span', {}, h('b', { text: x.where }), h('small', { text: cut(plain(x.value), 90) || '(trống)' })))),
+      ...(places.length || fields.length ? [] : [h('p', { class: 'adm-note', text: 'Không thấy ô nào.' })]),
+      h('button', { type: 'button', onclick: done(() => openFind(q)) }, ic('arrow-right-left'), h('span', {}, h('b', { text: `Tìm và thay "${cut(q, 40)}"` }))));
+  }
+  document.addEventListener('pointerdown', (e) => { if (!found.hidden && !e.target.closest('.adm-search-box')) found.hidden = true; });
+  search.addEventListener('focus', () => showFound());
+
+  // ---------- one line of a list: an item or a block, opened in place ----------
+  const toggle = (it, p) => { S.opened.has(it) ? S.opened.delete(it) : S.opened.add(it); S.focus = p; render(); };
+  function row({ p, it, title, sub, icon, hidden, list, i, tools, body }) {
+    const open = S.opened.has(it), key = p.slice(0, p.lastIndexOf('.'));
+    const el = h('div', { class: `adm-row${hidden ? ' is-hidden' : ''}${open ? ' is-open' : ''}`, 'data-path': p },
+      h('div', { class: 'adm-row-head' },
+        list ? h('span', { class: 'adm-grip', draggable: 'true', title: 'Kéo để đổi chỗ', 'aria-hidden': 'true',
+          ondragstart: (e) => { S.drag = { key, i }; e.dataTransfer.effectAllowed = 'move'; e.dataTransfer.setData('text/plain', ''); e.dataTransfer.setDragImage(el.firstElementChild, 12, 12); el.classList.add('is-dragged'); },
+          ondragend: () => { S.drag = null; el.classList.remove('is-dragged'); } }, ic('grip-vertical')) : null,
+        h('button', { type: 'button', class: 'adm-row-name', 'aria-expanded': String(open), 'data-key': p, onclick: () => toggle(it, p) },
+          open ? ic('chevron-down') : ic('chevron-right'), icon || null, h('span', {}, h('b', { text: title }), sub ? h('small', { text: sub }) : null), hidden ? h('em', { text: 'Đang ẩn' }) : null),
+        tools ? h('div', { class: 'adm-row-do' }, tools) : null),
+      open ? h('div', { class: 'adm-row-body' }, body()) : null);
+    if (!list) return el;
+    const after = (e) => { const r = el.getBoundingClientRect(); return e.clientY > r.top + r.height / 2; };
+    el.addEventListener('dragover', (e) => { if (S.drag?.key !== key) return; e.preventDefault(); el.dataset.drop = after(e) ? 'after' : 'before'; });
+    el.addEventListener('dragleave', (e) => { if (!el.contains(e.relatedTarget)) delete el.dataset.drop; });
+    el.addEventListener('drop', (e) => {
+      if (S.drag?.key !== key) return;
+      e.preventDefault(); delete el.dataset.drop;
+      const from = S.drag.i, to = moveTo(list, from, i + after(e));
+      S.drag = null;
+      if (to !== from) { S.focus = `${key}.${to}`; changed(); render(); }
+    });
+    return el;
+  }
+  // show/hide, up, down, and the rest under "…"
+  function rowTools({ p, it, list, i, hide, more }) {
+    const go = (d, name) => () => { const to = i + d; if (to < 0 || to >= list.length) return; [list[i], list[to]] = [list[to], list[i]]; S.focus = `${p.slice(0, p.lastIndexOf('.'))}.${to}|${name}`; changed(); render(); };
     return [
-      card('Tiêu đề trình duyệt', h('p', { class: 'text-xs text-slate-500', text: 'Tiêu đề hiện trên tab trình duyệt, trên Google và khi chia sẻ link. Nên dưới 60 ký tự, dài hơn dễ bị cắt; mô tả nên dưới 160. Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian.' })),
-      ...S.schema.titles.map(({ page, path, fields }) => {
-        const meta = () => S.data.pages[page].meta;
-        const tab = h('span', { class: 'truncate text-xs font-medium text-slate-700', text: meta().title });
-        const el = card(pageName(page),
-          h('p', { class: 'text-[11px] text-slate-500 font-mono', text: page === '404' ? 'mọi địa chỉ không có trên web' : 'manh.info.vn' + path }),
-          h('div', { class: 'flex items-center gap-2 w-60 max-w-full rounded-t-lg border border-b-0 border-slate-300 bg-slate-100 px-3 py-2', 'aria-hidden': 'true' }, h('img', { src: '/favicon.svg', alt: '', class: 'w-4 h-4 shrink-0' }), tab),
-          form(meta, fields, `pages.${page}.meta`));
-        el.addEventListener('input', () => { tab.textContent = meta().title; });
-        return el;
-      }),
+      hide ? ibtn(it.hidden ? ic('eye-off') : ic('eye'), it.hidden ? 'Đang ẩn, bấm để hiện' : 'Đang hiện, bấm để ẩn', () => { it.hidden = !it.hidden; changed(); render(); }, { 'data-key': `${p}|hide` }) : null,
+      ibtn(ic('chevron-up'), 'Lên', go(-1, 'up'), { 'aria-disabled': i === 0 ? 'true' : null, 'data-key': `${p}|up` }),
+      ibtn(ic('chevron-down'), 'Xuống', go(1, 'down'), { 'aria-disabled': i === list.length - 1 ? 'true' : null, 'data-key': `${p}|down` }),
+      more.length ? ibtn(ic('ellipsis'), 'Thao tác khác', (e) => openMore(e.currentTarget, more), { 'aria-haspopup': 'true', 'data-key': `${p}|more` }) : null,
     ];
   }
+  const moreBox = h('div', { class: 'adm-more', popover: 'auto' });
+  document.body.append(moreBox);
+  function openMore(from, items) {
+    moreBox.replaceChildren(...items.filter(Boolean).map(([text, fn, bad]) => h('button', { type: 'button', class: bad ? 'is-bad' : null, text, onclick: () => { moreBox.hidePopover(); fn(); } })));
+    moreBox.showPopover();
+    const r = from.getBoundingClientRect(), w = moreBox.offsetWidth, hgt = moreBox.offsetHeight;
+    moreBox.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.right - w)) + 'px';
+    moreBox.style.top = (r.bottom + 4 + hgt > innerHeight ? Math.max(8, r.top - hgt - 4) : r.bottom + 4) + 'px';
+    moreBox.firstElementChild.focus();
+  }
+
+  const pageName = (k) => S.schema.titles.find((x) => x.page === k)?.name || (S.data.site.header.nav.find((n) => n.key === k) || {}).label || k;
+  // the title and description of every page
+  const titlesPanel = () => h('div', { class: 'adm-rows' }, S.schema.titles.map(({ page, path, fields }) => {
+    const meta = S.data.pages[page].meta, p = `pages.${page}.meta`;
+    return row({ p, it: meta, title: pageName(page), sub: meta.title, body: () => [h('p', { class: 'adm-note font-mono', text: page === '404' ? 'mọi địa chỉ không có trên web' : 'manh.info.vn' + path }), form(() => meta, fields, p)] });
+  }));
+  const groupSummary = (g) => cut(plain(g.title || g.heading || (Array.isArray(g.items) ? `${g.items.length} mục` : Object.values(g).find((v) => typeof v === 'string') || '')), 90);
 
   // ---------- generic form ----------
   // get(create) returns the object being edited; with create = true it makes a missing group first
+  // fields seldom touched: codes, words for screen readers, hints under the mouse, notices after a press
+  const SELDOM = new Set(['key', 'badgeTitle', 'copyToast', 'toast', 'navLabel', 'themeTitle', 'menuTitle', 'coffeeHint', 'websiteTitle', 'githubInfo', 'socialTitle', 'socialInfo', 'imageAlt', 'siteName', 'doneToast', 'noteToast', 'placeNote', 'topic', 'target', 'after']);
+  const openedMore = new Set();
   function form(get, fields, path) {
-    return h('div', { class: 'space-y-3' }, fields.map((f) => fieldRow(get, f, `${path}.${f.name}`)));
+    const draw = (list) => h('div', { class: 'adm-form' }, list.map((f) => fieldRow(get, f, `${path}.${f.name}`)));
+    const seldom = fields.filter((f) => SELDOM.has(f.name)), usual = fields.filter((f) => !SELDOM.has(f.name));
+    if (!seldom.length || !usual.length) return draw(fields);
+    const more = h('details', { class: 'adm-seldom', open: openedMore.has(path), ontoggle: () => { more.open ? openedMore.add(path) : openedMore.delete(path); } }, h('summary', { text: `Ô nâng cao (${seldom.length})` }), draw(seldom));
+    return h('div', { class: 'adm-field-set' }, draw(usual), more);
   }
 
   function fieldRow(get, f, path) {
@@ -172,15 +308,15 @@ import { newsSection } from './admin-tin.js';
     const v = obj[f.name];
     const set = (val) => { get(true)[f.name] = val; changed(); };
     const id = 'f-' + path.replace(/[^\w-]/g, '_');
-    const lab = h('label', { for: id, class: 'block text-xs font-bold text-slate-600 mb-1', text: label(f) });
+    const lab = h('label', { for: id, class: 'adm-label', text: label(f) });
     if (f.kind === 'group') {
       const sub = (create) => { const o = get(create); return o ? (create ? (o[f.name] ??= blank(f)) : o[f.name]) : undefined; };
       // a group emptied completely is removed again, like one never filled
       const drop = () => { const o = get(false); if (o && o[f.name] && empty(o[f.name])) { delete o[f.name]; changed(); } };
-      return h('fieldset', { class: 'rounded-xl border border-slate-200 p-3 space-y-3', 'data-path': path, onchange: drop }, h('legend', { class: 'px-1 text-xs font-bold text-slate-600', text: `${label(f)} (để trống hết thì bỏ)` }), form(sub, f.fields, path));
+      return h('fieldset', { class: 'adm-wide adm-set', 'data-path': path, onchange: drop }, h('legend', { text: `${label(f)} (để trống hết thì bỏ)` }), form(sub, f.fields, path));
     }
-    if (f.kind === 'list') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), f.hint ? h('p', { class: 'text-[11px] text-slate-500 mb-1', text: f.hint }) : null, listEditor(() => (get(true)[f.name] ??= []), Array.isArray(v) ? v : [], f, path));
-    if (f.kind === 'blocks') return h('div', { 'data-path': path }, h('div', { class: 'text-xs font-bold text-slate-600 mb-1', text: label(f) }), blockList(null, (get(true)[f.name] ??= []), path, true));
+    if (f.kind === 'list') return h('div', { class: 'adm-wide', 'data-path': path }, h('div', { class: 'adm-label', text: label(f) }), f.hint ? h('p', { class: 'adm-note mb-1', text: f.hint }) : null, listEditor(() => (get(true)[f.name] ??= []), Array.isArray(v) ? v : [], f, path));
+    if (f.kind === 'blocks') return h('div', { class: 'adm-wide', 'data-path': path }, h('div', { class: 'adm-label', text: label(f) }), blockList(null, (get(true)[f.name] ??= []), path, true));
     let input;
     const common = { id, 'data-path': path, class: INPUT, disabled: f.readonly };
     if (f.kind === 'bool') {
@@ -206,7 +342,8 @@ import { newsSection } from './admin-tin.js';
     }
     const hint = f.kind === 'rich' ? h('p', { class: 'text-[11px] text-slate-500 mt-1', text: 'Viết **chữ** để in đậm. Xuống dòng được giữ.' }) : null;
     const files = f.upload ? h('div', { class: 'mt-1' }, btn('Chọn hoặc tải tệp lên', () => openFiles((x) => { input.value = x; input.dispatchEvent(new Event('input')); }, {}))) : null;
-    return h('div', {}, lab, input, count, files, hint);
+    const wide = input.tagName === 'TEXTAREA' || ['icon', 'accent', 'illustration', 'image'].includes(f.kind) || f.max;
+    return h('div', wide ? { class: 'adm-wide' } : {}, lab, input, count, files, hint);
   }
 
   // ---------- uploaded pictures and files (KV, served at /tep/…): stored at once, used on the web only when Saved ----------
@@ -281,8 +418,6 @@ import { newsSection } from './admin-tin.js';
     })();
     return h('div', { class: 'space-y-3' }, h('div', { class: 'flex flex-wrap items-center gap-3' }, up, input, msg), list);
   }
-  const filesPanel = () => card('Ảnh & tệp',
-    h('p', { class: 'text-xs text-slate-500', text: 'Ảnh JPG, PNG, WebP và tệp PDF, Word, Excel, PowerPoint, ZIP, mỗi tệp tối đa 10 MB. Tải lên là có link ngay, ai có link đều mở được: đừng tải tài liệu mật hay có thông tin cá nhân. Ảnh JPG được thu về tối đa 2000 px và bỏ vị trí chụp.' }), filesList());
   function openFiles(pick, { images, size, options = [] }) {
     const choose = (v) => { box.close(); pick(v); };
     openBox(images ? 'Chọn ảnh' : 'Chọn tệp',
@@ -408,9 +543,7 @@ import { newsSection } from './admin-tin.js';
     const rows = Object.entries(map).map(([from, to]) => h('div', { class: 'flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 p-2 text-sm', 'data-path': `redirects.${from}` },
       h('code', { class: 'flex-1 min-w-0 break-all', text: `/#${from}  →  /#${to}` }),
       btn('Xóa', () => { delete map[from]; if (!Object.keys(map).length) delete S.data.redirects; changed(); render(); })));
-    return card('Chuyển hướng mã',
-      h('p', { class: 'text-xs text-slate-500', text: 'Đổi mã một công cụ, dự án hay bài viết đã có trên web thì mã cũ được ghi ở đây, để link cũ (đã chia sẻ) tự mở mã mới. Xóa một dòng thì link cũ đó không còn chuyển.' }),
-      rows.length ? h('div', { class: 'space-y-2' }, rows) : h('p', { class: 'text-sm text-slate-600', text: 'Chưa có chuyển hướng nào.' }));
+    return card(null, rows.length ? h('div', { class: 'space-y-2' }, rows) : h('p', { class: 'adm-empty', text: 'Chưa có chuyển hướng nào.' }));
   }
 
   // ---------- lists ----------
@@ -419,43 +552,36 @@ import { newsSection } from './admin-tin.js';
     return plain(it.title || it.name || it.label || it.q || it.version || it.key || it.value || '');
   }
 
-  function moveIn(arr, i, d) { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; changed(); render(); }
-
   function listEditor(getArr, arr, f, path, extra) {
     const named = f.fields[0] && f.fields[0].name;
     const fixed = f.fixed;
     const rows = arr.map((it, i) => {
       const p = `${path}.${i}`;
-      const tools = h('div', { class: 'flex flex-wrap gap-1' },
-        btn('↑', () => moveIn(getArr(), i, -1), { disabled: i === 0, 'aria-label': 'Lên' }),
-        btn('↓', () => moveIn(getArr(), i, 1), { disabled: i === arr.length - 1, 'aria-label': 'Xuống' }),
-        named ? btn(it.hidden ? 'Hiện' : 'Ẩn', () => { it.hidden = !it.hidden; changed(); render(); }) : null,
-        fixed ? null : btn('Nhân bản', () => {
+      const more = [
+        fixed ? null : ['Nhân bản', () => {
           const copy = clone(it);
           if (named && 'key' in it) copy.key = uniqueKey(it.key, arr.map((x) => x.key));
           getArr().splice(i + 1, 0, copy); changed(); render();
-        }),
-        fixed ? null : btn('Xóa', () => { if (confirm(`Xóa mục "${itemTitle(it) || i + 1}"?`)) { getArr().splice(i, 1); changed(); render(); } }),
-        extra ? extra(it, i) : null);
+        }],
+        ...(extra ? extra(it, i) : []),
+        fixed ? null : ['Xóa', () => { if (confirm(`Xóa mục "${itemTitle(it) || i + 1}"?`)) { getArr().splice(i, 1); changed(); render(); } }, true],
+      ].filter(Boolean);
+      const tools = rowTools({ p, it, list: arr, i, hide: named, more });
       if (!named) {
         const k = f.fields[0].kind;
-        const input = h('input', { type: k === 'number' ? 'number' : 'text', class: INPUT, value: it ?? '', 'data-path': p, maxlength: 5000,
+        const input = h('input', { type: k === 'number' ? 'number' : 'text', class: INPUT, value: it ?? '', 'aria-label': `${label(f)}, mục ${i + 1}`, 'data-path': p, maxlength: 5000,
           oninput: (e) => { if (k === 'number' && e.target.value === '') return; getArr()[i] = k === 'number' ? Number(e.target.value) : e.target.value; changed(); },
           onblur: (e) => { if (k === 'number' && e.target.value === '') e.target.value = getArr()[i]; } }); // left empty: the old number comes back, not 0
-        return h('div', { class: 'flex flex-col sm:flex-row gap-2 sm:items-center' }, input, tools);
+        return h('div', { class: 'adm-line' }, input, h('div', { class: 'adm-row-do' }, tools));
       }
-      return h('details', { class: `rounded-xl border ${it.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50`, 'data-path': p, open: S.opened.has(it) },
-        h('summary', { class: 'cursor-pointer px-3 py-2 text-sm font-semibold flex flex-wrap items-center gap-2' },
-          h('span', { class: 'w-full sm:w-auto sm:flex-1 min-w-0 truncate', text: `${i + 1}. ${itemTitle(it) || '(chưa có tên)'}${it.hidden ? ' — đang ẩn' : ''}` }), tools),
-        h('div', { class: 'p-3 pt-1' }, form(() => it, f.fields, p)));
+      const sub = plain(it.desc || it.a || it.date || it.year || it.href || '');
+      return row({ p, it, title: itemTitle(it) || '(chưa có tên)', sub: cut(typeof sub === 'string' ? sub : '', 90), hidden: it.hidden, list: arr, i, tools, body: () => form(() => it, f.fields, p) });
     });
-    const add = fixed ? null : btn('+ Thêm mục', () => {
+    const add = fixed ? null : h('button', { type: 'button', class: 'adm-btn adm-add', onclick: () => {
       const it = blankItem(f.fields);
       if (it && typeof it === 'object' && 'key' in it) it.key = uniqueKey('moi', getArr().map((x) => x && x.key)); // a key the save accepts
-      getArr().push(it); if (it && typeof it === 'object') S.opened.add(it); changed(); render(); });
-    const list = h('div', { class: 'space-y-2' }, rows, add);
-    list.addEventListener('toggle', (e) => { const d = e.target; if (d.tagName !== 'DETAILS') return; const i = +d.dataset.path.split('.').pop(); const it = arr[i]; if (it && typeof it === 'object') d.open ? S.opened.add(it) : S.opened.delete(it); }, true);
-    return list;
+      getArr().push(it); if (it && typeof it === 'object') S.opened.add(it); changed(); render(); } }, ic('plus'), 'Thêm mục');
+    return h('div', { class: 'space-y-2' }, rows.length ? h('div', { class: named ? 'adm-rows' : 'adm-lines' }, rows) : null, add);
   }
 
   // ---------- blocks ----------
@@ -469,6 +595,7 @@ import { newsSection } from './admin-tin.js';
     return n;
   }
 
+  const BLOCK_ICONS = { stack: () => ic('square-stack'), profile: () => ic('user-round'), contactCard: () => ic('map-pin'), metrics: () => ic('chart-bar'), text: () => ic('text'), cards: () => ic('layers'), pageTitle: () => ic('heading'), skills: () => ic('gauge'), timeline: () => ic('route'), projects: () => ic('folder-kanban'), resources: () => ic('gift'), articles: () => ic('newspaper'), faq: () => ic('help-circle'), contactForm: () => ic('mail') };
   // page: the section page (for ids and the one-a-page limit; null inside a stack, then the stack's page is found from S.section)
   function blockList(page, blocks, path, inner) {
     const pg = page || S.data.pages[S.section];
@@ -476,43 +603,35 @@ import { newsSection } from './admin-tin.js';
     const rows = blocks.map((b, i) => {
       const p = `${path}.${i}`;
       const t = types[b.type];
-      const head = h('div', { class: 'flex flex-wrap items-center gap-2' },
-        h('button', { type: 'button', class: 'w-full sm:w-auto sm:flex-1 min-w-0 text-left text-sm font-semibold truncate', 'aria-expanded': String(S.opened.has(b)),
-          text: `${i + 1}. ${t ? t.label : b.type}${blockSummary(b) ? ' — ' + blockSummary(b) : ''}${b.hidden ? ' (đang ẩn)' : ''}`,
-          onclick: () => { S.opened.has(b) ? S.opened.delete(b) : S.opened.add(b); render(); } }),
-        inner ? null : h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs', 'aria-label': 'Độ rộng trên máy tính', 'data-path': `${p}.width`,
-          onchange: (e) => { b.width = Number(e.target.value); changed(); } },
-          S.schema.choices.widths.slice().sort((a, c) => c - a).map((w) => h('option', { value: w, text: WIDTHS[w] || `${w} cột`, selected: Number(b.width ?? 12) === w }))),
-        btn(S.opened.has(b) ? 'Đóng' : 'Sửa', () => { S.opened.has(b) ? S.opened.delete(b) : S.opened.add(b); render(); }),
-        btn(b.hidden ? 'Hiện' : 'Ẩn', () => { b.hidden = !b.hidden; changed(); render(); }),
-        btn('↑', () => moveIn(blocks, i, -1), { disabled: i === 0, 'aria-label': 'Lên' }),
-        btn('↓', () => moveIn(blocks, i, 1), { disabled: i === blocks.length - 1, 'aria-label': 'Xuống' }),
-        btn('Nhân bản', () => {
+      const more = [
+        ['Nhân bản', () => {
           if (S.schema.choices.oneAPage.includes(b.type)) return alert(`Mỗi trang chỉ có một khối "${t.label}".`);
           const copy = clone(b);
           const ids = pageIds(pg);
           copy.id = uniqueKey(b.id, ids);
           for (const x of copy.blocks || []) { x.id = uniqueKey(x.id, [...ids, copy.id]); ids.push(x.id); }
           blocks.splice(i + 1, 0, copy); S.opened.add(copy); changed(); render();
-        }),
-        btn('Xóa', () => { if (confirm(`Xóa khối "${t ? t.label : b.type}${blockSummary(b) ? ' — ' + blockSummary(b) : ''}"?`)) { blocks.splice(i, 1); changed(); render(); } }));
-      const body = S.opened.has(b) && t ? h('div', { class: 'pt-3 space-y-3' },
-        h('p', { class: 'text-[11px] text-slate-500', text: `Mã khối: ${b.id}` }),
-        form(() => b, t.fields, p),
-        b.type === 'projects' ? projectTools(b) : null) : null;
-      return h('div', { class: `rounded-xl border ${b.hidden ? 'border-dashed border-slate-300 opacity-70' : 'border-slate-200'} bg-slate-50 p-3`, 'data-path': p }, head, body);
+        }],
+        ['Xóa', () => { if (confirm(`Xóa khối "${t ? t.label : b.type}${blockSummary(b) ? ' — ' + blockSummary(b) : ''}"?`)) { blocks.splice(i, 1); changed(); render(); } }, true],
+      ];
+      const width = () => h('div', { class: 'adm-width' }, h('label', { class: 'adm-label', for: `w-${b.id}`, text: 'Độ rộng trên máy tính' }),
+        h('select', { id: `w-${b.id}`, class: INPUT, 'data-path': `${p}.width`, onchange: (e) => { b.width = Number(e.target.value); changed(); } },
+          S.schema.choices.widths.slice().sort((a, c) => c - a).map((w) => h('option', { value: w, text: WIDTHS[w] || `${w} cột`, selected: Number(b.width ?? 12) === w }))));
+      return row({ p, it: b, icon: BLOCK_ICONS[b.type]?.() || ic('layers'), title: blockSummary(b) || (t ? t.label : b.type), sub: [blockSummary(b) && t ? t.label : '', inner ? '' : WIDTHS[b.width ?? 12]].filter(Boolean).join(' · '), hidden: b.hidden, list: blocks, i,
+        tools: rowTools({ p, it: b, list: blocks, i, hide: true, more }),
+        body: () => [inner ? null : width(), t ? form(() => b, t.fields, p) : null, b.type === 'projects' ? projectTools(b) : null, h('p', { class: 'adm-note', text: `Mã khối: ${b.id}` })].filter(Boolean) });
     });
     const n = countTypes(pg);
-    const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Loại khối mới' },
+    const sel = h('select', { class: INPUT, 'aria-label': 'Loại khối mới' },
       Object.entries(types).filter(([k]) => !(inner && k === 'stack')).map(([k, v]) => h('option', { value: k, text: v.label + (S.schema.choices.oneAPage.includes(k) && n[k] ? ' (trang đã có)' : ''), disabled: S.schema.choices.oneAPage.includes(k) && n[k] > 0 })));
-    const add = btn('+ Thêm khối', () => {
+    const add = h('button', { type: 'button', class: 'adm-btn', onclick: () => {
       const type = sel.value, t = types[type];
       const b = { id: uniqueKey(type.toLowerCase(), pageIds(pg)), type, ...(inner ? {} : { width: 12 }), hidden: false, ...blankItem(t.fields) };
       const at = blocks.findIndex((x) => S.opened.has(x));
       blocks.splice(at < 0 ? blocks.length : at + 1, 0, b); S.opened.add(b); changed(); render();
-    });
-    return h('div', { class: 'space-y-2' }, rows, h('div', { class: 'flex flex-wrap items-center gap-2 pt-1' }, sel, add,
-      h('span', { class: 'text-[11px] text-slate-500', text: inner ? '' : 'Khối mới đặt dưới khối đang mở, không có thì cuối trang.' })));
+    } }, ic('plus'), 'Thêm khối');
+    return h('div', { class: 'space-y-3' }, h('div', { class: 'adm-rows' }, rows), h('div', { class: 'adm-new' }, sel, add,
+      inner ? null : h('span', { class: 'adm-note', text: 'Khối mới đặt dưới khối đang mở, không có thì cuối trang.' })));
   }
 
   // projects: put a project in the Tools menu, so /#<key> opens its page in the home frame
@@ -520,9 +639,9 @@ import { newsSection } from './admin-tin.js';
     const items = Array.isArray(b.items) ? b.items : [];
     if (!items.length) return null;
     const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Dự án' }, items.map((x, i) => h('option', { value: i, text: plain(x.title) || x.key })));
-    return h('div', { class: 'rounded-xl border border-indigo-200 bg-indigo-50 p-3 space-y-2' },
-      h('p', { class: 'text-xs font-bold text-indigo-800', text: 'Đưa một dự án vào menu Công cụ' }),
-      h('p', { class: 'text-[11px] text-indigo-800', text: 'Tạo mục mới cuối menu Công cụ (mở trong khung trang chủ) và gắn nút "Mở công cụ" trên thẻ dự án.' }),
+    return h('div', { class: 'adm-tint' },
+      h('p', { class: 'text-sm font-bold', text: 'Đưa một dự án vào menu Công cụ' }),
+      h('p', { class: 'adm-note', text: 'Tạo mục mới cuối menu Công cụ (mở trong khung trang chủ) và gắn nút "Mở công cụ" trên thẻ dự án.' }),
       h('div', { class: 'flex flex-wrap gap-2' }, sel, btn('Đưa vào menu Công cụ', () => {
         const x = items[+sel.value];
         const tools = S.data.site.tools;
@@ -543,16 +662,15 @@ import { newsSection } from './admin-tin.js';
     const ed = listEditor(() => S.data.site.tools, S.data.site.tools, { ...f, fixed: true }, 'site.tools', (t, i) => {
       const refs = toolRefs(S.data, t), linked = refs.filter((r) => r.kind !== 'text').length;
       return [
-        btn('Sửa', (e) => { const d = e.target.closest('details'); d.open = !d.open; }),
-        btn(t.hidden ? `Ẩn cùng ${linked} mục liên quan` : `Liên quan (${refs.length})`, () => showToolRefs(t)),
-        btn('Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }),
-        btn('Xóa', () => deleteTool(t)),
+        [t.hidden ? `Ẩn cùng ${linked} mục liên quan` : `Xem ${refs.length} chỗ liên quan`, () => showToolRefs(t)],
+        ['Nhân bản', () => { const c = clone(t); c.key = uniqueKey(t.key, S.data.site.tools.map((x) => x.key)); c.updatedAt = ''; S.data.site.tools.splice(i + 1, 0, c); changed(); render(); }],
+        ['Xóa', () => deleteTool(t), true],
       ];
     });
-    return h('div', { class: 'space-y-2' }, ed, btn('+ Thêm công cụ', () => {
+    return h('div', { class: 'space-y-2' }, ed, h('button', { type: 'button', class: 'adm-btn adm-add', onclick: () => {
       const t = { key: uniqueKey('cong-cu-moi', S.data.site.tools.map((x) => x.key)), name: 'Công cụ mới', desc: '', icon: 'sparkles', href: '/tools/', open: 'frame', hidden: false, updatedAt: '' };
       S.data.site.tools.push(t); S.opened.add(t); changed(); render();
-    }));
+    } }, ic('plus'), 'Thêm công cụ'));
   }
 
   const REF_KIND = { item: 'Thẻ / nút / mục menu', link: 'Link', text: 'Chữ nhắc tới (tự sửa)' };
@@ -584,32 +702,32 @@ import { newsSection } from './admin-tin.js';
       h('p', { class: 'text-sm text-slate-600', text: `Có ${linked.length} mục trỏ tới công cụ này${texts ? ` và ${texts} chỗ chữ nhắc tới (phải tự sửa)` : ''}:` }),
       refRows(refs),
       h('div', { class: 'flex flex-wrap justify-end gap-2' },
-        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Hủy', onclick: () => box.close() }),
-        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Chỉ gỡ nút liên kết', onclick: () => remove(onlyLinks, ', gỡ các nút liên kết tới nó') }),
-        h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold bg-rose-600 text-white hover:bg-rose-700', text: `Xóa cả ${linked.length} mục liên quan`, onclick: () => remove(linked, ` và ${linked.length} mục liên quan`) })));
+        h('button', { type: 'button', class: BTN, text: 'Hủy', onclick: () => box.close() }),
+        h('button', { type: 'button', class: BTN, text: 'Chỉ gỡ nút liên kết', onclick: () => remove(onlyLinks, ', gỡ các nút liên kết tới nó') }),
+        h('button', { type: 'button', class: 'adm-btn is-bad', text: `Xóa cả ${linked.length} mục liên quan`, onclick: () => remove(linked, ` và ${linked.length} mục liên quan`) })));
   }
 
   // ---------- save bar ----------
-  const status = h('p', { class: 'w-full min-h-4 text-right text-xs text-slate-600', role: 'status' });
-  const saveBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 disabled:opacity-50', text: 'Lưu (Ctrl+S)', onclick: () => save() });
-  const discardBtn = h('button', { type: 'button', class: 'px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-40', text: 'Hủy thay đổi', onclick: () => discard(true) });
+  const status = h('p', { class: 'adm-note', role: 'status' });
+  const saveBtn = h('button', { type: 'button', class: MAIN, title: 'Ctrl+S', text: 'Lưu', onclick: () => save() });
+  const discardBtn = h('button', { type: 'button', class: BTN, text: 'Hủy', onclick: () => discard(true) });
   const problemsBox = h('div', { class: 'max-h-48 overflow-y-auto space-y-1' });
-  const bar = h('div', { class: 'fixed inset-x-0 bottom-0 z-10 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 space-y-2' },
-    problemsBox, h('div', { class: 'flex flex-wrap items-center gap-3 max-w-6xl mx-auto' }, h('div', { class: 'flex flex-wrap gap-1.5 w-full sm:w-auto' }, btn('Xem trước', openPreview), btn('Tìm & thay', () => openFind()), btn('Lịch sử', showHistory), btn('Tải bản sao lưu', downloadBackup), btn('Nạp bản sao lưu', () => backupInput.click())),
-      h('div', { class: 'w-full sm:w-auto sm:flex-1 sm:min-w-0 space-y-1.5' }, h('div', { class: 'flex flex-wrap justify-end gap-3' }, discardBtn, saveBtn), status)));
+  const countText = h('b', {});
+  const bar = h('div', { class: 'adm-bar' }, problemsBox, h('div', { class: 'adm-bar-in' }, h('div', { class: 'flex-1 min-w-0' }, countText, status), discardBtn, saveBtn));
   const toast = h('div', { class: 'adm-toast', role: 'status' });
   document.body.append(toast);
   let toastTimer = 0;
-  function showToast(text) {
-    toast.textContent = text; toast.classList.add('show');
+  function showToast(text, bad) {
+    toast.replaceChildren(bad ? ic('circle-alert') : ic('check'), text); toast.classList.toggle('is-bad', !!bad); toast.classList.add('show');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 4000);
   }
-  function setStatus(text, error) { status.textContent = text; status.className = `w-full min-h-4 text-right text-xs ${error ? 'text-rose-700 font-semibold' : 'text-slate-600'}`; }
+  function setStatus(text, error) { status.textContent = text; status.className = error ? 'adm-note text-rose-700 font-semibold' : 'adm-note'; if (error && !bar.isConnected) showToast(text, true); }
   function updateBar() {
     if (!S.data) return;
     const n = dirty();
-    saveBtn.textContent = n ? `Lưu ${n} thay đổi (Ctrl+S)` : 'Lưu (Ctrl+S)';
+    countText.textContent = n ? `${n} thay đổi chưa lưu` : 'Không có thay đổi';
+    bar.classList.toggle('is-dirty', n > 0);
     discardBtn.disabled = !n;
   }
 
@@ -617,11 +735,15 @@ import { newsSection } from './admin-tin.js';
     problemsBox.replaceChildren(...list.map((pb) => h('button', { type: 'button', class: 'block w-full text-left text-xs text-rose-700 hover:underline', text: `• ${pb.msg}${pb.path ? '  (' + where(pb.path) + ')' : ''}`, title: pb.path || null, onclick: () => goTo(pb.path) })));
   }
 
+  function sectionOf(path) {
+    const seg = path.split('.');
+    return seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? seg[1] : seg[2] === 'text' ? seg[1] : seg[2] === 'meta' || !S.data.pages[seg[1]]?.blocks ? 'titles' : seg[1];
+  }
   // open the section and blocks on the way to a field, then focus it
   function goTo(path) {
     if (!path) return;
     const seg = path.split('.');
-    S.section = seg[0] === 'redirects' ? 'redirects' : seg[0] === 'site' ? seg[1] : seg[2] === 'text' ? seg[1] : seg[2] === 'meta' || !S.data.pages[seg[1]]?.blocks ? 'titles' : seg[1];
+    S.section = sectionOf(path);
     let cur = S.data;
     for (const k of seg) { if (cur && typeof cur === 'object') S.opened.add(cur); cur = cur == null ? cur : cur[k]; } // blocks and list items on the way
     if (cur && typeof cur === 'object') S.opened.add(cur);
@@ -630,6 +752,7 @@ import { newsSection } from './admin-tin.js';
       let el = null;
       for (let p = path; p && !el; p = p.includes('.') ? p.slice(0, p.lastIndexOf('.')) : '') el = app.querySelector(`[data-path="${CSS.escape(p)}"]`);
       if (!el) return;
+      for (let d = el.closest('details'); d; d = d.parentElement.closest('details')) d.open = true;
       el.scrollIntoView({ block: 'center' });
       const target = el.matches('input,select,textarea') ? el : el.querySelector('input,select,textarea');
       if (target) target.focus();
@@ -648,8 +771,84 @@ import { newsSection } from './admin-tin.js';
 
   const when = (t) => new Date(t).toLocaleString('vi-VN');
 
-  // preview: the copy being edited goes to KV "draft", the Worker builds the site's pages from it under /admin/xem-truoc/
-  const SIZES = [['Điện thoại', 375], ['Máy tính bảng', 768], ['Máy tính', 1280]];
+  // ---------- preview beside the form ----------
+  // The copy being edited goes to the Worker, which builds the site's pages from it under /admin/xem-truoc/; an article is drawn by /api/admin/tin/xem
+  const SIZES = [[() => ic('smartphone'), 'Khổ điện thoại', 375], [() => ic('tablet'), 'Khổ máy tính bảng', 768], [() => ic('monitor'), 'Khổ máy tính', 1280]];
+  const kept = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { /* not kept */ } return null; };
+  let size = Number(kept('admin-preview-size')) || (WIDE.matches ? 768 : 375), frame = null, shownAt = '', sent = '', previewTimer = 0;
+  S.preview = WIDE.matches && kept('admin-preview') !== 'off';
+  const stage = h('div', { class: 'adm-stage' });
+  const sizeBtns = SIZES.map(([icon, name, w]) => ibtn(icon(), name, () => { size = w; kept('admin-preview-size', w); fit(); }));
+  const pane = h('aside', { class: 'adm-prev', 'aria-label': 'Xem trước' },
+    h('div', { class: 'adm-prev-head' }, h('b', { text: 'Xem trước' }), ...sizeBtns,
+      ibtn(ic('sun'), 'Đổi Sáng / Tối của bản xem trước (đổi cả giao diện của site trên máy này, như nút trên site)', () => {
+        const w = frame?.contentWindow, root = w?.document.documentElement;
+        if (!root) return;
+        const dark = !root.classList.contains('dark');
+        w.MNT ? w.MNT.setSiteTheme(dark ? 'dark' : 'light') : root.classList.toggle('dark', dark);
+      }),
+      ibtn(ic('refresh-cw'), 'Cập nhật bản xem trước', () => { sent = ''; refreshPreview(0); news.redraw(0); }),
+      ibtn(ic('x'), 'Đóng bản xem trước', () => showPreview(false))),
+    stage);
+  function fit() {
+    sizeBtns.forEach((b, i) => b.setAttribute('aria-pressed', String(SIZES[i][2] === size)));
+    const k = Math.min(1, stage.clientWidth / size);
+    for (const f of stage.children) Object.assign(f.style, { width: size + 'px', height: stage.clientHeight / k + 'px', transform: `scale(${k})`, left: Math.max(0, (stage.clientWidth - size) / 2) + 'px' });
+  }
+  new ResizeObserver(fit).observe(stage);
+
+  // what the pane shows for the section on screen: a page of the site, 'bai-viet' for the article in the form, or null
+  function target() {
+    const k = S.section, page = S.schema.titles.find((x) => x.page === k);
+    if (k === 'bai-viet') return news.editing() ? k : null;
+    if (k === 'notFound') return '404.html';
+    if (['header', 'footer', 'coffee', 'tools', 'titles'].includes(k)) return 'index.html';
+    return page ? page.file || page.path.slice(1) : null;
+  }
+  function showPreview(on) {
+    S.preview = on;
+    if (WIDE.matches) kept('admin-preview', on ? 'on' : 'off');
+    render();
+  }
+  function placePreview() {
+    const at = target(), on = !!at && S.preview;
+    app.classList.toggle('has-preview', on);
+    if (!on) { stage.replaceChildren(); frame = null; shownAt = ''; return; }
+    if (at === shownAt) return;
+    shownAt = at;
+    if (at === 'bai-viet') { stage.replaceChildren(); frame = null; news.redraw(0); } else refreshPreview(0, true);
+  }
+  // wait: let a run of typing end first. The new page is laid over the old one when it is ready, at the same place
+  function refreshPreview(wait, moved) {
+    clearTimeout(previewTimer);
+    if (!shownAt || shownAt === 'bai-viet') return;
+    previewTimer = setTimeout(async () => {
+      const at = shownAt, now = JSON.stringify(S.data);
+      if (now === sent && !moved) return;
+      if (now !== sent) { if (!(await sendDraft())) return; sent = now; }
+      if (at !== shownAt || at === 'bai-viet') return;
+      const old = frame, f = frame = h('iframe', { title: 'Xem trước trang', src: '/admin/xem-truoc/' + at });
+      f.addEventListener('load', () => {
+        if (f !== frame) return f.remove();
+        if (old && !moved) f.contentWindow.scrollTo({ top: old.contentWindow?.scrollY || 0, behavior: 'instant' });
+        for (const x of [...stage.children]) if (x !== f) x.remove();
+      }, { once: true });
+      stage.prepend(f); fit();
+    }, wait);
+  }
+  // the article as the Worker drew it (every text escaped there); no script runs in this frame
+  const ARTICLE = '<!DOCTYPE html><html lang="vi"><head><meta charset="utf-8"><link rel="stylesheet" href="/css/style.css"><link rel="stylesheet" href="/css/tailwind.css"><style>body{padding:1rem}a,button{pointer-events:none}</style></head><body class="text-slate-800 dark:text-slate-100 antialiased"><main class="space-y-4"></main></body></html>';
+  function showArticle(html) {
+    if (shownAt !== 'bai-viet') return;
+    const draw = (f) => {
+      const main = f.contentDocument.querySelector('main');
+      main.innerHTML = html;
+      for (const i of main.querySelectorAll('[data-lucide]')) { const svg = ic(i.dataset.lucide); svg.setAttribute('class', i.className); i.replaceWith(svg); }
+    };
+    if (frame) return draw(frame);
+    frame = h('iframe', { title: 'Xem trước bài viết', sandbox: 'allow-same-origin', srcdoc: ARTICLE, onload: (e) => { if (e.target === frame) draw(frame); } });
+    stage.replaceChildren(frame); fit();
+  }
   async function sendDraft() {
     try {
       const res = await fetch(API.replace('content', 'draft'), { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ data: S.data }) });
@@ -658,42 +857,6 @@ import { newsSection } from './admin-tin.js';
     } catch { setStatus('Chưa xem trước được: mất mạng hoặc phiên đăng nhập đã hết hạn.', true); }
     return false;
   }
-  async function openPreview() {
-    if (!(await sendDraft())) return;
-    const names = Object.fromEntries(sections());
-    const pages = [['index.html', 'Trang chủ'], ...S.schema.choices.sections.map((k) => [`index.html#${k}`, names[k]]), ...S.schema.titles.filter((x) => S.schema.texts[x.page]).map((x) => [x.path.slice(1), pageName(x.page)]), ['404.html', 'Trang 404']];
-    const sel = h('select', { class: 'rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm', 'aria-label': 'Trang' }, pages.map(([v, t]) => h('option', { value: v, text: t })));
-    sel.value = S.section === 'notFound' ? '404.html' : S.schema.texts[S.section] ? S.schema.titles.find((x) => x.page === S.section).path.slice(1) : S.schema.choices.sections.includes(S.section) ? `index.html#${S.section}` : 'index.html';
-    let width = innerWidth < 640 ? 375 : 1280;
-    const frame = h('iframe', { title: 'Xem trước trang', class: 'absolute left-0 top-0 border-0 bg-white origin-top-left' });
-    const stage = h('div', { class: 'relative overflow-hidden rounded-lg border border-slate-300 h-[70vh] mx-auto max-w-full' }, frame);
-    const fit = () => {
-      const k = Math.min(1, (stage.parentElement.clientWidth - 2) / width); // the room around, not the stage itself (it takes the width set here)
-      frame.style.width = width + 'px';
-      frame.style.height = stage.clientHeight / k + 'px';
-      frame.style.transform = `scale(${k})`;
-      stage.style.width = k < 1 ? '' : width + 'px';
-    };
-    const go = () => { frame.src = '/admin/xem-truoc/' + sel.value; };
-    const siteTheme = (t) => frame.contentWindow.MNT?.setSiteTheme(t); // the site's own switch (js/main.js): kept until 6:00 or 18:00, followed by every open page
-    const sizeBtns = SIZES.map(([t, w]) => btn(`${t} ${w}`, () => { width = w; paint(); fit(); }));
-    const paint = () => sizeBtns.forEach((b, i) => b.classList.toggle('ring-2', SIZES[i][1] === width));
-    sel.addEventListener('change', go);
-    openBox('Xem trước (bản đang sửa, chưa lưu)',
-      h('div', { class: 'flex flex-wrap items-center gap-2' }, sel, ...sizeBtns,
-        btn('Sáng', () => siteTheme('light')), btn('Tối', () => siteTheme('dark')),
-        btn('Cập nhật', async () => { if (await sendDraft()) { try { frame.contentWindow.location.reload(); } catch { go(); } } }),
-        btn('Mở tab mới', () => window.open(frame.src, '_blank', 'noopener'))),
-      h('p', { class: 'text-[11px] text-slate-500', text: 'Sáng/Tối cũng đổi giao diện của site trên máy này đến 6 giờ hoặc 18 giờ kế tiếp, như nút đổi giao diện trên site.' }),
-      stage);
-    box.style.width = 'min(98vw, 90rem)';
-    paint(); go();
-    requestAnimationFrame(fit);
-    const watch = new ResizeObserver(fit);
-    watch.observe(stage.parentElement);
-    box.addEventListener('close', () => watch.disconnect(), { once: true });
-  }
-
   // find & replace over the whole site; replacing only changes the copy being edited
   function openFind(needle = '', replacement = '') {
     const q = h('input', { class: INPUT, value: needle, placeholder: 'Tìm chữ…', 'aria-label': 'Tìm' });
@@ -751,28 +914,35 @@ import { newsSection } from './admin-tin.js';
     useCopy(x, `Nạp bản sao lưu ${file.name}`.slice(0, 200), `Đã nạp ${file.name}. Xem thay đổi rồi bấm Lưu để đưa lên web.`);
   } });
   app.after(backupInput);
-  async function showHistory() {
+  function backupPanel() {
+    const list = h('div', {}, h('p', { class: 'adm-note', text: 'Đang tải lịch sử…' }));
+    historyRows().then((x) => list.replaceChildren(x));
+    return [
+      card('Lịch sử lưu (20 lần gần nhất)', h('p', { class: 'adm-note', text: 'Nạp một bản cũ vào ô sửa, xem lại thay đổi rồi bấm Lưu để đưa nó lên web. Bản đang dùng vẫn còn trong lịch sử.' }), list),
+      card('Sao lưu', h('p', { class: 'adm-note', text: 'Tải nội dung đang dùng trên web về máy thành một tệp, hoặc nạp lại tệp đã tải. Không gồm bài viết và ảnh đã tải lên.' }),
+        h('div', { class: 'flex flex-wrap gap-2' }, btn('Tải bản sao lưu', downloadBackup), btn('Nạp bản sao lưu', () => backupInput.click()))),
+      card('Tìm và thay', h('p', { class: 'adm-note', text: 'Sửa một chữ ở mọi chỗ trên website cùng lúc.' }), h('div', {}, btn('Mở Tìm và thay', () => openFind()))),
+    ];
+  }
+  async function historyRows() {
     let items;
     try {
       const res = await fetch(API.replace('content', 'history'), { headers: { Accept: 'application/json' }, cache: 'no-store' });
       items = (await res.json()).items;
       if (!res.ok || !Array.isArray(items)) throw new Error();
-    } catch { return setStatus('Không tải được lịch sử lưu (mất mạng hoặc phiên đăng nhập đã hết hạn).', true); }
+    } catch { return h('p', { class: 'text-sm text-rose-700', role: 'alert', text: 'Không tải được lịch sử lưu (mất mạng hoặc phiên đăng nhập đã hết hạn).' }); }
     const take = async (x) => {
       let body;
       try { body = await (await fetch(`${API.replace('content', 'history')}/${encodeURIComponent(x.savedAt)}`, { cache: 'no-store' })).json(); } catch { /* below */ }
       if (!body || !body.data) return setStatus((body && body.error) || 'Không tải được bản lưu này.', true);
-      if (useCopy(body.data, `Khôi phục bản lưu lúc ${when(x.savedAt)}`, `Đã nạp bản lưu lúc ${when(x.savedAt)}. Xem thay đổi rồi bấm Lưu để đưa lên web.`)) box.close();
+      useCopy(body.data, `Khôi phục bản lưu lúc ${when(x.savedAt)}`, `Đã nạp bản lưu lúc ${when(x.savedAt)}. Xem thay đổi rồi bấm Lưu để đưa lên web.`);
     };
-    openBox('Lịch sử lưu (20 lần gần nhất)',
-      h('p', { class: 'text-xs text-slate-500', text: 'Nạp một bản cũ vào ô sửa, xem lại thay đổi rồi bấm Lưu để đưa nó lên web. Bản đang dùng vẫn còn trong lịch sử.' }),
-      items.length
-        ? h('div', { class: 'space-y-2 max-h-[60vh] overflow-y-auto pr-1' }, items.map((x) => h('div', { class: 'rounded-lg border border-slate-200 p-2 text-xs flex flex-wrap items-center gap-2' },
-          h('div', { class: 'flex-1 min-w-0' },
-            h('div', { class: 'font-semibold', text: when(x.savedAt) + (x.savedAt === S.savedAt ? ' (đang dùng)' : '') }),
-            h('div', { class: 'text-slate-600 break-words', text: [x.email, x.changes != null ? `${x.changes} thay đổi` : '', x.note].filter(Boolean).join(' · ') })),
-          x.savedAt === S.savedAt ? null : btn('Nạp bản này để sửa', () => take(x)))))
-        : h('p', { class: 'text-sm text-slate-600', text: 'Chưa có lần lưu nào.' }));
+    return items.length
+      ? h('ul', { class: 'adm-arts' }, items.map((x) => h('li', { class: 'adm-art' },
+        h('div', { class: 'adm-art-text' }, h('p', { class: 'adm-art-title', text: when(x.savedAt) + (x.savedAt === S.savedAt ? ' (đang dùng)' : '') }),
+          h('p', { class: 'adm-note break-words', text: [x.email, x.changes != null ? `${x.changes} thay đổi` : '', x.note].filter(Boolean).join(' · ') })),
+        x.savedAt === S.savedAt ? null : btn('Nạp bản này để sửa', () => take(x)))))
+      : h('p', { class: 'adm-empty', text: 'Chưa có lần lưu nào.' });
   }
 
   // back to the copy on the web: the server's latest one (another tab may have saved since)
@@ -806,9 +976,9 @@ import { newsSection } from './admin-tin.js';
   }
 
   // "Dự án › Khối Dự án "Các dự án" › Studio › Tiêu đề": where a path of the content is, in the words of the page
-  function where(path, root = S.data) {
+  const sectionNames = () => Object.fromEntries(sections());
+  function where(path, root = S.data, names = sectionNames()) {
     const seg = path.split('.'), out = [];
-    const names = Object.fromEntries(sections());
     if (seg[0] === 'site') out.push(names[seg[1] === 'tools' ? 'tools' : seg[1]] || seg[1]);
     else if (seg[0] === 'pages') out.push(pageName(seg[1]));
     else out.push(seg[0] === 'redirects' ? `Chuyển hướng mã › #${seg[1]}` : seg[0]);
@@ -855,8 +1025,8 @@ import { newsSection } from './admin-tin.js';
         h('div', { class: 'space-y-2 max-h-[50vh] overflow-y-auto pr-1' }, rows),
         note,
         h('div', { class: 'flex flex-wrap justify-end gap-2' },
-          h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold border border-slate-300 bg-white text-slate-700 hover:bg-slate-100', text: 'Quay lại sửa', onclick: () => done(null) }),
-          h('button', { type: 'button', class: 'px-3 py-2 rounded-xl text-sm font-bold bg-indigo-600 text-white hover:bg-indigo-700', text: 'Lưu lên web', onclick: () => done(note.value.trim()) })));
+          h('button', { type: 'button', class: BTN, text: 'Quay lại sửa', onclick: () => done(null) }),
+          h('button', { type: 'button', class: MAIN, text: 'Lưu lên web', onclick: () => done(note.value.trim()) })));
       box.onclose = () => done(null); // Esc or Đóng
       note.focus();
     });
@@ -864,32 +1034,38 @@ import { newsSection } from './admin-tin.js';
   function askLeave(n, to) {
     let done;
     const answer = new Promise((r) => { done = r; });
-    const choice = (text, value, cls) => h('button', { type: 'button', value, class: `px-3 py-2 rounded-xl text-sm font-bold ${cls}`, text, onclick: () => { dialog.close(); done(value); } });
+    const choice = (text, value, cls) => h('button', { type: 'button', value, class: `adm-btn ${cls}`, text, onclick: () => { dialog.close(); done(value); } });
     dialog.oncancel = () => done('stay'); // Esc
     dialog.replaceChildren(h('div', { class: 'p-5 space-y-4' },
       h('h2', { class: 'font-extrabold text-base', text: 'Lưu thay đổi?' }),
       h('p', { class: 'text-sm text-slate-600', text: `Bạn có ${n} thay đổi chưa lưu. Lưu lên web trước khi sang "${to}"?` }),
       h('div', { class: 'flex flex-wrap justify-end gap-2' },
-        choice('Ở lại', 'stay', 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-100'),
-        choice('Không lưu', 'discard', 'border border-rose-300 bg-white text-rose-700 hover:bg-rose-50'),
-        choice('Có, lưu', 'save', 'bg-indigo-600 text-white hover:bg-indigo-700'))));
+        choice('Ở lại', 'stay', ''),
+        choice('Không lưu', 'discard', 'is-bad'),
+        choice('Có, lưu', 'save', 'is-main'))));
     dialog.showModal();
     dialog.querySelector('[value="save"]').focus();
     return answer;
   }
 
-  const news = newsSection({ h, btn, card, INPUT, toast: showToast, refresh: () => { if (S.section === 'bai-viet') render(); }, pickPicture: (pick) => openFiles(pick, { images: true }) });
+  const news = newsSection({ h, btn, card, ic, INPUT, toast: showToast, refresh: () => { if (NEWS.includes(S.section)) render(); }, pickPicture: (pick) => openFiles(pick, { images: true }),
+    previewOn: () => S.preview && shownAt === 'bai-viet', preview: showArticle, counted: (n) => { if (n.draft !== waiting) { waiting = n.draft; drawMenu(); } },
+    go: (key) => { S.section = key; render(); scrollTo(0, 0); } });
+  // true when the section is on screen
   async function switchTo(key) {
-    if (key === S.section) return;
-    if (news.dirty() && !confirm('Bài viết đang sửa chưa lưu. Bỏ phần chưa lưu?')) return;
+    openMenuList(false);
+    if (key === S.section && !news.editing()) return true;
+    if (news.dirty() && !confirm('Bài viết đang sửa chưa lưu. Bỏ phần chưa lưu?')) return false;
     news.leave();
     const n = dirty();
-    if (n) {
+    if (n && key !== S.section) {
       const to = (sections().find(([k]) => k === key) || [])[1] || key;
       const pick = await askLeave(n, to);
-      if (pick === 'stay' || !(await (pick === 'save' ? save(false) : discard(false)))) return;
+      if (pick === 'stay' || !(await (pick === 'save' ? save(false) : discard(false)))) return false;
     }
+    if (!WIDE.matches) S.preview = false; // there it covers the form
     S.section = key; render(); window.scrollTo(0, 0);
+    return true;
   }
 
   // true when saved; ask: false when the leave dialog already asked
@@ -960,12 +1136,14 @@ import { newsSection } from './admin-tin.js';
   }
 
   document.addEventListener('keydown', (e) => {
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (S.section !== 'bai-viet' && !document.querySelector('dialog[open]')) save(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); if (bar.isConnected && !document.querySelector('dialog[open]')) save(); }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !document.querySelector('dialog[open]')) { e.preventDefault(); if (NARROW.matches) openMenuList(true); search.focus(); search.select(); }
   });
   window.addEventListener('beforeunload', (e) => { if (news.dirty()) { e.preventDefault(); e.returnValue = ''; } });
   window.addEventListener('beforeunload', (e) => { if (S.data && dirty()) { keepDraft(); e.preventDefault(); e.returnValue = ''; } }); // keepDraft: what was typed in the last half second too
 
-  app.className = 'max-w-6xl mx-auto px-4 pb-40'; // the title bar is in admin/index.html
-  app.append(bar);
+  app.className = 'adm-shell'; // the title bar is in admin/index.html
+  mainBox.append(bar);
+  app.append(side, mainBox, pane);
   load(true);
 })();

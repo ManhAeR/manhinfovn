@@ -27,7 +27,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../css/style.css" />
-  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/","doc-van-ban":"tools/doc-van-ban/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn","owner":"MạnhNT"}</script><!--/c:data-->
+  <!--c:data--><script type="application/json" id="site-data">{"homePages":{"gioi-thieu":"src/trang-chu.html","nang-luc":"src/nang-luc.html","hanh-trinh":"src/hanh-trinh.html","du-an":"src/du-an.html","dich-vu":"src/dich-vu.html","ghi-chu":"src/goc-chia-se.html","lien-he":"src/lien-he.html","studio":"tools/studio-xu-ly-anh-pro/","pdf-pro":"tools/pdf-pro/","tien-ich-vbhc":"tools/tien-ich-tra-cuu-vbhc/","doc-van-ban":"tools/doc-van-ban/","tao-ma-qr":"tools/tao-ma-qr/"},"coffee":{"price":30000,"bankCode":"MB","bankShort":"MB Bank","bankName":"MB Bank (Quân Đội)","account":"0973032890","holder":"NGUYEN TIEN MANH","note":"Moi ManhNT {cups} ly ca phe","cups":[1,2,3,5],"badge":"Quét mã VietQR ủng hộ","title":"Cảm ơn bạn đã mời cà phê!","studioTitle":"☕ Mời MạnhNT một ly cà phê","cupsText":"(Tương đương {cups} ly cà phê gửi MạnhNT)","invite":"**Studio ảnh, PDF Pro, Bộ tiện ích dữ liệu hành chính, Đọc văn bản, phần mềm Quản lý văn bản và Nhắc hết giờ làm việc đều dùng miễn phí. Ảnh, file PDF, Bảng dữ liệu và văn bản được xử lý ngay trên máy của bạn, không gửi đi đâu cả.** \nMỗi ly cà phê cho mình thêm thời gian sửa lỗi, thêm tính năng cho mấy công cụ này và làm tiếp phần mềm Quản lý văn bản đến cùng bộ tiện ích Excel cho việc văn phòng.","thanks":"Cảm ơn bạn rất nhiều! ☕","labels":{"amount":"Số tiền","bank":"Ngân hàng","holder":"Chủ tài khoản","account":"Số tài khoản","note":"Nội dung chuyển khoản","noteShort":"Nội dung","other":"Khác","cup":"ly","copy":"Copy","done":"Hoàn tất \u0026 Đóng","close":"Đóng"},"doneToast":"Cảm ơn tấm lòng của bạn rất nhiều! ❤️","noteToast":"Đã sao chép lời nhắn!"},"email":"contact@manh.info.vn","owner":"MạnhNT"}</script><!--/c:data-->
   <script src="../js/main.js"></script>
   <script src="../js/guide.js" defer></script>
 </head>
@@ -147,6 +147,10 @@
           <div class="sc-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M11 5 6.5 9H3v6h3.5L11 19Z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8.5 8.5 0 0 1 0 12"/></svg></div>
           <div><strong>Nghe đọc văn bản, lưu thành MP3</strong><span>Đọc văn bản: dán chữ hoặc mở tệp Word, nghe bằng tiếng Việt.</span></div>
         </button>
+        <button class="scenario-card" data-target="sec-qr" data-keywords="tao ma qr code link wifi danh thiep vcard in png svg">
+          <div class="sc-ico"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21v-1M18 21h3v-3"/></svg></div>
+          <div><strong>Tạo mã QR cho link, Wi-Fi, danh thiếp</strong><span>Tạo mã QR: tải PNG hoặc SVG, không hết hạn.</span></div>
+        </button>
       </div>
     </section>
 
@@ -163,6 +167,7 @@
       <a class="toc-pill" href="#sec-pdf-export">9. PDF Pro: Xuất &amp; OCR</a>
       <a class="toc-pill" href="#sec-vbhc">10. Dữ liệu hành chính</a>
       <a class="toc-pill" href="#sec-doc">11. Đọc văn bản</a>
+      <a class="toc-pill" href="#sec-qr">12. Tạo mã QR</a>
     </nav>
 
     <!-- 2-COLUMN LAYOUT -->
@@ -182,6 +187,7 @@
             <li><a class="toc-link" href="#sec-pdf-export"><span class="toc-num">9</span>PDF Pro: Xuất file &amp; OCR</a></li>
             <li><a class="toc-link" href="#sec-vbhc"><span class="toc-num">10</span>Dữ liệu hành chính</a></li>
             <li><a class="toc-link" href="#sec-doc"><span class="toc-num">11</span>Đọc văn bản</a></li>
+            <li><a class="toc-link" href="#sec-qr"><span class="toc-num">12</span>Tạo mã QR</a></li>
           </ul>
         </div>
       </aside>
@@ -773,6 +779,28 @@ try {
             <li><strong>Đổi chữ trước khi đọc:</strong> <code>05/3/2026</code>, <code>1.250.000đ</code>, <code>15%</code>, <code>8h30</code>, <code>Chương II</code> được đọc thành lời. Chữ viết tắt được đọc từng chữ cái: <code>15/QĐ-UBND</code> là "mười lăm quy đê u bê en nờ dê". Muốn nghe tên đầy đủ thì ghi vào ô <strong>Cách đọc riêng</strong>, ví dụ <code>UBND = ủy ban nhân dân</code>.</li>
             <li><strong>Chưa mở được PDF:</strong> chép chữ từ PDF rồi dán vào ô; dòng bị ngắt giữa câu được nối lại. Bản scan thì đọc chữ bằng PDF Pro trước (mục 9).</li>
             <li><strong>Đây là giọng máy:</strong> tên riêng và chữ nước ngoài có thể đọc chưa đúng, hãy ghi vào ô <strong>Cách đọc riêng</strong> và nghe lại trước khi phát trên loa.</li>
+          </ul>
+        </section>
+
+        <!-- ===============================================================
+             MỤC 12: TẠO MÃ QR (tools/tao-ma-qr/)
+             =============================================================== -->
+        <section id="sec-qr" class="bento-card doc-section searchable-section">
+          <div class="sec-head">
+            <h2 class="sec-title">
+              <span class="sec-ico" style="background:var(--success-soft); color:var(--success);"><svg class="svg-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3M21 14v.01M14 21v-1M18 21h3v-3"/></svg></span>
+              12. Tạo mã QR
+            </h2>
+            <span class="badge badge-ok">Xử lý trên máy</span>
+          </div>
+
+          <ul class="clean-list">
+            <li><strong>Mở công cụ:</strong> tại <a href="../tools/tao-ma-qr/"><code>manh.info.vn/tools/tao-ma-qr/</code></a>. Chọn loại mã rồi gõ nội dung, mã hiện ngay bên cạnh.</li>
+            <li><strong>Link hoặc chữ:</strong> gõ <code>manh.info.vn</code> thì mã tự thêm <code>https://</code> để điện thoại mở được trang.</li>
+            <li><strong>Wi-Fi:</strong> gõ đúng tên mạng và mật khẩu, khách quét là vào được mạng. Ai quét mã cũng đọc được mật khẩu, nên dùng mạng dành cho khách.</li>
+            <li><strong>Danh thiếp:</strong> chỉ cần họ tên, ô nào không có thì để trống. Quét xong điện thoại hỏi lưu vào danh bạ.</li>
+            <li><strong>Tải về:</strong> PNG để chèn vào Word, gửi Zalo; SVG để in khổ lớn mà không vỡ nét. In mỗi cạnh từ 2 cm, giữ viền trắng quanh mã và quét thử trước khi in nhiều.</li>
+            <li><strong>Mã không hết hạn</strong> vì nội dung nằm ngay trong mã. Đã in thì không đổi nội dung được, muốn đổi phải tạo mã mới.</li>
           </ul>
         </section>
       </div>

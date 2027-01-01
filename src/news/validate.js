@@ -10,6 +10,8 @@ export const CATEGORIES = {
   meo: { name: 'Mẹo dùng máy', icon: 'wand-sparkles' },
 };
 
+export const MAX_SOURCES = 3;
+
 const str = (v) => (typeof v === 'string' ? v.trim() : '');
 const line = (v) => str(v).replace(/\s+/g, ' ');
 const long = (s) => Array.from(s).length; // characters, not UTF-16 units
@@ -40,7 +42,7 @@ export function checkArticle(input, { needSource = true, pictures: allowed = fal
   const tags = Array.isArray(x.tags) ? [...new Set(x.tags.map(line))] : x.tags === undefined ? [] : null;
   if (!tags || tags.length > 6 || tags.some((t) => !t || long(t) > 30)) bad('tags', 'Tối đa 6 thẻ, mỗi thẻ từ 1 đến 30 ký tự.');
   const sources = Array.isArray(x.sources) ? x.sources.map((s) => ({ title: line(s?.title), url: sourceUrl(s?.url) })) : x.sources === undefined ? [] : null;
-  if (!sources || sources.length > 8 || sources.some((s) => !s.url || !s.title || long(s.title) > 150)) bad('sources', 'Tối đa 8 nguồn, mỗi nguồn có tên và link https://.');
+  if (!sources || sources.length > MAX_SOURCES || sources.some((s) => !s.url || !s.title || long(s.title) > 150)) bad('sources', `Tối đa ${MAX_SOURCES} nguồn, mỗi nguồn có tên và link https://.`);
   else if (needSource && !sources.length) bad('sources', 'Cần ít nhất 1 nguồn.');
   return { value: { title, summary, body, category: String(x.category), tags: tags || [], sources: sources || [] }, problems };
 }

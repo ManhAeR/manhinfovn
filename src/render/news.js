@@ -2,7 +2,7 @@
 // data.news is put there by src/news/pages.js; without it (static files, no article yet) the list says so and the home page has no news.
 import { esc, jsonScript } from './util.js';
 import { icon } from './icon.js';
-import { CATEGORIES } from '../news/validate.js';
+import { CATEGORIES, MAX_SOURCES } from '../news/validate.js';
 import { routeFor } from './routes.js';
 import { markdown, headings, readMinutes } from '../news/markdown.js';
 
@@ -95,9 +95,25 @@ function contents(a) {
 
 const READER = 'tools/doc-van-ban/';
 
+// the tool of this site an article is about, by the words of its title, summary and tags, or named three times in its text; the first line that fits wins
+const word = (s) => new RegExp(`(?<![\\p{L}\\d])(?:${s})(?![\\p{L}\\d])`, 'giu');
+const HELPS = [
+  ['tao-ma-qr', word('mã qr|qr code')],
+  ['pdf-pro', word('pdf')],
+  ['tien-ich', word('cccd|căn cước|mã số thuế|bhxh|bảo hiểm xã hội|địa chỉ hành chính|lọc trùng')],
+  ['doc-van-ban', word('giọng đọc|giọng nói|đọc văn bản|mp3')],
+  ['studio', word('nén ảnh|ảnh thẻ|cắt ảnh|tách nền|heic|chữ ký(?! số)|chỉnh sửa ảnh|chỉnh ảnh|ảnh scan')],
+];
+export function toolFor(tools, a) {
+  const times = (text, re) => (text.normalize('NFC').match(re) || []).length, head = [a.title, a.summary, ...a.tags].join('\n');
+  const find = (fits) => HELPS.filter(([, re]) => fits(re)).map(([page]) => tools.find((t) => !t.hidden && routeFor(t.href, 200)?.page === page)).find(Boolean);
+  return find((re) => times(head, re)) || find((re) => times(a.body || '', re) >= 3) || null;
+}
+
 function full(data, base) {
   const { article: a, related, older, newer } = data.news, owner = data.site.footer.owner;
   const listen = data.site.tools.some((t) => !t.hidden && routeFor(t.href, 200)?.page === 'doc-van-ban');
+  const tool = toolFor(data.site.tools, a);
   const side = (x, rel, label) => (x ? `
         <a href="${base}tin/${esc(x.slug)}" rel="${rel}" class="bento-card rounded-3xl tin-side is-${rel}"><span class="relative z-10"><small>${label}</small><b class="font-display text-slate-900 dark:text-white">${esc(x.title)}</b></span></a>` : '<span></span>');
   return `
@@ -113,7 +129,7 @@ function full(data, base) {
 ${markdown(a.body)}
           </div>${a.sources.length ? `
           <section class="tin-sources"><h2 class="font-display font-bold text-slate-900 dark:text-white">Nguồn tham khảo</h2>
-            <ul>${a.sources.map((s) => `<li><a href="${esc(s.url)}"${s.url.startsWith('/') ? '' : ' target="_blank" rel="noopener nofollow"'}>${esc(s.title)}</a></li>`).join('')}</ul>
+            <ul>${a.sources.slice(0, MAX_SOURCES).map((s) => `<li><a href="${esc(s.url)}"${s.url.startsWith('/') ? '' : ' target="_blank" rel="noopener nofollow"'}>${esc(s.title)}</a></li>`).join('')}</ul>
           </section>` : ''}
           <footer class="tin-foot text-slate-500 dark:text-slate-400">
             <span>${a.ai ? `Bài do AI soạn, ${esc(owner)} duyệt.` : `Tác giả: ${esc(owner)}`}</span>${a.tags.length ? `
@@ -122,7 +138,10 @@ ${markdown(a.body)}
             <button type="button" data-action="share">${icon('share-2', 'w-4 h-4')} Chia sẻ</button>
           </footer>
         </div>
-      </article>${older || newer ? `
+      </article>${tool ? `
+      <a class="bento-card rounded-3xl tin-tool" href="${base}${esc(tool.href.replace(/^\//, ''))}">
+        <span class="relative z-10">${icon(tool.icon, 'w-6 h-6')}<span><b class="font-display text-slate-900 dark:text-white">${esc(tool.name)}</b><small>${esc(tool.desc)}</small></span><em>Dùng ngay ${icon('arrow-right', 'w-4 h-4')}</em></span>
+      </a>` : ''}${older || newer ? `
       <nav class="tin-sides" aria-label="Bài trước và bài sau">${side(older, 'prev', 'Bài trước')}${side(newer, 'next', 'Bài sau')}
       </nav>` : ''}${related.length ? `
       <section aria-labelledby="tin-related"><h2 id="tin-related" class="font-display text-xl font-bold text-slate-900 dark:text-white mb-4">Bài viết liên quan</h2>
@@ -130,6 +149,9 @@ ${markdown(a.body)}
         </div>
       </section>` : ''}`;
 }
+
+// an article as the site draws it, alone: for the admin page, beside the boxes it is typed in
+export const articleAlone = (data, article) => full({ ...data, news: { article, related: [] } }, '/');
 
 // region "news" of index.html and tin/index.html
 export function renderNews(data, route) {

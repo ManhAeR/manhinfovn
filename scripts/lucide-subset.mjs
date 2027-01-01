@@ -20,7 +20,7 @@ export function usedIconNames() {
   const names = new Set();
   for (const f of files(pub)) {
     const s = readFileSync(f, 'utf8');
-    for (const m of s.matchAll(/data-lucide="([a-z0-9-]+)"|'data-lucide',\s*'([a-z0-9-]+)'/g)) names.add(m[1] || m[2]);
+    for (const m of s.matchAll(/data-lucide="([a-z0-9-]+)"|'data-lucide',\s*'([a-z0-9-]+)'|\bic\('([a-z0-9-]+)'/g)) names.add(m[1] || m[2] || m[3]); // ic(): js/admin.js
   }
   return [...names].sort();
 }

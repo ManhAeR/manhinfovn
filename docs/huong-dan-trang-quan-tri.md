@@ -77,28 +77,35 @@ Mỗi lần lưu, Telegram (bot của form liên hệ) báo một tin; đổi gi
 npx wrangler tail --format pretty
 ```
 
-## Các nút ở thanh dưới
+## Cách dùng trang quản trị
 
-- **Lưu (Ctrl+S)**: mở hộp liệt kê từng thay đổi (chữ cũ gạch, chữ mới xanh, mục thêm/xóa/đổi chỗ; bấm một dòng để mở đúng ô) và ô ghi chú. Ghi chú nằm trong Lịch sử và tin Telegram.
-- **Xem trước**: xem bản đang sửa (chưa lưu) như trên web, chọn trang, cỡ Điện thoại / Máy tính bảng / Máy tính, Sáng / Tối. Sáng/Tối ở đây cũng đổi giao diện site trên chính máy bạn đến 6 giờ hoặc 18 giờ kế tiếp. Bản xem trước nằm ở `/admin/xem-truoc/…`, chỉ bạn mở được.
-- **Tìm & thay**: tìm một cụm chữ trên toàn site (trừ mã, biểu tượng, màu), thay từng ô hoặc thay tất cả. Thay xong vẫn phải bấm Lưu.
+Mở ra là **Tổng quan**: bài chờ duyệt, bài hẹn giờ, số bài AI gửi hôm nay, lượt đọc, lần lưu gần nhất và nút **Viết bài mới**. Menu trái chia 5 nhóm: Tin tức, Các trang, Công cụ và phần mềm, Khung website, Hệ thống. Trên điện thoại bấm **Menu** để mở.
+
+- **Tìm ô cần sửa** (ô trên cùng của menu, hoặc Ctrl+K): gõ tên ô hoặc chữ đang hiện trên web, không cần dấu, bấm kết quả là tới đúng ô.
+- **Khối**: bấm tên khối để mở ô sửa. Kéo tay nắm bên trái hoặc bấm mũi tên để đổi chỗ (điện thoại dùng mũi tên), bấm con mắt để ẩn hoặc hiện, bấm **…** để nhân bản, xóa. Ô ít dùng nằm trong **Ô nâng cao**.
+- **Xem trước**: bản đang sửa (chưa lưu) hiện cạnh ô sửa, tự cập nhật khi gõ; màn hình hẹp thì mở phủ lên trang. Chọn được cỡ Điện thoại / Máy tính bảng / Máy tính và Sáng / Tối. Sáng/Tối ở đây cũng đổi giao diện site trên chính máy bạn đến 6 giờ hoặc 18 giờ kế tiếp. Bản xem trước nằm ở `/admin/xem-truoc/…`, chỉ bạn mở được.
+- **Lưu (Ctrl+S)** ở thanh dưới: mở hộp liệt kê từng thay đổi (chữ cũ gạch, chữ mới xanh, mục thêm/xóa/đổi chỗ; bấm một dòng để mở đúng ô) và ô ghi chú. Ghi chú nằm trong Lịch sử và tin Telegram. **Hủy** bỏ mọi thay đổi chưa lưu.
+- **Tìm & thay**: gõ cụm chữ vào ô tìm rồi bấm dòng **Tìm và thay** ở cuối kết quả. Tìm trên toàn site (trừ mã, biểu tượng, màu), thay từng ô hoặc thay tất cả. Thay xong vẫn phải bấm Lưu.
+
+Nhóm **Hệ thống**, mục **Lịch sử và sao lưu**:
+
 - **Lịch sử**: 20 lần lưu gần nhất (giờ, ghi chú, số thay đổi). "Nạp bản này để sửa" đưa bản cũ vào ô sửa; xem lại rồi bấm Lưu là khôi phục. Bản đang dùng vẫn còn trong lịch sử.
 - **Tải bản sao lưu / Nạp bản sao lưu**: tải bản đang dùng trên web thành tệp `.json`; nạp lại tệp đó (hoặc `content/default.json`) thì nó thành bản đang sửa, bấm Lưu mới lên web. Tệp sai dạng bị từ chối, không đổi gì.
 
 ## Tiêu đề trình duyệt
 
-Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 18 trang: Trang chủ, 7 trang mục, 5 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến, Nhắc hết giờ làm việc, Tin công nghệ và trang 404.
+Mục **Tiêu đề trình duyệt** ở menu trái sửa tiêu đề và mô tả của cả 19 trang: Trang chủ, 7 trang mục, 6 công cụ, Hướng dẫn sử dụng, Quản lý văn bản đến, Nhắc hết giờ làm việc, Tin công nghệ và trang 404.
 
 - Tiêu đề (tối đa 80 ký tự, nên dưới 60) hiện trên tab trình duyệt, trên Google và khi chia sẻ link lên Facebook/Zalo. Mô tả tối đa 200 ký tự, nên dưới 160.
 - `/` hiện tiêu đề của Trang chủ; `/#gioi-thieu`, `/#du-an`… và công cụ mở trong khung trang chủ hiện tiêu đề riêng.
 - Trang 404 và Giới thiệu chỉ có tiêu đề, vì hai trang này không dùng mô tả và ảnh chia sẻ.
-- **Ảnh khi chia sẻ link**: chọn một trong 14 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
+- **Ảnh khi chia sẻ link**: chọn một trong 15 ảnh có sẵn hoặc tải ảnh của bạn lên (tự cắt giữa về 1200 × 630 px). Đổi ảnh thì sửa cả mô tả ảnh.
 - **Tên site khi chia sẻ link** nằm ở thẻ Trang chủ, dùng cho mọi trang.
 - Bản sao lưu và lịch sử cũ thiếu phần mới thêm (tiêu đề công cụ, ảnh chia sẻ, chữ bốn trang ở mục dưới): nạp vào thì các phần đó giữ như đang dùng.
 
 ## Trang Hỗ trợ tải video, Quản lý văn bản đến, Nhắc hết giờ làm việc và Tin công nghệ
 
-Bốn mục tên bắt đầu bằng "Trang" ở menu trái (trừ Trang 404) sửa chữ của `/tools/ho-tro-tai/`, `/update-qlvb/`, `/nhac-het-gio/` và `/tin/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được. Trang Tin công nghệ chỉ có tiêu đề và mô tả ở đầu trang, dùng chung cho đầu trang chủ.
+Ba mục **Quản lý văn bản đến**, **Nhắc hết giờ làm việc**, **Hỗ trợ tải video** (nhóm Công cụ và phần mềm) và mục **Đầu trang tin** (nhóm Tin tức) sửa chữ của `/update-qlvb/`, `/nhac-het-gio/`, `/tools/ho-tro-tai/` và `/tin/`: đầu trang, tính năng, các bước cài, câu hỏi thường gặp… Mục trong danh sách thêm, xóa, ẩn, đổi chỗ được. Đầu trang tin chỉ có tiêu đề và mô tả ở đầu trang, dùng chung cho đầu trang chủ.
 
 - Viết `**chữ**` để in đậm (tiêu đề, nhãn nút thì không). Số thứ tự của các bước tự đánh.
 - Nút tải và dòng ngày phát hành tự lấy từ GitHub; chữ sửa ở đây chỉ hiện khi chưa hỏi được GitHub.
@@ -150,8 +157,10 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
-- **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có (link chỉ khác phần `#…`, `utm_…` hoặc dấu `/` cuối vẫn là trùng); các dòng sau dùng lại thoải mái.
-- **Bỏ bài này**: có thể ghi lý do, trợ lý đọc trước khi viết bài sau. **Chủ đề gợi ý cho trợ lý** ở cuối danh sách, tối đa 20 dòng.
+- **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có (link chỉ khác phần `#…`, `utm_…` hoặc dấu `/` cuối vẫn là trùng); các dòng sau dùng lại thoải mái. Mỗi bài tối đa 3 nguồn; bài cũ có nhiều hơn thì web chỉ hiện 3 nguồn đầu.
+- **Bỏ bài này**: có thể ghi lý do, trợ lý đọc trước khi viết bài sau. Mục **Chủ đề gợi ý** ở menu trái, tối đa 20 dòng.
+- **Danh sách bài** chia thẻ: Chờ duyệt, Hẹn giờ, Trên web, Đã gỡ hoặc bỏ. Ô soạn bài có nút in đậm, tiêu đề mục, danh sách, trích dẫn, link, ảnh, đếm chữ và xem trước bên cạnh.
+- **Công cụ dùng kèm bài**: bài nói về PDF, mã QR, ảnh thẻ, CCCD, giọng đọc… thì cuối bài tự có khung dẫn tới công cụ cùng việc trên web này. Web dò ở tiêu đề, tóm tắt, thẻ, hoặc chữ nhắc từ 3 lần trong bài. Công cụ đang ẩn thì không hiện.
 - Sửa bài đang trên web thì trang ghi thêm "Cập nhật ngày…".
 - **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
 - Ô tìm bài xem trong 1000 bài mới nhất.

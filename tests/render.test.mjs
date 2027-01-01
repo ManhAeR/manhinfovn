@@ -103,7 +103,7 @@ test('homePages is today\'s list, and follows the tools', () => {
   assert.deepEqual(homePages(SHOWN), {
     'gioi-thieu': 'src/trang-chu.html', 'nang-luc': 'src/nang-luc.html', 'hanh-trinh': 'src/hanh-trinh.html', 'du-an': 'src/du-an.html',
     'dich-vu': 'src/dich-vu.html', 'ghi-chu': 'src/goc-chia-se.html', 'lien-he': 'src/lien-he.html',
-    'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/', 'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/', 'doc-van-ban': 'tools/doc-van-ban/',
+    'studio': 'tools/studio-xu-ly-anh-pro/', 'pdf-pro': 'tools/pdf-pro/', 'ho-tro-tai': 'tools/ho-tro-tai/', 'tien-ich-vbhc': 'tools/tien-ich-tra-cuu-vbhc/', 'doc-van-ban': 'tools/doc-van-ban/', 'tao-ma-qr': 'tools/tao-ma-qr/',
   });
   const d = structuredClone(SHOWN);
   d.site.tools.push({ key: 'moi', name: 'M', desc: '', icon: 'link', href: '/tools/moi/', open: 'frame', hidden: false },

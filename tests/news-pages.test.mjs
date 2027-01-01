@@ -6,6 +6,8 @@ import * as store from '../src/news/store.js';
 import { env } from './fixtures/fake-env.mjs';
 import { fakeD1, brokenD1 } from './fixtures/fake-d1.mjs';
 import { article } from './fixtures/news.mjs';
+import { toolFor } from '../src/render/news.js';
+import { readFileSync } from 'node:fs';
 
 const SITE = 'https://manh.info.vn';
 const get = async (e, path, init) => { const res = await worker.fetch(new Request(SITE + path, init), e, {}); return { res, html: await res.text() }; };
@@ -38,6 +40,12 @@ test('the full article: title, text, sources, who wrote it, related ones, the on
   assert.equal(ld['@type'], 'NewsArticle');
   assert.equal(ld.datePublished, '2026-11-03T20:00:00.000Z');
   assert.equal((html.match(/<h1/g) || []).length, 1);
+});
+
+test('an older article saved with more sources shows the first three', async () => {
+  const sources = Array.from({ length: 8 }, (_, i) => ({ title: `Nguồn số ${i + 1}`, url: `https://a.vn/${i + 1}` }));
+  const { html } = await get(await site(1, () => ({ sources })), '/tin/bai-thu-nghiem-so-1');
+  assert.deepEqual(html.match(/Nguồn số \d/g), ['Nguồn số 1', 'Nguồn số 2', 'Nguồn số 3']);
 });
 
 test('no article there: 404; a draft too; HEAD answers like GET', async () => {
@@ -114,4 +122,22 @@ test('every menu leads to the news', async () => {
   const e = await site(1);
   assert.ok((await get(e, '/')).html.includes('href="tin/"'));
   assert.ok((await get(e, '/tools/pdf-pro/')).html.includes('href="../../tin/"'));
+});
+
+test('an article about something a tool of the site does ends with that tool', async () => {
+  const tools = JSON.parse(readFileSync(new URL('../content/default.json', import.meta.url), 'utf8')).site.tools;
+  const pick = (title, tags = [], list = tools) => toolFor(list, { title, summary: '', tags })?.key;
+  assert.equal(pick('Cách ghép nhiều tệp PDF'), 'pdf-pro');
+  assert.equal(pick('Cảnh báo lừa đảo bằng mã QR'), 'tao-ma-qr');
+  assert.equal(pick('Mẹo hay', ['ảnh thẻ']), 'studio');
+  assert.equal(pick('Tra cứu mã số thuế cá nhân'), 'tien-ich-vbhc');
+  assert.equal(pick('Lỗi này ảnh hưởng tới Windows 11'), undefined);
+  assert.equal(pick('Chữ ký số là gì'), undefined);
+  const told = (body) => toolFor(tools, { title: 'Bài', summary: '', tags: [], body })?.key;
+  assert.equal(told('Mở PDF. Ghép PDF rồi lưu PDF.'), 'pdf-pro', 'a text that keeps naming it');
+  assert.equal(told('Có thể lưu thành PDF.'), undefined, 'named in passing');
+  assert.equal(pick('pdfium có lỗ hổng'), undefined, 'whole words only');
+  assert.equal(pick('Ghép PDF', [], tools.map((t) => ({ ...t, hidden: true }))), undefined, 'a hidden tool is not offered');
+  const e = await site(1, () => ({ title: 'Cách ghép nhiều tệp PDF' }));
+  assert.match(main((await get(e, '/tin/cach-ghep-nhieu-tep-pdf')).html), /class="[^"]*tin-tool" href="\.\.\/tools\/pdf-pro\/"/);
 });

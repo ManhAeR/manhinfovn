@@ -47,10 +47,10 @@ export const SITE_FIELDS = {
 };
 
 // the pages without a section of their own in the admin menu
-const PAGE_NAMES = { home: 'Trang chủ', tin: 'Tin công nghệ', 404: 'Trang 404', studio: 'Studio ảnh', 'pdf-pro': 'PDF Pro', 'tien-ich': 'Dữ liệu hành chính', 'doc-van-ban': 'Đọc văn bản', video: 'Hỗ trợ tải video', 'huong-dan': 'Hướng dẫn sử dụng', 'update-qlvb': 'Quản lý văn bản đến', 'nhac-het-gio': 'Nhắc hết giờ làm việc' };
+const PAGE_NAMES = { home: 'Trang chủ', tin: 'Tin công nghệ', 404: 'Trang 404', studio: 'Studio ảnh', 'pdf-pro': 'PDF Pro', 'tien-ich': 'Dữ liệu hành chính', 'doc-van-ban': 'Đọc văn bản', 'tao-ma-qr': 'Tạo mã QR', video: 'Hỗ trợ tải video', 'huong-dan': 'Hướng dẫn sử dụng', 'update-qlvb': 'Quản lý văn bản đến', 'nhac-het-gio': 'Nhắc hết giờ làm việc' };
 // every page with the head fields it carries: a field its head has no tag for would change nothing
 const titles = () => [...ROUTES].sort((a, b) => (a.page === '404') - (b.page === '404')).map((r) => ({
-  page: r.page, name: PAGE_NAMES[r.page] || '', path: r.variant === 'section' ? `/#${r.page}` : r.paths[0],
+  page: r.page, name: PAGE_NAMES[r.page] || '', path: r.variant === 'section' ? `/#${r.page}` : r.paths[0], ...(r.variant === 'section' ? { file: r.file } : {}),
   fields: SITE_FIELDS.meta.filter((f) => r.metaTags.includes(f.name) || (r.metaTags.includes('og') && (f.name !== 'siteName' || r.page === 'home'))),
 }));
 

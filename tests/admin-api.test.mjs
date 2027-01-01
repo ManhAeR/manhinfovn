@@ -326,6 +326,22 @@ const lockEnv = (now = () => Date.now()) => {
   return { kept, SAVE_LOCK: { idFromName: (n) => n, get: () => ({ fetch: async (url, init) => one.fetch(new Request(url, init)) }) } };
 };
 
+test('the draft of the preview is kept beside the save lock, not in KV, whose few writes a day are for real saves', async () => {
+  const lock = lockEnv(), e = env({}, { ...DEV, ...lock });
+  const send = (word) => putDraft(e, { data: changed((d) => { d.site.header.tagline = word; }) });
+  const shown = async () => (await call(e, '/admin/xem-truoc/')).text();
+  assert.ok((await shown()).includes(DEFAULT.site.header.tagline), 'no draft yet: the content in use');
+  assert.equal((await send('NHÁP-1')).status, 200);
+  assert.equal((await send('NHÁP-2')).status, 200);
+  assert.ok((await shown()).includes('NHÁP-2'));
+  assert.deepEqual([e.writes, e.kv.has('draft')], [0, false]);
+  const other = new SaveLock({ storage: { get: async (k) => lock.kept.get(k), put: async () => {} }, blockConcurrencyWhile: (f) => f() }, {});
+  assert.ok((await (await other.fetch(new Request('https://lock/'))).text()).includes('NHÁP-2'), 'still there when the object starts again');
+  e.SAVE_LOCK = { idFromName: (n) => n, get: () => ({ fetch: async () => { throw new Error('internal error'); } }) };
+  assert.equal((await send('NHÁP-3')).status, 503);
+  assert.ok((await shown()).includes(DEFAULT.site.header.tagline), 'the lock is down: the content in use');
+});
+
 test('two saves at the same moment: one goes live, the other is told to reload, and the history has the one', async () => {
   const lock = lockEnv(), e = env({}, { ...DEV, ...lock });
   for (let k = 0, version = 'default'; k < 5; k++) {

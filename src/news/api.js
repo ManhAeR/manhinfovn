@@ -3,6 +3,8 @@
 import { checkArticle, CATEGORIES } from './validate.js';
 import * as store from './store.js';
 import { sendTelegram } from '../telegram.js';
+import { loadContent } from '../content.js';
+import { articleAlone } from '../render/news.js';
 
 const MAX_BODY = 64 * 1024, A_DAY = 5, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 const json = (status, data) => new Response(JSON.stringify(data), {
@@ -101,13 +103,21 @@ async function topics(request, env, id, readJson) {
 export async function adminNews(request, env, path, readJson) {
   const topic = /^\/chu-de(?:\/([1-9]\d{0,9}))?$/.exec(path);
   if (topic) return topics(request, env, +topic[1] || 0, readJson).catch(down);
+  // the article being typed, half done as it may be: drawn, not stored
+  if (path === '/xem') {
+    if (request.method !== 'POST') return NO_METHOD();
+    const read = await readJson();
+    if (read instanceof Response) return read;
+    const { value } = checkArticle(read.body);
+    return json(200, { html: articleAlone(await loadContent(env), { ...value, slug: '', status: 'published', published_at: null, ai: read.body.ai ? 1 : 0, sources: value.sources.filter((s) => s.url && s.title) }) });
+  }
   const m = /^(?:\/([1-9]\d{0,9})(\/status|\/pin)?)?$/.exec(path);
   if (!m) return json(404, { error: 'Không có bài này.' });
   const id = +m[1] || 0, allowed = !id ? ['GET', 'POST'] : m[2] ? ['PUT'] : ['GET', 'PUT'];
   if (!allowed.includes(request.method)) return NO_METHOD();
   try {
     if (request.method === 'GET') {
-      if (!id) return json(200, { categories: CATEGORIES, items: await store.all(env.NEWS), topics: await store.topics(env.NEWS) });
+      if (!id) return json(200, { aDay: A_DAY, categories: CATEGORIES, items: await store.all(env.NEWS), topics: await store.topics(env.NEWS) });
       const one = await store.byId(env.NEWS, id);
       return one ? json(200, one) : json(404, { error: 'Không có bài này.' });
     }

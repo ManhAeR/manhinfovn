@@ -6,8 +6,7 @@ import { DEFAULT, isContent, SECTION_KEYS } from '../content.js';
 import { sendTelegram } from '../telegram.js';
 import { adminEmail } from './access.js';
 import { schema } from './schema.js';
-import { withoutLaunchGate } from '../launch.js';
-import { moveOn } from './save-lock.js';
+import { moveOn, keepDraft, readDraft } from './save-lock.js';
 import { validate, framePaths, uploadRefs, strangeParts } from './validate.js';
 import { storeFile, listFiles, fileExists, deleteFile } from '../files.js';
 import { diffContent, fillPages } from '../../public/js/admin-lib.js';
@@ -131,7 +130,7 @@ async function putDraft(request, env, url) {
   if (read instanceof Response) return read;
   if (!isContent(read.body.data)) return json(400, { error: 'Bản nháp thiếu phần chính (thanh trên, menu, các trang).' });
   const savedAt = new Date().toISOString();
-  try { await env.CONTENT.put('draft', JSON.stringify({ savedAt, data: read.body.data })); } catch (err) { return kvBusy('draft', err); }
+  try { await keepDraft(env, JSON.stringify({ savedAt, data: read.body.data })); } catch (err) { return kvBusy('draft', err); }
   return json(200, { savedAt });
 }
 
@@ -147,7 +146,7 @@ async function preview(request, env, url) {
   const route = res.status === 200 || res.status === 404 ? routeFor(rest, res.status) : null;
   if (!route || !(res.headers.get('content-type') || '').startsWith('text/html')) return new Response(res.body, { status: res.status, headers });
   let data = null;
-  try { const d = env.CONTENT && (await env.CONTENT.get('draft', 'json')); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
+  try { const d = await readDraft(env); if (d && isContent(d.data)) data = d.data; } catch { /* no draft: the content in use */ }
   if (!data) data = ((env.CONTENT && (await current(env))) || { data: DEFAULT }).data;
   if (hasNews(route)) {
     let page;
@@ -155,7 +154,7 @@ async function preview(request, env, url) {
     if (!page) return text(404, 'Không có bài viết hoặc trang này.');
     data = page;
   }
-  let html = withoutLaunchGate(await res.text()); // the editor sees the page itself, not the countdown over it
+  let html = await res.text();
   try { html = await renderPage(html, route, data); } catch (err) { console.error('admin: preview render failed', rest, String(err)); }
   headers.delete('etag');
   headers.delete('content-length');

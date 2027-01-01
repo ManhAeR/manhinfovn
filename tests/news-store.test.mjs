@@ -30,6 +30,8 @@ test('each wrong part is named', () => {
   assert.deepEqual(paths({ sources: [] }, { needSource: false }), [], 'an article the owner writes needs no source');
   for (const url of ['http://a.vn/', 'javascript:alert(1)', 'https://', '//a.vn', 'https://u:p@a.vn/', 5]) assert.deepEqual(paths({ sources: [{ title: 'a', url }] }), ['sources'], String(url));
   assert.deepEqual(paths({ sources: [{ title: '', url: 'https://a.vn/' }] }), ['sources']);
+  const many = (n) => ({ sources: Array.from({ length: n }, (_, i) => ({ title: 'Nguồn', url: `https://a.vn/${i}` })) });
+  assert.deepEqual([paths(many(3)), paths(many(4))], [[], ['sources']], 'three sources at most');
   for (const bad of [null, [], 'x', 5]) assert.equal(checkArticle(bad).problems.length > 0, true);
 });
 

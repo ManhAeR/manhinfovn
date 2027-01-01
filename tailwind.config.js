@@ -14,7 +14,7 @@ module.exports = {
     './public/tools/doc-van-ban/index.html',
     './public/js/{main,home,pdf-pro,ho-tro-tai,tien-ich-vbhc,doc-van-ban,update-qlvb,nhac-het-gio,lich-su-ban}.js',
     './public/admin/index.html',
-    './public/js/admin.js',
+    './public/js/{admin,admin-tin}.js',
     './src/render/*.js', // block widths and accent colours an editor can pick (blocks.js SPAN, ACCENTS)
   ],
   darkMode: 'class',

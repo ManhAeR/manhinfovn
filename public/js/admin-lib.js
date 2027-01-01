@@ -251,3 +251,20 @@ export function leftDrafts(store, live) {
     .map((key) => { try { return { ...JSON.parse(store[key]), key }; } catch { return { key }; } }) // broken draft: ignore
     .filter((d) => d.data).sort((a, b) => b.at - a.at);
 }
+
+// an item of a list dragged in front of the one at "before" (the length of the list: to the end); returns its new place
+export function moveTo(arr, from, before) {
+  const to = before > from ? before - 1 : before;
+  if (to !== from) arr.splice(to, 0, arr.splice(from, 1)[0]);
+  return to;
+}
+
+// the field search: list of { path, where, value }; every word must be in the name or the text, hits in the name come first
+export function matchFields(list, query, max = 12) {
+  const words = fold(query).split(/\s+/).filter(Boolean);
+  if (!words.length) return [];
+  const all = (s) => words.every((w) => s.includes(w));
+  const byName = [], byText = [];
+  for (const x of list) { const name = fold(x.where); if (all(name)) byName.push(x); else if (all(`${name} ${fold(x.value)}`)) byText.push(x); }
+  return [...byName, ...byText].slice(0, max);
+}

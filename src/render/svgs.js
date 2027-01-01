@@ -14,6 +14,7 @@ export const SVGS = {
   'pdf-pro': '<path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M8 13h8"/><path d="M8 17h5"/>',
   'tien-ich-vbhc': '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M3 15h18"/><path d="M9 3v18"/><path d="m14 12 1.5 1.5L19 10"/>',
   'doc-van-ban': '<path d="M11 5 6.5 9H3v6h3.5L11 19Z"/><path d="M15 9a4 4 0 0 1 0 6"/><path d="M18 6a8.5 8.5 0 0 1 0 12"/>',
+  'tao-ma-qr': '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3"/><path d="M21 14v.01"/><path d="M14 21v-1"/><path d="M18 21h3v-3"/>',
 };
 
 export const svgIcon = (name, className, strokeWidth = '1.8') =>

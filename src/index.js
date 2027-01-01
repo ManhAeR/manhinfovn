@@ -12,7 +12,6 @@
 import { renderPage } from './qlvb-version.js';
 import { routeFor, HOME_PERMISSIONS } from './render/routes.js';
 import { sitemapXml } from './render/sitemap.js';
-import { launchGate } from './launch.js';
 import { loadContent } from './content.js';
 import { serveFile } from './files.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
@@ -88,8 +87,6 @@ function newsDown(err) {
   return new Response('Kho bài viết đang gián đoạn, bạn tải lại trang sau ít phút nhé.', { status: 503, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Retry-After': '120', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' } });
 }
 
-const local = (request, env) => !!env.ADMIN_DEV_EMAIL && ['127.0.0.1', 'localhost'].includes(new URL(request.url).hostname);
-
 // the asset answer, with an HTML page of src/render/routes.js rebuilt from content; anything else passes through untouched
 // data: the content, when the caller has read it already
 async function servePage(request, pathname, env, data) {
@@ -114,12 +111,7 @@ async function servePage(request, pathname, env, data) {
   const headers = new Headers(res.headers);
   headers.delete('etag');
   headers.delete('content-length');
-  if (route.variant === 'home') {
-    headers.set('permissions-policy', HOME_PERMISSIONS);
-    const gate = launchGate(html, local(request, env) ? Infinity : Date.now()); // a test on the owner's machine sees the page itself
-    html = gate.html;
-    if (gate.waiting) headers.set('cache-control', 'no-store'); // Back or a restored tab must not show an old time left, nor the window after the launch
-  }
+  if (route.variant === 'home') headers.set('permissions-policy', HOME_PERMISSIONS);
   return new Response(html, { status: res.status, headers });
 }
 
