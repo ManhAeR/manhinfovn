@@ -5,7 +5,7 @@ import * as store from './store.js';
 import { sendTelegram } from '../telegram.js';
 
 const MAX_BODY = 64 * 1024, A_DAY = 5, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
-const json = (status, data) => new Response(JSON.stringify(data), {
+export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
 const down = (err) => { console.error('news: database failed', String(err)); return json(503, { error: 'Kho bài viết đang gián đoạn, thử lại sau ít phút.' }); };
@@ -13,7 +13,7 @@ const invalid = (problems) => json(400, { error: 'Bài chưa đạt yêu cầu: 
 const NO_METHOD = () => json(405, { error: 'Không hỗ trợ.' });
 
 // digests of equal length are compared, so the time taken tells nothing about the key
-async function keyOk(request, key) {
+export async function keyOk(request, key) {
   const want = String(key || '').trim(), got = /^Bearer (\S+)$/.exec(request.headers.get('Authorization') || '')?.[1];
   if (want.length < MIN_TOKEN || !got) return false;
   const [a, b] = await Promise.all([want, got].map(async (s) => new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))));

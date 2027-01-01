@@ -19,6 +19,7 @@ import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
 import { withNews, hasNews } from './news/pages.js';
 import { handleNewsApi, countView } from './news/api.js';
+import { handleHeartbeat, watch } from './heartbeat.js';
 import { addresses, published } from './news/store.js';
 import { rssXml } from './render/news.js';
 
@@ -28,6 +29,10 @@ export { SaveLock } from './admin/save-lock.js'; // the Durable Object bound as 
 const isHtmlAsIs = (p) => p.startsWith('/src/') && p.endsWith('.html');
 
 export default {
+  // every minute (triggers in wrangler.jsonc): has the owner's machine gone quiet?
+  async scheduled(event, env) {
+    await watch(env, event.scheduledTime).catch((err) => console.error('heartbeat: not checked', String(err)));
+  },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);
     const admin = await handleAdmin(request, env, ctx);
@@ -36,6 +41,7 @@ export default {
       return handleContactForm(request, env);
     }
     if (url.pathname === '/api/tin/xem') return countView(request, env);
+    if (url.pathname === '/api/nhip') return handleHeartbeat(request, env);
     if (url.pathname === '/api/tin') return handleNewsApi(request, env, ctx);
     if (url.pathname.startsWith('/tep/')) {
       // an uploaded file; KV down: the 404 page, not an error page
