@@ -1,6 +1,7 @@
 // Articles coming in: /api/tin (the assistant's key) and /api/admin/tin (the owner). Run: node --test tests/
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
+import { statSync } from 'node:fs';
 import worker from '../src/index.js';
 import * as store from '../src/news/store.js';
 import { env } from './fixtures/fake-env.mjs';
@@ -67,10 +68,10 @@ test('bad articles, repeated sources and too many a day are refused with a reaso
   assert.equal(bad.status, 400);
   assert.deepEqual(bad.body.problems.map((p) => p.path), ['title', 'category']);
   assert.equal((await send(e, '{')).status, 400);
-  assert.equal((await send(e, 'x'.repeat(70000))).status, 413);
-  for (let i = 1; i <= 6; i++) assert.equal((await send(e, nth(i))).status, 201);
+  assert.equal((await send(e, 'x'.repeat(400000))).status, 413);
+  for (let i = 1; i <= 30; i++) assert.equal((await send(e, nth(i))).status, 201);
   assert.equal((await send(e, nth(1))).status, 409);
-  assert.equal((await send(e, nth(7))).status, 429);
+  assert.equal((await send(e, nth(31))).status, 429);
 });
 
 test('two articles may share a page they both compared with, not their main source', async () => {
@@ -128,7 +129,7 @@ test('the article being typed is drawn as on the web, kept nowhere, and nothing 
   assert.equal((await look({})).status, 200, 'an empty form too');
   assert.equal((await store.all(e.NEWS)).length, 0);
   assert.equal((await admin(e, '/xem')).status, 405);
-  assert.equal((await admin(e, '')).body.aDay, 6, 'the list says how many the assistant may send a day');
+  assert.equal((await admin(e, '')).body.aDay, 30, 'the list says how many the assistant may send a day');
 });
 
 test('the preview shows a draft to the owner only', async () => {
@@ -143,11 +144,74 @@ test('the preview shows a draft to the owner only', async () => {
   assert.ok((await (await call(e, '/admin/xem-truoc/index.html', {}, LOCAL)).res.text()).includes('id="news-home"'));
 });
 
-test('the assistant sees a month of articles at six a day, the owner every one', async () => {
+test('the assistant sees the 180 newest articles, the owner every one', async () => {
   const e = make(DEV), at = (i) => new Date(Date.UTC(2026, 0, 1) + i * 3600e3).toISOString();
   for (let i = 0; i < 1100; i++) await store.create(e.NEWS, nth(i), { ai: true, now: at(i) });
   const seen = (await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items;
   assert.deepEqual([seen.length, seen[0].title, seen[0].sources], [180, nth(1099).title, ['https://a.vn/1099']]);
   const { items } = (await admin(e, '')).body;
   assert.deepEqual([items.length, items.at(-1).title, items[0].sources], [1100, nth(0).title, undefined], 'the list does not show the sources: they are not sent');
+});
+
+const soon = (h) => new Date(Date.now() + h * 3600e3).toISOString();
+const list = async (e) => (await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items;
+
+test('a planned article shows by itself at its time; the assistant may drop it or bring it forward until then, never after', async () => {
+  const e = make(), at = soon(2);
+  const { status, body } = await send(e, { ...nth(1), at });
+  assert.deepEqual([status, body.at, (await call(e, body.link)).status], [201, at, 404]);
+  assert.ok(telegram[0].includes('HẸN ĐĂNG') && !telegram[0].includes('ĐÃ ĐĂNG'));
+  const [seen] = await list(e);
+  assert.deepEqual([seen.link, seen.published_at, seen.views], [body.link, at, 0], 'named to the assistant, which may have lost the answer');
+  assert.equal((await send(e, { slug: body.slug, plan: 'now' })).status, 200);
+  assert.equal((await call(e, body.link)).status, 200);
+  for (const plan of ['now', 'drop']) assert.equal((await send(e, { slug: body.slug, plan })).status, 409, 'on the web: no longer a plan');
+  assert.equal((await call(e, body.link)).status, 200);
+  const two = (await send(e, { ...nth(2), at })).body;
+  assert.equal((await send(e, { slug: two.slug, plan: 'drop' })).status, 200);
+  assert.deepEqual([(await store.byId(e.NEWS, two.id)).status, (await store.byId(e.NEWS, two.id)).published_at], ['removed', null]);
+  assert.equal((await send(e, { slug: two.slug, plan: 'x' })).status, 400);
+  const own = await store.create(e.NEWS, article());
+  await store.setStatus(e.NEWS, own.id, 'published', { at });
+  assert.equal((await send(e, { slug: own.slug, plan: 'drop' })).status, 409, 'the plan of the owner is not the assistant\'s');
+  for (const bad of ['x', '2020-01-01T00:00:00Z', 5]) assert.equal((await send(e, { ...nth(3), at: bad })).status, 400);
+});
+
+test('a planned article counts on the day it shows', async () => {
+  const e = make(), later = soon(72);
+  for (let i = 1; i <= 30; i++) assert.equal((await send(e, { ...nth(i), at: later })).status, 201);
+  assert.equal((await send(e, { ...nth(31), at: later })).status, 429);
+  assert.equal((await send(e, nth(32))).status, 201);
+});
+
+test('the words of the owner need no source; news still does', async () => {
+  const e = make(), hello = (i) => article({ title: `Chúc mừng năm mới lần ${i}`, sources: [], own: true });
+  const { status, body } = await send(e, hello(1));
+  assert.deepEqual([status, (await call(e, body.link)).status], [201, 200]);
+  assert.equal((await send(e, hello(2))).status, 201);
+  assert.equal((await send(e, { ...hello(3), own: 'yes' })).status, 400);
+});
+
+test('an update goes on top of an article of the assistant that is on the web, the rest stays', async () => {
+  const e = make(), { body } = await send(e, article()), text = 'Bản 26.8.5 đã ra ngày 05/01/2027, bạn nên cài bản này.';
+  assert.equal((await send(e, { slug: body.slug, add: text })).status, 200);
+  const row = await store.byId(e.NEWS, body.id);
+  assert.match(row.body, /^\*\*Cập nhật \d\d\/\d\d\/\d{4}:\*\* Bản 26\.8\.5/);
+  assert.ok(row.body.endsWith(article().body.trim()) && row.edited_at && row.title === article().title);
+  for (const add of ['ngắn', 'x'.repeat(1501), text + '\n\n![a](/tep/a-00000000.png)', 5]) assert.equal((await send(e, { slug: body.slug, add })).status, 400);
+  const own = await store.create(e.NEWS, nth(9), { publish: true });
+  for (const slug of [own.slug, 'khong-co', 5]) assert.equal((await send(e, { slug, add: text })).status, 404);
+});
+
+test('a share picture of its own', async () => {
+  const e = make(), jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe0]), Buffer.alloc(3000)]);
+  const { body } = await send(e, { ...article(), cover: jpg.toString('base64') });
+  const html = await (await call(e, body.link)).res.text(), href = `/tin/anh/${body.slug}.jpg`;
+  assert.ok(html.includes(`content="https://manh.info.vn${href}"`));
+  const pic = await call(e, href);
+  assert.deepEqual([pic.status, pic.res.headers.get('content-type'), (await pic.res.arrayBuffer()).byteLength], [200, 'image/jpeg', jpg.length]);
+  assert.equal((await call(e, '/tin/anh/khong-co.jpg')).status, 404);
+  for (const cover of ['PHNjcmlwdD4=', '***', 5, Buffer.concat([jpg, Buffer.alloc(200 * 1024)]).toString('base64')]) assert.equal((await send(e, { ...nth(2), cover })).status, 400);
+  const plain = (await send(e, nth(3))).body;
+  assert.equal((await (await call(e, `/tin/anh/${plain.slug}.jpg`)).res.arrayBuffer()).byteLength, statSync(new URL('../public/og/og-tin-windows-office.jpg', import.meta.url)).size, 'none sent: the picture of the category');
 });

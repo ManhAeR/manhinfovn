@@ -79,7 +79,7 @@ npx wrangler tail --format pretty
 
 ## Cách dùng trang quản trị
 
-Mở ra là **Tổng quan**: bài chờ duyệt, bài hẹn giờ, số bài AI gửi hôm nay, lượt đọc, lần lưu gần nhất và nút **Viết bài mới**. Menu trái chia 5 nhóm: Tin tức, Các trang, Công cụ và phần mềm, Khung website, Hệ thống. Trên điện thoại bấm **Menu** để mở.
+Mở ra là **Tổng quan**: bài chờ duyệt, bài hẹn giờ, số bài AI đăng hôm nay, lượt đọc, lần lưu gần nhất và nút **Viết bài mới**. Menu trái chia 5 nhóm: Tin tức, Các trang, Công cụ và phần mềm, Khung website, Hệ thống. Trên điện thoại bấm **Menu** để mở.
 
 - **Tìm ô cần sửa** (ô trên cùng của menu, hoặc Ctrl+K): gõ tên ô hoặc chữ đang hiện trên web, không cần dấu, bấm kết quả là tới đúng ô.
 - **Khối**: bấm tên khối để mở ô sửa. Kéo tay nắm bên trái hoặc bấm mũi tên để đổi chỗ (điện thoại dùng mũi tên), bấm con mắt để ẩn hoặc hiện, bấm **…** để nhân bản, xóa. Ô ít dùng nằm trong **Ô nâng cao**.
@@ -152,9 +152,11 @@ Mở `http://127.0.0.1:8787/admin`. Đăng nhập thử này chỉ chạy ở `1
 
 ## Bài viết (tin công nghệ)
 
-Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài lên web ngay, rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 6 bài mỗi ngày qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
+Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài viết** trong `/admin` để viết, sửa, xem trước, đăng và gỡ. Trợ lý Ngọc Phương trên máy bạn (`D:\Tro-ly-AI`) gửi bài qua `/api/tin` sau khi bạn bấm **Duyệt** trên Telegram, bài viết theo ý tưởng của bạn lên web ngay, bài theo lịch lên web ở khung giờ kế tiếp (web giữ sẵn bài và tự hiện đúng giờ, dù máy bạn đang tắt), rồi lên trang Facebook mWeb - Tin tức công nghệ. Web nhận tối đa 30 bài cho mỗi ngày lên web qua `/api/tin`; bài bạn viết trong `/admin` không tính. Bài viết trong `/admin` lên web khi bạn bấm **Đăng lên web** hoặc hẹn giờ. Chưa có bài nào thì trang chủ vẫn là trang Giới thiệu như trước.
 
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
+- **Ảnh khi chia sẻ**: trợ lý gửi kèm ảnh bìa có tiêu đề bài; bài không có ảnh riêng thì dùng ảnh của chuyên mục. Địa chỉ ảnh: `/tin/anh/<tên-bài>.jpg`.
+- **Cập nhật từ trợ lý**: phần mềm trong bài ra bản mới thì trợ lý hỏi bạn trên Telegram, bạn đồng ý mới thêm một đoạn "Cập nhật ngày…" lên đầu bài.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
 - **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có (link chỉ khác phần `#…`, `utm_…` hoặc dấu `/` cuối vẫn là trùng); các dòng sau dùng lại thoải mái. Mỗi bài tối đa 3 nguồn; bài cũ có nhiều hơn thì web chỉ hiện 3 nguồn đầu.

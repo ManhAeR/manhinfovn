@@ -17,7 +17,7 @@ import { serveFile } from './files.js';
 import { telegramConfig, sendTelegram } from './telegram.js';
 import { handleAdmin } from './admin/api.js';
 import { withNews, hasNews } from './news/pages.js';
-import { handleNewsApi, countView } from './news/api.js';
+import { handleNewsApi, countView, serveCover } from './news/api.js';
 import { handleHeartbeat, watch } from './heartbeat.js';
 import { addresses, published } from './news/store.js';
 import { rssXml } from './render/news.js';
@@ -73,6 +73,11 @@ export default {
         const xml = rssXml(await loadContent(env), (await published(env.NEWS, { size: 20 })).items);
         return new Response(request.method === 'HEAD' ? null : xml, { headers: { 'Content-Type': 'application/rss+xml; charset=utf-8', 'X-Content-Type-Options': 'nosniff' } });
       } catch (err) { return newsDown(err); }
+    }
+    const pic = /^\/tin\/anh\/([a-z0-9-]+)\.jpg$/.exec(url.pathname);
+    if (pic && (request.method === 'GET' || request.method === 'HEAD')) {
+      const res = await serveCover(request, env, pic[1]).catch((err) => { console.error('news: no share picture', String(err)); return null; });
+      if (res) return res;
     }
     const route = routeFor(url.pathname, 200);
     if (hasNews(route) && (request.method === 'GET' || request.method === 'HEAD')) {

@@ -162,14 +162,16 @@ test('an edit keeps the address, and one made on an old copy is refused', async 
   assert.equal(await store.update(db, id, article(), '2026-12-01T00:00:00.000Z'), false);
 });
 
-test('the main source (the first) already used is found whatever the article\'s status; drafts of the assistant are counted by day', async () => {
-  const db = fakeD1(), { id } = await store.create(db, article(), { ai: true, now: '2026-12-31T01:00:00.000Z' });
+test('the main source (the first) already used is found whatever the article\'s status; articles of the assistant are counted on the day they show', async () => {
+  const db = fakeD1(), { id } = await store.create(db, article(), { ai: true, publish: true, now: '2026-12-31T01:00:00.000Z' });
   await store.setStatus(db, id, 'removed');
   assert.equal((await store.usedSource(db, 'https://www.microsoft.com/vi-vn/')).id, id);
   assert.equal(await store.usedSource(db, 'https://b.vn/'), null);
-  await store.create(db, article());
-  assert.equal(await store.aiSince(db, '2026-12-31T00:00:00.000Z'), 1);
-  assert.equal(await store.aiSince(db, '2026-12-31T02:00:00.000Z'), 0);
+  await store.create(db, article(), { publish: true, now: '2026-12-31T01:00:00.000Z' });
+  await store.create(db, article(), { ai: true, publish: true, at: '2027-01-02T01:00:00.000Z', now: '2026-12-31T01:00:00.000Z' });
+  assert.equal(await store.aiBetween(db, '2026-12-31T00:00:00.000Z', '2027-01-01T00:00:00.000Z'), 1);
+  assert.equal(await store.aiBetween(db, '2026-12-31T01:00:00.001Z', '2027-01-01T00:00:00.000Z'), 0);
+  assert.equal(await store.aiBetween(db, '2027-01-02T00:00:00.000Z', '2027-01-03T00:00:00.000Z'), 1);
 });
 
 test('the same page is the same source, however its link was copied', async () => {

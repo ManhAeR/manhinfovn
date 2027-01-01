@@ -19,10 +19,10 @@ test('an article of this site is a source too, and a planned article has a state
   assert.equal(stateOf({ status: 'draft', published_at: null }, now), 'draft');
 });
 
-test('the numbers of the overview: what waits, and what the assistant sent since midnight in Viet Nam', () => {
+test('the numbers of the overview: what waits, and what the assistant puts on the web today in Viet Nam', () => {
   const now = Date.parse('2027-01-01T20:00:00Z'); // 03:00 on the 2nd
   const x = (o) => ({ status: 'published', published_at: '2026-12-30T00:00:00Z', created_at: '2026-12-30T00:00:00Z', ai: 1, views: 2, ...o });
-  assert.deepEqual(tallies([x({ status: 'draft', published_at: null, created_at: '2027-01-01T17:30:00Z' }), x({ published_at: '2027-01-03T00:00:00Z' }), x({ created_at: '2027-01-01T16:59:00Z' }), x({ status: 'removed', views: 5 }), x({ ai: 0, created_at: '2027-01-01T18:00:00Z' })], now),
+  assert.deepEqual(tallies([x({ status: 'draft', published_at: null, created_at: '2027-01-01T17:30:00Z' }), x({ published_at: '2027-01-03T00:00:00Z' }), x({ published_at: '2027-01-01T17:30:00Z' }), x({ status: 'removed', views: 5 }), x({ ai: 0, published_at: '2027-01-01T18:00:00Z' })], now),
     { draft: 1, planned: 1, published: 2, removed: 1, today: 1, views: 4 });
   assert.deepEqual(tallies([], now), { draft: 0, planned: 0, published: 0, removed: 0, today: 0, views: 0 });
 });

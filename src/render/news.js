@@ -172,7 +172,7 @@ export function renderNews(data, route) {
 export function newsMeta(data) {
   const m = data.pages.tin.meta, n = data.news, owner = data.pages.home.meta.siteName || 'MạnhNT';
   const c = n.article?.category || n.category, pic = Object.hasOwn(CATEGORIES, c) ? { image: `/og/og-tin-${c}.jpg`, imageAlt: `Tin công nghệ: ${cat(c).name}` } : {};
-  if (n.article) return { ...m, ...pic, title: `${n.article.title} — ${owner}`, description: n.article.summary };
+  if (n.article) return { ...m, ...pic, ...(n.article.slug ? { image: `/tin/anh/${n.article.slug}.jpg`, imageAlt: n.article.title } : {}), title: `${n.article.title} — ${owner}`, description: n.article.summary };
   if (listTitle(n)) return { ...m, ...pic, title: `${listTitle(n)} — ${m.title}` };
   return n.page > 1 ? { ...m, title: `${m.title} (trang ${n.page})` } : m;
 }

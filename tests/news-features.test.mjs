@@ -139,11 +139,11 @@ test('contents: long articles only, each line leads to its heading', async () =>
   assert.deepEqual(headings('## A **đậm**\n\n```\n## không phải\n```\n\n### nhỏ\n\n## B'), ['A **đậm**', 'B']);
 });
 
-test('the page offers listening (while the tool is on the menu), reporting, and a share picture for each category', async () => {
+test('the page offers listening (while the tool is on the menu), reporting, and a share picture for each article and category', async () => {
   const e = make(), a = await add(e, { category: 'bao-mat' }), html = (await call(e, '/tin/' + a.slug)).html;
   assert.ok(html.includes('data-listen') && html.includes('href="../tools/doc-van-ban/"'));
   assert.ok(html.includes('data-report=') && html.includes('src="../js/tin.js"'));
-  assert.ok(html.includes('og:image" content="https://manh.info.vn/og/og-tin-bao-mat.jpg"'));
+  assert.ok(html.includes('og:image" content="https://manh.info.vn/tin/anh/' + a.slug + '.jpg"'));
   assert.ok((await call(e, '/tin/?chu-de=ai')).html.includes('og/og-tin-ai.jpg'));
   const d = structuredClone(DEFAULT); d.site.tools.find((t) => t.href.includes('doc-van-ban')).hidden = true;
   const off = env({ content: { version: 1, data: d } }, { NEWS: e.NEWS });

@@ -1,12 +1,13 @@
 // Articles coming in. /api/tin: the writing assistant, which asks the owner first (Telegram); its key (npx wrangler secret put NEWS_PUBLISH_TOKEN)
-// puts an article on the web and reads the list, nothing else. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
+// puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
 import { checkArticle, CATEGORIES } from './validate.js';
+import { pictures } from './markdown.js';
 import * as store from './store.js';
 import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
 
-const MAX_BODY = 64 * 1024, A_DAY = 6, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
+const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
@@ -24,36 +25,93 @@ export async function keyOk(request, key) {
 
 const live = (x) => x.status === 'published' && x.published_at <= new Date().toISOString();
 
-// midnight in Viet Nam, as a UTC time
-const vnMidnight = () => new Date(Math.floor((Date.now() + 7 * 3600e3) / 864e5) * 864e5 - 7 * 3600e3).toISOString();
+// the day in Viet Nam that holds this moment: its first one and the first of the next, as UTC times
+const vnDay = (at = Date.now()) => [0, 1].map((d) => new Date((Math.floor((at + 7 * 3600e3) / 864e5) + d) * 864e5 - 7 * 3600e3).toISOString());
+const full = async (env, at) => ((await store.aiBetween(env.NEWS, ...vnDay(at))) >= A_DAY ? json(429, { error: `Ngày này đã nhận đủ ${A_DAY} bài.` }) : null);
+
+// the share picture of an article, a JPEG in base64: undefined when there is none, null when it is not one
+function coverOf(v) {
+  if (v === undefined) return undefined;
+  try {
+    const b = Uint8Array.from(atob(typeof v === 'string' ? v : '*'), (c) => c.charCodeAt(0));
+    return b.length <= MAX_COVER && b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff ? b.buffer : null;
+  } catch { return null; }
+}
+
+// GET /tin/anh/<slug>.jpg: the picture sent with the article, else the one of its category; null when there is no such article
+export async function serveCover(request, env, slug) {
+  const headers = { 'Content-Type': 'image/jpeg', 'X-Content-Type-Options': 'nosniff', 'Cache-Control': 'public, max-age=3600' };
+  const { value } = await env.CONTENT.getWithMetadata('cover:' + slug, { type: 'stream', cacheTtl: 3600 });
+  if (value) {
+    if (request.method === 'HEAD') await value.cancel();
+    return new Response(request.method === 'HEAD' ? null : value, { headers });
+  }
+  const one = await store.bySlug(env.NEWS, slug);
+  return one && Object.hasOwn(CATEGORIES, one.category) ? env.ASSETS.fetch(new Request(new URL(`/og/og-tin-${one.category}.jpg`, request.url), { method: request.method })) : null;
+}
+
+// POST { slug, plan: 'now' | 'drop' }: an article of the assistant still waiting for its time goes on the web now, or never
+async function changePlan(env, { slug, plan }) {
+  if (plan !== 'now' && plan !== 'drop') return json(400, { error: 'Chỉ nhận "now" hoặc "drop".' });
+  const one = await store.bySlug(env.NEWS, String(slug), { any: true });
+  if (!one?.ai || one.status !== 'published' || live(one)) return json(409, { error: 'Bài này không còn chờ tới giờ đăng.' });
+  const no = plan === 'now' && one.published_at >= vnDay()[1] ? await full(env) : null;
+  if (no) return no;
+  await store.setStatus(env.NEWS, one.id, plan === 'now' ? 'published' : 'removed', { at: plan === 'now' ? new Date().toISOString() : null });
+  return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
+}
+
+// POST { slug, add }: what changed since, put on top of an article of the assistant that is on the web; the owner said yes on Telegram
+async function addUpdate(env, { slug, add }) {
+  const text = typeof add === 'string' ? add.replace(/\r\n?/g, '\n').trim() : '', n = Array.from(text).length;
+  if (n < 30 || n > 1500 || pictures(text).length) return json(400, { error: 'Phần cập nhật cần từ 30 đến 1500 ký tự, không chèn ảnh.' });
+  const one = await store.bySlug(env.NEWS, String(slug));
+  if (!one?.ai) return json(404, { error: 'Không có bài này trên web.' });
+  const note = `**Cập nhật ${new Date(Date.now() + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+).*/, '$3/$2/$1')}:** ${text}\n\n`;
+  if (!one.body.startsWith(note)) { // sent again because the first answer was lost
+    const { value, problems } = checkArticle({ ...one, body: note + one.body }, { needSource: false, pictures: true });
+    if (problems.length) return invalid(problems);
+    if (!(await store.update(env.NEWS, one.id, value, one.updated_at))) return json(409, { error: 'Bài này vừa được sửa, thử lại.' });
+  }
+  return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
+}
 
 export async function handleNewsApi(request, env, ctx) {
   if (!(await keyOk(request, env.NEWS_PUBLISH_TOKEN))) return json(401, { error: 'Khóa không đúng.' });
   if (request.method !== 'GET' && request.method !== 'POST') return NO_METHOD();
   try {
     if (request.method === 'GET') {
-      // a month of articles: the assistant looks for news of the last two weeks and must not write one again
-      const items = (await store.latest(env.NEWS, 30 * A_DAY)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, sources: x.sources.map((s) => s.url),
-        ...(x.reason ? { reason: x.reason } : {}), ...(live(x) ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
+      // the assistant looks for news of the last two weeks and must not write one again
+      const items = (await store.latest(env.NEWS, SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, sources: x.sources.map((s) => s.url),
+        ...(x.reason ? { reason: x.reason } : {}), ...(x.status === 'published' ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
       return json(200, { categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }
-    if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 64 KB).' });
+    if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 350 KB).' });
     const raw = await request.text();
-    if (new TextEncoder().encode(raw).byteLength > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 64 KB).' });
+    if (new TextEncoder().encode(raw).byteLength > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 350 KB).' });
     let body;
     try { body = JSON.parse(raw); } catch { return json(400, { error: 'Dữ liệu gửi lên không phải JSON.' }); }
-    const { value, problems } = checkArticle(body);
+    if (body?.plan !== undefined) return await changePlan(env, body);
+    if (body?.add !== undefined) return await addUpdate(env, body);
+    // own: the words of the owner (a greeting, a notice), which no other site could have published
+    const { value, problems } = checkArticle(body, { needSource: body?.own !== true });
     if (problems.length) return invalid(problems);
+    const at = body.at === undefined ? null : planned(body.at), pic = coverOf(body.cover);
+    if (body.at !== undefined && !at) return json(400, { error: 'Giờ hẹn phải ở phía trước, trong vòng một năm.' });
+    if (pic === null) return json(400, { error: `Ảnh bìa phải là JPEG, tối đa ${MAX_COVER / 1024} KB.` });
     // the weekly round-up names articles of this site, which may be named again; an address made up by the assistant is caught here
     const own = new Set([...value.sources.map((s) => s.url), ...[...value.body.matchAll(/\]\((\/tin\/[^)\s]*)\)/g)].map((m) => m[1])].filter((u) => u.startsWith('/tin/')));
     for (const u of own) if (!(await store.bySlug(env.NEWS, u.slice(5)))) return json(400, { error: `Không có bài ${u} trên web.` });
-    const main = value.sources[0].url, used = own.has(main) ? null : await store.usedSource(env.NEWS, main);
+    const main = value.sources[0]?.url, used = !main || own.has(main) ? null : await store.usedSource(env.NEWS, main);
     if (used) return json(409, { error: `Nguồn chính (dòng đầu) đã dùng ở bài "${used.title}".` });
     // shortcut: counted, then written, so two articles sent at the same moment can pass the cap by one; a lock when more than one assistant writes
-    if ((await store.aiSince(env.NEWS, vnMidnight())) >= A_DAY) return json(429, { error: `Hôm nay đã nhận đủ ${A_DAY} bài.` });
-    const made = await store.create(env.NEWS, value, { ai: true, publish: true });
+    const no = await full(env, at ? Date.parse(at) : undefined);
+    if (no) return no;
+    const made = await store.create(env.NEWS, value, { ai: true, publish: true, at });
     made.link = '/tin/' + made.slug;
-    const told = sendTelegram(env, `📰 BÀI MỚI ĐÃ ĐĂNG\n\n${value.title}\n📂 ${CATEGORIES[value.category].name}\n\n${value.summary}\n\nXem tại ${new URL(made.link, request.url).href}`)
+    if (at) made.at = at;
+    if (pic) await env.CONTENT.put('cover:' + made.slug, pic).catch((err) => console.error('news: no picture of its own', String(err)));
+    const told = sendTelegram(env, `📰 BÀI MỚI ${at ? `HẸN ĐĂNG ${new Date(Date.parse(at) + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$4 $3/$2/$1')}` : 'ĐÃ ĐĂNG'}\n\n${value.title}\n📂 ${CATEGORIES[value.category].name}\n\n${value.summary}\n\nXem tại ${new URL(made.link, request.url).href}`)
       .then((r) => { if (!r.ok) console.error('news: Telegram not sent', r.error_code, r.description); });
     if (ctx?.waitUntil) ctx.waitUntil(told); else await told;
     return json(201, made);

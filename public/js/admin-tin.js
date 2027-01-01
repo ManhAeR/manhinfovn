@@ -9,14 +9,15 @@ const TABS = [['draft', 'Chờ duyệt', 'Không có bài nào chờ duyệt.'],
 // a planned article is "published" with its time still to come
 export const stateOf = (x, now = Date.now()) => (x.status === 'published' && Date.parse(x.published_at) > now ? 'planned' : x.status);
 
-// how many articles in each state, what the assistant sent since midnight in Viet Nam (as the Worker counts), reads of what is on the web
+// how many articles in each state, what the assistant puts on the web today in Viet Nam, planned for later today included (as the Worker counts), reads of what is on the web
 export function tallies(items, now = Date.now()) {
   const n = { draft: 0, planned: 0, published: 0, removed: 0, today: 0, views: 0 };
   const midnight = Math.floor((now + 7 * 3600e3) / 864e5) * 864e5 - 7 * 3600e3;
   for (const x of items) {
     const state = stateOf(x, now);
     n[state]++;
-    if (x.ai && Date.parse(x.created_at) >= midnight) n.today++;
+    const at = Date.parse(x.published_at); // a draft has none
+    if (x.ai && at >= midnight && at < midnight + 864e5) n.today++;
     if (state === 'published') n.views += x.views;
   }
   return n;
@@ -156,7 +157,7 @@ export function newsSection({ h, btn, card, ic, INPUT, toast, refresh, pickPictu
       const read = r.items.filter((x) => stateOf(x) === 'published' && x.views).sort((a, b) => b.views - a.views).slice(0, 5);
       const num = (text, value, tab, cls = '') => h('button', { type: 'button', class: `adm-num ${cls}`, onclick: to(tab) }, h('span', { text }), h('b', { text: value }));
       return [
-        h('div', { class: 'adm-nums' }, num('Chờ duyệt', n.draft, 'draft', n.draft ? 'is-wait' : ''), num('Hẹn giờ', n.planned, 'planned'), num('AI gửi hôm nay', `${n.today}/${r.aDay}`, 'published'), num('Trên web', n.published, 'published'), num('Lượt đọc', number(n.views), 'published')),
+        h('div', { class: 'adm-nums' }, num('Chờ duyệt', n.draft, 'draft', n.draft ? 'is-wait' : ''), num('Hẹn giờ', n.planned, 'planned'), num('AI đăng hôm nay', `${n.today}/${r.aDay}`, 'published'), num('Trên web', n.published, 'published'), num('Lượt đọc', number(n.views), 'published')),
         card('Cần bạn xem', waits.length ? h('ul', { class: 'adm-arts' }, waits.slice(0, 6).map(row)) : h('p', { class: 'adm-empty', text: 'Không có bài nào chờ duyệt hay hẹn giờ.' })),
         h('div', { class: 'adm-two' },
           card('Đọc nhiều nhất', read.length ? h('ol', { class: 'adm-top5' }, read.map((x) => h('li', {}, h('button', { type: 'button', onclick: () => edit(x.id) }, h('span', { text: x.title }), h('b', { text: number(x.views) }))))) : h('p', { class: 'adm-empty', text: 'Chưa có lượt đọc nào.' })),
