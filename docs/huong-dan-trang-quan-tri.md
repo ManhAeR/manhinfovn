@@ -164,7 +164,7 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Bỏ bài này**: có thể ghi lý do, trợ lý đọc trước khi viết bài sau. Mục **Chủ đề gợi ý** ở menu trái, tối đa 20 dòng.
 - **Danh sách bài** chia thẻ: Chờ duyệt, Hẹn giờ, Trên web, Đã gỡ hoặc bỏ. Ô soạn bài có nút in đậm, tiêu đề mục, danh sách, trích dẫn, link, ảnh, đếm chữ và xem trước bên cạnh.
 - **Công cụ dùng kèm bài**: bài nói về PDF, mã QR, ảnh thẻ, CCCD, giọng đọc… thì cuối bài tự có khung dẫn tới công cụ cùng việc trên web này. Web dò ở tiêu đề, tóm tắt, thẻ, hoặc chữ nhắc từ 3 lần trong bài. Công cụ đang ẩn thì không hiện.
-- Sửa bài đang trên web thì trang ghi thêm "Cập nhật ngày…".
+- **Dòng dưới tiêu đề bài**: "Đăng lúc 01:00, 02/01/2027 · Duyệt bởi MạnhNT", theo giờ Việt Nam. Bài bạn tự viết thì ghi "Viết bởi". Sửa bài đang trên web thì thành "Chỉnh sửa bởi MạnhNT lúc …". Tên lấy từ chân trang. Thẻ bài ở trang chủ và trang tin chỉ ghi giờ, ngày đăng.
 - **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
 - Ô tìm bài và link thẻ xem trong 1000 bài mới nhất. Bài mới hiện ngay trên trang chủ, trang tin; tìm thấy sau tối đa 10 phút; vào khối **Đọc nhiều**, tổng số trang và sitemap sau tối đa 1 giờ. Gỡ hay sửa bài trong `/admin` thì các danh sách này làm lại ngay (chậm nhất khoảng 1 phút). Nhờ giữ sẵn như vậy, kho có hàng chục nghìn bài vẫn không quá hạn mức đọc mỗi ngày của Cloudflare (`src/news/kept.js`).
 

@@ -2,7 +2,7 @@
 // src/news/validate.js does that before create() and update().
 import { fold } from '../../public/js/admin-lib.js';
 
-const LIST = 'id, slug, title, summary, category, tags, published_at, length(body) AS size';
+const LIST = 'id, slug, title, summary, category, tags, published_at';
 // a planned article has its published_at still to come: it is on the web from that moment, with nothing to run
 // the Worker's clock, which also dates the articles: the database's own may run a little behind, and hide one just published
 const live = () => `status = 'published' AND published_at <= '${new Date().toISOString()}'`;

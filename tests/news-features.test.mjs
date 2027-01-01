@@ -101,10 +101,10 @@ test('a change to an article on the web is dated; one to a draft is not', async 
   const edit = async (title) => admin(e, '/' + id, 'PUT', { ...article({ title }), updated_at: (await store.byId(e.NEWS, id)).updated_at });
   assert.equal((await edit('Tiêu đề khi còn là nháp')).body.edited_at, null);
   await store.setStatus(e.NEWS, id, 'published', { now: at(-48 * HOUR) });
-  assert.ok(!(await call(e, '/tin/' + slug)).html.includes('Cập nhật <time'));
+  assert.ok(!(await call(e, '/tin/' + slug)).html.includes('Chỉnh sửa bởi'));
   assert.ok((await edit('Tiêu đề sửa khi đã đăng')).body.edited_at);
   const { html } = await call(e, '/tin/' + slug);
-  assert.ok(html.includes('Cập nhật <time'));
+  assert.match(html, /<\/h1>\s*<p class="tin-by">Đăng lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time> · Chỉnh sửa bởi MạnhNT lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time><\/p>/);
   assert.ok(JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)[1]).dateModified > at(-HOUR));
 });
 

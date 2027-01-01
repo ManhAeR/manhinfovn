@@ -9,15 +9,15 @@ import { markdown, headings, readMinutes } from '../news/markdown.js';
 const ORIGIN = 'https://manh.info.vn';
 export const PAGE_SIZE = 10;
 const cat = (key) => (Object.hasOwn(CATEGORIES, key) ? CATEGORIES[key] : { name: key, icon: 'newspaper' });
-const vnDate = (iso) => new Date(Date.parse(iso) + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+).*/, '$3/$2/$1');
+const vnTime = (iso) => new Date(Date.parse(iso) + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+)T(\d+:\d+).*/, '$4, $3/$2/$1');
 const listPath = ({ category, q, tag, page }) => {
   const s = new URLSearchParams(Object.entries({ tim: q, the: tag, 'chu-de': category, trang: page > 1 ? page : '' }).filter(([, v]) => v)).toString();
   return 'tin/' + (s ? '?' + s : '');
 };
-const time = (iso) => `<time datetime="${esc(iso)}">${vnDate(iso)}</time>`;
-// the list knows the length of the text only; a Vietnamese word is about 4.9 characters with its space
-const minutes = (x) => (x.body === undefined ? Math.max(1, Math.round(x.size / 4.9 / 200)) : readMinutes(x.body));
-const meta = (x) => `<p class="tin-meta">${x.first ? `<span class="tin-pin">${icon('bookmark-plus', 'w-3.5 h-3.5')} Bài ghim</span>` : ''}<span class="tin-chip" data-cat="${esc(x.category)}">${esc(cat(x.category).name)}</span>${x.published_at ? time(x.published_at) : ''}${x.edited_at ? `<span>Cập nhật ${time(x.edited_at)}</span>` : ''}<span>${minutes(x)} phút đọc</span></p>`;
+const time = (iso) => `<time datetime="${esc(iso)}">${vnTime(iso)}</time>`;
+// above the title: what kind of article; under it: when, and on the page of the article by whom
+const meta = (x) => `<p class="tin-meta">${x.first ? `<span class="tin-pin">${icon('bookmark-plus', 'w-3.5 h-3.5')} Bài ghim</span>` : ''}<span class="tin-chip" data-cat="${esc(x.category)}">${esc(cat(x.category).name)}</span></p>`;
+const byline = (a, owner) => `<p class="tin-by">${a.published_at ? `Đăng lúc ${time(a.published_at)} · ` : ''}${a.edited_at ? 'Chỉnh sửa' : a.ai ? 'Duyệt' : 'Viết'} bởi ${esc(owner)}${a.edited_at ? ` lúc ${time(a.edited_at)}` : ''}</p>`;
 const cover = (x, big) => `<span class="tin-cover${big ? ' is-big' : ''}" data-cat="${esc(x.category)}" aria-hidden="true">${icon(cat(x.category).icon, big ? 'w-16 h-16' : 'w-10 h-10')}</span>`;
 
 const card = (x, base, H, big) => `
@@ -27,6 +27,7 @@ const card = (x, base, H, big) => `
             <div class="tin-card-text">
               ${meta(x)}
               <${H} class="font-display font-bold text-slate-900 dark:text-white"><a href="${base}tin/${esc(x.slug)}">${esc(x.title)}</a></${H}>
+              <p class="tin-by">${time(x.published_at)}</p>
               <p class="tin-summary text-slate-600 dark:text-slate-300">${esc(x.summary)}</p>
               <span class="tin-more text-indigo-600 dark:text-indigo-400">Xem chi tiết ${icon('arrow-right', 'w-4 h-4')}</span>
             </div>
@@ -87,7 +88,7 @@ function list(data, base) {
 // the contents of a long article: three parts and three minutes, or more
 function contents(a) {
   const parts = headings(a.body);
-  return parts.length < 3 || minutes(a) < 3 ? '' : `
+  return parts.length < 3 || readMinutes(a.body) < 3 ? '' : `
           <nav class="tin-toc" aria-labelledby="tin-toc"><p id="tin-toc" class="font-display font-bold text-slate-900 dark:text-white">Trong bài</p>
             <ol>${parts.map((t, i) => `<li><a href="#muc-${i + 1}">${esc(t.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\((?:[^()]|\([^()]*\))*\)/g, '$1'))}</a></li>`).join('')}</ol>
           </nav>`;
@@ -123,6 +124,7 @@ function full(data, base) {
         <div class="relative z-10">
           ${meta(a)}
           <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(a.title)}</h1>
+          ${byline(a, owner)}
           <p class="tin-lead text-slate-700 dark:text-slate-200">${esc(a.summary)}</p>${listen ? `
           <a class="tin-listen" data-listen href="${base}${READER}">${icon('volume-2', 'w-4 h-4')} Nghe bài</a>` : ''}${contents(a)}
           <div class="tin-body text-slate-700 dark:text-slate-200">

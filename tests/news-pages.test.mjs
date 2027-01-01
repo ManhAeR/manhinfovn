@@ -6,7 +6,8 @@ import * as store from '../src/news/store.js';
 import { env } from './fixtures/fake-env.mjs';
 import { fakeD1, brokenD1 } from './fixtures/fake-d1.mjs';
 import { article } from './fixtures/news.mjs';
-import { toolFor } from '../src/render/news.js';
+import { toolFor, articleAlone } from '../src/render/news.js';
+import { DEFAULT } from '../src/content.js';
 import { readFileSync } from 'node:fs';
 
 const SITE = 'https://manh.info.vn';
@@ -32,7 +33,9 @@ test('the full article: title, text, sources, who wrote it, related ones, the on
   assert.ok(html.includes('<h2 id="muc-1">Nên làm gì</h2>') && html.includes('<li>Sao lưu</li>'));
   assert.ok(html.includes('href="https://www.microsoft.com/vi-vn/"'));
   assert.ok(html.includes('Bài do AI soạn, MạnhNT duyệt'));
-  assert.match(main(html), /04\/11\/2026/, 'the date is the one in Viet Nam (20:00 UTC on the 3rd)');
+  assert.match(main(html), /<\/h1>\s*<p class="tin-by">Đăng lúc <time datetime="2026-11-03T20:00:00.000Z">03:00, 04\/11\/2026<\/time> · Duyệt bởi MạnhNT<\/p>/, 'under the title, by the clock of Viet Nam');
+  assert.ok(!main(html).includes('phút đọc'));
+  for (const path of ['/', '/tin/', '/tin/bai-thu-nghiem-so-2']) assert.match(main((await get(e, path)).html), /bai-thu-nghiem-so-3">[^<]*<\/a><\/h[23]>\s*<p class="tin-by"><time [^>]*>03:00, 04\/11\/2026<\/time><\/p>/, path);
   assert.match(html, /rel="prev"[^>]*tin\/bai-thu-nghiem-so-2"|tin\/bai-thu-nghiem-so-2"[^>]*rel="prev"/);
   assert.match(html, /rel="next"[^>]*tin\/bai-thu-nghiem-so-4"|tin\/bai-thu-nghiem-so-4"[^>]*rel="next"/);
   assert.ok(html.includes('Bài viết liên quan'));
@@ -40,6 +43,12 @@ test('the full article: title, text, sources, who wrote it, related ones, the on
   assert.equal(ld['@type'], 'NewsArticle');
   assert.equal(ld.datePublished, '2026-11-03T20:00:00.000Z');
   assert.equal((html.match(/<h1/g) || []).length, 1);
+});
+
+test('the line under the title: the owner wrote it, or it has no date yet', async () => {
+  const data = structuredClone(DEFAULT), one = { ...article(), slug: '', status: 'published', published_at: null, ai: 0 };
+  assert.match(articleAlone(data, one), /<\/h1>\s*<p class="tin-by">Viết bởi MạnhNT<\/p>/);
+  assert.match(articleAlone(data, { ...one, ai: 1 }), /<p class="tin-by">Duyệt bởi MạnhNT<\/p>/);
 });
 
 test('an older article saved with more sources shows the first three', async () => {
