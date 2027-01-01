@@ -59,8 +59,8 @@ test('the page asks the repo of the document software, where version 2.8.0 and l
   const html = readFileSync(new URL('../public/update-qlvb/index.html', import.meta.url), 'utf8');
   assert.deepEqual([...html.matchAll(/data-qlvb-download href="([^"]+)"/g)].map((m) => m[1]), Array(2).fill('https://github.com/ManhAeR/qlvb/releases'));
   assert.ok(!html.includes('cac-du-an-cua-toi'));
-  // the package that makes Windows trust the program: the fixed address of the newest one, right under the button of the program
-  assert.match(html, /data-qlvb-download[\s\S]{0,700}?<\/a>\s*<a href="https:\/\/github\.com\/ManhAeR\/qlvb\/releases\/download\/qlvb-moi-nhat\/cai-tin-cay-may-moi\.zip"/);
+  // the package that makes Windows trust the program: of one version, so that its SHA-256 on the page stays true, right under the button of the program
+  assert.match(html, /data-qlvb-download[\s\S]{0,700}?<\/a>\s*<a href="https:\/\/github\.com\/ManhAeR\/qlvb\/releases\/download\/qlvb-v2\.8\.1\/cai-tin-cay-may-moi\.zip"/);
 });
 
 test('/update-qlvb/ is rebuilt from content and looks like the home shell', async () => {

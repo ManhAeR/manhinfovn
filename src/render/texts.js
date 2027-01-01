@@ -88,7 +88,7 @@ const LISTS = {
                 <span>${esc(x.q)}</span>
                 <i data-lucide="chevron-down" class="faq-icon w-4 h-4 text-indigo-500 shrink-0 transition-transform duration-300${x.open === true ? ' rotate-180' : ''}"></i>
               </button>
-              <div class="faq-content${x.open === true ? '' : ' hidden'} px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed">${body(x.a)}</div>
+              <div class="faq-content${x.open === true ? '' : ' hidden'} px-4 pb-4 text-sm text-slate-600 dark:text-slate-300 leading-relaxed break-words">${body(x.a)}</div>
             </div>`).join(''),
   'needs.lines': (v) => shown(v).map((s) => `
               <li>${strong(s)}</li>`).join(''),
