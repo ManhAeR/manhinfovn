@@ -138,7 +138,7 @@ Mục **Ảnh & tệp** tải ảnh (JPG, PNG, WebP) và tệp (PDF, Word, Excel
 - **Từ lần Lưu đầu tiên, nội dung web nằm trong kho KV, không còn lấy từ `content/default.json`.** Sửa `default.json` rồi deploy sẽ không đổi gì trên web. Muốn đổi nội dung thì sửa ở `/admin`. Nếu cần sửa hàng loạt bằng code: tải bản trong kho về (`npx wrangler kv key get content --binding CONTENT --remote`), sửa, rồi ghi lại bằng `wrangler kv key put`, hoặc chép phần đã sửa vào `/admin`. `default.json` chỉ còn là bản dự phòng khi kho lỗi.
 - **Số tài khoản nhận tiền Mời cà phê sửa được ở trang này**, nên hộp thư dùng để đăng nhập Access là chìa khóa duy nhất: dùng hộp thư riêng của bạn và bật xác minh 2 bước cho hộp thư đó.
 - Hai tab cùng sửa: tab lưu sau được báo "đã đổi ở tab khác", không ghi đè. Bản đang sửa dở luôn được giữ trong trình duyệt; mở lại trang sẽ được hỏi khôi phục.
-- **Dòng bản quyền** ở mục **Chân trang** dùng chung cho các trang (Studio ảnh và Hướng dẫn sử dụng không có dòng này); năm đứng sau dấu © tự lên theo năm hiện tại. Riêng `/quyen-rieng-tu/` và `/trang-dang-hoan-thien` viết thẳng trong mã, không sửa được ở `/admin`: đổi dòng bản quyền thì sửa cả hai tệp đó.
+- **Dòng bản quyền** ở mục **Chân trang** dùng chung cho các trang (Studio ảnh và Hướng dẫn sử dụng không có dòng này); năm đứng sau dấu © tự lên theo năm hiện tại. Riêng `/quyen-rieng-tu/` viết thẳng trong mã, không sửa được ở `/admin`: đổi dòng bản quyền thì sửa cả tệp đó.
 - Facebook/Zalo có thể còn giữ bản xem trước cũ của link một thời gian sau khi đổi tiêu đề, mô tả.
 - Kho lỗi hoặc nội dung lưu bị hỏng thì web tự dùng nội dung mặc định trong `content/default.json`, không trắng trang. Lúc không đọc được kho, khung Mời cà phê chỉ hiện lời nhắn thử lại, không hiện số tài khoản (số trong `default.json` có thể đã cũ).
 
@@ -172,14 +172,14 @@ npx wrangler d1 migrations apply NEWS --local --persist-to .wrangler/tin-thu
 ```
 
 ```powershell
-npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --var NEWS_TOKEN:khoa-chi-dung-cho-ban-chay-thu-tren-may --var NEWS_PUBLISH_TOKEN:khoa-dang-bai-chi-dung-cho-ban-chay-thu --persist-to .wrangler/tin-thu
+npx wrangler dev --port 8795 --ip 127.0.0.1 --var ADMIN_DEV_EMAIL:dev@local --var NEWS_PUBLISH_TOKEN:khoa-dang-bai-chi-dung-cho-ban-chay-thu --persist-to .wrangler/tin-thu
 ```
 
 Đưa lên web lần đầu:
 
 1. `npx wrangler d1 create manhinfovn-tin`, chép `database_id` nhận được vào `wrangler.jsonc` (đã làm 31/12/2026).
 2. `npx wrangler d1 migrations apply NEWS --remote`.
-3. Trên máy chạy Ngọc Phương: `python D:\Tro-ly-AI\dang_web.py --noi`. Lệnh tạo khóa ngẫu nhiên, ghi vào secret `NEWS_PUBLISH_TOKEN` của Worker và cất bản mã hóa ở `%USERPROFILE%\.manhinfo-khoa`. Chạy lại là đổi khóa. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`. (Secret `NEWS_TOKEN` là khóa khác, chỉ gửi được bản nháp; Ngọc Phương không dùng.)
+3. Trên máy chạy Ngọc Phương: `python D:\Tro-ly-AI\dang_web.py --noi`. Lệnh tạo khóa ngẫu nhiên, ghi vào secret `NEWS_PUBLISH_TOKEN` của Worker và cất bản mã hóa ở `%USERPROFILE%\.manhinfo-khoa`. Chạy lại là đổi khóa. Bài gửi bằng khóa này lên web ngay, không qua bước duyệt ở `/admin`.
 4. Deploy.
 5. Ngọc Phương đăng thẳng lên `https://manh.info.vn`. Muốn thử trên máy thì đặt biến môi trường `NP_WEB=thu`: bài vào bản chạy thử ở cổng 8795.
 

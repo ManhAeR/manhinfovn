@@ -80,7 +80,6 @@ test('no key or a wrong one, a wrong method, a wrong body: refused', async () =>
   const e = make();
   assert.equal((await beat(e, {}, 'sai')).status, 401);
   assert.equal((await beat(make({ NEWS_PUBLISH_TOKEN: undefined }), {})).status, 401);
-  assert.equal((await beat(make({ NEWS_TOKEN: 'khoa-gui-ban-nhap-dai-hon-32-ky-tu-01' }), { off: true }, 'khoa-gui-ban-nhap-dai-hon-32-ky-tu-01')).status, 401, 'the key for drafts cannot stop the watch');
   assert.equal((await beat(e, {}, KEY, 'GET')).status, 405);
   for (const body of ['x', 'null', { chat: 'abc' }, { chat: 5 }]) assert.equal((await beat(e, body)).status, 400);
   assert.equal((await beat(make({ NEWS: brokenD1 }))).status, 503);

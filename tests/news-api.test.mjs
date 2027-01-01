@@ -1,4 +1,4 @@
-// Articles coming in: /api/tin (the assistant's key, drafts only) and /api/admin/tin (the owner). Run: node --test tests/
+// Articles coming in: /api/tin (the assistant's key) and /api/admin/tin (the owner). Run: node --test tests/
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import worker from '../src/index.js';
@@ -16,7 +16,7 @@ beforeEach(() => {
     throw new Error('unexpected fetch ' + url);
   };
 });
-const make = (extra = {}) => env({}, { NEWS: fakeD1(), NEWS_TOKEN: TOKEN, TELEGRAM_BOT_TOKEN: '1:a', TELEGRAM_CHAT_ID: '2', ...extra });
+const make = (extra = {}) => env({}, { NEWS: fakeD1(), NEWS_PUBLISH_TOKEN: TOKEN, TELEGRAM_BOT_TOKEN: '1:a', TELEGRAM_CHAT_ID: '2', ...extra });
 const call = async (e, path, init = {}, base = 'https://manh.info.vn') => {
   const res = await worker.fetch(new Request(base + path, init), e, { waitUntil: (p) => waits.push(p) });
   await Promise.all(waits);
@@ -25,34 +25,18 @@ const call = async (e, path, init = {}, base = 'https://manh.info.vn') => {
 const send = (e, body, token = TOKEN) => call(e, '/api/tin', { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body: typeof body === 'string' ? body : JSON.stringify(body) });
 const nth = (i) => article({ title: `Bài gửi tự động số ${i}`, sources: [{ title: 'Nguồn', url: `https://a.vn/${i}` }] });
 
-test('the key sends a draft, nothing more: it is not on the web, and the owner is told', async () => {
+test('the key puts an article, approved on Telegram before, on the web at once; the owner is told', async () => {
   const e = make();
-  const { status, body } = await send(e, { ...article(), status: 'published', published_at: '2026-01-01' });
-  assert.equal(status, 201);
-  assert.equal((await store.published(e.NEWS, {})).total, 0);
-  const row = await store.byId(e.NEWS, body.id);
-  assert.deepEqual([row.status, row.ai, row.published_at], ['draft', 1, null]);
-  assert.equal(telegram.length, 1);
-  assert.ok(telegram[0].includes(article().title) && telegram[0].includes('/admin'));
-});
-
-test('the key for articles approved on Telegram puts them on the web at once, under the same checks', async () => {
-  const PUB = 'khoa-dang-bai-dai-hon-32-ky-tu-00001', e = make({ NEWS_PUBLISH_TOKEN: PUB });
-  const { status, body } = await send(e, article(), PUB);
+  const { status, body } = await send(e, { ...article(), status: 'draft', published_at: '2026-01-01' });
   assert.equal(status, 201);
   assert.equal(body.link, '/tin/' + body.slug);
   assert.equal((await call(e, body.link)).status, 200);
   const row = await store.byId(e.NEWS, body.id);
   assert.deepEqual([row.status, row.ai, row.published_at], ['published', 1, row.created_at]);
-  assert.ok(telegram[0].includes('ĐÃ ĐĂNG') && telegram[0].includes('https://manh.info.vn' + body.link) && !telegram[0].includes('CHỜ DUYỆT'));
-  assert.equal((await send(e, article(), PUB)).status, 409, 'the same source twice');
-  assert.equal((await send(e, article({ sources: [] }), PUB)).status, 400);
-  const draft = await send(e, nth(1));
-  assert.deepEqual([draft.status, draft.body.link, (await store.byId(e.NEWS, draft.body.id)).status], [201, undefined, 'draft'], 'the other key still sends drafts only');
-  for (let i = 2; i <= 5; i++) assert.equal((await send(e, nth(i), PUB)).status, 201);
-  assert.equal((await send(e, nth(6), PUB)).status, 429);
-  assert.equal((await call(e, '/api/admin/tin', { headers: { Authorization: 'Bearer ' + PUB } })).status, 403);
-  assert.equal((await send(make(), article(), PUB)).status, 401, 'not set on the site: opens nothing');
+  assert.equal(telegram.length, 1);
+  assert.ok(telegram[0].includes(article().title) && telegram[0].includes('ĐÃ ĐĂNG') && telegram[0].includes('https://manh.info.vn' + body.link));
+  assert.equal((await send(e, article())).status, 409, 'the same source twice');
+  assert.equal((await send(e, article({ sources: [] }))).status, 400);
 });
 
 test('no key, a wrong one, or none set on the site: refused before anything is read', async () => {
@@ -61,7 +45,8 @@ test('no key, a wrong one, or none set on the site: refused before anything is r
     assert.equal((await call(e, '/api/tin', { headers: h })).status, 401);
     assert.equal((await call(e, '/api/tin', { method: 'POST', headers: h, body: '{}' })).status, 401);
   }
-  for (const NEWS_TOKEN of [undefined, '', 'ngan']) assert.equal((await send(make({ NEWS_TOKEN }), article(), NEWS_TOKEN || '')).status, 401, 'a missing or short key opens nothing');
+  for (const NEWS_PUBLISH_TOKEN of [undefined, '', 'ngan']) assert.equal((await send(make({ NEWS_PUBLISH_TOKEN }), article(), NEWS_PUBLISH_TOKEN || '')).status, 401, 'a missing or short key opens nothing');
+  assert.equal((await send(make({ NEWS_PUBLISH_TOKEN: undefined, NEWS_TOKEN: TOKEN }), article())).status, 401, 'the former key for drafts opens nothing');
 });
 
 test('the key reads what was written lately, and can change nothing', async () => {
@@ -70,7 +55,7 @@ test('the key reads what was written lately, and can change nothing', async () =
   const { status, body, res } = await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } });
   assert.equal(status, 200);
   assert.equal(res.headers.get('cache-control'), 'no-store');
-  assert.deepEqual([body.items[0].title, body.items[0].status, body.items[0].sources], [article().title, 'draft', ['https://www.microsoft.com/vi-vn/']]);
+  assert.deepEqual([body.items[0].title, body.items[0].status, body.items[0].sources], [article().title, 'published', ['https://www.microsoft.com/vi-vn/']]);
   assert.ok(body.categories['bao-mat']);
   for (const method of ['PUT', 'DELETE', 'PATCH']) assert.equal((await call(e, '/api/tin', { method, headers: { Authorization: 'Bearer ' + TOKEN } })).status, 405);
   assert.equal((await call(e, '/api/admin/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).status, 403);

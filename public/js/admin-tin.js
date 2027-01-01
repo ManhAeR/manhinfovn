@@ -79,14 +79,15 @@ export function newsSection({ h, btn, card, ic, INPUT, toast, refresh, pickPictu
   const day = (iso) => new Date(iso).toLocaleString('vi-VN', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
   const number = (n) => n.toLocaleString('vi-VN');
 
-  // a box filled from the list: with the last answer at once, then with a new one
-  function fromList(draw) {
+  // a box filled from the list: with the last answer at once, then with a new one if what it shows (used) changed: drawing again empties its inputs
+  function fromList(draw, used = (r) => r) {
     const box = h('div', { class: 'space-y-4' }, h('p', { class: 'text-sm text-slate-600', text: 'Đang tải danh sách bài…' }));
     const fill = (r) => { cats = r.categories; box.replaceChildren(...draw(r).filter(Boolean)); };
     if (last) fill(last);
     call('').then((r) => {
       if (r.error) return box.replaceChildren(h('p', { class: 'text-sm text-rose-700', role: 'alert', text: r.error }), btn('Thử lại', refresh));
-      last = r; fill(r); counted?.(tallies(r.items));
+      const same = last && JSON.stringify(used(last)) === JSON.stringify(used(r));
+      last = r; if (!same) fill(r); counted?.(tallies(r.items));
     });
     return box;
   }
@@ -144,7 +145,7 @@ export function newsSection({ h, btn, card, ic, INPUT, toast, refresh, pickPictu
         h('form', { class: 'flex flex-wrap items-center gap-2', onsubmit: add }, h('div', { class: 'flex-1 min-w-0' }, input), h('button', { type: 'submit', class: MAIN, text: 'Thêm' })),
         r.topics.length ? h('ul', { class: 'adm-arts' }, r.topics.map((t) => h('li', { class: 'adm-art' }, h('span', { class: 'adm-art-text text-sm', text: t.text }),
           btn('Xóa', async () => { const a = await call('/chu-de/' + t.id, 'DELETE'); if (a.error) return toast(a.error); refresh(); }, { 'aria-label': `Xóa chủ đề ${t.text}` })))) : h('p', { class: 'adm-empty', text: 'Chưa có chủ đề nào. Trợ lý tự chọn tin để viết.' }))];
-    });
+    }, (r) => r.topics);
   }
 
   // the first screen: what waits for the owner, then how the news is doing

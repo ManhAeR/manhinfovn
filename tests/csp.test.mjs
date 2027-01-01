@@ -1,11 +1,9 @@
 // CSP in public/_headers allows no inline script: pages must not use onclick="..." or <script> code in the HTML.
-// The former temporary page trang-dang-hoan-thien.html keeps one inline <script>, allowed by its sha256 hash in _headers.
 // Run: node --test tests/
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import crypto from 'node:crypto';
 
 const PUB = new URL('../public/', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1');
 const htmlFiles = (dir) => fs.readdirSync(dir, { withFileTypes: true }).flatMap(e =>
@@ -16,20 +14,14 @@ const headers = fs.readFileSync(path.join(PUB, '_headers'), 'utf8');
 
 test('no inline handlers or inline scripts in site pages', () => {
   for (const f of htmlFiles(PUB)) {
-    if (path.basename(f) === 'trang-dang-hoan-thien.html' && path.dirname(f) === path.normalize(PUB).replace(/[\\/]$/, '')) continue;
     const html = fs.readFileSync(f, 'utf8');
     assert.deepEqual(html.match(/\son[a-z]+="[^"]*"/g) || [], [], `${f}: use data-action, not on...="..."`);
     assert.equal(inlineScripts(html).length, 0, `${f}: move <script> code into a .js file`);
   }
 });
 
-test('CSP has no inline script, and allows trang-dang-hoan-thien.html\'s own script by hash', () => {
-  for (const [, src] of headers.matchAll(/script-src ([^;]+)/g)) assert.ok(!src.includes("'unsafe-inline'"), src);
-  const scripts = inlineScripts(fs.readFileSync(path.join(PUB, 'trang-dang-hoan-thien.html'), 'utf8'));
-  for (const code of scripts) {
-    const hash = "'sha256-" + crypto.createHash('sha256').update(code, 'utf8').digest('base64') + "'";
-    assert.ok(headers.includes(hash), `trang-dang-hoan-thien.html script changed: put ${hash} in script-src of /* in public/_headers`);
-  }
+test('CSP lets no script inside a page run, by name or by hash', () => {
+  for (const [, src] of headers.matchAll(/script-src ([^;]+)/g)) assert.ok(!/'unsafe-inline'|'sha256-/.test(src), src);
 });
 
 // _headers: path → its header lines, in file order. Cloudflare applies every rule that matches: a second value of the same
@@ -48,7 +40,7 @@ const finalHeader = (path, name) => { // value a request for this exact rule pat
 
 test('camera is allowed only where a page needs it (PDF Pro, data tool; the home page: tests/worker-pages.test.mjs)', () => {
   for (const p of ['/tools/pdf-pro/', '/tools/tien-ich-tra-cuu-vbhc/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=(self)', p);
-  for (const p of ['/trang-dang-hoan-thien', '/src/trang-chu.html', '/tools/studio-xu-ly-anh-pro/', '/tools/ho-tro-tai/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=()', p);
+  for (const p of ['/src/trang-chu.html', '/tools/studio-xu-ly-anh-pro/', '/tools/ho-tro-tai/']) assert.equal((finalHeader(p, 'Permissions-Policy') || '').match(/camera=\([^)]*\)/g)?.join(' '), 'camera=()', p);
   for (const p of ['/', '/tools/pdf-pro/', '/tools/studio-xu-ly-anh-pro/', '/tools/tien-ich-tra-cuu-vbhc/', '/tools/doc-van-ban/']) assert.equal((finalHeader(p, 'Content-Security-Policy') || '').match(/default-src/g)?.length, 1, `${p}: exactly one CSP`);
 });
 

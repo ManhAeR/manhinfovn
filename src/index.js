@@ -61,6 +61,8 @@ export default {
     }
     // the home page moved from /home to /: links shared before the move keep working (the browser carries the #section over)
     if (/^\/home(\/|\.html)?$/.test(url.pathname)) return Response.redirect(new URL('/' + url.search, url), 301);
+    // the page shown before the launch, kept in du-phong/
+    if (/^\/trang-dang-hoan-thien(\.html)?$/.test(url.pathname)) return Response.redirect(new URL('/' + url.search, url), 301);
     if (url.pathname === '/sitemap.xml' && (request.method === 'GET' || request.method === 'HEAD')) {
       const news = env.NEWS ? await addresses(env.NEWS).catch((err) => { console.error('news: sitemap without articles', String(err)); return []; }) : [];
       const xml = sitemapXml(await loadContent(env), news);

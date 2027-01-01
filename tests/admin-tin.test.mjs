@@ -78,3 +78,18 @@ test('nothing can be typed while a save is on its way, and what is typed after i
   page.type('Đoạn hai');
   assert.equal(page.news.dirty(), true);
 });
+
+test('a topic being typed is kept when the same list comes back; a list that changed is drawn again', async () => {
+  let topics = [{ id: 1, text: 'Cách sao lưu ảnh' }], views = 0;
+  const h = (tag, p = {}, ...kids) => ({ tag, kids, ...p, replaceChildren(...k) { this.kids = k; } }), wait = () => new Promise((r) => setTimeout(r, 5));
+  globalThis.fetch = async () => new Response(JSON.stringify({ categories: {}, items: [{ id: 1, status: 'draft', views: views++ }], topics }));
+  const news = newsSection({ h, btn: () => ({}), card: (title, ...kids) => ({ kids }), ic: () => ({}), INPUT: '', toast() {}, refresh() {}, pickPicture() {} });
+  news.topics(); await wait();
+  const box = news.topics(), typed = box.kids[0];
+  await wait();
+  assert.equal(box.kids[0], typed, 'reads counted meanwhile are not on this screen');
+  topics = [];
+  const again = news.topics(), old = again.kids[0];
+  await wait();
+  assert.notEqual(again.kids[0], old);
+});

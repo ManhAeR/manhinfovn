@@ -1055,8 +1055,11 @@ import { newsSection } from './admin-tin.js';
   async function switchTo(key) {
     openMenuList(false);
     if (key === S.section && !news.editing()) return true;
-    if (news.dirty() && !confirm('Bài viết đang sửa chưa lưu. Bỏ phần chưa lưu?')) return false;
-    news.leave();
+    // back from a section opened meanwhile (Mở in Tìm & thay): the article is still in the form
+    if (key !== 'bai-viet' || key === S.section) {
+      if (news.dirty() && !confirm('Bài viết đang sửa chưa lưu. Bỏ phần chưa lưu?')) return false;
+      news.leave();
+    }
     const n = dirty();
     if (n && key !== S.section) {
       const to = (sections().find(([k]) => k === key) || [])[1] || key;

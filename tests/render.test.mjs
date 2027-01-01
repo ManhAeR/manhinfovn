@@ -36,7 +36,6 @@ test('routeFor maps served paths and 404s', () => {
   assert.equal(routeFor('/src/goc-chia-se', 200).page, 'ghi-chu');
   assert.equal(routeFor('/tools/pdf-pro/', 200).self, 'tools/pdf-pro/');
   assert.equal(routeFor('/khong-co', 404).file, '404.html');
-  assert.equal(routeFor('/trang-dang-hoan-thien', 200), null);
   assert.equal(routeFor('/js/main.js', 200), null);
 });
 

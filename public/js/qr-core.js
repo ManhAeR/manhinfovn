@@ -15,6 +15,21 @@
   const wifi = ({ name, pass, type, hidden }) => (trim(name) ? `WIFI:T:${type};S:${wifiText(trim(name))};${type === 'nopass' ? '' : `P:${wifiText(pass)};`}${hidden ? 'H:true;' : ''};` : '');
 
   const cardText = (s) => trim(s).replace(/[\\;,]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
+  // các số gõ trong một ô, mỗi số một phần tử; bỏ máy lẻ (danh thiếp không có chỗ ghi) và số 0 trong ngoặc của "+84 (0)912…"
+  function phones(s) {
+    const text = trim(s).normalize('NFC').replace(/(?:lẻ|nhánh|nội bộ|ext(?:ension)?|x|#)[\s.:]*\d+/gi, ' ').replace(/(\+\d{1,3}\s*)\(0\)/g, '$1');
+    const out = [];
+    for (const part of text.split(/[,;/|\n]/)) {
+      let one = '';
+      // cụm bắt đầu bằng + hoặc 0 là số mới khi số trước đã đủ: di động 10 chữ số, số bàn (02…) 11, số có mã nước 12 ký tự
+      for (const t of part.match(/\+?\d+/g) || []) {
+        if (one && (t[0] === '+' || (t[0] === '0' && one.length >= (one[0] === '+' ? 12 : one.startsWith('02') ? 11 : 10)))) { out.push(one); one = ''; }
+        one += t;
+      }
+      out.push(one);
+    }
+    return out.filter((x) => x.length > 2); // "…/79" là cách viết tắt số thứ hai, không phải một số
+  }
   function card({ name, org, title, phone, email, url, address }) {
     if (!trim(name)) return '';
     const line = (key, value) => (value ? [key + value] : []);
@@ -22,7 +37,7 @@
       `N:;${cardText(name)};;;`, // cả họ tên ở ô "tên": điện thoại nào cũng hiện đúng thứ tự họ trước tên sau
       `FN:${cardText(name)}`,
       ...line('ORG:', cardText(org)), ...line('TITLE:', cardText(title)),
-      ...line('TEL;TYPE=CELL:', trim(phone).replace(/[^\d+]/g, '')),
+      ...phones(phone).map((x) => 'TEL;TYPE=CELL:' + x),
       ...line('EMAIL:', cardText(email)), ...line('URL:', cardText(link(url))),
       ...line('ADR:;;', trim(address) && cardText(address) + ';;;;'),
       'END:VCARD'].join('\r\n');

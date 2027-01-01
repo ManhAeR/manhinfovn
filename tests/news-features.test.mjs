@@ -14,7 +14,7 @@ import { article } from './fixtures/news.mjs';
 const TOKEN = 'khoa-thu-nghiem-dai-hon-32-ky-tu-0001', LOCAL = 'http://127.0.0.1:8787', SITE = 'https://manh.info.vn';
 const HOUR = 3600e3, at = (ms) => new Date(Date.now() + ms).toISOString(), PIC = '/tep/anh-may-tinh-0a1b2c3d.png';
 beforeEach(() => { globalThis.fetch = async (url) => { throw new Error('unexpected fetch ' + url); }; });
-const make = (extra = {}) => env({}, { NEWS: fakeD1(), NEWS_TOKEN: TOKEN, ADMIN_DEV_EMAIL: 'dev@local', ...extra });
+const make = (extra = {}) => env({}, { NEWS: fakeD1(), NEWS_PUBLISH_TOKEN: TOKEN, ADMIN_DEV_EMAIL: 'dev@local', ...extra });
 const call = async (e, path, init = {}, base = SITE) => {
   const res = await worker.fetch(new Request(base + path, init), e, { waitUntil() {} }), text = await res.text();
   let body = null; try { body = JSON.parse(text); } catch { /* a page */ }

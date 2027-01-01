@@ -74,7 +74,7 @@ test('sitemap lists home, visible in-site tools and the guide', async () => {
 test('contact form and old addresses work as before', async () => {
   const e = env();
   for (const [path, to] of [['/studio-xu-ly-anh-pro', '/tools/studio-xu-ly-anh-pro/'], ['/huong-dan-su-dung.html', '/src/huong-dan-su-dung'],
-    ['/home', '/'], ['/home/', '/'], ['/home.html', '/']]) {
+    ['/home', '/'], ['/home/', '/'], ['/home.html', '/'], ['/trang-dang-hoan-thien', '/'], ['/trang-dang-hoan-thien.html', '/']]) {
     const res = await worker.fetch(new Request('https://manh.info.vn' + path), e);
     assert.equal(res.status, 301);
     assert.equal(new URL(res.headers.get('location')).pathname, to);
@@ -82,12 +82,6 @@ test('contact form and old addresses work as before', async () => {
   assert.equal((await worker.fetch(new Request('https://manh.info.vn/home?a=1'), e)).headers.get('location'), 'https://manh.info.vn/?a=1');
   const res = await worker.fetch(new Request('https://manh.info.vn/api/contact', { method: 'POST', headers: { Origin: 'https://evil.example' }, body: '{}' }), e);
   assert.equal(res.status, 403);
-});
-
-test('the former temporary page is served as is', async () => {
-  const e = env(), res = await worker.fetch(new Request('https://manh.info.vn/trang-dang-hoan-thien'), e);
-  assert.equal(res.status, 200);
-  assert.equal(res, e.last);
 });
 
 test('content that breaks a template falls back to the static page, never an error', async () => {

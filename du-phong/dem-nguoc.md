@@ -3,6 +3,8 @@
 Cửa sổ phủ trang chủ, đếm ngược tới một giờ đã hẹn, có thanh tiến độ và form nhắn tin. Đã dùng cho lần ra mắt 0:00 ngày 01/01/2027, gỡ khỏi web ngày 01/01/2027.
 Tệp này nằm ngoài `public/` nên không lên web. Mỗi khối mã dưới đây ghi rõ tệp nó thuộc về.
 
+Trang tạm trước ngày ra mắt cũng cất ở đây: `trang-dang-hoan-thien.html`. Muốn dùng lại thì chép vào `public/`, bỏ dòng chuyển hướng của nó trong `src/index.js`, và chuyển đoạn `<script>` cuối trang thành một tệp `.js` (web không cho chạy script viết trong trang).
+
 ## Cách bật lại
 
 1. Tạo lại ba tệp: `src/launch.js`, `public/js/launch.js`, `tests/launch-gate.test.mjs` từ các khối bên dưới.

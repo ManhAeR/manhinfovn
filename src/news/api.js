@@ -1,5 +1,5 @@
-// Articles coming in. /api/tin: the writing assistant, with one of two keys (npx wrangler secret put <name>). NEWS_TOKEN sends drafts;
-// NEWS_PUBLISH_TOKEN, for a sender that asks the owner first (Telegram), puts the article on the web. Both read the list, nothing else. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who publishes drafts.
+// Articles coming in. /api/tin: the writing assistant, which asks the owner first (Telegram); its key (npx wrangler secret put NEWS_PUBLISH_TOKEN)
+// puts an article on the web and reads the list, nothing else. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
 import { checkArticle, CATEGORIES } from './validate.js';
 import * as store from './store.js';
 import { sendTelegram } from '../telegram.js';
@@ -28,8 +28,7 @@ const live = (x) => x.status === 'published' && x.published_at <= new Date().toI
 const vnMidnight = () => new Date(Math.floor((Date.now() + 7 * 3600e3) / 864e5) * 864e5 - 7 * 3600e3).toISOString();
 
 export async function handleNewsApi(request, env, ctx) {
-  const publish = await keyOk(request, env.NEWS_PUBLISH_TOKEN);
-  if (!publish && !(await keyOk(request, env.NEWS_TOKEN))) return json(401, { error: 'Khóa không đúng.' });
+  if (!(await keyOk(request, env.NEWS_PUBLISH_TOKEN))) return json(401, { error: 'Khóa không đúng.' });
   if (request.method !== 'GET' && request.method !== 'POST') return NO_METHOD();
   try {
     if (request.method === 'GET') {
@@ -50,11 +49,11 @@ export async function handleNewsApi(request, env, ctx) {
     for (const u of own) if (!(await store.bySlug(env.NEWS, u.slice(5)))) return json(400, { error: `Không có bài ${u} trên web.` });
     const main = value.sources[0].url, used = own.has(main) ? null : await store.usedSource(env.NEWS, main);
     if (used) return json(409, { error: `Nguồn chính (dòng đầu) đã dùng ở bài "${used.title}".` });
-    // shortcut: counted, then written, so two drafts sent at the same moment can pass the cap by one; a lock when more than one assistant writes
-    if ((await store.aiSince(env.NEWS, vnMidnight())) >= A_DAY) return json(429, { error: `Hôm nay đã nhận đủ ${A_DAY} bản nháp.` });
-    const made = await store.create(env.NEWS, value, { ai: true, publish });
-    if (publish) made.link = '/tin/' + made.slug;
-    const told = sendTelegram(env, `📰 ${publish ? 'BÀI MỚI ĐÃ ĐĂNG' : 'BẢN NHÁP MỚI CHỜ DUYỆT'}\n\n${value.title}\n📂 ${CATEGORIES[value.category].name}\n\n${value.summary}\n\n${publish ? `Xem tại ${new URL(made.link, request.url).href}` : `Duyệt tại ${new URL('/admin', request.url).href}, phần Bài viết.`}`)
+    // shortcut: counted, then written, so two articles sent at the same moment can pass the cap by one; a lock when more than one assistant writes
+    if ((await store.aiSince(env.NEWS, vnMidnight())) >= A_DAY) return json(429, { error: `Hôm nay đã nhận đủ ${A_DAY} bài.` });
+    const made = await store.create(env.NEWS, value, { ai: true, publish: true });
+    made.link = '/tin/' + made.slug;
+    const told = sendTelegram(env, `📰 BÀI MỚI ĐÃ ĐĂNG\n\n${value.title}\n📂 ${CATEGORIES[value.category].name}\n\n${value.summary}\n\nXem tại ${new URL(made.link, request.url).href}`)
       .then((r) => { if (!r.ok) console.error('news: Telegram not sent', r.error_code, r.description); });
     if (ctx?.waitUntil) ctx.waitUntil(told); else await told;
     return json(201, made);

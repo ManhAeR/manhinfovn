@@ -1222,7 +1222,7 @@ html.in-home-frame[data-page="studio"] .topbar-wrap { max-width: 72rem; padding-
 }
 
 /* ==========================================================================
-   KHUNG TRANG CHỦ (index.html, class home-shell): giao diện & hiệu ứng theo trang-dang-hoan-thien.html
+   KHUNG TRANG CHỦ (index.html, class home-shell): giao diện & hiệu ứng theo du-phong/trang-dang-hoan-thien.html
    Bỏ class home-shell trên <html> của index.html là về giao diện cũ.
    ========================================================================== */
 html.home-shell {
@@ -1254,7 +1254,7 @@ html.home-shell body { background-color: var(--hs-bg); transition: background-co
 .hs-dots { position: fixed; inset: 0; z-index: -2; pointer-events: none; background-image: radial-gradient(var(--hs-dot) 1px, transparent 1px); background-size: 28px 28px; -webkit-mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); mask-image: radial-gradient(ellipse 80% 70% at 50% 42%, #000 20%, transparent 100%); }
 .hs-grain { position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: var(--hs-grain); background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"); }
 
-/* thanh trên & chân trang: kính lỏng nhiều lớp như trang-dang-hoan-thien.html */
+/* thanh trên & chân trang: kính lỏng nhiều lớp như du-phong/trang-dang-hoan-thien.html */
 html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter: blur(24px) saturate(180%); -webkit-backdrop-filter: blur(24px) saturate(180%); border: 1px solid var(--hs-border); box-shadow: var(--hs-shadow); }
 .hs-reveal { opacity: 0; transform: translateY(18px) scale(0.985); animation: hsRevealUp 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards; animation-delay: var(--delay, 0s); }
 @keyframes hsRevealUp { to { opacity: 1; transform: none; } }
@@ -1272,7 +1272,7 @@ html.home-shell .liquid-glass-nav { background: var(--hs-glass); backdrop-filter
 .hs-coffee:active { transform: scale(0.96); }
 
 
-/* chuyển trang trong iframe: trang cũ mờ và nhấc lên, trang mới trồi lên như phần tử .reveal của trang-dang-hoan-thien.html */
+/* chuyển trang trong iframe: trang cũ mờ và nhấc lên, trang mới trồi lên như phần tử .reveal của du-phong/trang-dang-hoan-thien.html */
 #home-frame { transition: opacity 0.22s ease, transform 0.22s ease, filter 0.22s ease; }
 #home-frame.is-leaving { opacity: 0; transform: translateY(-10px) scale(0.99); filter: blur(6px); }
 #home-frame.is-entering { animation: hsPageIn 0.7s cubic-bezier(0.22, 1, 0.36, 1); }
