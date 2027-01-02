@@ -28,6 +28,17 @@ test('the key is where the engines look for it', () => {
   assert.equal(readFileSync(file, 'utf8').trim(), KEY);
 });
 
+test('refused by one engine: the next is asked, and the first yes is enough', async () => {
+  const NEWS = fakeD1(), asked = [], said = [], log = console.error;
+  await store.create(NEWS, article(), { publish: true, now: iso(NOW) });
+  globalThis.fetch = async (url) => { asked.push(new URL(url).hostname); return new Response('{"errorCode":"Slow"}', { status: asked.length < 2 ? 429 : 200 }); };
+  console.error = (...x) => said.push(x.join(' '));
+  try { await announce({ NEWS }, NOW); } finally { console.error = log; }
+  assert.deepEqual(asked, ['api.indexnow.org', 'www.bing.com']);
+  assert.equal(said.length, 1);
+  assert.match(said[0], /api\.indexnow\.org 429 .*Slow/, 'the reason is in the log');
+});
+
 test('an engine that does not answer is no harm', async () => {
   const NEWS = fakeD1();
   await store.create(NEWS, article(), { publish: true, now: iso(NOW) });
