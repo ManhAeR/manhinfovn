@@ -18,7 +18,7 @@ const line = (v) => str(v).replace(/\s+/g, ' ');
 const long = (s) => Array.from(s).length; // characters, not UTF-16 units
 
 // https://…, or an article of this site (the weekly round-up)
-function sourceUrl(v) {
+export function sourceUrl(v) {
   if (typeof v === 'string' && /^\/tin\/[a-z0-9-]+$/.test(v.trim())) return v.trim();
   try { const u = new URL(typeof v === 'string' ? v.trim() : ''); return u.protocol === 'https:' && u.hostname.includes('.') && !u.username && !u.password ? u.href : null; } catch { return null; }
 }

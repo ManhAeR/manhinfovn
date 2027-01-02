@@ -6,7 +6,7 @@ const LIST = 'id, slug, title, summary, category, tags, image, published_at';
 // a planned article has its published_at still to come: it is on the web from that moment, with nothing to run
 // the Worker's clock, which also dates the articles: the database's own may run a little behind, and hide one just published
 const live = () => `status = 'published' AND published_at <= '${new Date().toISOString()}'`;
-const read = (row) => row && { ...row, tags: JSON.parse(row.tags), ...(row.sources === undefined ? {} : { sources: JSON.parse(row.sources) }) };
+const read = (row) => row && { ...row, tags: JSON.parse(row.tags), ...(row.sources === undefined ? {} : { sources: JSON.parse(row.sources) }), ...(row.ways === undefined ? {} : { ways: JSON.parse(row.ways) }) };
 
 export function slugOf(title) {
   const s = fold(title).replace(/[^a-z0-9]+/g, '-');
@@ -69,7 +69,7 @@ export async function related(db, article, n = 3) {
 const rows = async (db, fields, limit) => (await db.prepare(`SELECT ${fields} FROM articles ORDER BY created_at DESC, id DESC LIMIT ?`).bind(limit).all()).results.map(read);
 // shortcut: 5000 at most in one answer, five months and a half at thirty a day; pages in the admin list when there are more
 export const all = (db) => rows(db, 'id, slug, title, category, tags, status, ai, pinned, views, reason, created_at, updated_at, published_at', 5000);
-export const latest = (db, n) => rows(db, 'slug, title, category, tags, sources, status, views, reason, created_at, published_at', n);
+export const latest = (db, n) => rows(db, 'slug, title, category, tags, sources, status, views, ways, reason, created_at, published_at', n);
 
 // ai: 0 the owner wrote it, 1 the assistant wrote and the owner approved, 2 the assistant approved it too
 export async function create(db, a, { ai = 0, publish = false, at = null, now = new Date().toISOString() } = {}) {
@@ -101,7 +101,12 @@ export async function setStatus(db, id, status, { at = null, reason = '', now = 
 
 // one article at most leads the home page
 export const pin = (db, id, on) => db.prepare('UPDATE articles SET pinned = CASE WHEN id = ?1 THEN ?2 ELSE 0 END WHERE id = ?1 OR pinned = 1').bind(id, on ? 1 : 0).run();
-export const countView = (db, slug) => db.prepare(`UPDATE articles SET views = views + 1 WHERE slug = ? AND ${live()}`).bind(slug).run();
+// way: one of the fixed words of src/news/api.js, '' when it is not known
+export const countView = (db, slug, way = '') => (way
+  ? db.prepare(`UPDATE articles SET views = views + 1, ways = json_set(ways, ?1, COALESCE(json_extract(ways, ?1), 0) + 1) WHERE slug = ?2 AND ${live()}`).bind('$.' + way, slug)
+  : db.prepare(`UPDATE articles SET views = views + 1 WHERE slug = ? AND ${live()}`).bind(slug)).run();
+// the ones that came on the web after a moment and up to another
+export const shownBetween = async (db, after, to) => (await db.prepare("SELECT slug FROM articles WHERE status = 'published' AND published_at > ? AND published_at <= ? ORDER BY published_at DESC LIMIT 100").bind(after, to).all()).results.map((x) => x.slug);
 export const usingFile = (db, href) => db.prepare('SELECT title FROM articles WHERE instr(body, ?1) > 0 OR image = ?1 LIMIT 1').bind(href).first();
 
 export const topics = async (db) => (await db.prepare('SELECT id, text FROM topics ORDER BY id').all()).results;

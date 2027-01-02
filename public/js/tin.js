@@ -14,7 +14,10 @@
       if (document.visibilityState !== 'visible' || --left > 0) return;
       clearInterval(timer);
       store('tin-' + slug, '1');
-      fetch('/api/tin/xem', { method: 'POST', body: JSON.stringify({ slug }), keepalive: true }).catch(() => {});
+      // chỉ gửi tên miền của trang vừa rời (không gửi địa chỉ đầy đủ); máy chủ gộp thành nhóm rồi cộng vào con số của bài
+      let ref = '';
+      try { ref = /[?&]fbclid=/.test(location.search) ? 'facebook.com' : document.referrer && new URL(document.referrer).hostname; } catch { /* địa chỉ lạ: coi như mở thẳng */ }
+      fetch('/api/tin/xem', { method: 'POST', body: JSON.stringify({ slug, ref }), keepalive: true }).catch(() => {});
     }, 1000);
   }
 

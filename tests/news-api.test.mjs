@@ -180,6 +180,7 @@ test('the assistant sees the 180 newest articles, the owner every one', async ()
   for (let i = 0; i < 1100; i++) await store.create(e.NEWS, nth(i), { ai: true, now: at(i) });
   const seen = (await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items;
   assert.deepEqual([seen.length, seen[0].title, seen[0].sources], [180, nth(1099).title, ['https://a.vn/1099']]);
+  assert.equal((await call(e, '/api/tin?nhieu=1', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.items.length, 1000);
   const { items } = (await admin(e, '')).body;
   assert.deepEqual([items.length, items.at(-1).title, items[0].sources], [1100, nth(0).title, undefined], 'the list does not show the sources: they are not sent');
 });
@@ -254,4 +255,25 @@ test('a share picture of its own', async () => {
   for (const cover of ['PHNjcmlwdD4=', '***', 5, Buffer.concat([jpg, Buffer.alloc(200 * 1024)]).toString('base64')]) assert.equal((await send(e, { ...nth(2), cover })).status, 400);
   const plain = (await send(e, nth(3))).body;
   assert.equal((await (await call(e, `/tin/anh/${plain.slug}.jpg`)).res.arrayBuffer()).byteLength, statSync(new URL('../public/og/og-tin-windows-office.jpg', import.meta.url)).size, 'none sent: the picture of the category');
+});
+
+test('a dead link is changed in the words and the sources, other links stay', async () => {
+  const from = 'https://a.vn/cu', to = 'https://a.vn/moi';
+  const e = make(), { body } = await send(e, article({ body: article().body + `\n\nXem [trang hãng](${from}), [trang con](${from}/2) và [bản khác](${from}?b=1).`, sources: [{ title: 'Hãng', url: from }, { title: 'Khác', url: 'https://b.vn/x' }] }));
+  const swap = (s, slug = body.slug) => send(e, { slug, swap: s });
+  assert.equal((await swap({ from, to })).status, 200);
+  const row = await store.byId(e.NEWS, body.id);
+  assert.ok(row.body.endsWith(`Xem [trang hãng](${to}), [trang con](${from}/2) và [bản khác](${from}?b=1).`), row.body.slice(-120));
+  assert.deepEqual(row.sources.map((s) => s.url), [to, 'https://b.vn/x']);
+  assert.ok(row.edited_at);
+  assert.equal((await swap({ from, to })).status, 200); // sent again because the first answer was lost
+  assert.equal((await swap({ from: 'https://a.vn/khong-co', to: 'https://c.vn/1' })).status, 404);
+  for (const bad of [{ from, to: 'javascript:alert(1)' }, { from, to: 'http://a.vn/x' }, { from: '', to }, { from, to: 'https://a.vn/x) [y](https://c.vn' }, { from }, null, 'x']) assert.equal((await swap(bad)).status, 400, JSON.stringify(bad));
+  assert.equal((await swap({ from, to }, 'khong-co')).status, 404);
+});
+
+test('the assistant reads where the readers came from', async () => {
+  const e = make(), { body } = await send(e, article());
+  await store.countView(e.NEWS, body.slug, 'facebook');
+  assert.deepEqual((await list(e))[0].ways, { facebook: 1 });
 });

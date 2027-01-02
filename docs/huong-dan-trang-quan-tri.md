@@ -161,6 +161,8 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Nguồn ảnh**: dòng bắt đầu bằng `Ảnh: ` nằm ngay dưới một ảnh thì thành chú thích nguồn của ảnh đó.
 - **Kho gần đầy**: kho miễn phí chứa 1 GB. Tối thứ Hai trợ lý xem một lần, dùng quá 70% thì nhắn bạn trên Telegram.
 - **Cập nhật từ trợ lý**: phần mềm trong bài ra bản mới thì trợ lý hỏi bạn trên Telegram, bạn đồng ý mới thêm một đoạn "Cập nhật ngày…" lên đầu bài.
+- **Link hỏng**: tối thứ Tư trợ lý thử các link trong bài, link nào chết thì hỏi bạn trên Telegram; bạn bấm **Thay link** thì web đổi đúng link đó trong bài và mục Nguồn.
+- **Báo máy tìm kiếm**: bài vừa hiện thì trong một phút web tự báo Bing, Yandex và các máy tìm kiếm dùng IndexNow. Google không nhận cách này, Google đọc `sitemap.xml`. Khóa nằm ở `public/2dd68cf3c82c54f679e8534c7c15dc51.txt`, không phải bí mật, đừng xóa tệp này.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Ảnh từ trợ lý**: bạn gửi ảnh chụp màn hình qua Telegram cho bài đang chờ duyệt, duyệt xong thì trợ lý cất ảnh vào kho **Ảnh & tệp** rồi đăng bài. Mỗi ảnh tối đa 2 MB.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
@@ -169,7 +171,7 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Danh sách bài** chia thẻ: Chờ duyệt, Hẹn giờ, Trên web, Đã gỡ hoặc bỏ. Ô soạn bài có nút in đậm, tiêu đề mục, danh sách, trích dẫn, link, ảnh, đếm chữ và xem trước bên cạnh.
 - **Công cụ dùng kèm bài**: bài nói về PDF, mã QR, ảnh thẻ, CCCD, giọng đọc… thì cuối bài tự có khung dẫn tới công cụ cùng việc trên web này. Web dò ở tiêu đề, tóm tắt, thẻ, hoặc chữ nhắc từ 3 lần trong bài. Công cụ đang ẩn thì không hiện.
 - **Dòng dưới tiêu đề bài**: "Đăng lúc 01:00, 02/01/2027 · Duyệt bởi MạnhNT", theo giờ Việt Nam. Bài bạn tự viết thì ghi "Viết bởi". Sửa bài đang trên web thì thành "Chỉnh sửa bởi MạnhNT lúc …". Tên lấy từ chân trang. Thẻ bài ở trang chủ và trang tin chỉ ghi giờ, ngày đăng.
-- **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
+- **Lượt đọc** là số gần đúng: tính khi bài hiện trên màn hình đủ 10 giây, mỗi thẻ trình duyệt một lần, không dùng cookie, không lưu địa chỉ người đọc. Web cộng riêng lượt đến từ Facebook, máy tìm kiếm, trang khác của web, mở thẳng link và nơi khác; trợ lý đọc số này để báo cáo tuần. Khối **Đọc nhiều** hiện khi có từ 3 bài đăng trong 30 ngày qua có người đọc.
 - Ô tìm bài và link thẻ xem trong 1000 bài mới nhất. Bài mới hiện ngay trên trang chủ, trang tin; tìm thấy sau tối đa 10 phút; vào khối **Đọc nhiều**, tổng số trang và sitemap sau tối đa 1 giờ. Gỡ hay sửa bài trong `/admin` thì các danh sách này làm lại ngay (chậm nhất khoảng 1 phút). Nhờ giữ sẵn như vậy, kho có hàng chục nghìn bài vẫn không quá hạn mức đọc mỗi ngày của Cloudflare (`src/news/kept.js`).
 
 Chạy thử trên máy, có cả cổng nhận bài:

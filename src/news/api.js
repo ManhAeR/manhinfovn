@@ -1,6 +1,6 @@
 // Articles coming in. /api/tin: the writing assistant, which asks the owner first (Telegram); its key (npx wrangler secret put NEWS_PUBLISH_TOKEN)
-// puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, stores a picture for one, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
-import { checkArticle, CATEGORIES, MAX_SOURCES } from './validate.js';
+// puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, changes a dead link in one, stores a picture for one, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
+import { checkArticle, sourceUrl, CATEGORIES, MAX_SOURCES } from './validate.js';
 import { pictures } from './markdown.js';
 import * as store from './store.js';
 import { forget } from './kept.js';
@@ -9,7 +9,7 @@ import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
 
-const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, MAX_PICTURE = 2 * 1024 * 1024, KEEP_COVER = 120 * 86400, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
+const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, MAX_PICTURE = 2 * 1024 * 1024, KEEP_COVER = 120 * 86400, A_DAY = 30, SEEN = 180, MANY = 1000, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
@@ -80,6 +80,23 @@ async function addUpdate(env, { slug, add }) {
   return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
 }
 
+// POST { slug, swap: { from, to } }: a link that died gives way to another in an article of the assistant; the owner said yes on Telegram
+async function swapLink(env, { slug, swap }) {
+  const from = typeof swap?.from === 'string' ? swap.from.trim() : '', to = sourceUrl(swap?.to);
+  if (!/^https?:\/\/./.test(from) || !to?.startsWith('https://') || /[\s()<>[\]"|]/.test(from + to)) return json(400, { error: 'Cần link cũ và link thay dạng https://.' });
+  const one = await store.bySlug(env.NEWS, String(slug));
+  if (!one?.ai) return json(404, { error: 'Không có bài này trên web.' });
+  // the whole address only: https://a.vn/x must not touch https://a.vn/x/2
+  const whole = new RegExp('(?<![^\\s(<["|])' + from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=[.,;:!?]*(?:[\\s()<>\\]"|*]|$))', 'g'), same = sourceUrl(from);
+  const body = one.body.replace(whole, () => to), sources = one.sources.map((s) => (s.url === from || s.url === same ? { ...s, url: to } : s));
+  if (body !== one.body || sources.some((s, i) => s !== one.sources[i])) {
+    const { value, problems } = checkArticle({ ...one, body, sources: sources.slice(0, MAX_SOURCES) }, { needSource: false });
+    if (problems.length) return invalid(problems);
+    if (!(await store.update(env.NEWS, one.id, { ...value, sources }, one.updated_at))) return json(409, { error: 'Bài này vừa được sửa, thử lại.' });
+  } else if (!one.body.includes(to) && !one.sources.some((s) => s.url === to)) return json(404, { error: 'Bài không còn link này.' }); // else sent again: the first answer was lost
+  return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
+}
+
 // POST ?anh=<name>.jpg with the bytes of a screenshot the owner sent on Telegram: kept with the other files, the article that follows shows it
 async function addPicture(request, env, name) {
   const bytes = await request.arrayBuffer();
@@ -95,8 +112,8 @@ export async function handleNewsApi(request, env, ctx) {
   try {
     if (request.method === 'GET') {
       if (new URL(request.url).searchParams.get('kho') !== null) return json(200, await spaceUsed(env));
-      // the assistant looks for news of the last two weeks and must not write one again
-      const items = (await store.latest(env.NEWS, SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, sources: x.sources.map((s) => s.url),
+      // the assistant looks for news of the last two weeks and must not write one again; ?nhieu: its weekly report and the check of links look back two months
+      const items = (await store.latest(env.NEWS, new URL(request.url).searchParams.has('nhieu') ? MANY : SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, ways: x.ways, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(x.status === 'published' ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
       return json(200, { pictures: true, image: true, auto: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }
@@ -109,6 +126,7 @@ export async function handleNewsApi(request, env, ctx) {
     try { body = JSON.parse(raw); } catch { return json(400, { error: 'Dữ liệu gửi lên không phải JSON.' }); }
     if (body?.plan !== undefined) return await changePlan(env, body);
     if (body?.add !== undefined) return await addUpdate(env, body);
+    if (body?.swap !== undefined) return await swapLink(env, body);
     // own: the words of the owner (a greeting, a notice), which no other site could have published
     const { value, problems } = checkArticle(body, { needSource: body?.own !== true });
     if (problems.length) return invalid(problems);
@@ -136,18 +154,26 @@ export async function handleNewsApi(request, env, ctx) {
   } catch (err) { return down(err); }
 }
 
-// POST { slug }: one more reader. Nothing about the reader is stored; the address only serves the limit (VIEW_LIMIT), which forgets it.
+// where a reader came from, as one of a few words; the host itself is never stored. First match wins
+const WAYS = [
+  ['direct', /^$/], ['site', /^manh\.info\.vn$/], ['facebook', /^(.+\.)?(facebook\.com|fb\.com|fb\.me|messenger\.com)$|^com\.facebook\./],
+  ['search', /^(www\.)?(google\.[a-z.]{2,6}|bing\.com|coccoc\.com|duckduckgo\.com|ecosia\.org|yandex\.[a-z]{2,3})$|^([a-z]+\.)?search\.(yahoo|brave)\.com$|^com\.google\.android\.googlequicksearchbox$/],
+  ['other', /./],
+];
+const wayOf = (ref) => (typeof ref === 'string' && ref.length <= 255 ? WAYS.find(([, re]) => re.test(ref.toLowerCase()))?.[0] || 'other' : '');
+
+// POST { slug, ref }: one more reader, and the site they came from. Nothing about the reader is stored; the address only serves the limit (VIEW_LIMIT), which forgets it.
 // The answer is the same whether it counted or not.
 export async function countView(request, env) {
   if (request.method !== 'POST') return NO_METHOD();
   if (request.headers.get('Origin') !== new URL(request.url).origin) return json(403, { error: 'Yêu cầu không hợp lệ.' });
   const size = +(request.headers.get('Content-Length') || 0);
   if (!(size > 0 && size <= 1000)) return json(413, { error: 'Yêu cầu không hợp lệ.' }); // before the body is read: anyone may post here
-  let slug;
-  try { slug = JSON.parse(await request.text()).slug; } catch { /* below */ }
+  let slug, ref;
+  try { ({ slug, ref } = JSON.parse(await request.text())); } catch { /* below */ }
   if (typeof slug !== 'string') return json(400, { error: 'Yêu cầu không hợp lệ.' });
   try {
-    if (!env.VIEW_LIMIT || (await env.VIEW_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || '' })).success) await store.countView(env.NEWS, slug);
+    if (!env.VIEW_LIMIT || (await env.VIEW_LIMIT.limit({ key: request.headers.get('CF-Connecting-IP') || '' })).success) await store.countView(env.NEWS, slug, wayOf(ref));
   } catch (err) { console.error('news: view not counted', String(err)); }
   return new Response(null, { status: 204, headers: { 'Cache-Control': 'no-store' } });
 }

@@ -19,6 +19,7 @@ import { handleAdmin } from './admin/api.js';
 import { withNews, hasNews } from './news/pages.js';
 import { handleNewsApi, countView, serveCover } from './news/api.js';
 import { handleHeartbeat, watch } from './heartbeat.js';
+import { announce } from './indexnow.js';
 import { newest } from './news/store.js';
 import { addresses } from './news/kept.js';
 import { rssXml } from './render/news.js';
@@ -29,9 +30,12 @@ export { SaveLock } from './admin/save-lock.js'; // the Durable Object bound as 
 const isHtmlAsIs = (p) => p.startsWith('/src/') && p.endsWith('.html');
 
 export default {
-  // every minute (triggers in wrangler.jsonc): has the owner's machine gone quiet?
+  // every minute (triggers in wrangler.jsonc): has the owner's machine gone quiet, and is there a new article for the search engines?
   async scheduled(event, env) {
-    await watch(env, event.scheduledTime).catch((err) => console.error('heartbeat: not checked', String(err)));
+    await Promise.all([
+      watch(env, event.scheduledTime).catch((err) => console.error('heartbeat: not checked', String(err))),
+      announce(env, event.scheduledTime).catch((err) => console.error('indexnow: not checked', String(err))),
+    ]);
   },
   async fetch(request, env, ctx) {
     const url = new URL(request.url);

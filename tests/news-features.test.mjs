@@ -261,3 +261,13 @@ test('where a picture comes from stands in its caption', () => {
   assert.match(html, /<figcaption>Bàn phím<small>Ảnh: <a href="https:\/\/a\.vn\/x"[^>]*>Bàn phím<\/a> của An, <a [^>]*>CC BY 2\.0<\/a><\/small><\/figcaption><\/figure>/);
   assert.ok(html.includes('<p>Ảnh: một đoạn thường.</p>'));
 });
+
+test('where a reader came from is counted by kind, never kept as it is', async () => {
+  const e = make(), a = await add(e);
+  const see = (ref) => call(e, '/api/tin/xem', { method: 'POST', headers: { Origin: SITE, 'Content-Length': '60' }, body: JSON.stringify({ slug: a.slug, ref }) });
+  for (const ref of ['l.facebook.com', 'm.facebook.com', 'www.google.com.vn', 'com.google.android.googlequicksearchbox', 'coccoc.com', 'manh.info.vn', '', 'mail.google.com', 'facebook.com.la.vn', "x'); DROP TABLE articles"]) assert.equal((await see(ref)).status, 204, ref);
+  for (const ref of [undefined, 5]) assert.equal((await see(ref)).status, 204); // a page opened before this was added: counted, no kind
+  const row = await store.byId(e.NEWS, a.id);
+  assert.equal(row.views, 12);
+  assert.deepEqual(row.ways, { facebook: 2, search: 3, site: 1, direct: 1, other: 3 });
+});
