@@ -40,6 +40,16 @@ test('the key puts an article, approved on Telegram before, on the web at once; 
   assert.equal((await send(e, article({ sources: [] }))).status, 400);
 });
 
+test('an article no person read says so, and counts in the day like the others', async () => {
+  const e = make();
+  assert.equal((await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.auto, true, 'the assistant asks first');
+  const { body } = await send(e, { ...article(), auto: true }), row = await store.byId(e.NEWS, body.id);
+  assert.equal(row.ai, 2);
+  assert.ok((await (await call(e, body.link)).res.text()).includes('AI soạn và kiểm duyệt'));
+  assert.equal(await store.aiBetween(e.NEWS, '2000-01-01', '2100-01-01'), 1);
+  assert.equal((await store.byId(e.NEWS, (await send(e, { ...nth(2), auto: 'true' })).body.id)).ai, 1);
+});
+
 test('no key, a wrong one, or none set on the site: refused before anything is read', async () => {
   const e = make();
   for (const h of [{}, { Authorization: 'Bearer sai' }, { Authorization: TOKEN }, { Authorization: 'Bearer ' }]) {

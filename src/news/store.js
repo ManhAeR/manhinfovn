@@ -71,13 +71,14 @@ const rows = async (db, fields, limit) => (await db.prepare(`SELECT ${fields} FR
 export const all = (db) => rows(db, 'id, slug, title, category, tags, status, ai, pinned, views, reason, created_at, updated_at, published_at', 5000);
 export const latest = (db, n) => rows(db, 'slug, title, category, tags, sources, status, views, reason, created_at, published_at', n);
 
-export async function create(db, a, { ai = false, publish = false, at = null, now = new Date().toISOString() } = {}) {
+// ai: 0 the owner wrote it, 1 the assistant wrote and the owner approved, 2 the assistant approved it too
+export async function create(db, a, { ai = 0, publish = false, at = null, now = new Date().toISOString() } = {}) {
   const base = slugOf(a.title);
   for (let i = 1; ; i++) {
     const slug = i === 1 ? base : `${base}-${i}`;
     const r = await db.prepare(`INSERT INTO articles (slug, title, summary, body, category, tags, sources, ai, created_at, updated_at, status, published_at, image)
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING`)
-      .bind(slug, a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), ai ? 1 : 0, now, now, publish ? 'published' : 'draft', publish ? at || now : null, a.image || '').run();
+      .bind(slug, a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), Number(ai), now, now, publish ? 'published' : 'draft', publish ? at || now : null, a.image || '').run();
     if (r.meta.changes) return { id: r.meta.last_row_id, slug };
   }
 }
@@ -124,4 +125,4 @@ function sourceKey(url) {
   return u.href;
 }
 // articles of the assistant that show, or showed, in this time; a plan that was dropped has no date
-export const aiBetween = async (db, from, to) => (await db.prepare('SELECT COUNT(*) AS n FROM articles WHERE ai = 1 AND published_at >= ? AND published_at < ?').bind(from, to).first()).n;
+export const aiBetween = async (db, from, to) => (await db.prepare('SELECT COUNT(*) AS n FROM articles WHERE ai IN (1, 2) AND published_at >= ? AND published_at < ?').bind(from, to).first()).n;

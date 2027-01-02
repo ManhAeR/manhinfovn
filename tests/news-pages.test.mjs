@@ -49,6 +49,9 @@ test('the line under the title: the owner wrote it, or it has no date yet', asyn
   const data = structuredClone(DEFAULT), one = { ...article(), slug: '', status: 'published', published_at: null, ai: 0 };
   assert.match(articleAlone(data, one), /<\/h1>\s*<p class="tin-by">Viết bởi MạnhNT<\/p>/);
   assert.match(articleAlone(data, { ...one, ai: 1 }), /<p class="tin-by">Duyệt bởi MạnhNT<\/p>/);
+  const auto = articleAlone(data, { ...one, ai: 2 }); // no person read it, so no name on it
+  assert.match(auto, /<p class="tin-by">AI soạn và kiểm duyệt<\/p>/);
+  assert.ok(auto.includes('Bài do AI soạn và kiểm duyệt.') && !auto.includes('duyệt bởi') && !auto.includes('MạnhNT duyệt'));
 });
 
 test('an older article saved with more sources shows the first three', async () => {

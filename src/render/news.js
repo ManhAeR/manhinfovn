@@ -17,7 +17,7 @@ const listPath = ({ category, q, tag, page }) => {
 const time = (iso) => `<time datetime="${esc(iso)}">${vnTime(iso)}</time>`;
 // above the title: what kind of article; under it: when, and on the page of the article by whom
 const meta = (x) => `<p class="tin-meta">${x.first ? `<span class="tin-pin">${icon('bookmark-plus', 'w-3.5 h-3.5')} Bài ghim</span>` : ''}<span class="tin-chip" data-cat="${esc(x.category)}">${esc(cat(x.category).name)}</span></p>`;
-const byline = (a, owner) => `<p class="tin-by">${a.published_at ? `Đăng lúc ${time(a.published_at)} · ` : ''}${a.edited_at ? 'Chỉnh sửa' : a.ai ? 'Duyệt' : 'Viết'} bởi ${esc(owner)}${a.edited_at ? ` lúc ${time(a.edited_at)}` : ''}</p>`;
+const byline = (a, owner) => `<p class="tin-by">${a.published_at ? `Đăng lúc ${time(a.published_at)} · ` : ''}${!a.edited_at && a.ai === 2 ? 'AI soạn và kiểm duyệt' : `${a.edited_at ? 'Chỉnh sửa' : a.ai ? 'Duyệt' : 'Viết'} bởi ${esc(owner)}`}${a.edited_at ? ` lúc ${time(a.edited_at)}` : ''}</p>`;
 const cover = (x, big) => `<span class="tin-cover${big ? ' is-big' : ''}" data-cat="${esc(x.category)}" aria-hidden="true">${x.image ? `<img src="${esc(x.image)}" alt="" width="1200" height="630" loading="lazy">` : icon(cat(x.category).icon, big ? 'w-16 h-16' : 'w-10 h-10')}</span>`;
 
 const card = (x, base, H, big) => `
@@ -135,7 +135,7 @@ ${markdown(a.body)}
             <ul>${a.sources.slice(0, MAX_SOURCES).map((s) => `<li><a href="${esc(s.url)}"${s.url.startsWith('/') ? '' : ' target="_blank" rel="noopener nofollow"'}>${esc(s.title)}</a></li>`).join('')}</ul>
           </section>` : ''}
           <footer class="tin-foot text-slate-500 dark:text-slate-400">
-            <span>${a.ai ? `Bài do AI soạn, ${esc(owner)} duyệt.` : `Tác giả: ${esc(owner)}`}</span>${a.tags.length ? `
+            <span>${a.ai === 2 ? 'Bài do AI soạn và kiểm duyệt.' : a.ai ? `Bài do AI soạn, ${esc(owner)} duyệt.` : `Tác giả: ${esc(owner)}`}</span>${a.tags.length ? `
             <span class="tin-tags">${a.tags.map((t) => `<a href="${base}${esc(listPath({ tag: t }))}">#${esc(t)}</a>`).join(' ')}</span>` : ''}
             <a class="tin-report" href="${base || './'}#lien-he" data-report="${esc(a.title)}">Báo bài sai</a>
             <button type="button" data-action="share">${icon('share-2', 'w-4 h-4')} Chia sẻ</button>

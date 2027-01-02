@@ -98,7 +98,7 @@ export async function handleNewsApi(request, env, ctx) {
       // the assistant looks for news of the last two weeks and must not write one again
       const items = (await store.latest(env.NEWS, SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(x.status === 'published' ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
-      return json(200, { pictures: true, image: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
+      return json(200, { pictures: true, image: true, auto: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }
     const picture = new URL(request.url).searchParams.get('anh');
     if (picture !== null) return await addPicture(request, env, picture);
@@ -124,7 +124,7 @@ export async function handleNewsApi(request, env, ctx) {
     // shortcut: counted, then written, so two articles sent at the same moment can pass the cap by one; a lock when more than one assistant writes
     const no = await full(env, at ? Date.parse(at) : undefined);
     if (no) return no;
-    const made = await store.create(env.NEWS, value, { ai: true, publish: true, at });
+    const made = await store.create(env.NEWS, value, { ai: body.auto === true ? 2 : 1, publish: true, at });
     made.link = '/tin/' + made.slug;
     if (at) made.at = at;
     // four months, then the picture of its category: thirty a day for ever would fill KV (1 GB), and the admin page could not save
@@ -184,7 +184,7 @@ export async function adminNews(request, env, path, readJson) {
     const read = await readJson();
     if (read instanceof Response) return read;
     const { value } = checkArticle(read.body);
-    return json(200, { html: articleAlone(await loadContent(env), { ...value, slug: '', status: 'published', published_at: null, ai: read.body.ai ? 1 : 0, sources: value.sources.filter((s) => s.url && s.title) }) });
+    return json(200, { html: articleAlone(await loadContent(env), { ...value, slug: '', status: 'published', published_at: null, ai: [1, 2].includes(read.body.ai) ? read.body.ai : 0, sources: value.sources.filter((s) => s.url && s.title) }) });
   }
   const m = /^(?:\/([1-9]\d{0,9})(\/status|\/pin)?)?$/.exec(path);
   if (!m) return json(404, { error: 'Không có bài này.' });

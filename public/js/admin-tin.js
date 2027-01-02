@@ -105,7 +105,7 @@ export function newsSection({ h, btn, card, ic, INPUT, toast, refresh, pickPictu
     return h('li', { class: 'adm-art' },
       h('span', { class: 'adm-cat', 'data-cat': x.category, text: cats[x.category]?.name || x.category }),
       h('div', { class: 'adm-art-text' }, h('p', { class: 'adm-art-title', text: x.title }),
-        h('p', { class: 'adm-note', text: [x.ai ? 'AI soạn' : 'Tự viết', when, x.pinned ? 'đang ghim' : ''].filter(Boolean).join(' · ') }),
+        h('p', { class: 'adm-note', text: [x.ai === 2 ? 'AI soạn và duyệt' : x.ai ? 'AI soạn' : 'Tự viết', when, x.pinned ? 'đang ghim' : ''].filter(Boolean).join(' · ') }),
         x.reason ? h('p', { class: 'adm-note', text: `Lý do bỏ: ${x.reason}` }) : null),
       state === 'published' ? h('span', { class: 'adm-reads', text: `${number(x.views)} lượt đọc` }) : null,
       h('div', { class: 'adm-art-do' },
