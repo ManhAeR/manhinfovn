@@ -82,6 +82,27 @@ test('two articles may share a page they both compared with, not their main sour
   assert.equal((await send(e, from(3, one, two))).status, 409);
 });
 
+test('the assistant sends the pictures of an article first, then the article that shows them', async () => {
+  const e = make(), jpg = new Uint8Array([0xff, 0xd8, 0xff, 1, 2, 3]);
+  const put = (body, name = 'Nút Search.jpg', token = TOKEN) => call(e, '/api/tin?anh=' + encodeURIComponent(name), { method: 'POST', headers: { Authorization: 'Bearer ' + token }, body });
+  assert.equal((await call(e, '/api/tin', { headers: { Authorization: 'Bearer ' + TOKEN } })).body.pictures, true, 'the assistant asks before it offers pictures');
+  const { status, body } = await put(jpg);
+  assert.equal(status, 201);
+  assert.match(body.href, /^\/tep\/nut-search-[0-9a-f]{8}\.jpg$/);
+  assert.equal((await put(jpg, 'a.jpg', 'sai')).status, 401);
+  assert.equal((await put(new TextEncoder().encode('<svg>'))).status, 400);
+  assert.equal((await put(new TextEncoder().encode('%PDF-1'), 'a.pdf')).status, 400, 'pictures only, not files');
+  assert.equal((await put(new Uint8Array(3 * 1024 * 1024).fill(0xff))).status, 413);
+  const withPic = (href, i) => ({ ...nth(i), body: article().body + `\n\n![Nút Search](${href})` });
+  const sent = await send(e, withPic(body.href, 1));
+  assert.equal(sent.status, 201);
+  assert.ok((await (await call(e, sent.body.link)).res.text()).includes(`<figure><img src="${body.href}"`));
+  const missing = await send(e, withPic('/tep/khong-co-00000000.jpg', 2));
+  assert.equal(missing.status, 400);
+  assert.match(missing.body.error, /khong-co/);
+  assert.equal((await send(e, withPic('https://a.vn/x.jpg', 3))).status, 400);
+});
+
 test('database down or missing: 503, in JSON', async () => {
   for (const NEWS of [brokenD1, undefined]) assert.equal((await send(make({ NEWS }), article())).status, 503);
 });

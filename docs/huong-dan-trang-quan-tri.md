@@ -159,6 +159,7 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 - **Ảnh khi chia sẻ**: trợ lý gửi kèm ảnh bìa có tiêu đề bài; bài không có ảnh riêng thì dùng ảnh của chuyên mục. Địa chỉ ảnh: `/tin/anh/<tên-bài>.jpg`, chỉ mở được khi bài đang trên web. Ảnh riêng giữ 4 tháng rồi tự xóa cho kho khỏi đầy, sau đó dùng ảnh của chuyên mục.
 - **Cập nhật từ trợ lý**: phần mềm trong bài ra bản mới thì trợ lý hỏi bạn trên Telegram, bạn đồng ý mới thêm một đoạn "Cập nhật ngày…" lên đầu bài.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
+- **Ảnh từ trợ lý**: bạn gửi ảnh chụp màn hình qua Telegram cho bài đang chờ duyệt, duyệt xong thì trợ lý cất ảnh vào kho **Ảnh & tệp** rồi đăng bài. Mỗi ảnh tối đa 2 MB.
 - **Chèn ảnh**: chọn từ kho **Ảnh & tệp** rồi gõ mô tả vào giữa hai dấu `[ ]` (bắt buộc). Ảnh đang dùng trong bài thì không xóa khỏi kho được.
 - **Nguồn**: dòng đầu là nguồn chính. Trợ lý không gửi được bài có nguồn chính trùng nguồn chính của bài đã có (link chỉ khác phần `#…`, `utm_…` hoặc dấu `/` cuối vẫn là trùng); các dòng sau dùng lại thoải mái. Mỗi bài tối đa 3 nguồn; bài cũ có nhiều hơn thì web chỉ hiện 3 nguồn đầu.
 - **Bỏ bài này**: có thể ghi lý do, trợ lý đọc trước khi viết bài sau. Mục **Chủ đề gợi ý** ở menu trái, tối đa 20 dòng.

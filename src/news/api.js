@@ -1,14 +1,15 @@
 // Articles coming in. /api/tin: the writing assistant, which asks the owner first (Telegram); its key (npx wrangler secret put NEWS_PUBLISH_TOKEN)
-// puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
+// puts an article on the web, now or at a time, changes that time, adds an update on top of one of its own, stores a picture for one, and reads the list. /api/tin/xem: a reader opened an article (public/js/tin.js). /api/admin/tin: the owner, already checked by src/admin/api.js, who writes drafts and publishes them.
 import { checkArticle, CATEGORIES, MAX_SOURCES } from './validate.js';
 import { pictures } from './markdown.js';
 import * as store from './store.js';
 import { forget } from './kept.js';
+import { storeFile, fileExists } from '../files.js';
 import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
 
-const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, KEEP_COVER = 120 * 86400, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
+const MAX_BODY = 350 * 1024, MAX_COVER = 200 * 1024, MAX_PICTURE = 2 * 1024 * 1024, KEEP_COVER = 120 * 86400, A_DAY = 30, SEEN = 180, MIN_TOKEN = 32, MAX_TOPICS = 20, MAX_REASON = 300;
 export const json = (status, data) => new Response(JSON.stringify(data), {
   status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' },
 });
@@ -72,11 +73,20 @@ async function addUpdate(env, { slug, add }) {
   const note = `**Cập nhật ${new Date(Date.now() + 7 * 3600e3).toISOString().replace(/^(\d+)-(\d+)-(\d+).*/, '$3/$2/$1')}:** ${text}\n\n`;
   if (!one.body.startsWith(note)) { // sent again because the first answer was lost
     // one from before the limit keeps the sources it has: the page shows the first MAX_SOURCES
-    const { value, problems } = checkArticle({ ...one, body: note + one.body, sources: one.sources.slice(0, MAX_SOURCES) }, { needSource: false, pictures: true });
+    const { value, problems } = checkArticle({ ...one, body: note + one.body, sources: one.sources.slice(0, MAX_SOURCES) }, { needSource: false });
     if (problems.length) return invalid(problems);
     if (!(await store.update(env.NEWS, one.id, { ...value, sources: one.sources }, one.updated_at))) return json(409, { error: 'Bài này vừa được sửa, thử lại.' });
   }
   return json(200, { id: one.id, slug: one.slug, link: '/tin/' + one.slug });
+}
+
+// POST ?anh=<name>.jpg with the bytes of a screenshot the owner sent on Telegram: kept with the other files, the article that follows shows it
+async function addPicture(request, env, name) {
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength > MAX_PICTURE) return json(413, { error: 'Ảnh quá lớn (tối đa 2 MB).' });
+  if (!/\.jpg$/i.test(name)) return json(400, { error: 'Chỉ nhận ảnh .jpg.' });
+  const { item, status, error } = await storeFile(env, name, { headers: new Headers(), arrayBuffer: async () => bytes });
+  return item ? json(201, { href: item.href }) : json(status, { error });
 }
 
 export async function handleNewsApi(request, env, ctx) {
@@ -87,8 +97,10 @@ export async function handleNewsApi(request, env, ctx) {
       // the assistant looks for news of the last two weeks and must not write one again
       const items = (await store.latest(env.NEWS, SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(x.status === 'published' ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
-      return json(200, { categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
+      return json(200, { pictures: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }
+    const picture = new URL(request.url).searchParams.get('anh');
+    if (picture !== null) return await addPicture(request, env, picture);
     if (+(request.headers.get('Content-Length') || 0) > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 350 KB).' });
     const raw = await request.text();
     if (new TextEncoder().encode(raw).byteLength > MAX_BODY) return json(413, { error: 'Bài quá lớn (tối đa 350 KB).' });
@@ -99,6 +111,7 @@ export async function handleNewsApi(request, env, ctx) {
     // own: the words of the owner (a greeting, a notice), which no other site could have published
     const { value, problems } = checkArticle(body, { needSource: body?.own !== true });
     if (problems.length) return invalid(problems);
+    for (const { href } of pictures(value.body)) if (!(await fileExists(env, href))) return json(400, { error: `Ảnh ${href} chưa có trong kho Ảnh & tệp.` });
     const at = body.at === undefined ? null : planned(body.at), pic = coverOf(body.cover);
     if (body.at !== undefined && !at) return json(400, { error: 'Giờ hẹn phải ở phía trước, trong vòng một năm.' });
     if (pic === null) return json(400, { error: `Ảnh bìa phải là JPEG, tối đa ${MAX_COVER / 1024} KB.` });
@@ -206,7 +219,7 @@ export async function adminNews(request, env, path, readJson) {
       await forget(env);
       return json(200, await store.byId(env.NEWS, id));
     }
-    const { value, problems } = checkArticle(read.body, { needSource: false, pictures: true });
+    const { value, problems } = checkArticle(read.body, { needSource: false });
     if (problems.length) return invalid(problems);
     if (!id) return json(201, await store.byId(env.NEWS, (await store.create(env.NEWS, value)).id));
     if (!(await store.update(env.NEWS, id, value, String(read.body.updated_at)))) return json(409, { error: 'Bài này đã đổi ở tab khác từ lúc bạn mở. Chép phần đang viết ra ngoài, mở lại bài rồi sửa tiếp.' });

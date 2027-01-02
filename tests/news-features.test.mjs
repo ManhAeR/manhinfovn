@@ -108,14 +108,13 @@ test('a change to an article on the web is dated; one to a draft is not', async 
   assert.ok(JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)[1]).dateModified > at(-HOUR));
 });
 
-test('pictures: only from the file store, always with words for them; never from the assistant', async () => {
+test('pictures: only from the file store, always with words for them', async () => {
   const body = article().body, probs = (b, o) => checkArticle(article({ body: body + '\n\n' + b }), o).problems.map((p) => p.path);
   assert.ok(markdown(`![Cửa sổ "cài đặt"](${PIC})`).includes(`<figure><img src="${PIC}" alt="Cửa sổ &quot;cài đặt&quot;" loading="lazy"><figcaption>`));
   assert.ok(!markdown('![x](https://a.vn/x.png)').includes('<img'));
-  assert.deepEqual(probs(`![Cửa sổ](${PIC})`, { pictures: true }), []);
-  assert.deepEqual(probs(`![](${PIC})`, { pictures: true }), ['body']);
-  assert.deepEqual(probs('![Ảnh](https://a.vn/x.png)', { pictures: true }), ['body']);
-  assert.deepEqual(probs(`![Cửa sổ](${PIC})`), ['body']);
+  assert.deepEqual(probs(`![Cửa sổ](${PIC})`), []);
+  assert.deepEqual(probs(`![](${PIC})`), ['body']);
+  assert.deepEqual(probs('![Ảnh](https://a.vn/x.png)'), ['body']);
 });
 
 test('a picture used by an article cannot be deleted', async () => {

@@ -22,8 +22,8 @@ function sourceUrl(v) {
   try { const u = new URL(typeof v === 'string' ? v.trim() : ''); return u.protocol === 'https:' && u.hostname.includes('.') && !u.username && !u.password ? u.href : null; } catch { return null; }
 }
 
-// { value, problems: [{ path, msg }] }; the assistant must name where the news comes from (needSource) and adds no pictures
-export function checkArticle(input, { needSource = true, pictures: allowed = false } = {}) {
+// { value, problems: [{ path, msg }] }; the assistant must name where the news comes from (needSource)
+export function checkArticle(input, { needSource = true } = {}) {
   const x = input && typeof input === 'object' && !Array.isArray(input) ? input : {}, problems = [];
   const bad = (path, msg) => problems.push({ path, msg });
   const text = (name, label, min, max, clean) => {
@@ -35,8 +35,7 @@ export function checkArticle(input, { needSource = true, pictures: allowed = fal
   const summary = text('summary', 'Tóm tắt', 40, 300, line);
   const body = text('body', 'Nội dung', 300, 20000, (v) => str(v).replace(/\r\n?/g, '\n'));
   const pics = pictures(body);
-  if (pics.length && !allowed) bad('body', 'Bài gửi tự động không chèn ảnh.');
-  else if (pics.some((p) => !p.ok)) bad('body', 'Ảnh trong bài phải lấy từ kho Ảnh & tệp.');
+  if (pics.some((p) => !p.ok)) bad('body', 'Ảnh trong bài phải lấy từ kho Ảnh & tệp.');
   else if (pics.some((p) => !p.alt)) bad('body', 'Ảnh trong bài cần có mô tả: gõ vào giữa hai dấu [ ].');
   if (!Object.hasOwn(CATEGORIES, String(x.category))) bad('category', `Chuyên mục phải là một trong: ${Object.keys(CATEGORIES).join(', ')}.`);
   const tags = Array.isArray(x.tags) ? [...new Set(x.tags.map(line))] : x.tags === undefined ? [] : null;
