@@ -18,7 +18,7 @@ const time = (iso) => `<time datetime="${esc(iso)}">${vnTime(iso)}</time>`;
 // above the title: what kind of article; under it: when, and on the page of the article by whom
 const meta = (x) => `<p class="tin-meta">${x.first ? `<span class="tin-pin">${icon('bookmark-plus', 'w-3.5 h-3.5')} Bài ghim</span>` : ''}<span class="tin-chip" data-cat="${esc(x.category)}">${esc(cat(x.category).name)}</span></p>`;
 const byline = (a, owner) => `<p class="tin-by">${a.published_at ? `Đăng lúc ${time(a.published_at)} · ` : ''}${a.edited_at ? 'Chỉnh sửa' : a.ai ? 'Duyệt' : 'Viết'} bởi ${esc(owner)}${a.edited_at ? ` lúc ${time(a.edited_at)}` : ''}</p>`;
-const cover = (x, big) => `<span class="tin-cover${big ? ' is-big' : ''}" data-cat="${esc(x.category)}" aria-hidden="true">${icon(cat(x.category).icon, big ? 'w-16 h-16' : 'w-10 h-10')}</span>`;
+const cover = (x, big) => `<span class="tin-cover${big ? ' is-big' : ''}" data-cat="${esc(x.category)}" aria-hidden="true">${x.image ? `<img src="${esc(x.image)}" alt="" width="1200" height="630" loading="lazy">` : icon(cat(x.category).icon, big ? 'w-16 h-16' : 'w-10 h-10')}</span>`;
 
 const card = (x, base, H, big) => `
         <article class="bento-card tin-card${big ? ' is-big' : ''} rounded-3xl">
@@ -125,7 +125,8 @@ function full(data, base) {
           ${meta(a)}
           <h1 class="font-display text-2xl sm:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">${esc(a.title)}</h1>
           ${byline(a, owner)}
-          <p class="tin-lead text-slate-700 dark:text-slate-200">${esc(a.summary)}</p>${listen ? `
+          <p class="tin-lead text-slate-700 dark:text-slate-200">${esc(a.summary)}</p>${a.image ? `
+          <img class="tin-hero" src="${esc(a.image)}" alt="" width="1200" height="630">` : ''}${listen ? `
           <a class="tin-listen" data-listen href="${base}${READER}">${icon('volume-2', 'w-4 h-4')} Nghe bài</a>` : ''}${contents(a)}
           <div class="tin-body text-slate-700 dark:text-slate-200">
 ${markdown(a.body)}
@@ -174,7 +175,7 @@ export function renderNews(data, route) {
 export function newsMeta(data) {
   const m = data.pages.tin.meta, n = data.news, owner = data.pages.home.meta.siteName || 'MạnhNT';
   const c = n.article?.category || n.category, pic = Object.hasOwn(CATEGORIES, c) ? { image: `/og/og-tin-${c}.jpg`, imageAlt: `Tin công nghệ: ${cat(c).name}` } : {};
-  if (n.article) return { ...m, ...pic, ...(n.article.slug ? { image: `/tin/anh/${n.article.slug}.jpg`, imageAlt: n.article.title } : {}), title: `${n.article.title} — ${owner}`, description: n.article.summary };
+  if (n.article) return { ...m, ...pic, ...(n.article.slug ? { image: n.article.image || `/tin/anh/${n.article.slug}.jpg`, imageAlt: n.article.title } : {}), title: `${n.article.title} — ${owner}`, description: n.article.summary };
   if (listTitle(n)) return { ...m, ...pic, title: `${listTitle(n)} — ${m.title}` };
   return n.page > 1 ? { ...m, title: `${m.title} (trang ${n.page})` } : m;
 }

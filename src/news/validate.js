@@ -1,6 +1,7 @@
 // The check every news article goes through, whether the assistant or the owner sends it. Text is stored as typed and
 // escaped when a page is built (src/news/markdown.js, src/render/news.js), so no HTML from it ever reaches a page.
 import { pictures } from './markdown.js';
+import { UPLOAD_IMAGE } from '../render/images.js';
 
 export const CATEGORIES = {
   'bao-mat': { name: 'Bảo mật', icon: 'shield-check' },
@@ -43,5 +44,7 @@ export function checkArticle(input, { needSource = true } = {}) {
   const sources = Array.isArray(x.sources) ? x.sources.map((s) => ({ title: line(s?.title), url: sourceUrl(s?.url) })) : x.sources === undefined ? [] : null;
   if (!sources || sources.length > MAX_SOURCES || sources.some((s) => !s.url || !s.title || long(s.title) > 150)) bad('sources', `Tối đa ${MAX_SOURCES} nguồn, mỗi nguồn có tên và link https://.`);
   else if (needSource && !sources.length) bad('sources', 'Cần ít nhất 1 nguồn.');
-  return { value: { title, summary, body, category: String(x.category), tags: tags || [], sources: sources || [] }, problems };
+  const image = x.image === undefined ? undefined : typeof x.image === 'string' && (!x.image || UPLOAD_IMAGE.test(x.image)) ? x.image : null;
+  if (image === null) bad('image', 'Ảnh đại diện phải lấy từ kho Ảnh & tệp.');
+  return { value: { title, summary, body, category: String(x.category), tags: tags || [], sources: sources || [], ...(image == null ? {} : { image }) }, problems };
 }

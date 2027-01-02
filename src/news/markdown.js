@@ -1,4 +1,4 @@
-// The small Markdown of news articles: ![words](/tep/…) pictures on a line of their own, ## and ### headings, - and 1. lists, > quotes, ``` code, **bold**, `code`, [text](https://… or /tin/…).
+// The small Markdown of news articles: ![words](/tep/…) pictures on a line of their own ("Ảnh: …" on the next line says where one comes from), ## and ### headings, - and 1. lists, > quotes, ``` code, **bold**, `code`, [text](https://… or /tin/…).
 // Every piece of text is escaped first; the only tags in the result are the ones written here.
 import { esc } from '../render/util.js';
 import { UPLOAD_IMAGE } from '../render/images.js';
@@ -37,8 +37,10 @@ export function markdown(src) {
         else out.push(`<p>${inline(run.join('\n'))}</p>`);
         run = [];
       };
-      for (const l of block.split('\n').map((x) => x.trim()).filter(Boolean)) {
+      for (const [i, l] of block.split('\n').map((x) => x.trim()).filter(Boolean).entries()) {
         const k = kind(l);
+        // "Ảnh: …" right under a picture says where it comes from
+        if (i && k === 'p' && !run.length && l.startsWith('Ảnh: ') && out.at(-1).startsWith('<figure>')) { out.push(out.pop().replace(/<\/figcaption><\/figure>$/, () => `<small>${inline(l)}</small></figcaption></figure>`)); continue; }
         if (run.length && kind(run[0]) !== k) flush();
         if (k === 'h') { const level = /^#{1,2} /.test(l) ? 2 : 3; out.push(`<h${level}${level === 2 ? ` id="muc-${++section}"` : ''}>${inline(l.replace(/^#+ /, ''))}</h${level}>`); }
         else if (k === 'img') { const [, alt, href] = PICTURE.exec(l); out.push(`<figure><img src="${esc(href)}" alt="${esc(alt)}" loading="lazy"><figcaption>${esc(alt)}</figcaption></figure>`); }

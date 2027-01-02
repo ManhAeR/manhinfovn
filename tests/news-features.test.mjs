@@ -228,3 +228,36 @@ test('words for the contact form are taken by the page that has the form, not by
   assert.deepEqual(takePrefill({}), { topic: 'a', message: 'b' }, 'still there after the outer page asked');
   assert.equal(takePrefill({}), null, 'used once');
 });
+
+test('the picture of an article: on its page, in the lists and when its link is shared', async () => {
+  const e = env({}, { NEWS: fakeD1(), NEWS_PUBLISH_TOKEN: 'khoa-thu-nghiem-dai-hon-32-ky-tu-0001' }), auth = { Authorization: 'Bearer khoa-thu-nghiem-dai-hon-32-ky-tu-0001' };
+  const api = async (path, body) => { const r = await worker.fetch(new Request('https://manh.info.vn/api/tin' + path, body ? { method: 'POST', headers: auth, body } : { headers: auth }), e, { waitUntil() {} }); return { status: r.status, body: await r.json() }; };
+  const page = async (path) => (await worker.fetch(new Request('https://manh.info.vn' + path), e, { waitUntil() {} })).text();
+  globalThis.fetch = async () => new Response('{"ok":true}');
+  assert.equal((await api('')).body.image, true, 'the assistant asks before it sends one');
+  const { href } = (await api('?anh=bia.jpg', new Uint8Array([0xff, 0xd8, 0xff, 0xe0, 9]))).body;
+  const send = (over) => api('', JSON.stringify({ ...article(), ...over }));
+  for (const image of ['https://a.vn/x.jpg', '/tep/a-12345678.pdf', 5]) assert.equal((await send({ image })).status, 400, String(image));
+  assert.equal((await send({ image: '/tep/khong-co-12345678.jpg' })).status, 400, 'never uploaded');
+  const { slug, id } = (await send({ image: href })).body;
+  assert.ok((await page('/tin/' + slug)).includes(`<img class="tin-hero" src="${href}"`));
+  assert.ok((await page('/tin/' + slug)).includes(`content="https://manh.info.vn${href}"`));
+  assert.ok((await page('/tin/')).includes(`<img src="${href}"`));
+  // the editor of the admin page does not send it: it stays
+  const one = await store.byId(e.NEWS, id);
+  const { image: _, ...typed } = one;
+  assert.ok(await store.update(e.NEWS, id, typed, one.updated_at));
+  assert.equal((await store.byId(e.NEWS, id)).image, href);
+  assert.equal((await store.usingFile(e.NEWS, href)).title, one.title, 'a picture in use is not deleted');
+  const plain = (await send({ title: 'Bài không có ảnh đại diện riêng', sources: [{ title: 'B', url: 'https://b.vn/1' }] })).body;
+  assert.ok(!(await page('/tin/' + plain.slug)).includes('tin-hero'));
+  const kho = (await api('?kho=1')).body;
+  assert.deepEqual([kho.files, kho.bytes, kho.max], [1, 5, 1e9]);
+});
+
+test('where a picture comes from stands in its caption', () => {
+  const src = 'Ảnh: [Bàn phím](https://a.vn/x) của An, [CC BY 2.0](https://creativecommons.org/licenses/by/2.0/)';
+  const html = markdown(`Mở.\n\n![Bàn phím](${PIC})\n${src}\n\nẢnh: một đoạn thường.`);
+  assert.match(html, /<figcaption>Bàn phím<small>Ảnh: <a href="https:\/\/a\.vn\/x"[^>]*>Bàn phím<\/a> của An, <a [^>]*>CC BY 2\.0<\/a><\/small><\/figcaption><\/figure>/);
+  assert.ok(html.includes('<p>Ảnh: một đoạn thường.</p>'));
+});

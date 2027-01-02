@@ -4,7 +4,7 @@ import { checkArticle, CATEGORIES, MAX_SOURCES } from './validate.js';
 import { pictures } from './markdown.js';
 import * as store from './store.js';
 import { forget } from './kept.js';
-import { storeFile, fileExists } from '../files.js';
+import { storeFile, fileExists, spaceUsed } from '../files.js';
 import { sendTelegram } from '../telegram.js';
 import { loadContent } from '../content.js';
 import { articleAlone } from '../render/news.js';
@@ -94,10 +94,11 @@ export async function handleNewsApi(request, env, ctx) {
   if (request.method !== 'GET' && request.method !== 'POST') return NO_METHOD();
   try {
     if (request.method === 'GET') {
+      if (new URL(request.url).searchParams.get('kho') !== null) return json(200, await spaceUsed(env));
       // the assistant looks for news of the last two weeks and must not write one again
       const items = (await store.latest(env.NEWS, SEEN)).map((x) => ({ title: x.title, category: x.category, tags: x.tags, status: x.status, created_at: x.created_at, views: x.views, sources: x.sources.map((s) => s.url),
         ...(x.reason ? { reason: x.reason } : {}), ...(x.status === 'published' ? { link: '/tin/' + x.slug, published_at: x.published_at } : {}) }));
-      return json(200, { pictures: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
+      return json(200, { pictures: true, image: true, categories: Object.fromEntries(Object.entries(CATEGORIES).map(([k, c]) => [k, c.name])), topics: (await store.topics(env.NEWS)).map((t) => t.text), items });
     }
     const picture = new URL(request.url).searchParams.get('anh');
     if (picture !== null) return await addPicture(request, env, picture);
@@ -111,7 +112,7 @@ export async function handleNewsApi(request, env, ctx) {
     // own: the words of the owner (a greeting, a notice), which no other site could have published
     const { value, problems } = checkArticle(body, { needSource: body?.own !== true });
     if (problems.length) return invalid(problems);
-    for (const { href } of pictures(value.body)) if (!(await fileExists(env, href))) return json(400, { error: `Ảnh ${href} chưa có trong kho Ảnh & tệp.` });
+    for (const href of [...pictures(value.body).map((p) => p.href), ...(value.image ? [value.image] : [])]) if (!(await fileExists(env, href))) return json(400, { error: `Ảnh ${href} chưa có trong kho Ảnh & tệp.` });
     const at = body.at === undefined ? null : planned(body.at), pic = coverOf(body.cover);
     if (body.at !== undefined && !at) return json(400, { error: 'Giờ hẹn phải ở phía trước, trong vòng một năm.' });
     if (pic === null) return json(400, { error: `Ảnh bìa phải là JPEG, tối đa ${MAX_COVER / 1024} KB.` });

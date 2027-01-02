@@ -1,6 +1,6 @@
 // Files uploaded in /admin, kept in KV CONTENT as "file:<name>-<hash>.<ext>" with metadata { name, size, at }, and served to
 // everyone at /tep/<name>-<hash>.<ext>. The hash is of the bytes, so an address never changes what it holds.
-// shortcut: KV holds 1 GB in all and 25 MB a file on the free plan, and one list shows 1000 files; past that, move to R2.
+// shortcut: KV holds 1 GB in all and 25 MB a file on the free plan; past that, move to R2.
 import { UPLOAD } from './render/images.js';
 import { fold } from '../public/js/admin-lib.js';
 
@@ -35,8 +35,20 @@ export async function storeFile(env, rawName, request) {
 }
 
 export async function listFiles(env) {
-  const { keys } = await env.CONTENT.list({ prefix: 'file:' });
+  const keys = [];
+  for (let cursor, done = false; !done;) {
+    const page = await env.CONTENT.list({ prefix: 'file:', cursor });
+    keys.push(...page.keys);
+    done = page.list_complete || !page.cursor;
+    cursor = page.cursor;
+  }
   return keys.map((k) => item(k.name, k.metadata)).sort((a, b) => String(b.at).localeCompare(String(a.at)));
+}
+
+// for the assistant, which warns the owner before the free 1 GB is full
+export async function spaceUsed(env) {
+  const items = await listFiles(env);
+  return { files: items.length, bytes: items.reduce((sum, x) => sum + x.size, 0), max: 1e9 };
 }
 
 const keyOf = (path) => { const m = UPLOAD.exec(path); return m ? 'file:' + m[1] : null; };

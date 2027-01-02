@@ -2,7 +2,7 @@
 // src/news/validate.js does that before create() and update().
 import { fold } from '../../public/js/admin-lib.js';
 
-const LIST = 'id, slug, title, summary, category, tags, published_at';
+const LIST = 'id, slug, title, summary, category, tags, image, published_at';
 // a planned article has its published_at still to come: it is on the web from that moment, with nothing to run
 // the Worker's clock, which also dates the articles: the database's own may run a little behind, and hide one just published
 const live = () => `status = 'published' AND published_at <= '${new Date().toISOString()}'`;
@@ -75,17 +75,17 @@ export async function create(db, a, { ai = false, publish = false, at = null, no
   const base = slugOf(a.title);
   for (let i = 1; ; i++) {
     const slug = i === 1 ? base : `${base}-${i}`;
-    const r = await db.prepare(`INSERT INTO articles (slug, title, summary, body, category, tags, sources, ai, created_at, updated_at, status, published_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING`)
-      .bind(slug, a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), ai ? 1 : 0, now, now, publish ? 'published' : 'draft', publish ? at || now : null).run();
+    const r = await db.prepare(`INSERT INTO articles (slug, title, summary, body, category, tags, sources, ai, created_at, updated_at, status, published_at, image)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT (slug) DO NOTHING`)
+      .bind(slug, a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), ai ? 1 : 0, now, now, publish ? 'published' : 'draft', publish ? at || now : null, a.image || '').run();
     if (r.meta.changes) return { id: r.meta.last_row_id, slug };
   }
 }
 
-// before: the updated_at the editor started from; false when the article changed since (or is gone)
+// image: kept when the editor does not send one. before: the updated_at the editor started from; false when the article changed since (or is gone)
 export async function update(db, id, a, before, now = new Date().toISOString()) {
-  const r = await db.prepare(`UPDATE articles SET title = ?, summary = ?, body = ?, category = ?, tags = ?, sources = ?, updated_at = ?, edited_at = CASE WHEN status = 'published' AND published_at <= ? THEN ? ELSE edited_at END WHERE id = ? AND updated_at = ?`)
-    .bind(a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), now, now, now, id, before).run();
+  const r = await db.prepare(`UPDATE articles SET title = ?, summary = ?, body = ?, category = ?, tags = ?, sources = ?, image = COALESCE(?, image), updated_at = ?, edited_at = CASE WHEN status = 'published' AND published_at <= ? THEN ? ELSE edited_at END WHERE id = ? AND updated_at = ?`)
+    .bind(a.title, a.summary, a.body, a.category, JSON.stringify(a.tags), JSON.stringify(a.sources), a.image ?? null, now, now, now, id, before).run();
   return r.meta.changes > 0;
 }
 
@@ -101,7 +101,7 @@ export async function setStatus(db, id, status, { at = null, reason = '', now = 
 // one article at most leads the home page
 export const pin = (db, id, on) => db.prepare('UPDATE articles SET pinned = CASE WHEN id = ?1 THEN ?2 ELSE 0 END WHERE id = ?1 OR pinned = 1').bind(id, on ? 1 : 0).run();
 export const countView = (db, slug) => db.prepare(`UPDATE articles SET views = views + 1 WHERE slug = ? AND ${live()}`).bind(slug).run();
-export const usingFile = (db, href) => db.prepare('SELECT title FROM articles WHERE instr(body, ?) > 0 LIMIT 1').bind(href).first();
+export const usingFile = (db, href) => db.prepare('SELECT title FROM articles WHERE instr(body, ?1) > 0 OR image = ?1 LIMIT 1').bind(href).first();
 
 export const topics = async (db) => (await db.prepare('SELECT id, text FROM topics ORDER BY id').all()).results;
 export const addTopic = async (db, text) => ({ id: (await db.prepare('INSERT INTO topics (text, created_at) VALUES (?, ?)').bind(text, new Date().toISOString()).run()).meta.last_row_id, text });

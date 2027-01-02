@@ -157,6 +157,9 @@ Bài nằm trong kho D1 `NEWS`, tách khỏi nội dung trang. Mục **Bài vi�
 
 - **Hẹn giờ đăng**: mở bài, chọn ngày giờ (giờ trên máy bạn, trong vòng một năm), bấm **Hẹn giờ đăng**. Đến giờ bài tự hiện, không cần mở máy. **Thôi hẹn giờ** đưa bài về bản nháp.
 - **Ảnh khi chia sẻ**: trợ lý gửi kèm ảnh bìa có tiêu đề bài; bài không có ảnh riêng thì dùng ảnh của chuyên mục. Địa chỉ ảnh: `/tin/anh/<tên-bài>.jpg`, chỉ mở được khi bài đang trên web. Ảnh riêng giữ 4 tháng rồi tự xóa cho kho khỏi đầy, sau đó dùng ảnh của chuyên mục.
+- **Ảnh đại diện**: trợ lý vẽ riêng cho từng bài, cất trong kho **Ảnh & tệp**. Ảnh hiện ở đầu bài, danh sách tin và lúc chia sẻ link. Bài không có thì dùng hình của chuyên mục như trước. Sửa bài trong trang quản trị không làm mất ảnh này.
+- **Nguồn ảnh**: dòng bắt đầu bằng `Ảnh: ` nằm ngay dưới một ảnh thì thành chú thích nguồn của ảnh đó.
+- **Kho gần đầy**: kho miễn phí chứa 1 GB. Tối thứ Hai trợ lý xem một lần, dùng quá 70% thì nhắn bạn trên Telegram.
 - **Cập nhật từ trợ lý**: phần mềm trong bài ra bản mới thì trợ lý hỏi bạn trên Telegram, bạn đồng ý mới thêm một đoạn "Cập nhật ngày…" lên đầu bài.
 - **Ghim**: bài ghim đứng đầu trang chủ, mỗi lúc một bài; ghim bài khác thì bài cũ tự thôi. Gỡ bài là bỏ ghim.
 - **Ảnh từ trợ lý**: bạn gửi ảnh chụp màn hình qua Telegram cho bài đang chờ duyệt, duyệt xong thì trợ lý cất ảnh vào kho **Ảnh & tệp** rồi đăng bài. Mỗi ảnh tối đa 2 MB.
