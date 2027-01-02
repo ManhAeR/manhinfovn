@@ -1,4 +1,4 @@
-// Trang tin (tin/index.html): đếm lượt đọc, nút Nghe bài, nút Báo bài sai. Trang danh sách không có các nút này nên không làm gì.
+// Trang tin (tin/index.html): đếm lượt đọc, nút Nghe bài, link báo bài sai. Trang danh sách không có các nút này nên không làm gì.
 (() => {
   'use strict';
   const article = document.querySelector('.tin-article');

@@ -32,8 +32,12 @@ test('the full article: title, text, sources, who wrote it, related ones, the on
   assert.ok(html.includes('<meta property="og:type" content="article" />'));
   assert.ok(html.includes('<h2 id="muc-1">Nên làm gì</h2>') && html.includes('<li>Sao lưu</li>'));
   assert.ok(html.includes('href="https://www.microsoft.com/vi-vn/"'));
-  assert.ok(html.includes('Bài do AI soạn, MạnhNT duyệt'));
-  assert.match(main(html), /<\/h1>\s*<p class="tin-by">Đăng lúc <time datetime="2026-11-03T20:00:00.000Z">03:00, 04\/11\/2026<\/time> · Duyệt bởi MạnhNT<\/p>/, 'under the title, by the clock of Viet Nam');
+  const foot = /<footer class="tin-foot[^]*?<\/footer>/.exec(html)[0];
+  assert.match(foot, /^<footer[^>]*>\s*<p class="tin-tags"><a [^]*?<\/p>\s*<p>Bài do AI soạn, nếu sai <a class="tin-report" [^>]*data-report="Bài thử nghiệm số 3">báo lại tôi\.<\/a><\/p>\s*<button/, 'the tags on a line of their own, then whom to tell');
+  assert.ok(!main(html).includes('MạnhNT duyệt') && !html.includes('Báo bài sai'));
+  assert.match(main(html), /<\/h1>\s*<p class="tin-by">Đăng lúc <time datetime="2026-11-03T20:00:00.000Z">03:00, 04\/11\/2026<\/time> - Duyệt bởi MạnhNT - Đã xem: 0 lượt\.<\/p>/, 'under the title, by the clock of Viet Nam');
+  await e.NEWS.prepare("UPDATE articles SET views = 1234 WHERE slug = 'bai-thu-nghiem-so-3'").bind().run();
+  assert.ok((await get(e, '/tin/bai-thu-nghiem-so-3')).html.includes(' - Đã xem: 1.234 lượt.</p>'));
   assert.ok(!main(html).includes('phút đọc'));
   for (const path of ['/', '/tin/', '/tin/bai-thu-nghiem-so-2']) assert.match(main((await get(e, path)).html), /bai-thu-nghiem-so-3">[^<]*<\/a><\/h[23]>\s*<p class="tin-by"><time [^>]*>03:00, 04\/11\/2026<\/time><\/p>/, path);
   assert.match(html, /rel="prev"[^>]*tin\/bai-thu-nghiem-so-2"|tin\/bai-thu-nghiem-so-2"[^>]*rel="prev"/);
@@ -48,10 +52,11 @@ test('the full article: title, text, sources, who wrote it, related ones, the on
 test('the line under the title: the owner wrote it, or it has no date yet', async () => {
   const data = structuredClone(DEFAULT), one = { ...article(), slug: '', status: 'published', published_at: null, ai: 0 };
   assert.match(articleAlone(data, one), /<\/h1>\s*<p class="tin-by">Viết bởi MạnhNT<\/p>/);
+  assert.match(articleAlone(data, one), /<p>Nếu bài có chỗ sai, <a class="tin-report" [^>]*>báo lại tôi\.<\/a><\/p>/);
   assert.match(articleAlone(data, { ...one, ai: 1 }), /<p class="tin-by">Duyệt bởi MạnhNT<\/p>/);
   const auto = articleAlone(data, { ...one, ai: 2 }); // no person read it, so no name on it
   assert.match(auto, /<p class="tin-by">AI soạn và kiểm duyệt<\/p>/);
-  assert.ok(auto.includes('Bài do AI soạn và kiểm duyệt.') && !auto.includes('duyệt bởi') && !auto.includes('MạnhNT duyệt'));
+  assert.ok(auto.includes('Bài do AI soạn, nếu sai <a') && !auto.includes('duyệt bởi') && !auto.includes('MạnhNT duyệt'));
 });
 
 test('an older article saved with more sources shows the first three', async () => {

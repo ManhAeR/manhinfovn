@@ -326,7 +326,7 @@
       document.head.appendChild(s);
     }
 
-    // "Nhận tài nguyên" ở trang Dịch vụ, "Báo bài sai" ở trang tin (js/tin.js) chuyển sang trang Liên hệ kèm lời nhắn điền sẵn
+    // "Nhận tài nguyên" ở trang Dịch vụ, "báo lại tôi" ở trang tin (js/tin.js) chuyển sang trang Liên hệ kèm lời nhắn điền sẵn
     // #region contact-prefill — tests/news-features.test.mjs
     // khung ngoài (index.html) cũng chạy tệp này nhưng không có form: để nguyên cho trang Liên hệ bên trong lấy
     function takePrefill(form) {

@@ -226,7 +226,7 @@
       }
     },
     "home": {
-      "updatedAt": "2026-12-25",
+      "updatedAt": "2027-01-02",
       "meta": {
         "title": "MạnhNT — Chuyên viên hành chính & Phát triển ứng dụng Website",
         "description": "Đây là website cá nhân của Nguyễn Mạnh (MạnhNT) — Chuyên viên hành chính - Tổng hợp, Đam mê công nghệ & Phát triển ứng dụng tại TP Hải Phòng.",
@@ -952,7 +952,7 @@
                 }
               ],
               "title": "Website Cá nhân MạnhNT (manh.info.vn)",
-              "desc": "Chính là trang bạn đang xem. Trang chủ là tin công nghệ do trợ lý AI soạn, mình duyệt từng bài. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản và Tạo mã QR cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
+              "desc": "Chính là trang bạn đang xem. Trang chủ là tin công nghệ do trợ lý AI soạn, bài nào cũng qua bước kiểm duyệt. Mỗi mục là một trang riêng, bấm menu thì chỉ phần giữa đổi, thanh trên và chân trang đứng yên. Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản và Tạo mã QR cũng mở ngay tại đây. Lời nhắn ở mục Liên hệ về thẳng Telegram của mình.",
               "features": [],
               "note": "manh.info.vn • Cloudflare",
               "detailLabel": "Xem chi tiết",
@@ -963,7 +963,8 @@
                 "desc": "Tin công nghệ cho người làm văn phòng, cùng hồ sơ, dự án, bài ghi chú và cách liên hệ của Nguyễn Mạnh. Khung trang đứng yên, chỉ phần nội dung ở giữa đổi theo mục bạn chọn, nên chuyển mục không phải tải lại cả trang.",
                 "features": [
                   "Giới thiệu, Năng lực, Hành trình, Dự án, Dịch vụ, Góc chia sẻ và Liên hệ là bảy trang riêng. Bấm menu thì trang cũ mờ đi, trang mới trồi lên.",
-                  "Trang tin chia 5 chuyên mục. Trợ lý AI trên máy của mình tìm tin, đối chiếu nguồn và soạn bài; mình duyệt từng bài rồi mới đăng, cuối bài ghi rõ nguồn tham khảo.",
+                  "Trang tin chia 5 chuyên mục, có ô tìm bài và mục Đọc nhiều. Mỗi bài có hình minh họa, nguồn tham khảo, nút nghe đọc bài, số lượt xem và gợi ý công cụ cùng việc trên web.",
+                  "Trợ lý AI trên máy của mình tìm tin, đối chiếu nguồn, soạn bài và làm hình. Bài theo lịch trợ lý tự chấm, đạt thì đăng; bài chưa chắc và bài mình đặt viết thì mình duyệt. Dưới tiêu đề ghi rõ ai kiểm duyệt.",
                   "Studio ảnh, PDF Pro, bộ tiện ích dữ liệu hành chính, Đọc văn bản và Tạo mã QR mở ngay trong khung này. Địa chỉ đổi theo mục (ví dụ manh.info.vn/#pdf-pro), nên gửi link cho người khác hay bấm Quay lại vẫn về đúng chỗ.",
                   "Nền có các hạt sáng trôi chậm, nghiêng nhẹ theo chuột. Giao diện tự chuyển Sáng (06:00–18:00) và Tối (18:00–06:00) theo giờ trên máy; bấm nút để đổi tay, áp dụng cho mọi trang đến mốc đổi kế tiếp.",
                   "Nút Mời cà phê nằm ở đầu chân trang, tạo mã VietQR theo số ly bạn chọn.",
@@ -1660,6 +1661,36 @@
           "button": "Xem lịch sử cập nhật",
           "items": [
             {
+              "version": "2.8.7",
+              "date": "02/01/2027",
+              "lines": [
+                "Xuất sổ văn bản ra Excel không còn bị báo lỗi tệp khi nội dung có ký tự hỏng",
+                "Hai người cùng xóa một ý kiến trao đổi thì nhật ký chỉ ghi một lần",
+                "Ổn định hơn khi đăng xuất, so sánh 2 văn bản và ghép 2 mặt CCCD ra A4"
+              ]
+            },
+            {
+              "version": "2.8.6",
+              "date": "02/01/2027",
+              "lines": [
+                "Tệp Excel, CSV quá lớn (hơn 200.000 dòng hoặc 16.384 cột) thì báo rõ, không âm thầm bỏ bớt dòng, cột",
+                "Chữ tiếng Việt gõ bằng bộ gõ khác nhau được lưu về cùng một kiểu, kể cả tên tệp đính kèm",
+                "Chặn tải lên tệp .svg, .svgz; tên tệp tải về từ các công cụ hỗ trợ được làm sạch để Windows lưu được",
+                "Tải nhiều tệp trùng tên không có đuôi không còn bị treo",
+                "Kiểm tra bản mới luôn lấy thông tin mới nhất, không nhận nhầm thông tin cũ"
+              ]
+            },
+            {
+              "version": "2.8.5",
+              "date": "02/01/2027",
+              "lines": [
+                "Biểu tượng mới ở tệp chương trình, khay hệ thống, thanh tác vụ và tiêu đề cửa sổ",
+                "Bảng văn bản không còn mất cột khi đổi kích thước cửa sổ hoặc tỉ lệ hiển thị 100%, 125%, 150%",
+                "Cửa sổ phần mềm mở ra gần kín màn hình, nằm giữa",
+                "Sổ văn bản và Lịch hạn là hai nút riêng trên thanh công cụ, cạnh nút Chọn nhiều"
+              ]
+            },
+            {
               "version": "2.8.1",
               "date": "01/01/2027",
               "lines": [
@@ -1943,7 +1974,7 @@
           ]
         }
       },
-      "updatedAt": "2027-01-01"
+      "updatedAt": "2027-01-02"
     },
     "nhac-het-gio": {
       "meta": {

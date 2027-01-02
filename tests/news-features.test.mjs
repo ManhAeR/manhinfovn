@@ -104,7 +104,7 @@ test('a change to an article on the web is dated; one to a draft is not', async 
   assert.ok(!(await call(e, '/tin/' + slug)).html.includes('Chỉnh sửa bởi'));
   assert.ok((await edit('Tiêu đề sửa khi đã đăng')).body.edited_at);
   const { html } = await call(e, '/tin/' + slug);
-  assert.match(html, /<\/h1>\s*<p class="tin-by">Đăng lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time> · Chỉnh sửa bởi MạnhNT lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time><\/p>/);
+  assert.match(html, /<\/h1>\s*<p class="tin-by">Đăng lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time> - Chỉnh sửa bởi MạnhNT lúc <time [^>]*>\d\d:\d\d, [\d/]{10}<\/time> - Đã xem: 0 lượt\.<\/p>/);
   assert.ok(JSON.parse(/ld\+json">(.*?)<\/script>/s.exec(html)[1]).dateModified > at(-HOUR));
 });
 
